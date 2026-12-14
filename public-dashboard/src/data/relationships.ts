@@ -121,6 +121,10 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
   'Loopscale': [
     { protocol: 'Pyth', type: 'oracle', direction: 'downstream', detail: 'Primary price feed', verified: 'docs' },
     { protocol: 'Switchboard', type: 'oracle', direction: 'downstream', detail: 'Backup price feed', verified: 'docs' },
+    { protocol: 'Hylo', type: 'collateral', direction: 'downstream', detail: 'Ran Hylo USDC and hyUSD vaults, halted after the December 2026 Hylo exploit', verified: 'news' },
+  ],
+  'Hylo': [
+    { protocol: 'Loopscale', type: 'collateral', direction: 'upstream', detail: 'Loopscale ran Hylo USDC and hyUSD vaults, halted after the December 2026 Hylo exploit', verified: 'news' },
   ],
   'Save (Solend)': [
     { protocol: 'Pyth', type: 'oracle', direction: 'downstream', detail: 'Primary price feed', verified: 'docs' },

@@ -60,7 +60,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Drift': {
     name: 'Drift', tvl: '$246M',
-    description: 'Perpetual trading protocol. Funds sit in vaults that counterparty against traders. On-chain analysis shows 58% of transactions involve Voltr (yield vault protocol, Squads V4 governance).',
+    description: 'Perpetual trading protocol. Funds sit in vaults that counterparty against traders. On-chain analysis shows 58% of transactions involve Voltr (yield vault protocol, Squads V4 governance). Relaunched as Velocity, which announced a wind-down on 14 December 2026: reduce-only from 16 December, app offline from 31 December 2026.',
     oracles: [
       { name: 'Pyth', role: 'Primary price feed', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
       { name: 'Switchboard', role: 'Backup price feed', governance: '3/7', timelock: 'None', activeVoters: '0/7', configChanges: 7, note: 'Switchboard announced a wind-down on 18 Sep 2026: implementations deprecated, support ends 25 Sep 2026' },
@@ -232,7 +232,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Hylo': {
     name: 'Hylo',
-    description: 'Stablecoin and leveraged token protocol (hyUSD, xSOL). V2 (beta, March 2026) runs multi-asset pools and uses Pyth price oracles.',
+    description: 'Stablecoin and leveraged token protocol (hyUSD, xSOL). V2 (beta, March 2026) runs multi-asset pools and uses Pyth price oracles. The Earn Pool was exploited around 11 December 2026 and the protocol was paused.',
     oracles: [],
     collateral: [
       { name: 'JitoSOL', role: 'LST collateral backing hyUSD', governance: 'Jito DAO (immutable)', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },

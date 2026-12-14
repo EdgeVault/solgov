@@ -49,7 +49,8 @@ import { getRelationships } from './data/relationships';
 import { DRIFT_CASE_STUDY } from './data/driftCaseStudy';
 import { SolarSystem, OverviewSolarSystem, DriftCaseStudySolar } from './components/SolarSystem';
 import { IndependenceScorePanel, findLiveGroupForProtocol, findCaseStudyGroup } from './components/IndependenceScore';
-import { AdminKeysPanel } from './components/AdminKeysPanel';
+import { AdminKeysDetail, adminKeysSummary, ADMIN_KEYS_INTRO } from './components/AdminKeysPanel';
+import { breakerFor, BREAKER_LABEL } from './data/circuit-breakers';
 import { GovernanceCharts } from './components/GovernanceCharts';
 import { SolanaHackChart } from './components/SolanaHackChart';
 import { ChainRiskPanel } from './components/ChainRiskPanel';
@@ -689,6 +690,11 @@ function App() {
     }
     return m;
   }, [liveOracleConfig]);
+  const adminByProtocol = useMemo(() => {
+    const m = new Map<string, NonNullable<typeof liveAdminWatch>['targets'][number]>();
+    for (const t of liveAdminWatch?.targets || []) if (!m.has(t.protocol)) m.set(t.protocol, t);
+    return m;
+  }, [liveAdminWatch]);
   const pendingByProtocol = useMemo(() => {
     const m = new Map<string, import('./hooks/useLiveData').PendingUpgrade[]>();
     const fam = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
@@ -711,6 +717,7 @@ function App() {
   const [filterVersion, setFilterVersion] = useState('all');
   const [filterTimelock, setFilterTimelock] = useState('all');
   const [filterInsurance, setFilterInsurance] = useState('all');
+  const [filterBreaker, setFilterBreaker] = useState('all');
   const [expanded, setExpanded] = useState<string | null>(null);
   // When a protocol row expands, scroll its detail panel into view, so clicking a row near the
   // bottom of the table doesn't look like nothing happened (the panel renders below the fold).
@@ -777,6 +784,7 @@ function App() {
     if (filterTimelock === 'no') data = data.filter(p => !p.hasTimelock);
     if (filterInsurance === 'none') data = data.filter(p => !p.insuranceFund || p.insuranceFund.fundType === 'none');
     if (filterInsurance === 'has') data = data.filter(p => p.insuranceFund && p.insuranceFund.fundType !== 'none');
+    if (filterBreaker !== 'all') data = data.filter(p => breakerFor(p.name).kind === filterBreaker);
     data.sort((a, b) => {
       const av = a[sortKey] ?? 0;
       const bv = b[sortKey] ?? 0;
@@ -784,7 +792,7 @@ function App() {
       return sortAsc ? (av as number) - (bv as number) : (bv as number) - (av as number);
     });
     return data;
-  }, [sortKey, sortAsc, filterVersion, filterTimelock, filterInsurance, liveProtocols]);
+  }, [sortKey, sortAsc, filterVersion, filterTimelock, filterInsurance, filterBreaker, liveProtocols]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortAsc(!sortAsc);
@@ -1067,6 +1075,19 @@ function App() {
               { value: 'has', label: 'Has Insurance' },
             ]}
           />
+          <Dropdown
+            value={filterBreaker}
+            onChange={setFilterBreaker}
+            options={[
+              { value: 'all', label: 'All Circuit Breakers' },
+              { value: 'outflow-limit', label: 'Outflow limit' },
+              { value: 'pause-only', label: 'Pause only' },
+              { value: 'available-off', label: 'Available, off' },
+              { value: 'not-found', label: 'Not found' },
+              { value: 'not-checked', label: 'Not checked' },
+              { value: 'winding-down', label: 'Winding down' },
+            ]}
+          />
         </div>
 
         <div className="overflow-auto max-h-[80vh] border border-white/[0.06] rounded-md scroll-thin">
@@ -1107,6 +1128,12 @@ function App() {
                 </th>
                 <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
                   Insurance <Tooltip text="Funded insurance mechanism based on public documentation."><InfoIcon /></Tooltip>
+                </th>
+                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  Admin keys <Tooltip text={`${ADMIN_KEYS_INTRO} Watched live for a growing set of protocols; open a row for each key.`}><InfoIcon /></Tooltip>
+                </th>
+                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  Circuit breaker <Tooltip text="Limits or pauses built into the protocol's own program that can slow or stop funds leaving, read on-chain. A limit only protects users if the key that can change it is protected too, so each row names who can change it. 'Not found' means the program interface was checked and none was found; 'Not checked' means the program publishes no interface."><InfoIcon /></Tooltip>
                 </th>
               </tr>
             </thead>
@@ -1305,10 +1332,25 @@ function App() {
                         </Tooltip>
                       )}
                     </td>
+                    <td className="px-3 py-2 text-left text-xs whitespace-nowrap">
+                      {(() => {
+                        const t = adminByProtocol.get(p.name);
+                        if (!t) return <Tooltip text="This protocol's admin keys are not yet watched live by solgov."><span className="text-gray-500 cursor-help">Not watched</span></Tooltip>;
+                        const s = adminKeysSummary(t);
+                        return <Tooltip text={s.tip}><span className="text-gray-300 cursor-help">{s.label}<InfoIcon /></span></Tooltip>;
+                      })()}
+                    </td>
+                    <td className="px-3 py-2 text-left text-xs whitespace-nowrap">
+                      {(() => {
+                        const b = breakerFor(p.name);
+                        const tone = b.kind === 'outflow-limit' ? 'text-white' : b.kind === 'pause-only' || b.kind === 'available-off' ? 'text-gray-300' : 'text-gray-500';
+                        return <Tooltip text={b.summary}><span className={`${tone} cursor-help`}>{BREAKER_LABEL[b.kind]}<InfoIcon /></span></Tooltip>;
+                      })()}
+                    </td>
                   </tr>
                   {expanded === p.name && (
                     <tr key={`${p.name}-detail`} ref={detailRef} className="bg-white/[0.01] scroll-mt-2">
-                      <td colSpan={12} className="px-2 md:px-6 py-4" style={{width: 0}}>
+                      <td colSpan={15} className="px-2 md:px-6 py-4" style={{width: 0}}>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-xs min-w-0 overflow-hidden" style={{maxWidth: 'calc(100vw - 48px)'}}>
                           <div className="min-w-0 overflow-hidden">
                             {formatTvlDisplay(llama.tvl[p.name]) && (
@@ -1756,6 +1798,43 @@ function App() {
                             )}
                           </div>
                         </div>
+                        {(() => {
+                          // Who can change the protocol's settings, and the limits those keys control.
+                          const t = adminByProtocol.get(p.name);
+                          const b = breakerFor(p.name);
+                          return (
+                            <div className="mt-5 pt-4 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 text-xs min-w-0" style={{maxWidth: 'calc(100vw - 48px)'}}>
+                              <div className="min-w-0">
+                                <h4 className="font-bold text-white mb-1 flex items-center">Admin keys {t && <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/[0.08] px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-gray-300 font-normal"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Live</span>}</h4>
+                                <p className="text-[11px] text-gray-500 mb-2">{ADMIN_KEYS_INTRO}</p>
+                                {t ? <AdminKeysDetail t={t} /> : <p className="text-gray-500">Not yet watched live for this protocol.</p>}
+                              </div>
+                              <div className="min-w-0">
+                                <h4 className="font-bold text-white mb-1">Circuit breaker: <span className="font-normal text-gray-300">{BREAKER_LABEL[b.kind]}</span></h4>
+                                <p className="text-gray-300 mb-2">{b.summary}</p>
+                                {b.limits && b.limits.length > 0 && (
+                                  <div className="mb-2">
+                                    <p className="text-gray-500 mb-0.5">Current limits</p>
+                                    {b.limits.map(l => <p key={l} className="text-[11px] text-gray-300">{l}</p>)}
+                                  </div>
+                                )}
+                                {b.controllers && b.controllers.length > 0 && (
+                                  <div className="space-y-1.5">
+                                    <p className="text-gray-500">Who can change it</p>
+                                    {b.controllers.map((c, i) => (
+                                      <div key={i} className="bg-white/[0.03] rounded p-2">
+                                        <p className="text-[11px] text-gray-300">{c.role}</p>
+                                        <p className="text-[11px] text-gray-400">{c.holder}</p>
+                                        {c.address && <a href={`https://solscan.io/account/${c.address}`} target="_blank" rel="noopener" className="font-mono text-[10px] text-gray-500 hover:text-gray-300 underline decoration-gray-700 break-all">{c.address}</a>}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                                {b.readAt && <p className="text-[10px] text-gray-600 mt-2">Read on-chain {b.readAt}. A limit only protects users if the key that can change it is protected too.</p>}
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </td>
                     </tr>
                   )}
@@ -1764,8 +1843,6 @@ function App() {
             </tbody>
           </table>
         </div>
-
-        {liveAdminWatch && <AdminKeysPanel data={liveAdminWatch} />}
 
         <div className="mt-8 pt-5 border-t border-white/[0.04] text-[11px] text-gray-500 space-y-1">
           <a

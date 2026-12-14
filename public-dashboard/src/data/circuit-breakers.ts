@@ -1,0 +1,180 @@
+// Circuit breakers: limits or pauses built into each protocol's own program that can slow or stop funds
+// leaving, and who can change them. Read on-chain from the published program interface (IDL) and the live
+// settings accounts. A limit only protects users if the key that can change it is protected too, so each
+// entry names the controlling keys where they were identified.
+//
+// kind:
+//   outflow-limit  - a withdrawal, borrow or outflow cap is set on-chain
+//   available-off  - the program supports a limit but it is not set
+//   pause-only     - a pause or disable switch exists; no outflow limit found
+//   not-found      - the program interface was checked and no limit or pause was found
+//   not-checked    - no published program interface, so not read
+//   winding-down   - the protocol is closing; not assessed
+
+export type BreakerKind = 'outflow-limit' | 'available-off' | 'pause-only' | 'not-found' | 'not-checked' | 'winding-down';
+
+export interface BreakerController {
+  role: string;
+  holder: string;
+  address?: string;
+}
+
+export interface CircuitBreaker {
+  kind: BreakerKind;
+  summary: string;
+  limits?: string[];
+  controllers?: BreakerController[];
+  note?: string;
+  readAt?: string;
+}
+
+export const BREAKER_LABEL: Record<BreakerKind, string> = {
+  'outflow-limit': 'Outflow limit',
+  'available-off': 'Available, off',
+  'pause-only': 'Pause only',
+  'not-found': 'Not found',
+  'not-checked': 'Not checked',
+  'winding-down': 'Winding down',
+};
+
+const READ = '2026-12-14';
+
+export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
+  'Kamino': {
+    kind: 'outflow-limit',
+    summary: 'Withdrawal caps on 57 of 58 main-market reserves, over a 24-hour window, and borrow caps on 30. Several caps sit above the liquidity currently available in the reserve.',
+    limits: [
+      'USDC: 90M per 24h (about 8.9M available)',
+      'SOL: 1M per 24h (about 502K available)',
+      'JitoSOL: 600K per 24h (about 852K available)',
+    ],
+    controllers: [
+      { role: 'Market owner (changes the caps)', holder: 'Squads V4 multisig, 4 of 10, 12h timelock', address: '7idEEVRidWrahZJhxXMqniDbV6ESj7ZjyLrigcMcEt6H' },
+      { role: 'Emergency council', holder: 'Squads V4 multisig, 2 of 10, no timelock', address: '9thcmURbz3xgvv362Fy2uGVGoxMnD3ADRuwRp13nuXE5' },
+    ],
+    readAt: READ,
+  },
+  'Project 0': {
+    kind: 'outflow-limit',
+    summary: 'Hourly and/or daily outflow caps on 37 of 166 main-group banks. The group-wide cap exists but is set to zero (off). A panic pause is available; it lifts itself after 30 minutes and can be used at most 3 times a day.',
+    limits: [
+      'USDC: about 1.7M per hour, 3.4M per day',
+      'SOL: about 1,741 per hour, 2,611 per day',
+    ],
+    controllers: [
+      { role: 'Limit admin (changes the caps)', holder: 'Squads V4 multisig, 2 of 5, no timelock', address: '7VVPGwvWh37LyhL1tVm6pGUzm3S1u6p17H6ttT9ZEFex' },
+      { role: 'Group admin (can also change the caps, and holds the panic pause)', holder: 'Program-derived key, holder not identified', address: 'CYXEgwbPHu2f9cY3mcUkinzDoDcsSan7myh1uBvYRbEw' },
+    ],
+    readAt: READ,
+  },
+  'Jupiter Perps': {
+    kind: 'outflow-limit',
+    summary: 'Hourly withdrawal limit on every JLP pool asset, about 2 to 5% of each asset\'s holdings per hour.',
+    limits: [
+      'SOL: 100K per hour (about 4.86M held)',
+      'USDC: 5M per hour (about 101.7M held)',
+      'ETH: 1,000 per hour (about 34.9K held)',
+      'WBTC: 36 per hour (about 1,557 held)',
+      'JupUSD: 500K per hour (about 12.3M held)',
+    ],
+    controllers: [
+      { role: 'Admin (changes the limits)', holder: 'Jupiter Agg Squads V3 multisig, 4 of 7, no timelock', address: '7ZyDFzet6sKgZLN4D89JLfo7chu2n7nYdkFt5RCFk8Sf' },
+      { role: 'Operator (can also change the limits)', holder: 'Separate operator key, holder not identified' },
+    ],
+    readAt: READ,
+  },
+  'Loopscale': {
+    kind: 'outflow-limit',
+    summary: '1-hour and 24-hour withdraw caps are set on all 101 markets. A protocol-wide freeze is available and currently off.',
+    controllers: [
+      { role: 'Protocol admin (signs cap changes, together with the market authority)', holder: 'Single wallet key, also a propose-only member of the Loopscale multisig', address: 'CyNKPfqsSLAejjZtEeNG3pR4SkPhSPHXdGhuNTyudrNs' },
+      { role: 'Operations admin', holder: 'Squads V4 multisig, 3 of 8, no timelock', address: 'B8JCgBQFRkvdER8QDDcV6L2UpqJpUzaWUfBCCeQz4PVq' },
+    ],
+    readAt: READ,
+  },
+  'Huma Finance': {
+    kind: 'outflow-limit',
+    summary: 'Per-window caps on total redemptions and on instant withdrawals in the permissionless pool. A protocol pause is available and currently off.',
+    controllers: [
+      { role: 'Protocol config owner', holder: 'Squads V4 multisig, 5 of 9, 12h timelock', address: 'uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX' },
+    ],
+    readAt: READ,
+  },
+  'Helium': {
+    kind: 'outflow-limit',
+    summary: '12 time-windowed circuit breakers on token mints (including HNT) and treasury accounts, mostly over 24 hours, using Helium\'s open-source circuit breaker program.',
+    controllers: [
+      { role: 'Config of 5 breakers', holder: 'Helium Squads V4 multisig, 3 of 6, no timelock', address: 'FXyzyVsmPRuZjbe97tsCpDqPAPPhBny4dr2hemo8XmL1' },
+      { role: 'Config of 2 breakers', holder: 'Single wallet key', address: 'DmVVsms6sWSwDkeCjeqSHfBSd1wVEwnwpeed4iDw1tf9' },
+      { role: 'Config of 5 breakers', holder: 'Program-derived keys, holders not identified' },
+    ],
+    readAt: READ,
+  },
+  'LayerZero OFT': {
+    kind: 'available-off',
+    summary: 'The OFT program supports inbound and outbound rate limits and a pause. On the generic OFT program, the one token store has no rate limits set. Most OFT tokens run their own program, which solgov has not read.',
+    readAt: READ,
+  },
+  'Marinade': {
+    kind: 'pause-only',
+    summary: 'A pause switch for the liquid staking program, currently off. No outflow limit found.',
+    controllers: [
+      { role: 'Pause authority', holder: 'Program-derived key, holder not identified', address: 'AjGjLWx7vbzgPNxPSQUPjLNjeavQCHVS9VoJNWpnyP6n' },
+      { role: 'Admin', holder: 'Marinade DAO governance treasury' },
+    ],
+    readAt: READ,
+  },
+  'Wick': {
+    kind: 'pause-only',
+    summary: 'A pause switch, currently off, and a cap on harvests per window, where raising the cap is proposed and then accepted. No user positions on-chain when read.',
+    controllers: [
+      { role: 'Admin', holder: 'Squads V4 multisig, 3 of 5, no Squads timelock', address: 'H9vPCx2rsgAzBhk45sFazvfi7haBoNXTzcA9YawucyPJ' },
+    ],
+    readAt: READ,
+  },
+  'Stabble': {
+    kind: 'pause-only',
+    summary: 'Each pool can be paused by its owner. No outflow limit found. Pool owners not read.',
+    readAt: READ,
+  },
+  'Meteora': {
+    kind: 'pause-only',
+    summary: 'Pools and pairs can be disabled by their operator or admin, and farms can be paused. No outflow limit found. Controllers not read.',
+    readAt: READ,
+  },
+  'Voltr': {
+    kind: 'pause-only',
+    summary: 'Individual vault operations can be disabled, and vaults have a deposit cap. No outflow limit found. Controllers not read.',
+    readAt: READ,
+  },
+  'GMSOL': {
+    kind: 'pause-only',
+    summary: 'Individual features and roles can be disabled. No outflow limit found. Controllers not read.',
+    readAt: READ,
+  },
+  'Pumpfun + PumpSwap': {
+    kind: 'pause-only',
+    summary: 'A global paused or active switch, and PumpSwap can be disabled by its admin. No outflow limit found. Controllers not read.',
+    readAt: READ,
+  },
+  'Orca': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the Whirlpools program interface. Other Orca programs publish no interface and were not read.', readAt: READ },
+  'Jupiter Agg': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the aggregator, DCA or limit order program interfaces.', readAt: READ },
+  'Magic Eden': { kind: 'not-found', summary: 'No withdrawal limit or protocol pause found in the published program interfaces.', readAt: READ },
+  'Nosana': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the published program interfaces.', readAt: READ },
+  'SolvBTC': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the Solv program interface.', readAt: READ },
+  'Adrena': { kind: 'not-found', summary: 'No withdrawal limit or pause found. The program has a soft cap on pool size, which limits deposits rather than outflows.', readAt: READ },
+  'Tensor': { kind: 'not-found', summary: 'No protocol-wide limit or pause found. Pool owners can freeze their own pools.', readAt: READ },
+  'Pyth': { kind: 'not-found', summary: 'No limit on user funds found. The staking program has a freeze setting.', readAt: READ },
+  'MetaDAO': { kind: 'not-found', summary: 'No limit on user funds found. DAOs have a treasury spending limit, which governs the DAO treasury rather than user deposits.', readAt: READ },
+  'Hylo': { kind: 'not-checked', summary: 'Program interface not read. The protocol was reported paused after the December 2026 Earn Pool incident.' },
+  'Jupiter Lend': { kind: 'not-checked', summary: 'No published program interface, so not read on-chain. Jupiter documentation describes automated borrow limits.' },
+  'Drift': { kind: 'winding-down', summary: 'Velocity, the relaunched exchange, is winding down (offline from 31 December 2026). Not assessed.' },
+  'DefiTuna': { kind: 'winding-down', summary: 'Winding down (withdrawals by 31 December 2026). Not assessed.' },
+  'Carrot': { kind: 'winding-down', summary: 'Announced a permanent shutdown in April 2026. Not assessed.' },
+  'Flash Trade': { kind: 'winding-down', summary: 'Winding down. Not assessed.' },
+  'Switchboard': { kind: 'winding-down', summary: 'Announced a wind-down in September 2026. Not assessed.' },
+};
+
+export function breakerFor(name: string): CircuitBreaker {
+  return CIRCUIT_BREAKERS[name] ?? { kind: 'not-checked', summary: 'No published program interface, so not read on-chain.' };
+}

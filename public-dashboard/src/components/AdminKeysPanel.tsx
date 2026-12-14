@@ -80,6 +80,42 @@ function KeyRow({ f }: { f: AdminWatchField }) {
   );
 }
 
+type AdminTarget = AdminWatch['targets'][number];
+
+export const ADMIN_KEYS_INTRO = "Admin keys sit inside each protocol's own settings account, separate from the key that can upgrade the program. solgov reads them on-chain and sends an alert when one changes, describing who holds the new key. A proposed handover is flagged before it takes effect.";
+
+// Short table-cell summary of who holds a protocol's admin key(s).
+export function adminKeysSummary(t: AdminTarget): { label: string; tip: string } {
+  const active = t.fields.filter(f => f.kind === 'active');
+  const describe = (h: AdminHolder | null) => !h ? 'None set'
+    : h.kind === 'immutable' ? 'Nobody (fixed)'
+    : h.kind === 'dao-treasury' ? 'DAO'
+    : h.kind === 'multisig-vault' ? `Multisig ${h.threshold}/${h.memberCount} · ${h.timeLock ? tl(h.timeLock).replace(' timelock', '') : 'no timelock'}`
+    : 'Unlinked key';
+  const first = active[0];
+  const label = first ? describe(first.holder) + (active.length > 1 ? ` +${active.length - 1}` : '') : '-';
+  const pending = t.fields.some(f => f.kind === 'pending' && f.handoverProposed);
+  const tip = active.map(f => `${splitLabel(f.label).title}: ${describe(f.holder)}`).join('. ') + (pending ? '. A handover is proposed.' : '') + ' Open the row for details.';
+  return { label: pending ? `${label} · handover` : label, tip };
+}
+
+// One protocol's admin keys, for the expanded table row.
+export function AdminKeysDetail({ t }: { t: AdminTarget }) {
+  const active = t.fields.filter(f => f.kind === 'active');
+  const pending = t.fields.filter(f => f.kind === 'pending');
+  return (
+    <div className="flex flex-col gap-2">
+      {active.map(f => <KeyRow key={f.name} f={f} />)}
+      {pending.map(f => (
+        <div key={f.name} className={`rounded-md px-3 py-2 text-[11px] border ${f.handoverProposed ? 'border-amber-400/30 bg-amber-400/[0.06] text-amber-200' : 'border-white/[0.04] text-gray-500'}`}>
+          {f.handoverProposed ? <>Handover proposed to <span className="text-amber-100">{f.holderText}</span>. It takes effect only once the new key claims it.</> : 'Handover: none pending'}
+        </div>
+      ))}
+      <a href={solscan(t.account)} target="_blank" rel="noopener" className="text-[10px] text-gray-500 hover:text-gray-300 underline decoration-gray-700">Settings account (read live)</a>
+    </div>
+  );
+}
+
 export function AdminKeysPanel({ data }: { data: AdminWatch }) {
   const since = data.targets.flatMap(t => t.fields.map(f => f.watchingSince)).filter(Boolean).sort()[0];
   return (

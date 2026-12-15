@@ -17,6 +17,7 @@ export interface BreakerController {
   role: string;
   holder: string;
   address?: string;
+  changed?: boolean; // live scan: the key differs from the previous weekly read
 }
 
 export interface CircuitBreaker {
@@ -26,6 +27,7 @@ export interface CircuitBreaker {
   controllers?: BreakerController[];
   note?: string;
   readAt?: string;
+  live?: boolean;    // set by breakerFor when the entry comes from the weekly on-chain scan
 }
 
 export const BREAKER_LABEL: Record<BreakerKind, string> = {
@@ -58,8 +60,8 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
     kind: 'outflow-limit',
     summary: 'Hourly and/or daily outflow caps on 37 of 166 main-group banks. The group-wide cap exists but is set to zero (off). A panic pause is available; it lifts itself after 30 minutes and can be used at most 3 times a day.',
     limits: [
-      'USDC: about 1.7M per hour, 3.4M per day',
-      'SOL: about 1,741 per hour, 2,611 per day',
+      'USDC (main bank): about 1.7M per hour, 3.39M per day',
+      'SOL (main bank): about 20.3K per hour, 40.6K per day',
     ],
     controllers: [
       { role: 'Limit admin (changes the caps)', holder: 'Squads V4 multisig, 2 of 5, no timelock', address: '7VVPGwvWh37LyhL1tVm6pGUzm3S1u6p17H6ttT9ZEFex' },
@@ -85,7 +87,7 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   },
   'Loopscale': {
     kind: 'outflow-limit',
-    summary: '1-hour and 24-hour withdraw caps are set on all 101 markets. A protocol-wide freeze is available and currently off.',
+    summary: '1-hour and 24-hour withdraw caps are set on 33 of 101 markets, and a 24-hour cap only on 3 more. On 64 markets both caps are at the maximum value, so they do not limit withdrawals. One market has both caps set to zero. A protocol-wide freeze is available and currently off.',
     controllers: [
       { role: 'Protocol admin (signs cap changes, together with the market authority)', holder: 'Single wallet key, also a propose-only member of the Loopscale multisig', address: 'CyNKPfqsSLAejjZtEeNG3pR4SkPhSPHXdGhuNTyudrNs' },
       { role: 'Operations admin', holder: 'Squads V4 multisig, 3 of 8, no timelock', address: 'B8JCgBQFRkvdER8QDDcV6L2UpqJpUzaWUfBCCeQz4PVq' },
@@ -175,6 +177,15 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   'Switchboard': { kind: 'winding-down', summary: 'Announced a wind-down in September 2026. Not assessed.' },
 };
 
-export function breakerFor(name: string): CircuitBreaker {
+const isStr = (v: unknown): v is string => typeof v === 'string';
+
+// The weekly scan's entry for a protocol when it is present and well formed, otherwise the dated entry above.
+export function breakerFor(name: string, live?: Record<string, CircuitBreaker> | null): CircuitBreaker {
+  const l = live?.[name];
+  if (l && isStr(l.kind) && l.kind in BREAKER_LABEL && isStr(l.summary) && isStr(l.readAt)
+    && (l.limits === undefined || (Array.isArray(l.limits) && l.limits.every(isStr)))
+    && (l.controllers === undefined || (Array.isArray(l.controllers) && l.controllers.every(c => c && isStr(c.role) && isStr(c.holder))))) {
+    return { ...l, live: true };
+  }
   return CIRCUIT_BREAKERS[name] ?? { kind: 'not-checked', summary: 'No published program interface, so not read on-chain.' };
 }

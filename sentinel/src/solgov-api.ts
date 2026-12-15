@@ -1063,7 +1063,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/state': {
         get: {
           summary: 'Full monitor state (heavy)',
-          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
+          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
           responses: { '200': { description: 'Complete state object' } },
         },
       },
@@ -1293,6 +1293,8 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       attach('_oracleConfig', 'oracle-config.json');
       attach('_adminPath', 'admin-path.json');
       attach('_adminWatch', 'admin-watch.json');
+      attach('_circuitBreakers', 'circuit-breakers.json');
+      if (raw._circuitBreakers) delete raw._circuitBreakers.changes; // change log is internal
       attach('_govActivity', 'gov-activity.json');
       // pendingProposals in monitor-state is a recent-activity heuristic; serve the count of proposals
       // that can actually still execute, from the pending-upgrades scan, or null when it is unavailable.
@@ -1820,6 +1822,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'daoRisk', file: 'dao-risk.json', expectedHours: 36, stampAt: stampOf(readJson('dao-risk.json'), ['scannedAt', 'computedAt', 'updatedAt']) },
       { name: 'composability', file: 'composability.json', expectedHours: 36, stampAt: stampOf(readJson('composability.json'), ['scannedAt']) },
       { name: 'adminPath', file: 'admin-path.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('admin-path.json'), ['scannedAt']) },
+      { name: 'circuitBreakers', file: 'circuit-breakers.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('circuit-breakers.json'), ['scannedAt']) },
       { name: 'publicFixWatch', file: 'public-fix-watch.json', expectedHours: 48, stampAt: stampOf(readJson('public-fix-watch.json'), ['scannedAt']) },
     ];
     const report = surfaces.map(sf => {

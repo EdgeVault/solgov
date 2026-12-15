@@ -7,6 +7,7 @@ import deploysSnapshot from '../data/program-deploys.json';
 import { decodeRole, canVote } from '../lib/roles';
 import { effectiveVoters, meetsSquadsBenchmark } from '../lib/benchmark';
 import { formatTimelock, parseTime } from '../lib/time';
+import type { CircuitBreaker } from '../data/circuit-breakers';
 
 const API_URL = '/api/state';
 const HISTORICAL_URL = '/api/historical';
@@ -266,6 +267,16 @@ export interface LiveDataResult {
   liveGovActivity: GovActivity | null;
   liveProgramDeploys: ProgramDeploys | null;
   liveAdminWatch: AdminWatch | null;
+  liveCircuitBreakers: LiveCircuitBreakers | null;
+}
+
+// Weekly circuit-breaker scan (sentinel/src/circuit-breakers-scan.ts). Protocols that failed to read are
+// absent from `protocols` and listed in `failed`; the dashboard keeps its own dated entry for those.
+export interface LiveCircuitBreakers {
+  scannedAt: string;
+  complete: boolean;
+  failed: { protocol: string; error: string }[];
+  protocols: Record<string, CircuitBreaker>;
 }
 
 // Admin Watch snapshot (sentinel/src/admin-watch.ts): admin keys inside protocol state accounts.
@@ -352,7 +363,7 @@ function mergeLiveState(
   now: number,
 ): LiveDataResult {
   if (!loaded) {
-    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null };
+    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null };
   }
 
   const liveState = loaded.data;
@@ -616,11 +627,12 @@ function mergeLiveState(
   const liveMeta = isObj(ls._meta) && typeof ls._meta.generatedAt === 'string' ? ls._meta : null;
   const liveOracleConfig = isObj(ls._oracleConfig) && Array.isArray(ls._oracleConfig.results) ? ls._oracleConfig : null;
   const liveGovActivity = isObj(ls._govActivity) && isObj(ls._govActivity.entries) && typeof ls._govActivity.generatedAt === 'string' ? ls._govActivity as GovActivity : null;
+  const liveCircuitBreakers = isObj(ls._circuitBreakers) && typeof ls._circuitBreakers.scannedAt === 'string' && isObj(ls._circuitBreakers.protocols) ? ls._circuitBreakers as LiveCircuitBreakers : null;
   const liveAdminWatch = isObj(ls._adminWatch) && Array.isArray(ls._adminWatch.targets) && ls._adminWatch.targets.length > 0 ? ls._adminWatch as AdminWatch : null;
 
   return {
     protocols: merged, lastScan, newestScan, staleEntries, trackedEntries,
     isLive, dataSource: loaded.source, liveGovernanceNames,
-    liveStates, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch,
+    liveStates, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers,
   };
 }

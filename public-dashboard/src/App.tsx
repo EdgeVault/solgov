@@ -671,7 +671,8 @@ function roleBenchmarkTip(r: any): string {
 type SortKey = 'name' | 'threshold' | 'timelockSeconds' | 'totalMembers';
 
 function App() {
-  const { protocols: liveProtocols, lastScan, newestScan, staleEntries, trackedEntries, isLive, dataSource, liveGovernanceNames, liveStates, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveOracleConfig, liveMeta, liveGovActivity, liveProgramDeploys, liveAdminWatch } = useLiveData(PROTOCOLS);
+  const { protocols: liveProtocols, lastScan, newestScan, staleEntries, trackedEntries, isLive, dataSource, liveGovernanceNames, liveStates, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveOracleConfig, liveMeta, liveGovActivity, liveProgramDeploys, liveAdminWatch, liveCircuitBreakers } = useLiveData(PROTOCOLS);
+  const liveBreakers = liveCircuitBreakers?.protocols ?? null;
   const daoNameSet = useMemo(() => new Set((liveDaos || []).map(d => d.name)), [liveDaos]);
   const oracleByProtocol = useMemo(() => new Map((liveOracles || []).map(o => [o.protocol, o])), [liveOracles]);
   // Queued Squads proposals per protocol that would upgrade a program, move its upgrade authority or
@@ -784,7 +785,7 @@ function App() {
     if (filterTimelock === 'no') data = data.filter(p => !p.hasTimelock);
     if (filterInsurance === 'none') data = data.filter(p => !p.insuranceFund || p.insuranceFund.fundType === 'none');
     if (filterInsurance === 'has') data = data.filter(p => p.insuranceFund && p.insuranceFund.fundType !== 'none');
-    if (filterBreaker !== 'all') data = data.filter(p => breakerFor(p.name).kind === filterBreaker);
+    if (filterBreaker !== 'all') data = data.filter(p => breakerFor(p.name, liveBreakers).kind === filterBreaker);
     data.sort((a, b) => {
       const av = a[sortKey] ?? 0;
       const bv = b[sortKey] ?? 0;
@@ -792,7 +793,7 @@ function App() {
       return sortAsc ? (av as number) - (bv as number) : (bv as number) - (av as number);
     });
     return data;
-  }, [sortKey, sortAsc, filterVersion, filterTimelock, filterInsurance, filterBreaker, liveProtocols]);
+  }, [sortKey, sortAsc, filterVersion, filterTimelock, filterInsurance, filterBreaker, liveBreakers, liveProtocols]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortAsc(!sortAsc);
@@ -1342,7 +1343,7 @@ function App() {
                     </td>
                     <td className="px-3 py-2 text-left text-xs whitespace-nowrap">
                       {(() => {
-                        const b = breakerFor(p.name);
+                        const b = breakerFor(p.name, liveBreakers);
                         const tone = b.kind === 'outflow-limit' ? 'text-white' : b.kind === 'pause-only' || b.kind === 'available-off' ? 'text-gray-300' : 'text-gray-500';
                         return <Tooltip text={b.summary}><span className={`${tone} cursor-help`}>{BREAKER_LABEL[b.kind]}<InfoIcon /></span></Tooltip>;
                       })()}
@@ -1801,7 +1802,7 @@ function App() {
                         {(() => {
                           // Who can change the protocol's settings, and the limits those keys control.
                           const t = adminByProtocol.get(p.name);
-                          const b = breakerFor(p.name);
+                          const b = breakerFor(p.name, liveBreakers);
                           return (
                             <div className="mt-5 pt-4 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 text-xs min-w-0" style={{maxWidth: 'calc(100vw - 48px)'}}>
                               <div className="min-w-0">
@@ -1810,7 +1811,7 @@ function App() {
                                 {t ? <AdminKeysDetail t={t} /> : <p className="text-gray-500">Not yet watched live for this protocol.</p>}
                               </div>
                               <div className="min-w-0">
-                                <h4 className="font-bold text-white mb-1">Circuit breaker: <span className="font-normal text-gray-300">{BREAKER_LABEL[b.kind]}</span></h4>
+                                <h4 className="font-bold text-white mb-1 flex items-center flex-wrap">Circuit breaker:&nbsp;<span className="font-normal text-gray-300">{BREAKER_LABEL[b.kind]}</span>{b.live && <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/[0.08] px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-gray-300 font-normal"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Weekly read</span>}</h4>
                                 <p className="text-gray-300 mb-2">{b.summary}</p>
                                 {b.limits && b.limits.length > 0 && (
                                   <div className="mb-2">
@@ -1825,12 +1826,13 @@ function App() {
                                       <div key={i} className="bg-white/[0.03] rounded p-2">
                                         <p className="text-[11px] text-gray-300">{c.role}</p>
                                         <p className="text-[11px] text-gray-400">{c.holder}</p>
+                                        {c.changed && <p className="text-[11px] text-amber-300">This key changed since the previous weekly read.</p>}
                                         {c.address && <a href={`https://solscan.io/account/${c.address}`} target="_blank" rel="noopener" className="font-mono text-[10px] text-gray-500 hover:text-gray-300 underline decoration-gray-700 break-all">{c.address}</a>}
                                       </div>
                                     ))}
                                   </div>
                                 )}
-                                {b.readAt && <p className="text-[10px] text-gray-600 mt-2">Read on-chain {b.readAt}. A limit only protects users if the key that can change it is protected too.</p>}
+                                {b.readAt && <p className="text-[10px] text-gray-600 mt-2">Read on-chain {b.readAt}{b.live ? ', refreshed weekly' : ''}. A limit only protects users if the key that can change it is protected too.</p>}
                               </div>
                             </div>
                           );

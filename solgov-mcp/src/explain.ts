@@ -1,0 +1,170 @@
+// Plain-English descriptions built from the data, using the same labels and wording as the solgov.xyz
+// table and its tooltips. Statements describe the configuration; none rates a protocol as safe or unsafe.
+
+import { effectiveVoters, meetsSquadsBenchmark, meetsSquadsRatio, meetsSquadsSignerCount, ratioPct } from '../../public-dashboard/src/lib/benchmark';
+import { BREAKER_LABEL, type CircuitBreaker } from '../../public-dashboard/src/data/circuit-breakers';
+import type { Protocol } from '../../public-dashboard/src/data/protocols';
+
+const MULTISIG_VERSIONS = new Set(['Squads V4', 'Squads V3', 'Serum Multisig']);
+
+// $285M, $5.2M, $165K.
+export function usd(n: number): string {
+  if (n >= 1e6) {
+    const m = Math.round(n / 1e5) / 10;
+    return `$${Number.isInteger(m) ? m.toFixed(0) : m.toFixed(1)}M`;
+  }
+  return `$${Math.round(n / 1e3)}K`;
+}
+
+export type BenchmarkLabel = 'Meets' | 'Partial' | 'Below' | 'Not applicable';
+
+// Same verdict and wording as the Signers column.
+export function benchmark(p: Protocol): { label: BenchmarkLabel; detail: string } {
+  if (!MULTISIG_VERSIONS.has(p.version) || !(p.threshold > 0)) {
+    return { label: 'Not applicable', detail: `Different governance model (${p.version}). The Squads benchmark does not apply.` };
+  }
+  const n = effectiveVoters(p);
+  const ratio = `${p.threshold}/${n} (${ratioPct(p.threshold, n)}%)`;
+  if (meetsSquadsBenchmark(p.threshold, n)) return { label: 'Meets', detail: `${ratio}. Meets the Squads benchmark of 4/6+ (67%+).` };
+  if (meetsSquadsSignerCount(p.threshold)) return { label: 'Partial', detail: `${ratio}. Meets signer count but below 67% ratio. The Squads benchmark is 4/6+ (67%+).` };
+  if (meetsSquadsRatio(p.threshold, n)) return { label: 'Partial', detail: `${ratio}. Ratio meets 67%+ but fewer than 4 signers. Squads recommends 4/6+ (67%+).` };
+  return { label: 'Below', detail: `${ratio}. Below the Squads benchmark of 4/6+ (67%+).` };
+}
+
+export function rolesLabel(p: Protocol): string {
+  if (p.hasRoleSeparation === null || !MULTISIG_VERSIONS.has(p.version)) return 'N/A';
+  if (p.hasRoleSeparation && p.threshold >= 2) return 'Separated';
+  if (p.hasRoleSeparation) return 'Split (trivial)';
+  return 'All equal';
+}
+
+export function insuranceLabel(p: Protocol): string {
+  const f = p.insuranceFund;
+  if (!f || f.fundType === 'none') return 'Not found';
+  if (f.fundType === 'stablecoin') return 'Small fund';
+  if (f.fundType === 'socialized_loss') return 'Socialised';
+  if (f.fundType === 'token_treasury') return 'Token';
+  return 'Mixed';
+}
+
+export function timelockText(p: Protocol): string {
+  if (p.timelockSeconds === -1) return p.timelockLabel || 'Not applicable';
+  return p.hasTimelock && p.timelockSeconds > 0 ? p.timelockLabel : 'None';
+}
+
+// One sentence per topic, in the order a reader would ask about them.
+export function plainEnglish(p: Protocol, label: string, extras: {
+  breaker: CircuitBreaker;
+  adminKeys: string | null;
+  pending: { recent: number; old: number; proposed: number };
+  exploits: { date: string; amountUsd: number; protocol: string; affected: boolean }[];
+}): string[] {
+  const lines: string[] = [];
+  // Short current name for sentences: "Velocity (formerly Drift)" reads as "Velocity".
+  label = label.replace(/\s*\(formerly [^)]*\)\s*$/, '');
+  const n = effectiveVoters(p);
+  const members = p.totalMembers;
+
+  // Who controls upgrades and settings.
+  switch (p.version) {
+    case 'Squads V4':
+    case 'Squads V3':
+    case 'Serum Multisig':
+      lines.push(`${label}'s upgrade authority is a ${p.version} multisig: ${p.threshold} of ${n} voting signers must approve a change${members > n ? ` (${members} members in total, some without a vote)` : ''}.`);
+      break;
+    case 'Realms DAO':
+      lines.push(`${label} is governed by token-holder voting through Realms (SPL Governance), not a multisig. Changes pass by DAO vote, so the Squads signer benchmark does not apply.`);
+      break;
+    case 'Single Signer':
+      lines.push(`No multisig configuration was found on-chain for ${label}. The upgrade authority is a regular wallet address; whether one key or an off-chain process controls it cannot be confirmed from outside.`);
+      break;
+    case 'Immutable':
+      lines.push(`${label}'s program has no upgrade authority, so its code cannot be changed.`);
+      break;
+    case 'Wormhole':
+      lines.push(`${label} uses Wormhole guardian consensus: 13 of 19 independent operators must agree. This is a different security model from a multisig.`);
+      break;
+    case 'Appchain':
+      lines.push(`${label} is an appchain: most of its logic runs outside Solana mainnet. solgov has not verified a governance multisig for it on Solana mainnet.`);
+      break;
+  }
+
+  const b = benchmark(p);
+  if (b.label !== 'Not applicable') {
+    const verdict = b.label === 'Meets' ? 'meets it'
+      : b.label === 'Below' ? 'is below it'
+      : meetsSquadsSignerCount(p.threshold) ? 'meets the signer count but not the 67% ratio'
+      : 'meets the 67% ratio but requires fewer than 4 signers';
+    lines.push(`Squads publishes a reference of at least 4 of 6 signers (67% or more). This multisig ${verdict} (${b.label}).`);
+  }
+
+  // Timelock.
+  if (p.timelockSeconds !== -1 && MULTISIG_VERSIONS.has(p.version)) {
+    lines.push(p.hasTimelock && p.timelockSeconds > 0
+      ? `There is a ${p.timelockLabel} timelock: once enough signers approve, the change waits ${p.timelockLabel} before it can be executed.`
+      : `There is no timelock: once enough signers approve, a change can be executed straight away.`);
+  }
+  if (p.programTimelock === 'verified') lines.push('The program code itself also has a timelock, verified in code.');
+  else if (p.programTimelock === 'self-reported') lines.push('The protocol documents a program-level timelock as well; solgov has not verified it on-chain.');
+
+  // Roles.
+  const r = rolesLabel(p);
+  if (r === 'Separated') lines.push('Proposing, approving and executing are split between different signers.');
+  else if (r === 'Split (trivial)') lines.push('Permissions are split, but with a threshold of 1 a single signer can still execute without co-approval.');
+  else if (r === 'All equal') lines.push('Every signer can propose, approve and execute.');
+
+  // Last upgrade and recent cadence.
+  if (p.lastUpgrade && /^\d{4}-\d{2}-\d{2}/.test(p.lastUpgrade)) {
+    lines.push(`The most recent program upgrade on-chain was ${p.lastUpgrade}, with ${p.upgradesLast30d} observed in the last 30 days.`);
+  }
+
+  // Pending proposals.
+  const { recent, old, proposed } = extras.pending;
+  if (recent) lines.push(`${recent} approved change${recent === 1 ? ' is' : 's are'} waiting to be carried out (approved in the last 30 days).`);
+  if (old) lines.push(`${old} change${old === 1 ? ' was' : 's were'} approved more than 30 days ago and ${old === 1 ? 'has' : 'have'} not been carried out; Squads still allows ${old === 1 ? 'it' : 'them'} to execute.`);
+  if (proposed) lines.push(`${proposed} proposed change${proposed === 1 ? ' is' : 's are'} still collecting approvals.`);
+
+  // Circuit breaker.
+  const cb = extras.breaker;
+  if (cb.kind === 'winding-down') lines.push(`Status: winding down. ${cb.summary}`);
+  else lines.push(`Circuit breaker: ${BREAKER_LABEL[cb.kind]}. ${cb.summary}`);
+
+  // Admin keys.
+  lines.push(extras.adminKeys
+    ? `solgov watches ${label}'s admin keys live (separate from the upgrade key): ${extras.adminKeys}.`
+    : `solgov does not yet watch ${label}'s admin keys live.`);
+
+  // Insurance.
+  const ins = insuranceLabel(p);
+  lines.push(ins === 'Not found'
+    ? 'No insurance fund or reimbursement mechanism was found in public documentation.'
+    : `Insurance: ${ins}. ${p.insuranceFund?.reimbursementPolicy ?? ''}`.trim());
+
+  // Exploit history.
+  for (const e of extras.exploits) {
+    const amt = usd(e.amountUsd);
+    lines.push(e.affected
+      ? `solgov's exploit data lists ${label} as affected by the ${e.protocol} exploit on ${e.date} (${amt} in that incident).`
+      : `solgov's exploit data records an exploit at ${e.protocol} on ${e.date} (${amt}).`);
+  }
+  return lines;
+}
+
+// Definitions for the terms solgov uses. Wording matches the dashboard.
+export const GLOSSARY: Record<string, string> = {
+  'upgrade authority': 'The key that can replace a Solana program\'s code. Whoever holds it can change how the protocol behaves.',
+  'multisig': 'A wallet that needs several signers to approve before anything happens. "3 of 5" means 3 of the 5 signers must approve.',
+  'threshold': 'How many signers must approve a change, shown as approvals needed over voting signers, e.g. 4/6. When some members cannot vote, the total is shown separately.',
+  'squads benchmark': 'Squads, the main multisig provider on Solana, publishes a reference of at least 4 of 6 signers with a two-thirds (67%) or higher ratio. solgov compares each multisig with it: Meets, Partial (one half met) or Below. It is a published reference, not a safety rating.',
+  'timelock': 'A delay between a change being approved and it being executable. During the delay the change is visible on-chain before it takes effect. "None" means an approved change can be executed straight away.',
+  'program timelock': 'A delay built into the program\'s own code, separate from the multisig\'s timelock.',
+  'role separation': 'Whether proposing, approving and executing are held by different signers ("Separated") or every signer can do everything ("All equal").',
+  'config authority': 'The key that can change the multisig itself (signers, threshold, timelock). "Autonomous" means only the multisig\'s own vote can change it.',
+  'pending upgrade': 'A Squads proposal to upgrade a program, move an upgrade authority or change a multisig that has not been executed yet. Approved ones can still be executed; old approvals stay executable until used or cancelled.',
+  'circuit breaker': 'A limit or pause built into the protocol\'s program that can slow or stop funds leaving. Outflow limit: a withdrawal, borrow or outflow cap is set on-chain. Available, off: supported but not set. Pause only: a pause switch exists, no outflow limit found. Not found: the interface was checked and none found. Not checked: no published interface. Winding down: the protocol is closing.',
+  'admin keys': 'Keys inside a protocol\'s own settings accounts that control parameters such as caps or fees. They are separate from the upgrade authority. solgov watches some of them live and reports who holds them.',
+  'verified build': 'Proof, via the OtterSec verify registry, that the deployed program matches public source code.',
+  'insurance fund': 'Money set aside to cover losses. solgov labels: Not found, Small fund (stablecoin), Socialised (losses shared by a class of depositors), Token (protocol token treasury).',
+  'realms dao': 'Governance by token-holder voting through SPL Governance instead of a multisig. The Squads benchmark does not apply.',
+  'signer independence': 'For teams with several multisigs, how many signers sit on more than one of them. 100% means no shared signers.',
+};

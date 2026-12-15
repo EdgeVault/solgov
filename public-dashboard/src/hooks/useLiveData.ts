@@ -105,7 +105,7 @@ export interface TokenTransparency {
   programs: { protocol: string; programId: string; name: string; securityMetadata: { exists: boolean; mutable: boolean | null }; securityTxt: { present: boolean; contacts?: string; policy?: string; name?: string } }[];
 }
 
-interface MonitorState {
+export interface MonitorState {
   [name: string]: any;
 }
 
@@ -140,7 +140,7 @@ function isObj(v: unknown): v is Record<string, any> {
 
 // Keeps only object and array values at the top level, so one null or primitive in the response
 // cannot break every loop below.
-function sanitiseState(raw: unknown): MonitorState | null {
+export function sanitiseState(raw: unknown): MonitorState | null {
   if (!isObj(raw)) return null;
   const out: MonitorState = {};
   for (const [k, v] of Object.entries(raw)) {
@@ -236,7 +236,8 @@ function buildSnapshot(): MonitorState | null {
   return Object.keys(s).some(k => !k.startsWith('_')) ? s : null;
 }
 
-type LoadedState = { data: MonitorState; source: 'live' | 'fallback'; fetchedAt: number };
+// Exported with mergeLiveState so the solgov MCP server applies exactly the same merge as the table.
+export type LoadedState = { data: MonitorState; source: 'live' | 'fallback'; fetchedAt: number };
 
 export interface LiveDataResult {
   protocols: Protocol[];
@@ -356,7 +357,7 @@ export function useLiveData(staticProtocols: Protocol[]): LiveDataResult {
   );
 }
 
-function mergeLiveState(
+export function mergeLiveState(
   staticProtocols: Protocol[],
   loaded: LoadedState | null,
   historical: Record<string, HistoricalProtocolState> | null,

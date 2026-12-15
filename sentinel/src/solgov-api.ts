@@ -839,6 +839,41 @@ function peerIp(req: http.IncomingMessage): string {
   return req.socket.remoteAddress || 'unknown';
 }
 
+// A request from a process on this box: loopback peer and no forwarding headers, so it did not come
+// through Vercel or Cloudflare.
+function isLocalCall(req: http.IncomingMessage): boolean {
+  const a = req.socket.remoteAddress || '';
+  const loopback = a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
+  return loopback && !req.headers['x-forwarded-for'] && !req.headers['cf-connecting-ip'];
+}
+
+const MCP_PORT = parseInt(process.env.SOLGOV_MCP_PORT || '3848', 10);
+const MCP_FORWARD_HEADERS = ['content-type', 'accept', 'mcp-protocol-version', 'mcp-session-id', 'last-event-id', 'origin', 'user-agent', 'content-length', 'x-forwarded-for'];
+
+// Streams the request to the MCP process and its answer back unchanged.
+function proxyToMcp(req: http.IncomingMessage, res: http.ServerResponse): void {
+  const headers: Record<string, string> = {};
+  for (const h of MCP_FORWARD_HEADERS) {
+    const v = req.headers[h];
+    if (typeof v === 'string') headers[h] = v;
+  }
+  const upstream = http.request({ host: '127.0.0.1', port: MCP_PORT, path: '/api/mcp', method: req.method, headers, timeout: 30_000 }, (up) => {
+    const out: Record<string, string | string[]> = {};
+    for (const [k, v] of Object.entries(up.headers)) if (v !== undefined && k !== 'connection' && k !== 'keep-alive') out[k] = v;
+    res.writeHead(up.statusCode || 502, out);
+    up.pipe(res);
+  });
+  const unavailable = () => {
+    if (res.headersSent) { res.destroy(); return; }
+    res.setHeader('Content-Type', 'application/json');
+    res.writeHead(502);
+    res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'The solgov MCP service is unavailable right now. Try again shortly.' }, id: null }));
+  };
+  upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
+  upstream.on('error', unavailable);
+  req.pipe(upstream);
+}
+
 // Higher than the per-client write cap because every dashboard user shares Vercel's egress addresses.
 const WRITE_PEER_RATE_LIMIT_MAX = parseInt(process.env.SOLGOV_API_WRITE_PEER_RATE_LIMIT_MAX || '30', 10);
 
@@ -1246,7 +1281,17 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     }
   }
 
-  if (isApiGet) {
+  // The solgov MCP connector runs as its own process on this box (pm2 "solgov-mcp"). /api/mcp is passed
+  // through before the API's per-client limits: Claude's requests arrive from Anthropic's servers, so many
+  // users share one address, and the connector applies limits suited to that itself.
+  if (url.pathname === '/api/mcp') {
+    proxyToMcp(req, res);
+    return;
+  }
+
+  // The connector's own reads of this API come from the same box and carry no forwarding headers. They are
+  // cached for a minute there, so they skip the per-client limit rather than spending one shared bucket.
+  if (isApiGet && !isLocalCall(req)) {
     const ip = clientIp(req);
     const rl = checkRateLimit(ip);
     res.setHeader('X-RateLimit-Limit', String(RATE_LIMIT_MAX));

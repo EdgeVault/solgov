@@ -180,12 +180,14 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
 // The weekly scan's entry for a protocol when it is present and well formed, otherwise the dated entry above.
-export function breakerFor(name: string, live?: Record<string, CircuitBreaker> | null): CircuitBreaker {
+// `entries` lets the solgov MCP server pass the published copy of this file's entries; the dashboard
+// uses the bundled CIRCUIT_BREAKERS.
+export function breakerFor(name: string, live?: Record<string, CircuitBreaker> | null, entries: Record<string, CircuitBreaker> = CIRCUIT_BREAKERS): CircuitBreaker {
   const l = live?.[name];
   if (l && isStr(l.kind) && l.kind in BREAKER_LABEL && isStr(l.summary) && isStr(l.readAt)
     && (l.limits === undefined || (Array.isArray(l.limits) && l.limits.every(isStr)))
     && (l.controllers === undefined || (Array.isArray(l.controllers) && l.controllers.every(c => c && isStr(c.role) && isStr(c.holder))))) {
     return { ...l, live: true };
   }
-  return CIRCUIT_BREAKERS[name] ?? { kind: 'not-checked', summary: 'No published program interface, so not read on-chain.' };
+  return entries[name] ?? { kind: 'not-checked', summary: 'No published program interface, so not read on-chain.' };
 }

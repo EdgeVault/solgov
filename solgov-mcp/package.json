@@ -1,21 +1,41 @@
 {
   "name": "solgov-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server exposing solgov.xyz on-chain governance data for Solana DeFi protocols to AI agents. Read-only. Facts, not scores.",
   "license": "MIT",
   "type": "module",
-  "bin": { "solgov-mcp": "dist/index.js" },
-  "main": "dist/index.js",
-  "files": ["dist", "README.md"],
-  "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js",
-    "dev": "tsx src/index.ts"
+  "bin": {
+    "solgov-mcp": "dist/index.cjs"
   },
-  "keywords": ["solana", "governance", "multisig", "mcp", "model-context-protocol", "defi", "security"],
-  "repository": { "type": "git", "url": "https://github.com/EdgeVault/solgov" },
+  "main": "dist/index.cjs",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node dist/index.cjs",
+    "start:http": "node dist/solgov-mcp-http.cjs",
+    "selftest": "node scripts/selftest.mjs"
+  },
+  "keywords": [
+    "solana",
+    "governance",
+    "multisig",
+    "mcp",
+    "model-context-protocol",
+    "defi",
+    "security"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EdgeVault/solgov"
+  },
   "homepage": "https://solgov.xyz",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.23.8"
@@ -23,6 +43,7 @@
   "devDependencies": {
     "typescript": "^5.6.0",
     "tsx": "^4.19.0",
-    "@types/node": "^20.14.0"
+    "@types/node": "^20.14.0",
+    "esbuild": "^0.28.0"
   }
 }

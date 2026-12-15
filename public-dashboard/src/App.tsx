@@ -1111,10 +1111,10 @@ function App() {
                   <Tooltip text="Which multisig software or governance model the protocol uses. The current version (Squads V4) can set a delay before approved changes take effect; the older version (V3) cannot."><span className="dotted-head">Version</span></Tooltip>
                 </th>
                 <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('threshold')}>
-                  <Tooltip text="Threshold / active voters who can sign. Total members shown if different. The line underneath compares it with the Squads benchmark of 4/6+ (67%+): Above, Partial or Below."><span className="dotted-head">Signers</span></Tooltip>
+                  <Tooltip text="Threshold / active voters who can sign. Total members shown if different. The line underneath compares it with the Squads benchmark of 4/6+ (67%+): Meets, Partial or Below."><span className="dotted-head">Signers</span></Tooltip>
                 </th>
                 <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('timelockSeconds')}>
-                  <Tooltip text="Gov: timelock configured in the multisig, verified on-chain. Prog: timelock in the program code itself, from protocol docs or team disclosure."><span className="dotted-head">Timelock</span></Tooltip>
+                  <Tooltip text="Timelock configured in the multisig, verified on-chain. '+ program timelock' means the program code itself also has one, verified in code or, where marked, from protocol docs."><span className="dotted-head">Timelock</span></Tooltip>
                 </th>
                 <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
                   <Tooltip text="Price oracle networks the protocol reads on-chain, sampled from recent transactions. Pyth, Switchboard, RedStone and Dove are signature- or aggregation-verified. Reading more than one means the feeds can be cross-referenced."><span className="dotted-head">Oracles</span></Tooltip>
@@ -1149,7 +1149,7 @@ function App() {
                           const label = pendingLabel(q);
                           if (!label) return null;
                           const st = pendingState(q) ?? 'proposed';
-                          return <Tooltip text={`${label.charAt(0).toUpperCase()}${label.slice(1)}${st === 'old' ? ', approved more than 30 days ago and not executed' : ''}. ${pendingTip(q)}`}><span className="cursor-help inline-flex items-center" aria-label={label}><PendingDot state={st} /></span></Tooltip>;
+                          return <Tooltip align="left" wide text={pendingDotTip(q, st)}><span className="cursor-help inline-flex items-center px-1 py-1" aria-label={label}><PendingDot state={st} /></span></Tooltip>;
                         })()}
                       </div>
                     </td>
@@ -1204,7 +1204,7 @@ function App() {
                           )}
                         </span>
                       )}
-                      <div className="text-[10px] leading-tight mt-0.5 whitespace-nowrap">
+                      {p.version !== 'Realms DAO' && p.version !== 'Immutable' && <div className="text-[10px] leading-tight mt-0.5 whitespace-nowrap">
                         {(() => {
                           if (p.version === 'Appchain') return (
                             <Tooltip text="Appchain architecture. Governance multisig not yet on Solana mainnet, or address not disclosed. Comparison to the Squads benchmark is not applicable until configuration is on-chain.">
@@ -1215,8 +1215,8 @@ function App() {
                           const ratioOk = meetsSquadsRatio(p.threshold, effectiveTotal);
                           const ratioText = `${p.threshold}/${effectiveTotal} (${ratioPct(p.threshold, effectiveTotal)}%)`;
                           if (meetsSquadsBenchmark(p.threshold, effectiveTotal)) return (
-                            <Tooltip text={`${ratioText}. The Squads benchmark is 4/6+ (67%+).`}>
-                              <span className="text-white cursor-help dotted-help">Above</span>
+                            <Tooltip text={`${ratioText}. Meets the Squads benchmark of 4/6+ (67%+).`}>
+                              <span className="text-white cursor-help dotted-help">Meets</span>
                             </Tooltip>
                           );
                           if (meetsSquadsSignerCount(p.threshold) && !ratioOk) return (
@@ -1235,10 +1235,9 @@ function App() {
                             </Tooltip>
                           );
                         })()}
-                      </div>
+                      </div>}
                     </td>
                     <td className="px-2 py-2 text-xs whitespace-nowrap">
-                      <span className="text-[10px] text-gray-500 mr-1">Gov</span>
                       {p.timelockSeconds === -1 ? (
                         <span className="text-gray-500 whitespace-nowrap">{p.timelockLabel}</span>
                       ) : p.hasTimelock ? (
@@ -1251,20 +1250,19 @@ function App() {
                           <span className={`ml-1 text-[10px] cursor-help align-middle ${p.governanceRoles.some((r: any) => r.status === 'announced' || r.status === 'disclosed') ? 'text-amber-300/70' : 'text-gray-400'}`}>&#9432;</span>
                         </Tooltip>
                       )}
-                      <div className="text-[10px] leading-tight mt-0.5">
-                        <span className="text-gray-500 mr-1">Prog</span>
-                        {p.programTimelock === 'verified' ? (
-                          <Tooltip text={p.programTimelockNote || 'Program-level timelock verified in code.'}>
-                            <span className="text-white cursor-help dotted-help">Verified</span>
-                          </Tooltip>
-                        ) : p.programTimelock === 'self-reported' ? (
-                          <Tooltip text={p.programTimelockNote || 'From public documentation, not independently verified on-chain.'}>
-                            <span className="text-gray-300 cursor-help dotted-help whitespace-nowrap">Yes (docs)</span>
-                          </Tooltip>
-                        ) : (
-                          <span className="text-gray-500">-</span>
-                        )}
-                      </div>
+                      {(p.programTimelock === 'verified' || p.programTimelock === 'self-reported') && (
+                        <div className="text-[10px] leading-tight mt-0.5">
+                          {p.programTimelock === 'verified' ? (
+                            <Tooltip text={p.programTimelockNote || 'Program-level timelock verified in code.'}>
+                              <span className="text-gray-300 cursor-help dotted-help">+ program timelock</span>
+                            </Tooltip>
+                          ) : (
+                            <Tooltip text={p.programTimelockNote || 'From public documentation, not independently verified on-chain.'}>
+                              <span className="text-gray-400 cursor-help dotted-help">+ program timelock (docs)</span>
+                            </Tooltip>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="px-2 py-2 text-xs whitespace-nowrap">
                       {(() => {
@@ -1962,6 +1960,17 @@ function pendingLabel(q: PendingItem[]): string | null {
   if (!pick.length) return null;
   const state = pick.some(x => x.status === 'Approved') ? 'queued' : 'proposed';
   return `${state} ${upg.length ? 'upgrade' : 'config change'}${pick.length > 1 ? 's' : ''}`;
+}
+// Short form for the dashboard dot: a heading that matches the key above the table, then one line per proposal.
+function pendingDotTip(q: PendingItem[], st: PendingState): string {
+  const heading = st === 'recent' ? 'Approved in the last 30 days, not yet carried out'
+    : st === 'old' ? 'Approved more than 30 days ago, not carried out'
+    : 'Proposed, still collecting approvals';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmt = (d: string) => { const t = Date.parse(d); if (Number.isNaN(t)) return d; const x = new Date(t); return `${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}`; };
+  const lines = q.slice(0, 5).map(x => `#${x.proposalIndex} ${pendingKind(x)}, ${fmt(pendingDate(x))}, ${x.approvals} of ${x.threshold} approvals`);
+  const more = q.length > 5 ? `\n+${q.length - 5} more` : '';
+  return `${heading}\n\n${lines.join('\n')}${more}`;
 }
 function pendingTip(q: PendingItem[]): string {
   const lines = q.slice(0, 5).map(x => `#${x.proposalIndex} ${x.status === 'Approved' ? 'approved' : 'proposed'} ${pendingDate(x)}, ${x.approvals}/${x.threshold} approvals: ${pendingKind(x)}`);

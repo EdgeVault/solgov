@@ -342,7 +342,7 @@ function CurrentStateBars({ protocols, liveIntegrity, liveActivity }: { protocol
   }).length;
 
   const singleSigner = protocols.filter(p => p.version === 'Single Signer').length;
-  // Same test and denominator as the "Above" cell in the main table: threshold over voting signers.
+  // Same test and denominator as the "Meets" cell in the main table: threshold over voting signers.
   const meetsSquadsRec = protocols.filter(p => {
     if (p.version === 'Appchain' || !p.threshold || !p.totalMembers) return false;
     return meetsSquadsBenchmark(p.threshold, effectiveVoters(p));

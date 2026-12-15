@@ -1,10 +1,11 @@
 // Shared dark-theme tooltip primitive used across dashboard panels.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
-export function Tooltip({ text, children, align = 'center' }: { text: string; children: React.ReactNode; align?: 'center' | 'left' }) {
+export function Tooltip({ text, children, align = 'center', wide = false }: { text: string; children: React.ReactNode; align?: 'center' | 'left'; wide?: boolean }) {
   const [show, setShow] = useState(false);
   const [touched, setTouched] = useState(false);
   // When the wrapped content already contains a link or button, that control takes focus and carries
@@ -32,7 +33,7 @@ export function Tooltip({ text, children, align = 'center' }: { text: string; ch
   const updatePos = () => {
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
-      const tooltipW = 256;
+      const tooltipW = wide ? 384 : 256;
       // Estimate height from the line count so tall multi-line tooltips (e.g. the per-multisig
       // benchmark) flip below instead of overflowing the top of the viewport.
       const lineCount = (text.match(/\n/g)?.length ?? 0) + 1;
@@ -91,10 +92,12 @@ export function Tooltip({ text, children, align = 'center' }: { text: string; ch
       {/* Description source for aria-describedby. Hidden so it is not read twice as content; the
           visible bubble below is decorative. */}
       <span id={id} role="tooltip" hidden>{text}</span>
-      {show && (
+      {/* Rendered into <body> so a sticky table cell or header (each its own stacking context)
+          cannot paint over the bubble. */}
+      {show && typeof document !== 'undefined' && createPortal(
         <span
           aria-hidden="true"
-          className={`fixed -translate-x-1/2 ${pos.placement === 'top' ? '-translate-y-full' : ''} px-3 py-2 text-xs bg-gray-800 border border-gray-700 rounded-lg text-gray-300 whitespace-pre-line break-words w-64 z-[100] shadow-lg pointer-events-none`}
+          className={`fixed -translate-x-1/2 ${pos.placement === 'top' ? '-translate-y-full' : ''} px-3 py-2 text-xs bg-gray-800 border border-gray-700 rounded-lg text-gray-300 whitespace-pre-line break-words ${wide ? 'w-max max-w-[24rem]' : 'w-64'} z-[100] shadow-lg pointer-events-none`}
           style={{
             top: pos.top,
             left: pos.left,
@@ -107,7 +110,8 @@ export function Tooltip({ text, children, align = 'center' }: { text: string; ch
           }}
         >
           {text}
-        </span>
+        </span>,
+        document.body,
       )}
     </span>
   );

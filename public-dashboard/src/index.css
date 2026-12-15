@@ -24,6 +24,21 @@ table {
   table-layout: auto;
 }
 
+/* Column titles with a tooltip: faint dotted underline at rest. */
+.dotted-head {
+  cursor: help;
+  text-decoration: underline dotted rgba(156, 163, 175, 0.45);
+  text-underline-offset: 3px;
+}
+.dotted-head:hover {
+  text-decoration-color: rgba(209, 213, 219, 0.9);
+}
+/* Table cells with a tooltip: underline only on hover, to keep the table quiet. */
+.dotted-help:hover {
+  text-decoration: underline dotted rgba(209, 213, 219, 0.7);
+  text-underline-offset: 3px;
+}
+
 th .inline-flex span[class*="fixed"] {
   text-transform: none;
 }

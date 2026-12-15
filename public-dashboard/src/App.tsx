@@ -1091,50 +1091,47 @@ function App() {
           />
         </div>
 
+        {pendingByProtocol.size > 0 && (
+          <div className="flex items-center gap-4 mb-2 text-[11px] text-gray-500">
+            <span className="flex items-center gap-1.5"><PendingDot queued /> Upgrade or change approved, not yet carried out</span>
+            <span className="flex items-center gap-1.5"><PendingDot queued={false} /> Proposed, still collecting approvals</span>
+          </div>
+        )}
+
         <div className="overflow-auto max-h-[80vh] border border-white/[0.06] rounded-md scroll-thin">
           <table className="w-full text-sm">
             <thead className="bg-[#0e0e14] sticky top-0 z-20">
               <tr>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('name')}>Protocol</th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                <th className="sticky left-0 z-30 bg-[#0e0e14] px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('name')}>Protocol</th>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
                   TVL {!llama.loading && llama.source !== 'none' && <Tooltip text={`${tvlSourceLabel(llama)}. Solana TVL only for multichain protocols.`}><span className={`inline-block w-1.5 h-1.5 rounded-full ml-1 ${llama.source === 'live' ? 'bg-white' : 'border border-gray-500'}`} /></Tooltip>}
                 </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">Version</th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('threshold')}>
-                  Signers <Tooltip text="Threshold / active voters who can sign. Total members shown if different."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text="Which multisig software or governance model the protocol uses. The current version (Squads V4) can set a delay before approved changes take effect; the older version (V3) cannot."><span className="dotted-head">Version</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('timelockSeconds')}>
-                  Gov. TL <Tooltip text="Governance-level timelock configured in the multisig. On-chain verified."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('threshold')}>
+                  <Tooltip text="Threshold / active voters who can sign. Total members shown if different. The line underneath compares it with the Squads benchmark of 4/6+ (67%+): Above, Partial or Below."><span className="dotted-head">Signers</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Prog. TL <Tooltip text="Timelock in the program code itself. From protocol docs or team disclosure."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('timelockSeconds')}>
+                  <Tooltip text="Gov: timelock configured in the multisig, verified on-chain. Prog: timelock in the program code itself, from protocol docs or team disclosure."><span className="dotted-head">Timelock</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Oracles <Tooltip text="Price oracle networks the protocol reads on-chain, sampled from recent transactions. Pyth, Switchboard, RedStone and Dove are signature- or aggregation-verified. Reading more than one means the feeds can be cross-referenced."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text="Price oracle networks the protocol reads on-chain, sampled from recent transactions. Pyth, Switchboard, RedStone and Dove are signature- or aggregation-verified. Reading more than one means the feeds can be cross-referenced."><span className="dotted-head">Oracles</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Last Upgrade <Tooltip text="Most recent program upgrade transaction on-chain."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text="Most recent program upgrade transaction on-chain. The line underneath counts upgrades observed by solgov across this protocol's tracked programs in the last 30 days."><span className="dotted-head">Last Upgrade</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  30d <Tooltip text="Program upgrades observed by solgov across this protocol's tracked programs in the last 30 days."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text="The Squads benchmark separates Proposer, Voter, and Executor roles."><span className="dotted-head">Roles</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Threshold <Tooltip text="Green: 4+ signers with 67%+ ratio (Squads 4/6+). Amber: 3 signers or below 67%. Red: fewer than 3 or below 50%."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text="Funded insurance mechanism based on public documentation."><span className="dotted-head">Insurance</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Roles <Tooltip text="The Squads benchmark separates Proposer, Voter, and Executor roles."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text={`${ADMIN_KEYS_INTRO} Watched live for a growing set of protocols; open a row for each key.`}><span className="dotted-head">Admin keys</span></Tooltip>
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Status <Tooltip text="Which version of the multisig software the protocol uses. The current version (Squads V4) can set a delay before approved changes take effect; the older version (V3) cannot."><InfoIcon /></Tooltip>
-                </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Insurance <Tooltip text="Funded insurance mechanism based on public documentation."><InfoIcon /></Tooltip>
-                </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Admin keys <Tooltip text={`${ADMIN_KEYS_INTRO} Watched live for a growing set of protocols; open a row for each key.`}><InfoIcon /></Tooltip>
-                </th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                  Circuit breaker <Tooltip text="Limits or pauses built into the protocol's own program that can slow or stop funds leaving, read on-chain. A limit only protects users if the key that can change it is protected too, so each row names who can change it. 'Not found' means the program interface was checked and none was found; 'Not checked' means the program publishes no interface."><InfoIcon /></Tooltip>
+                <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
+                  <Tooltip text="Limits or pauses built into the protocol's own program that can slow or stop funds leaving, read on-chain. A limit only protects users if the key that can change it is protected too, so each row names who can change it. 'Not found' means the program interface was checked and none was found; 'Not checked' means the program publishes no interface."><span className="dotted-head">Circuit breaker</span></Tooltip>
                 </th>
               </tr>
             </thead>
@@ -1142,7 +1139,7 @@ function App() {
               {sorted.map((p) => (
                 <Fragment key={p.name}>
                   <tr className="border-t border-white/[0.04] hover:bg-white/[0.02] cursor-pointer" {...expandRowProps(expanded === p.name, () => setExpanded(expanded === p.name ? null : p.name), `${displayName(p.name)} details`)}>
-                    <td className="px-3 py-2">
+                    <td className="sticky left-0 z-10 bg-[#08080d] px-2 py-2">
                       <div className="flex items-center gap-2">
                         <ProtocolLogo name={p.name} />
                         <span className="font-medium text-white whitespace-nowrap">{displayName(p.name)}</span>
@@ -1150,23 +1147,44 @@ function App() {
                           const q = pendingByProtocol.get(p.name) || [];
                           const label = pendingLabel(q);
                           if (!label) return null;
-                          return <Tooltip text={pendingTip(q)}><span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20 whitespace-nowrap">{label}</span></Tooltip>;
+                          return <Tooltip text={`${label.charAt(0).toUpperCase()}${label.slice(1)}. ${pendingTip(q)}`}><span className="cursor-help inline-flex items-center" aria-label={label}><PendingDot queued={label.startsWith('queued')} /></span></Tooltip>;
                         })()}
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-xs text-left text-gray-400 whitespace-nowrap">
+                    <td className="px-2 py-2 text-xs text-left text-gray-400 whitespace-nowrap">
                       {formatTvlDisplay(llama.tvl[p.name]) || <span className="text-gray-500">-</span>}
                     </td>
-                    <td className="px-3 py-2 text-xs whitespace-nowrap">
-                      {p.version === 'Single Signer' ? (
-                        <Tooltip text="No multisig configuration found on-chain. The upgrade authority is a regular wallet address. Whether it is controlled by a single key or by a custom off-chain process cannot be confirmed externally.">
-                          <span className="text-gray-400 cursor-help">No multisig<InfoIcon /></span>
-                        </Tooltip>
-                      ) : (
-                        <span>{p.version}</span>
-                      )}
+                    <td className="px-2 py-2 text-xs whitespace-nowrap">
+                      {(() => {
+                        if (p.version === 'Single Signer') return (
+                          <Tooltip text="No multisig configuration found on-chain. The upgrade authority is a regular wallet address. Whether it is controlled by a single key or by a custom off-chain process cannot be confirmed externally.">
+                            <span className="text-gray-400 cursor-help dotted-help">No multisig</span>
+                          </Tooltip>
+                        );
+                        if (p.version === 'Appchain') return (
+                          <Tooltip text="Appchain architecture. Most logic lives at the rollup or executor layer, not on Solana mainnet. Governance address pending or not applicable until mainnet configuration is published.">
+                            <span className="cursor-help dotted-help">Appchain</span>
+                          </Tooltip>
+                        );
+                        if (p.version === 'Wormhole') return (
+                          <Tooltip text="Wormhole guardian consensus, 13 of 19 independent operators must agree. Different security model.">
+                            <span className="cursor-help dotted-help">Wormhole</span>
+                          </Tooltip>
+                        );
+                        if (p.version === 'Realms DAO') return (
+                          <Tooltip text="This protocol uses token-weighted DAO voting (SPL Governance), not a multisig. Different security model, not directly comparable to Squads.">
+                            <span className="cursor-help dotted-help">Realms DAO</span>
+                          </Tooltip>
+                        );
+                        if (p.version === 'Squads V3' || p.version === 'Serum Multisig') return (
+                          <Tooltip text="Older multisig version (Squads V3 or Serum). It cannot set a delay before changes take effect or give signers different roles; the current version (Squads V4) can.">
+                            <span className="cursor-help dotted-help">{p.version}<span className="ml-1 text-[10px] text-gray-400">(older)</span></span>
+                          </Tooltip>
+                        );
+                        return <span>{p.version}</span>;
+                      })()}
                     </td>
-                    <td className="px-3 py-2 text-xs">
+                    <td className="px-2 py-2 text-xs">
                       {p.version === 'Single Signer' ? (
                         <span className="text-gray-500">-</span>
                       ) : p.totalMembers === 0 ? (
@@ -1184,8 +1202,41 @@ function App() {
                           )}
                         </span>
                       )}
+                      <div className="text-[10px] leading-tight mt-0.5 whitespace-nowrap">
+                        {(() => {
+                          if (p.version === 'Appchain') return (
+                            <Tooltip text="Appchain architecture. Governance multisig not yet on Solana mainnet, or address not disclosed. Comparison to the Squads benchmark is not applicable until configuration is on-chain.">
+                              <span className="text-gray-500 cursor-help dotted-help">N/A</span>
+                            </Tooltip>
+                          );
+                          const effectiveTotal = effectiveVoters(p);
+                          const ratioOk = meetsSquadsRatio(p.threshold, effectiveTotal);
+                          const ratioText = `${p.threshold}/${effectiveTotal} (${ratioPct(p.threshold, effectiveTotal)}%)`;
+                          if (meetsSquadsBenchmark(p.threshold, effectiveTotal)) return (
+                            <Tooltip text={`${ratioText}. The Squads benchmark is 4/6+ (67%+).`}>
+                              <span className="text-white cursor-help dotted-help">Above</span>
+                            </Tooltip>
+                          );
+                          if (meetsSquadsSignerCount(p.threshold) && !ratioOk) return (
+                            <Tooltip text={`${ratioText}. Meets signer count but below 67% ratio. The Squads benchmark is 4/6+ (67%+).`}>
+                              <span className="text-gray-300 cursor-help dotted-help">Partial</span>
+                            </Tooltip>
+                          );
+                          if (p.threshold >= 3 && ratioOk) return (
+                            <Tooltip text={`${ratioText}. Ratio meets 67%+ but fewer than 4 signers. Squads recommends 4/6+ (67%+).`}>
+                              <span className="text-gray-300 cursor-help dotted-help">Partial</span>
+                            </Tooltip>
+                          );
+                          return (
+                            <Tooltip text={`${ratioText}. Below the Squads benchmark of 4/6+ (67%+).`}>
+                              <span className="text-gray-400 cursor-help dotted-help">Below</span>
+                            </Tooltip>
+                          );
+                        })()}
+                      </div>
                     </td>
-                    <td className="px-3 py-2 text-xs">
+                    <td className="px-2 py-2 text-xs whitespace-nowrap">
+                      <span className="text-[10px] text-gray-500 mr-1">Gov</span>
                       {p.timelockSeconds === -1 ? (
                         <span className="text-gray-500 whitespace-nowrap">{p.timelockLabel}</span>
                       ) : p.hasTimelock ? (
@@ -1198,21 +1249,22 @@ function App() {
                           <span className={`ml-1 text-[10px] cursor-help align-middle ${p.governanceRoles.some((r: any) => r.status === 'announced' || r.status === 'disclosed') ? 'text-amber-300/70' : 'text-gray-400'}`}>&#9432;</span>
                         </Tooltip>
                       )}
+                      <div className="text-[10px] leading-tight mt-0.5">
+                        <span className="text-gray-500 mr-1">Prog</span>
+                        {p.programTimelock === 'verified' ? (
+                          <Tooltip text={p.programTimelockNote || 'Program-level timelock verified in code.'}>
+                            <span className="text-white cursor-help dotted-help">Verified</span>
+                          </Tooltip>
+                        ) : p.programTimelock === 'self-reported' ? (
+                          <Tooltip text={p.programTimelockNote || 'From public documentation, not independently verified on-chain.'}>
+                            <span className="text-gray-300 cursor-help dotted-help whitespace-nowrap">Yes (docs)</span>
+                          </Tooltip>
+                        ) : (
+                          <span className="text-gray-500">-</span>
+                        )}
+                      </div>
                     </td>
-                    <td className="px-3 py-2 text-left text-xs">
-                      {p.programTimelock === 'verified' ? (
-                        <Tooltip text={p.programTimelockNote || 'Program-level timelock verified in code.'}>
-                          <span className="text-white cursor-help">Verified<InfoIcon /></span>
-                        </Tooltip>
-                      ) : p.programTimelock === 'self-reported' ? (
-                        <Tooltip text={p.programTimelockNote || 'From public documentation, not independently verified on-chain.'}>
-                          <span className="text-gray-300 cursor-help whitespace-nowrap">Yes (docs)<InfoIcon /></span>
-                        </Tooltip>
-                      ) : (
-                        <span className="text-gray-500">-</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                    <td className="px-2 py-2 text-xs whitespace-nowrap">
                       {(() => {
                         const cfg = oracleConfigByProtocol.get(p.name);
                         const o: any = oracleByProtocol.get(p.name);
@@ -1224,134 +1276,70 @@ function App() {
                           const source = `Configured: decoded from ${cfg.markets} market or reserve account${cfg.markets === 1 ? '' : 's'} on-chain.${extra.length ? ` Also seen in recent transactions but not in configured accounts: ${extra.join(', ')}.` : ''}`;
                           const all = [...cfg.networks, ...extra];
                           if (all.length === 1) return <Tooltip text={source}><span className="text-gray-300">{all[0]}</span></Tooltip>;
-                          return <Tooltip text={`${cfg.networks.join(', ')}${extra.length ? `, ${extra.join(', ')}` : ''}. ${source}`}><span className="text-gray-300 cursor-help">Multiple ({all.length})<InfoIcon /></span></Tooltip>;
+                          return <Tooltip text={`${cfg.networks.join(', ')}${extra.length ? `, ${extra.join(', ')}` : ''}. ${source}`}><span className="text-gray-300 cursor-help dotted-help">Multiple ({all.length})</span></Tooltip>;
                         }
                         if (!sampled.length) return <span className="text-gray-500">-</span>;
                         const sampledNote = "Sampled from recent transactions; the protocol's configured oracle accounts were not decoded.";
                         if (sampled.length === 1) return <Tooltip text={sampledNote}><span className="text-gray-300">{sampled[0]}</span></Tooltip>;
-                        return <Tooltip text={`${sampled.join(', ')}. ${sampledNote}`}><span className="text-gray-300 cursor-help">Multiple ({sampled.length})<InfoIcon /></span></Tooltip>;
+                        return <Tooltip text={`${sampled.join(', ')}. ${sampledNote}`}><span className="text-gray-300 cursor-help dotted-help">Multiple ({sampled.length})</span></Tooltip>;
                       })()}
                     </td>
-                    <td className="px-3 py-2 text-xs text-gray-400">{p.lastUpgrade}</td>
-                    <td className="px-3 py-2 text-xs text-gray-400 text-center">{p.upgradesLast30d}</td>
-                    <td className="px-3 py-2 text-center text-xs">
-                      {(() => {
-                        if (p.version === 'Appchain') return (
-                          <Tooltip text="Appchain architecture. Governance multisig not yet on Solana mainnet, or address not disclosed. Comparison to the Squads benchmark is not applicable until configuration is on-chain.">
-                            <span className="text-gray-500 cursor-help">N/A<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        const effectiveTotal = effectiveVoters(p);
-                        const ratioOk = meetsSquadsRatio(p.threshold, effectiveTotal);
-                        const ratioText = `${p.threshold}/${effectiveTotal} (${ratioPct(p.threshold, effectiveTotal)}%)`;
-                        if (meetsSquadsBenchmark(p.threshold, effectiveTotal)) return (
-                          <Tooltip text={`${ratioText}. The Squads benchmark is 4/6+ (67%+).`}>
-                            <span className="text-white cursor-help">Above<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (meetsSquadsSignerCount(p.threshold) && !ratioOk) return (
-                          <Tooltip text={`${ratioText}. Meets signer count but below 67% ratio. The Squads benchmark is 4/6+ (67%+).`}>
-                            <span className="text-gray-300 cursor-help">Partial<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (p.threshold >= 3 && ratioOk) return (
-                          <Tooltip text={`${ratioText}. Ratio meets 67%+ but fewer than 4 signers. Squads recommends 4/6+ (67%+).`}>
-                            <span className="text-gray-300 cursor-help">Partial<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        return (
-                          <Tooltip text={`${ratioText}. Below the Squads benchmark of 4/6+ (67%+).`}>
-                            <span className="text-gray-400 cursor-help">Below<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                      })()}
+                    <td className="px-2 py-2 text-xs text-gray-400 whitespace-nowrap">
+                      {p.lastUpgrade}
+                      {p.upgradesLast30d != null && (
+                        <div className="text-[10px] leading-tight mt-0.5 text-gray-500">{p.upgradesLast30d} in 30d</div>
+                      )}
                     </td>
-                    <td className="px-3 py-2 text-center text-xs">
+                    <td className="px-2 py-2 text-center text-xs">
                       {p.hasRoleSeparation === null || p.version === 'Single Signer' || p.version === 'Realms DAO' || p.version === 'Wormhole' || p.version === 'Immutable' || p.version === 'Appchain' ? (
                         <span className="text-gray-500">N/A</span>
                       ) : p.hasRoleSeparation && (p.threshold ?? 0) >= 2 ? (
                         <span className="text-white">Separated</span>
                       ) : p.hasRoleSeparation ? (
                         <Tooltip text="Permissions are split but threshold is 1, so a single signer can still execute without co-approval. Effectively no separation in practice.">
-                          <span className="text-gray-400 cursor-help">Split (trivial)<InfoIcon /></span>
+                          <span className="text-gray-400 cursor-help dotted-help">Split (trivial)</span>
                         </Tooltip>
                       ) : (
                         <span className="text-gray-400">All equal</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-center text-xs">
-                      {(() => {
-                        const thresholdOk = meetsSquadsBenchmark(p.threshold, effectiveVoters(p));
-                        const needsFix = (!p.hasTimelock && p.timelockSeconds !== -1) || !thresholdOk || p.hasRoleSeparation === false;
-                        if (p.version === 'Immutable') return <span className="text-gray-500">N/A</span>;
-                        if (p.version === 'Appchain') return (
-                          <Tooltip text="Appchain architecture. Most logic lives at the rollup or executor layer, not on Solana mainnet. Governance address pending or not applicable until mainnet configuration is published.">
-                            <span className="text-gray-500 whitespace-nowrap">Appchain<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (p.version === 'Wormhole') return (
-                          <Tooltip text="Wormhole guardian consensus, 13 of 19 independent operators must agree. Different security model.">
-                            <span className="text-gray-500 whitespace-nowrap">Different model<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (p.version === 'Single Signer') return (
-                          <Tooltip text="No multisig configuration found on-chain. The upgrade authority is a regular wallet address. Whether it is controlled by a single key or by a custom off-chain signing process cannot be confirmed externally.">
-                            <span className="text-gray-400">No multisig<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (p.version === 'Realms DAO') return (
-                          <Tooltip text="This protocol uses token-weighted DAO voting (SPL Governance), not a multisig. Different security model, not directly comparable to Squads.">
-                            <span className="text-gray-500 whitespace-nowrap">Different model<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (p.version === 'Squads V3' || p.version === 'Serum Multisig') return (
-                          <Tooltip text="Older multisig version (Squads V3 or Serum). It cannot set a delay before changes take effect or give signers different roles; the current version (Squads V4) can.">
-                            <span className="text-gray-300/70 whitespace-nowrap">Older version<InfoIcon /></span>
-                          </Tooltip>
-                        );
-                        if (!needsFix) return <span className="text-gray-500">N/A</span>;
-                        if (p.canAddTimelock) return <span className="text-white/70">Yes</span>;
-                        return <span className="text-gray-500">N/A</span>;
-                      })()}
-                    </td>
-                    <td className="px-3 py-2 text-center text-xs">
+                    <td className="px-2 py-2 text-center text-xs">
                       {!p.insuranceFund || p.insuranceFund.fundType === 'none' ? (
                         <Tooltip text="No insurance fund or reimbursement mechanism found in public documentation. Awaiting clarification from protocol.">
-                          <span className="text-gray-500 cursor-help">Not found<InfoIcon /></span>
+                          <span className="text-gray-500 cursor-help dotted-help">Not found</span>
                         </Tooltip>
                       ) : p.insuranceFund.fundType === 'stablecoin' ? (
                         <Tooltip text={p.insuranceFund.reimbursementPolicy}>
-                          <span className="text-gray-300 cursor-help whitespace-nowrap">Small fund<InfoIcon /></span>
+                          <span className="text-gray-300 cursor-help dotted-help whitespace-nowrap">Small fund</span>
                         </Tooltip>
                       ) : (
                         <Tooltip text={p.insuranceFund.reimbursementPolicy}>
-                          <span className="text-gray-300 cursor-help">
+                          <span className="text-gray-300 cursor-help dotted-help">
                             {p.insuranceFund.fundType === 'socialized_loss' ? 'Socialised' :
                              p.insuranceFund.fundType === 'token_treasury' ? 'Token' : 'Mixed'}
-                            <InfoIcon />
                           </span>
                         </Tooltip>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-left text-xs whitespace-nowrap">
+                    <td className="px-2 py-2 text-left text-xs whitespace-nowrap">
                       {(() => {
                         const t = adminByProtocol.get(p.name);
                         if (!t) return <Tooltip text="This protocol's admin keys are not yet watched live by solgov."><span className="text-gray-500 cursor-help">Not watched</span></Tooltip>;
                         const s = adminKeysSummary(t);
-                        return <Tooltip text={s.tip}><span className="text-gray-300 cursor-help">{s.label}<InfoIcon /></span></Tooltip>;
+                        return <Tooltip text={s.tip}><span className="text-gray-300 cursor-help dotted-help">{s.label}</span></Tooltip>;
                       })()}
                     </td>
-                    <td className="px-3 py-2 text-left text-xs whitespace-nowrap">
+                    <td className="px-2 py-2 text-left text-xs whitespace-nowrap">
                       {(() => {
                         const b = breakerFor(p.name, liveBreakers);
                         const tone = b.kind === 'outflow-limit' ? 'text-white' : b.kind === 'pause-only' || b.kind === 'available-off' ? 'text-gray-300' : 'text-gray-500';
-                        return <Tooltip text={b.summary}><span className={`${tone} cursor-help`}>{BREAKER_LABEL[b.kind]}<InfoIcon /></span></Tooltip>;
+                        return <Tooltip text={b.summary}><span className={`${tone} cursor-help dotted-help`}>{BREAKER_LABEL[b.kind]}</span></Tooltip>;
                       })()}
                     </td>
                   </tr>
                   {expanded === p.name && (
                     <tr key={`${p.name}-detail`} ref={detailRef} className="bg-white/[0.01] scroll-mt-2">
-                      <td colSpan={15} className="px-2 md:px-6 py-4" style={{width: 0}}>
+                      <td colSpan={11} className="px-2 md:px-6 py-4" style={{width: 0}}>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-xs min-w-0 overflow-hidden" style={{maxWidth: 'calc(100vw - 48px)'}}>
                           <div className="min-w-0 overflow-hidden">
                             {formatTvlDisplay(llama.tvl[p.name]) && (
@@ -1948,6 +1936,11 @@ function App() {
 type PendingItem = import('./hooks/useLiveData').PendingUpgrade;
 const pendingDate = (x: PendingItem) => (/(?:active|approved) at (\d{4}-\d{2}-\d{2})/.exec(x.detail) || [])[1] || 'date unknown';
 const pendingKind = (x: PendingItem) => x.kind === 'ProgramUpgrade' ? 'program upgrade' : x.kind === 'SetUpgradeAuthority' ? 'upgrade authority change' : x.kind === 'ConfigChange' ? 'config change' : x.kind === 'ProgramClose' ? 'program close' : x.kind === 'ProgramExtend' ? 'program extend' : 'vault transaction';
+function PendingDot({ queued }: { queued: boolean }) {
+  return queued
+    ? <span className="inline-block w-2 h-2 rounded-full bg-sky-400" />
+    : <span className="inline-block w-2 h-2 rounded-full border border-sky-400" />;
+}
 function pendingLabel(q: PendingItem[]): string | null {
   const upg = q.filter(x => x.kind === 'ProgramUpgrade' || x.kind === 'SetUpgradeAuthority');
   const cfg = q.filter(x => x.kind === 'ConfigChange');

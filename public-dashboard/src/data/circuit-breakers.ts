@@ -164,7 +164,6 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   'Magic Eden': { kind: 'not-found', summary: 'No withdrawal limit or protocol pause found in the published program interfaces.', readAt: READ },
   'Nosana': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the published program interfaces.', readAt: READ },
   'SolvBTC': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the Solv program interface.', readAt: READ },
-  'Adrena': { kind: 'not-found', summary: 'No withdrawal limit or pause found. The program has a soft cap on pool size, which limits deposits rather than outflows.', readAt: READ },
   'Tensor': { kind: 'not-found', summary: 'No protocol-wide limit or pause found. Pool owners can freeze their own pools.', readAt: READ },
   'Pyth': { kind: 'not-found', summary: 'No limit on user funds found. The staking program has a freeze setting.', readAt: READ },
   'MetaDAO': { kind: 'not-found', summary: 'No limit on user funds found. DAOs have a treasury spending limit, which governs the DAO treasury rather than user deposits.', readAt: READ },
@@ -175,6 +174,7 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   'Carrot': { kind: 'winding-down', summary: 'Announced a permanent shutdown in April 2026. Not assessed.' },
   'Flash Trade': { kind: 'winding-down', summary: 'Winding down. Not assessed.' },
   'Switchboard': { kind: 'winding-down', summary: 'Announced a wind-down in September 2026. Not assessed.' },
+  'Adrena': { kind: 'winding-down', summary: 'Announced in August 2026 that the platform would cease to function after two to three weeks. Not assessed.' },
 };
 
 const isStr = (v: unknown): v is string => typeof v === 'string';

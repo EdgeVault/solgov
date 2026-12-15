@@ -588,7 +588,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Adrena': {
     name: 'Adrena',
-    description: 'On-chain perpetuals exchange governed by ADX token holders via SPL Governance (Realms DAO), in maintenance mode since November 2025. Proposal threshold, voting period, quorum and approval thresholds are not disclosed in public documentation.',
+    description: 'On-chain perpetuals exchange governed by ADX token holders via SPL Governance (Realms DAO). In maintenance mode from November 2025; on 27 August 2026 it announced the platform would cease to function after two to three weeks. Proposal threshold, voting period, quorum and approval thresholds are not disclosed in public documentation.',
     oracles: [],
     collateral: [],
     routing: [],

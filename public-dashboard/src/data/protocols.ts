@@ -859,7 +859,7 @@ export const PROTOCOLS: Protocol[] = [
       { name: 'FlexLend', id: 'FL3X2pRsQ9zHENpZSKDRREtccwJuei8yg9fwDu9UN69Q', authority: 'FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs' },
     ],
     publicDocs: {
-      other: '5 independent audits: Certora, Halborn, OtterSec, Offside Labs, Sec3.',
+      other: 'On 23 November 2026 Lulo announced it had been acquired by the venture studio 021, with deposits and withdrawals unchanged. 5 independent audits: Certora, Halborn, OtterSec, Offside Labs, Sec3.',
       source: 'https://lulo.fi/docs/audits',
       updatedAt: '2026-12-15',
     },
@@ -2649,9 +2649,9 @@ insuranceFund: {
       { name: 'Perpetuals', id: '13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet', authority: '7VzEXYvGmLg3tdVuFuGFQdr7GP5tutTUt8EcTGHvG8Ev' },
     ],
     publicDocs: {
-      other: 'On-chain perpetuals exchange. Adrena Protocol was placed into maintenance mode on 12 November 2025: the founding team and Foundation stated no new features would be developed while pools, vesting, staking and the data pipeline continue to operate. Upgrade authority is an SPL Governance (Realms) PDA. ADX token holders vote on proposals. Per Adrena docs, all administration functions and program upgrades require a majority DAO vote through Realms, with a 3-day timelock unless a quorum of 70% is reached; the Realms PDA configuration on-chain is the source of truth. Audited by OtterSec (Jul 2024) and Offside Labs (Dec 2024) on V1, and Offside Labs (Sep 2025) and Fidesium (Feb 2026) on V2. No insurance fund disclosed.',
-      source: 'https://docs.adrena.trade/about-adrena/governance',
-      updatedAt: '2026-09-25',
+      other: 'On-chain perpetuals exchange, shut down. On 27 August 2026 Adrena announced that its backer Autonom would no longer support the protocol, asked users to stop trading, close open positions and remove liquidity, and said the platform would cease to function after two to three weeks. As of 15 December 2026 the Adrena website and app no longer load. Before this, Adrena Protocol was placed into maintenance mode on 12 November 2025: the founding team and Foundation stated no new features would be developed while pools, vesting, staking and the data pipeline continued to operate. Upgrade authority is an SPL Governance (Realms) PDA. ADX token holders vote on proposals. Per Adrena docs, all administration functions and program upgrades require a majority DAO vote through Realms, with a 3-day timelock unless a quorum of 70% is reached; the Realms PDA configuration on-chain is the source of truth. Audited by OtterSec (Jul 2024) and Offside Labs (Dec 2024) on V1, and Offside Labs (Sep 2025) and Fidesium (Feb 2026) on V2. No insurance fund disclosed.',
+      source: 'https://x.com/AdrenaProtocol/status/2092995377330815424',
+      updatedAt: '2026-12-15',
     },
     verifiedBuild: false,
     authorityRole: 'program-upgrade',

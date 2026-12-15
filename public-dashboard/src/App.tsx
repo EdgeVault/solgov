@@ -1093,8 +1093,9 @@ function App() {
 
         {pendingByProtocol.size > 0 && (
           <div className="flex items-center gap-4 mb-2 text-[11px] text-gray-500">
-            <span className="flex items-center gap-1.5"><PendingDot queued /> Upgrade or change approved, not yet carried out</span>
-            <span className="flex items-center gap-1.5"><PendingDot queued={false} /> Proposed, still collecting approvals</span>
+            <span className="flex items-center gap-1.5"><PendingDot state="recent" /> Upgrade or change approved in the last 30 days, not yet carried out</span>
+            <span className="flex items-center gap-1.5"><PendingDot state="old" /> Approved more than 30 days ago, not carried out</span>
+            <span className="flex items-center gap-1.5"><PendingDot state="proposed" /> Proposed, still collecting approvals</span>
           </div>
         )}
 
@@ -1147,7 +1148,8 @@ function App() {
                           const q = pendingByProtocol.get(p.name) || [];
                           const label = pendingLabel(q);
                           if (!label) return null;
-                          return <Tooltip text={`${label.charAt(0).toUpperCase()}${label.slice(1)}. ${pendingTip(q)}`}><span className="cursor-help inline-flex items-center" aria-label={label}><PendingDot queued={label.startsWith('queued')} /></span></Tooltip>;
+                          const st = pendingState(q) ?? 'proposed';
+                          return <Tooltip text={`${label.charAt(0).toUpperCase()}${label.slice(1)}${st === 'old' ? ', approved more than 30 days ago and not executed' : ''}. ${pendingTip(q)}`}><span className="cursor-help inline-flex items-center" aria-label={label}><PendingDot state={st} /></span></Tooltip>;
                         })()}
                       </div>
                     </td>
@@ -1936,10 +1938,22 @@ function App() {
 type PendingItem = import('./hooks/useLiveData').PendingUpgrade;
 const pendingDate = (x: PendingItem) => (/(?:active|approved) at (\d{4}-\d{2}-\d{2})/.exec(x.detail) || [])[1] || 'date unknown';
 const pendingKind = (x: PendingItem) => x.kind === 'ProgramUpgrade' ? 'program upgrade' : x.kind === 'SetUpgradeAuthority' ? 'upgrade authority change' : x.kind === 'ConfigChange' ? 'config change' : x.kind === 'ProgramClose' ? 'program close' : x.kind === 'ProgramExtend' ? 'program extend' : 'vault transaction';
-function PendingDot({ queued }: { queued: boolean }) {
-  return queued
-    ? <span className="inline-block w-2 h-2 rounded-full bg-sky-400" />
-    : <span className="inline-block w-2 h-2 rounded-full border border-sky-400" />;
+type PendingState = 'recent' | 'old' | 'proposed';
+// Approved proposals older than 30 days are shown grey: still executable on-chain, but long left unexecuted.
+// A missing approval date counts as recent so an approval is never played down without evidence.
+function pendingState(q: PendingItem[]): PendingState | null {
+  const upg = q.filter(x => x.kind === 'ProgramUpgrade' || x.kind === 'SetUpgradeAuthority');
+  const pick = upg.length ? upg : q.filter(x => x.kind === 'ConfigChange');
+  const approved = pick.filter(x => x.status === 'Approved');
+  if (!pick.length) return null;
+  if (!approved.length) return 'proposed';
+  const cutoff = Date.now() - 30 * 86400_000;
+  return approved.some(x => { const d = pendingDate(x); return d === 'date unknown' || Date.parse(d) >= cutoff; }) ? 'recent' : 'old';
+}
+function PendingDot({ state }: { state: PendingState }) {
+  if (state === 'recent') return <span className="inline-block w-2 h-2 rounded-full bg-sky-400" />;
+  if (state === 'old') return <span className="inline-block w-2 h-2 rounded-full bg-gray-500" />;
+  return <span className="inline-block w-2 h-2 rounded-full border border-sky-400" />;
 }
 function pendingLabel(q: PendingItem[]): string | null {
   const upg = q.filter(x => x.kind === 'ProgramUpgrade' || x.kind === 'SetUpgradeAuthority');

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-16",
+  "updatedAt": "2026-12-15",
   "source": "Solana-native DeFi exploits only. Curated from Rekt, public post-mortems, and protocol disclosures. Excludes cross-chain hacks where the root cause sat outside Solana. Excludes centralised exchange compromises, Telegram bot wallet-level incidents, and prevented exploits.",
   "hacks": [
     {
@@ -195,10 +195,21 @@
       "amountUsd": 580000,
       "category": "contract",
       "rootCause": "Borrowed USDC was routed through an attacker-created illiquid TUNA/USDC pool; the swap returned a negligible amount of TUNA so the position's total assets rounded down to zero, the solvency check read the position as healthy, and the USDC was withdrawn through attacker-controlled liquidity positions",
-      "recovered": "none",
-      "recoveryNote": "Losses were socialised across all USDC lending pool depositors; withdrawals reopened for affected lenders on 28 July 2026, per DefiTuna",
+      "recovered": "partial",
+      "recoveryNote": "Losses were first socialised across USDC lending pool depositors, with withdrawals reopened on 28 July 2026. In December 2026 DefiTuna was reported to have used its remaining treasury to compensate affected users, then announced a shutdown with a 31 December withdrawal deadline; the share of losses covered was not stated",
       "affectedProtocols": [],
-      "link": "https://cryptobriefing.com/defituna-lending-pools-exploited-580k/"
+      "link": "https://cryptobriefing.com/defituna-shuts-down-exploit-reimbursements/"
+    },
+    {
+      "date": "2026-07-21",
+      "protocol": "Flash Trade",
+      "amountUsd": 98000,
+      "category": "contract",
+      "rootCause": "A validation gap in MagicBlock's ephemeral rollup SDK let a forged account pass the undelegation checks, allowing an unauthorised withdrawal of 98,000 USDC from Flash Trade's ephemeral rollup instance. MagicBlock shipped SDK v0.16.2 with the missing check",
+      "recovered": "full",
+      "recoveryNote": "Flash Trade and MagicBlock jointly covered 100% of the affected deposits; trading, deposits and withdrawals were paused while the incident was reconciled",
+      "affectedProtocols": [],
+      "link": "https://www.livebitcoinnews.com/solanas-flash-trade-hit-by-98000-usdc-exploit-says-users-wont-lose-funds/"
     },
     {
       "date": "2026-08-31",
@@ -210,6 +221,39 @@
       "recoveryNote": "Team offered a 20% whitehat bounty with a 3 September deadline for return of the assets; no public confirmation the attacker complied",
       "affectedProtocols": [],
       "link": "https://crypto.news/solana-amm-aquifer-hit-by-2-5-million-exploit-offers-20-bounty/"
+    },
+    {
+      "date": "2026-12-11",
+      "protocol": "Hylo",
+      "amountUsd": 5190000,
+      "category": "oracle",
+      "rootCause": "Eleven flash-loan transactions over about 12 seconds used a gap between the live hyloSOL stake-pool rate and the rate stored by Hylo (about 13%), after SOL was pushed into the stake pool to raise the live rate. About 9.86M hyUSD was burned from the Earn Pool; the figure shown is the attacker's net gain per Hylo's preliminary report",
+      "recovered": "none",
+      "recoveryNote": "Protocol paused about 13 minutes after the first transaction; a 10% bounty was offered with a 48-hour deadline. No return or compensation plan had been announced at the time of writing",
+      "affectedProtocols": ["Loopscale"],
+      "link": "https://cryptobriefing.com/hylo-solana-flash-loan-exploit-hyusd/"
+    },
+    {
+      "date": "2026-12-14",
+      "protocol": "Lavarage",
+      "amountUsd": 260000,
+      "category": "contract",
+      "rootCause": "Lending portions of the SOL and USDC staking pools were drained (about 3,352 wrapped SOL and 72,403 USDC on preliminary tracing). The method has not yet been disclosed",
+      "recovered": "none",
+      "recoveryNote": "Protocol paused with selling and repayment still possible; the Solana Incident Response Network was engaged and Lavarage pledged to compensate affected stakers",
+      "affectedProtocols": [],
+      "link": "https://cryptobriefing.com/lavarage-pauses-protocol-after-exploit/"
+    },
+    {
+      "date": "2026-12-14",
+      "protocol": "Omnipair",
+      "amountUsd": 165000,
+      "category": "contract",
+      "rootCause": "Funds taken from 26 V1 pools per Omnipair (CertiK estimated about $155,000 across 27 pools). The method has not yet been disclosed",
+      "recovered": "none",
+      "recoveryNote": "V1 markets moved to reduce-only; a 10% bounty was offered with an 18 December deadline and the incident was reported to SEAL 911",
+      "affectedProtocols": [],
+      "link": "https://www.tokenpost.com/news/technology/75313"
     }
   ]
 }

@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "postbuild": "node -e \"require('fs').copyFileSync('vercel.json','dist/vercel.json')\""
+    "postbuild": "node -e \"const fs=require('fs');fs.copyFileSync('vercel.json','dist/vercel.json');if(fs.existsSync('.vercel/project.json')){fs.mkdirSync('dist/.vercel',{recursive:true});fs.copyFileSync('.vercel/project.json','dist/.vercel/project.json')}\""
   },
   "dependencies": {
     "react": "^19.2.4",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-16",
+  "updatedAt": "2026-12-15",
   "source": "DeFi exploits on chains outside the Solana + EVM scope covered by the two main datasets. Covers verifiable major incidents on Sui, Cosmos ecosystem, NEAR, Aptos, Polkadot parachains, and other non-EVM non-Solana L1s. Excludes CEX-adjacent incidents, tokens/wallets unrelated to smart-contract protocols, and unverified or anonymous reports. Intended for the combined 'all tracked DeFi' view; the chain-level Solana vs EVM comparison does not include these entries.",
   "hacks": [
     {
@@ -149,6 +149,42 @@
       "recoveryNote": "The actors described themselves as whitehats in an OP_RETURN message and returned about 85% of the withdrawn BTC. Blockstream disabled bridge nodes, paused the sidechain within hours and deployed updated software",
       "affectedProtocols": [],
       "link": "https://www.chainalysis.com/blog/320m-exploit-liquid-network/"
+    },
+    {
+      "date": "2026-09-22",
+      "protocol": "Astroport and Drop",
+      "chain": "Neutron (Cosmos)",
+      "amountUsd": 9300000,
+      "category": "signer",
+      "rootCause": "An attacker bought enough NTRN voting power (about $20K) to pass a Neutron governance proposal that handed admin control of Astroport and Drop contracts to the attacker. SlowMist estimated about $4.9M from Astroport and $4.4M from Drop",
+      "recovered": "partial",
+      "recoveryNote": "Cosmos Hub validators halted the chain for about 25 hours and moved about 1.23M ATOM from the exploiter's wallet into a multisig pending a governance decision on its return. Astroport later ended tokenholder governance on Neutron and Terra",
+      "affectedProtocols": [],
+      "link": "https://protos.com/cosmos-hub-halts-for-24-hours-after-neutron-governance-attack/"
+    },
+    {
+      "date": "2026-11-20",
+      "protocol": "Wagyu (XMR1)",
+      "chain": "Hyperliquid",
+      "amountUsd": 13500000,
+      "category": "signer",
+      "rootCause": "The deployer key for XMR1, Wagyu's wrapped Monero token, was used to sell about 364,000 XMR1 into the market, and the token fell about 99%. Wagyu attributed the key theft to a breach at a hosting provider; on-chain data cannot distinguish theft from insider use",
+      "recovered": "none",
+      "recoveryNote": "Wagyu said affected buyers would be refunded; no completed refund had been confirmed in the reporting",
+      "affectedProtocols": [],
+      "link": "https://decrypt.co/383732/wrapped-monero-token-collapses-99-after-13-million-hack-blamed-on-web-host"
+    },
+    {
+      "date": "2026-11-21",
+      "protocol": "Chainflip",
+      "chain": "Chainflip (Bitcoin and Ethereum vaults)",
+      "amountUsd": 12600000,
+      "category": "contract",
+      "rootCause": "Withdrawals from the Bitcoin and Ethereum vaults carried valid vault signatures the protocol never requested. Chainflip's incident report attributes this to a memory safety flaw in a third-party networking library used by the validator software",
+      "recovered": "none",
+      "recoveryNote": "A 10% bounty was offered with a 23 November deadline; Chainflip said it was working with law enforcement",
+      "affectedProtocols": [],
+      "link": "https://forklog.com/en/news/chainflip-offers-hacker-10-bounty-for-return-of-stolen-12m"
     }
   ]
 }

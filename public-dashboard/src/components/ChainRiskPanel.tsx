@@ -74,7 +74,7 @@ function ChainColumn({ name, row, subtitle, liveTvl }: { name: string; row: Chai
         <div>
           <div className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 flex items-center">
             Gross stolen
-            <Tooltip text="Gross amount stolen across tracked DeFi exploits in the trailing 365 days. Before recoveries. Curated from rekt.news, protocol post-mortems and public disclosures. Excludes CEX compromises, wallet drainers and incidents under $5M."><InfoIcon /></Tooltip>
+            <Tooltip text="Gross amount stolen across tracked DeFi exploits in the trailing 365 days. Before recoveries. Curated from rekt.news, protocol post-mortems and public disclosures. Excludes CEX compromises and wallet drainers. Solana incidents are included at any size; other chains mostly from about $5M."><InfoIcon /></Tooltip>
           </div>
           <div className="text-xl font-semibold text-white tabular-nums">{formatUsd(row.grossLoss1y)}</div>
           <div className="text-[10px] text-gray-600">{row.hackCount1y} incident{row.hackCount1y === 1 ? '' : 's'}</div>
@@ -505,14 +505,14 @@ export function ChainRiskPanel() {
               <li>Losses: gross stolen per incident, summed from the curated hack lists. Dollar recoveries are not subtracted from loss rates. Recovery mechanisms vary widely (attacker returns, treasury refunds, bounty programmes, credit facilities, claim tokens, future-fee-share) and the actual user payout is often phased or valued below par over time (FTX being the canonical example). Per-incident recovery status (full / partial / none) is surfaced categorically instead.</li>
               <li>Cascade attribution: when an upstream incident (e.g. Drift) lists depositor protocols as affected, the relationship is flagged via a &quot;cascade&quot; badge on the affected venue, but the upstream incident&apos;s gross loss is not split across them. That $285M is already counted once against Drift. Per-protocol cascade dollar amounts are almost never published with enough precision to allocate, and where they are (Prime Numbers Fi ~$10M, Gauntlet ~$6.4M) the protocols involved are downstream users of Drift, not deposit venues in this table.</li>
               <li>EVM aggregate: current live TVL sums all EVM chains with positive TVL on DefiLlama. 12-month average TVL and yield paid are computed across the top 13 EVM chains for which DefiLlama has a fees adapter, which covers about 97% of total EVM TVL. The remaining long-tail contributes minimal yield and minimal change to the rate calculation.</li>
-              <li>Hack dataset covers top-of-leaderboard incidents by USD. Incidents under roughly $5M are excluded, which would modestly increase both gross loss figures.</li>
+              <li>The Solana list includes incidents of any size. The EVM list covers incidents of roughly $5M and above, with a few smaller exceptions, so including smaller EVM incidents would modestly increase the EVM figure.</li>
             </ul>
             <div className="text-[10px] text-gray-500 uppercase tracking-wider pt-2">Reconciling with DefiLlama&apos;s $16.5B all-time hack tracker</div>
             <ul className="text-[11px] text-gray-400 space-y-1 list-disc list-inside">
               <li>CEX compromises (Bybit $1.44B, DMM $304M, WazirX $235M, BitMart, Atomic Wallet, etc.) are excluded from this dataset as non-DeFi. DefiLlama includes them in their $16.5B total. Roughly $4-6B of their headline.</li>
               <li>Wallet drainers (Inferno, Angel) and prop-trading hot-wallet losses (Wintermute $162M) are excluded as user-side or MM-side risk, not protocol risk.</li>
               <li>Non-EVM non-Solana DeFi is partially covered in the combined &quot;All tracked DeFi&quot; exploits view (Cetus $223M on Sui, Osmosis $5M on Cosmos) but does not contribute to the chain-level Solana vs EVM comparison above. Other non-major incidents on Near, Aptos, Tron and Cosmos ecosystem chains are still outside scope.</li>
-              <li>Smaller incidents below $5M add up to several hundred million but are individually below the inclusion threshold.</li>
+              <li>Smaller incidents below $5M on other chains add up to several hundred million but are mostly outside the EVM list.</li>
               <li>DefiLlama&apos;s own breakdown: ~$7.7B DeFi, ~$2.9B bridges, rest CEX and infrastructure. The combined figure shown here (Solana + EVM + curated non-EVM non-Solana) sits against the $7.7B + $2.9B DeFi-plus-bridges subset, with the gap being smaller incidents below threshold and non-major incidents on chains not yet curated.</li>
             </ul>
           </div>

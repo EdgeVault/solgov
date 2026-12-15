@@ -27,6 +27,10 @@ Every claim in the dashboard traces to an on-chain RPC read or a named source UR
 
 ## Latest
 
+- Dec 2026: circuit breaker column added: withdrawal limits and pause switches built into protocol programs, read on-chain weekly, with the key that can change each limit
+- Dec 2026: admin keys column added: admin keys held inside protocol state accounts, watched live for Kamino, Project 0, Orca, Jupiter Perps and Marinade
+- Dec 2026: dashboard table condensed to 11 columns; queued proposals marked by age, with approvals older than 30 days shown separately
+- Dec 2026: exploit dataset updated to mid-December 2026, and multisig role rows now read live from chain
 - Sep 2026: every protocol entry re-checked against primary sources and on-chain reads, with a weekly automated check of published data against live chain state, source links and research dates
 - Sep 2026: Telegram bot lookups added: `/pending` (open proposals and whether each can still execute), `/verified` (verified-build status), `/recent` (governance events over 24h or 7 days), and `/track` for any Squads V4 multisig with private DM alerts
 - Sep 2026: Drift shown as Velocity (formerly Drift) across the dashboard, bot and API, with lookups and subscriptions accepting either name
@@ -146,7 +150,7 @@ The rules above are the surface. Underneath, the system is built to handle the p
 
 ![Signer Independence: Drift pre-exploit case study showing 0% separation, two multisigs with 100% shared signer set](docs/signer-independence.png)
 - **Cross-protocol signer-funder registry**: when a new-funder anomaly fires at protocol A, the funder is recorded. Repeat hits at protocol B upgrade severity to "cross-protocol repeat offender". A network-effect defence where one protocol's detection protects every other tracked protocol.
-- **Brand-new signer detection**: flags multisig members whose wallet age is under 7 days at multisig creation. Drift's recovery multisig still has brand-new signers.
+- **Brand-new signer detection**: flags multisig members whose wallet age is under 7 days at multisig creation. Drift's interim recovery multisig was created in April 2026 with brand-new signers.
 - **External configAuthority detection**: external keys flagged with dormancy duration tracked. Drift's `A1eC8n2t` was dormant 139 days as of the April 17, 2026 forensic scan (last signing activity November 29, 2025) and was the only V4 protocol in the tracked set with this configuration.
 
 ### Methodology
@@ -245,7 +249,7 @@ Nothing scraped. Anything not from on-chain reads is credited at the source.
 
 ## Status
 
-- 50+ protocols tracked across 63 multisigs (Squads V4, V3, Serum, mean-multisig)
+- 50+ protocols tracked, with 45 multisigs monitored live (Squads V4, V3, Serum, mean-multisig; count as of December 2026)
 - 183 programs mapped, 22 LayerZero DVNs and 30 SPL tokens included in coverage
 - Durable nonce detection, Token-2022 extension flags, and 1-of-N signer setups all surfaced
 - Public good: open source under MIT, free dashboard, free API with no auth, no token

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-16",
+  "updatedAt": "2026-12-15",
   "source": "EVM-native DeFi exploits only (Ethereum, BSC, Polygon, Arbitrum, Optimism, Avalanche, Blast, Heco, Cronos). Curated from Rekt, Chainalysis, Halborn, Immunefi post-mortems, and protocol disclosures. Excludes centralised exchange compromises (Bybit, DMM, WazirX, HTX, Poloniex, BitMart), wallet-drainer / phishing incidents where the root cause is user-side (Atomic Wallet), prop-trading / market-maker hot-wallet losses (Wintermute), validator-backed L1 bridge incidents where the chain itself is the target (BNB Chain hard-fork bypass), and non-EVM incidents. Bridge hacks whose EVM-side smart contract was the exploited component are included (Ronin, Nomad, Harmony, Poly, Wormhole-EVM-side excluded as Solana primary). Amounts are USD at time of exploit per the cited source.",
   "hacks": [
     {
@@ -617,6 +617,39 @@
       "recoveryNote": "Most of the May proceeds were returned after negotiation. The same bridge was exploited a second time in July, taking the combined total across both incidents to about $19.14M",
       "affectedProtocols": [],
       "link": "https://crypto.news/defi-hacks-2026-billion-lost-same-attack-keeps-working/"
+    },
+    {
+      "date": "2026-10-07",
+      "protocol": "79thVault",
+      "amountUsd": 12500000,
+      "category": "signer",
+      "rootCause": "A single address holding the 79AU contract's OPERATOR_ROLE, with no multisig or timelock on the role, made a series of privileged calls that drained the main 79AU trading pool on BNB Chain. Reporting leaves open whether the operator key was leaked or used by an insider",
+      "recovered": "none",
+      "recoveryNote": "The role was revoked after the transfers; the project described the event as a system upgrade and did not confirm the cause. The amount is an estimate based on the BNB taken",
+      "affectedProtocols": [],
+      "link": "https://forklog.com/en/news/79thvault-loses-12-5-million-in-attack-exploiting-privileged-function"
+    },
+    {
+      "date": "2026-11-29",
+      "protocol": "Pots Money",
+      "amountUsd": 5710000,
+      "category": "signer",
+      "rootCause": "Privileged governance permissions were used to mint a large amount of IBS tokens, which were sold into a USDT trading pool on BNB Chain",
+      "recovered": "none",
+      "recoveryNote": "No recovery reported",
+      "affectedProtocols": [],
+      "link": "https://beinsure.com/news/defi-platform-pots-money-exploit/"
+    },
+    {
+      "date": "2026-12-02",
+      "protocol": "ApeChain",
+      "amountUsd": 9870000,
+      "category": "contract",
+      "rootCause": "A bug in ApeChain's native yield logic let an attacker inflate 1 APE into about 268 million APE in one transaction, then bridge about 138 million to Ethereum, where the bridge released real APE. The LayerZero CEO stated the bridge itself was not exploited",
+      "recovered": "partial",
+      "recoveryNote": "The chain was paused and about 130 million APE still on ApeChain was frozen; a 10% bounty was offered and Yuga Labs planned a restart after a patch",
+      "affectedProtocols": [],
+      "link": "https://forklog.com/en/news/hacker-drains-9-9m-from-apechain-ape-price-drops-22"
     }
   ]
 }

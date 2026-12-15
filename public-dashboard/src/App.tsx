@@ -2966,7 +2966,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                 </div>
                 <div className="bg-white/[0.03] rounded p-2">
                   <p className="text-gray-500">Durable nonces</p>
-                  <p className="text-gray-300">Used in both exploit transactions, signatures pre-positioned weeks earlier</p>
+                  <p className="text-gray-300">Used in both exploit transactions. Durable nonce accounts were set up in the days before, from 23 March 2026 per Drift's post-mortem</p>
                 </div>
                 <div className="bg-white/[0.03] rounded p-2">
                   <p className="text-gray-500">Execute action</p>

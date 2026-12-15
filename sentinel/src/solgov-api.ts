@@ -1308,7 +1308,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       }
       try {
         const pd = path.join(__dirname, '..', 'data', 'program-deploys.json');
-        if (fs.existsSync(pd)) { const j = JSON.parse(fs.readFileSync(pd, 'utf-8')); raw._programDeploys = { scannedAt: j.scannedAt, complete: j.complete, programs: j.programs, protocols: j.protocols }; }
+        if (fs.existsSync(pd)) { const j = JSON.parse(fs.readFileSync(pd, 'utf-8')); raw._programDeploys = { scannedAt: j.scannedAt, complete: j.complete, programs: j.programs, protocols: j.protocols, multisigs: j.multisigs }; }
       } catch { /* optional */ }
       // Public commits ahead of each verified build. The git facts are attached; the keyword-ranked
       // candidate list is stripped here because a keyword match is not evidence and must not name a

@@ -21,7 +21,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { INSTRUCTIONS, registerTools, SERVER_NAME, VERSION } from './tools.js';
+import { INSTRUCTIONS, registerTools, SERVER_NAME, TOOL_NAMES, VERSION } from './tools.js';
 
 const PORT = parseInt(process.env.SOLGOV_MCP_PORT || '3848', 10);
 const HOST = process.env.SOLGOV_MCP_HOST || '127.0.0.1';
@@ -99,9 +99,16 @@ function readBody(req: http.IncomingMessage): Promise<string | null> {
 }
 
 // Tool names in a request, for the one-line log. No arguments or addresses are logged.
+// Only names from a fixed list are logged, so nothing a client sends lands on disk verbatim.
+const KNOWN_METHODS = new Set(['initialize', 'notifications/initialized', 'ping', 'tools/list', 'tools/call', 'prompts/list', 'resources/list', 'resources/templates/list']);
+const KNOWN_TOOLS = new Set<string>(TOOL_NAMES);
 function describe(body: unknown): string {
   const msgs = Array.isArray(body) ? body : [body];
-  return msgs.map((m: any) => m?.method === 'tools/call' ? `tools/call:${m?.params?.name}` : String(m?.method ?? '?')).join(',');
+  return msgs.map((m: any) => {
+    const method = KNOWN_METHODS.has(m?.method) ? m.method : 'other';
+    if (method !== 'tools/call') return method;
+    return `tools/call:${KNOWN_TOOLS.has(m?.params?.name) ? m.params.name : 'other'}`;
+  }).join(',');
 }
 
 async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
@@ -159,7 +166,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
 
 const httpServer = http.createServer((req, res) => {
   handle(req, res).catch((e: any) => {
-    console.error(`${new Date().toISOString()} error ${String(e?.message || e).slice(0, 200)}`);
+    logRequest(`${new Date().toISOString()} error ${String(e?.name || 'Error').slice(0, 40)}`);
     send(res, 500, rpcError(-32603, 'solgov could not process this request. Try again shortly.'));
   });
 });

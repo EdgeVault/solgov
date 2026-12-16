@@ -97,6 +97,25 @@ function pendingCounts(name: string, m: Model) {
   return { q, counts: { recent, old, proposed } };
 }
 
+// Every tool name, for the request log (http.ts logs only names on this list).
+export const TOOL_NAMES = [
+  'solgov_list_protocols',
+  'solgov_protocol_summary',
+  'solgov_security_guides',
+  'solgov_circuit_breakers',
+  'solgov_exploit_history',
+  'solgov_explain_terms',
+  'solgov_get_governance',
+  'solgov_recent_events',
+  'solgov_changelog',
+  'solgov_pending_upgrades',
+  'solgov_signer_independence',
+  'solgov_verified_builds',
+  'solgov_upgrade_cadence',
+  'solgov_health',
+  'solgov_stride_mapping',
+] as const;
+
 export function registerTools(server: McpServer): void {
   server.registerTool('solgov_list_protocols', {
     title: 'List tracked protocols',

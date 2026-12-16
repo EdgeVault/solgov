@@ -28,7 +28,7 @@ export function benchmark(p: Protocol): { label: BenchmarkLabel; detail: string 
   const ratio = `${p.threshold}/${n} (${ratioPct(p.threshold, n)}%)`;
   if (meetsSquadsBenchmark(p.threshold, n)) return { label: 'Meets', detail: `${ratio}. Meets the Squads benchmark of 4/6+ (67%+).` };
   if (meetsSquadsSignerCount(p.threshold)) return { label: 'Partial', detail: `${ratio}. Meets signer count but below 67% ratio. The Squads benchmark is 4/6+ (67%+).` };
-  if (meetsSquadsRatio(p.threshold, n)) return { label: 'Partial', detail: `${ratio}. Ratio meets 67%+ but fewer than 4 signers. Squads recommends 4/6+ (67%+).` };
+  if (meetsSquadsRatio(p.threshold, n)) return { label: 'Partial', detail: `${ratio}. Ratio meets 67%+ but fewer than 4 signers. The Squads benchmark is 4/6+ (67%+).` };
   return { label: 'Below', detail: `${ratio}. Below the Squads benchmark of 4/6+ (67%+).` };
 }
 
@@ -96,7 +96,7 @@ export function plainEnglish(p: Protocol, label: string, extras: {
       : b.label === 'Below' ? 'is below it'
       : meetsSquadsSignerCount(p.threshold) ? 'meets the signer count but not the 67% ratio'
       : 'meets the 67% ratio but requires fewer than 4 signers';
-    lines.push(`Squads publishes a reference of at least 4 of 6 signers (67% or more). This multisig ${verdict} (${b.label}).`);
+    lines.push(`Squads recommends a threshold of 4/6 or higher, which solgov applies as at least 4 signers at a 67% or higher ratio. This multisig ${verdict} (${b.label}).`);
   }
 
   // Timelock.
@@ -156,7 +156,7 @@ export const GLOSSARY: Record<string, string> = {
   'upgrade authority': 'The key that can replace a Solana program\'s code. Whoever holds it can change how the protocol works, so it matters who holds it and how many people must agree to use it.',
   'multisig': 'A wallet that needs several people to approve before anything happens. "3 of 5" means 3 of its 5 signers must approve, so no single person can act alone.',
   'threshold': 'How many signers must approve a change, shown as approvals needed over voting signers, e.g. 4/6. A higher share means more people would have to agree, or be compromised, before a change goes through. When some members cannot vote, the total is shown separately.',
-  'squads benchmark': 'Squads, the main multisig provider on Solana, publishes a reference of at least 4 of 6 signers with a two-thirds (67%) or higher ratio. solgov compares each multisig with it: Meets, Partial (one half met) or Below. It is a published reference, not a safety rating.',
+  'squads benchmark': 'Squads, the main multisig provider on Solana, recommends a threshold of 4 of 6 or higher; solgov applies it as at least 4 signers and a two-thirds (67%) or higher ratio. solgov compares each multisig with it: Meets, Partial (one half met) or Below. It is a published reference, not a safety rating.',
   'timelock': 'A waiting period between a change being approved and it being able to run. During the wait the approved change is visible on-chain, which gives users and the team time to notice it before it takes effect. On Squads V4, signers can still cancel an approved change before it runs if enough of them vote to cancel. "None" means an approved change can run straight away.',
   'program timelock': 'A delay built into the program\'s own code, separate from the multisig\'s timelock.',
   'role separation': 'Whether proposing, approving and executing are held by different signers ("Separated") or every signer can do everything ("All equal").',
@@ -172,5 +172,5 @@ export const GLOSSARY: Record<string, string> = {
   'vault': 'An account a Squads multisig controls. A multisig can have several vaults; all of them are controlled by the same signers.',
   'security guides': 'Public security guidance solgov compares against: Squads\' Advanced Security Best Practices, the STRIDE control framework from Asymmetric Research, and the Security Alliance (SEAL) multisig pages. solgov is independent of all three.',
   'shared minimum': 'What Squads, STRIDE and SEAL all ask for: the upgrade key on a multisig, at least 3 signers, at least half of them needed to approve (never 1-of-n), and a time lock.',
-  'strongest': 'For each topic, the strictest figure among the three guides, for example Squads\' 67% ratio, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together; it shows how far a setup is from the strictest published figure.',
+  'strongest': 'For each topic, the strictest figure among the three guides, for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together; it shows how far a setup is from the strictest published figure.',
 };

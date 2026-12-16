@@ -83,12 +83,12 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
     out.push({
       topic: 'Approval threshold',
       onChain: `${t} of ${n} (${Math.round((t / n) * 100)}%)`,
-      squads: cell(sq, '4/6 or higher (67%+)'),
+      squads: cell(sq, '4/6 or higher (solgov applies this as 4+ signers at a 67%+ ratio)'),
       stride: cell(half ? 'Meets' : 'Below', 'G4.4 (critical): at least half the signers, never 1-of-n'),
       seal: nOfN ? cell('Partly', '50% or more; avoid N-of-N', 'N-of-N: losing one key locks the multisig') : cell(t * 2 >= n ? 'Meets' : 'Below', '50% or more; avoid N-of-N'),
     });
   } else if (single) {
-    out.push({ topic: 'Approval threshold', onChain: 'One key', squads: cell('Below', '4/6 or higher (67%+)'), stride: cell('Below', 'G4.4 (critical): at least half the signers, never 1-of-n'), seal: cell('Below', '50% or more') });
+    out.push({ topic: 'Approval threshold', onChain: 'One key', squads: cell('Below', '4/6 or higher (solgov applies this as 4+ signers at a 67%+ ratio)'), stride: cell('Below', 'G4.4 (critical): at least half the signers, never 1-of-n'), seal: cell('Below', '50% or more') });
   }
 
   // 3. Signer count, with SEAL's asset-based figure applied to the TVL the upgrade key controls.
@@ -130,18 +130,34 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
     out.push({ topic: 'Role separation', onChain, squads: cell(st, 'Separate Proposer, Voter and Executor'), stride: NC, seal: NC });
   }
 
-  // 6. Upgrades kept apart from treasury. The label comes from what the upgrade multisig's vaults hold
-  // (protocols.ts overlay from upgrade-holdings.json): $100k and up, the bottom of SEAL's Medium impact tier,
-  // counts as treasury.
+  // 6. Upgrades kept apart from treasury, from what the upgrade multisig's vaults hold (protocols.ts overlay
+  // from upgrade-holdings.json). $100k, the bottom of SEAL's Medium impact tier, is where holdings count as funds.
+  // Squads asks for a dedicated upgrade account, so its cell reads the vault holding the upgrade key. SEAL asks
+  // for a separate signer set: every vault of one multisig shares its signers, so holdings anywhere in it count;
+  // a separate treasury multisig's signers are not compared, so below the line SEAL is not assessed.
   if (ms) {
     const h = p.upgradeHoldings;
-    const st: Status = p.authorityRole === 'program-upgrade' ? 'Meets' : p.authorityRole === 'both' ? 'Below' : 'Not assessed';
-    const held = h ? `held ${usd(h.usd)} in SOL and priced tokens (read ${h.readAt})` : '';
-    const onChain = !h || !h.upgradeLinked
-      ? (h ? `Not classified: no listed program's upgrade key was traced to this multisig. Its vaults ${held}` : 'Not classified yet')
-      : `Upgrade multisig vaults ${held}, ${p.authorityRole === 'both' ? 'at or above' : 'under'} $100K`;
-    const note = h?.upgradeLinked ? `$100K is the bottom of SEAL's Medium impact tier (${h.thresholdSource}); solgov treats vault holdings at or above it as a treasury` : undefined;
-    out.push({ topic: 'Upgrades apart from treasury', onChain, squads: cell(st, 'Program upgrades in their own multisig', note), stride: NC, seal: cell(st, 'Treasury on a separate signer set from protocol admin', note) });
+    if (!h || !h.upgradeLinked) {
+      const onChain = h
+        ? `Not classified: no listed program's upgrade key was traced to this multisig. Its vaults held ${usd(h.usd)} in SOL and priced tokens (read ${h.readAt})`
+        : 'Not classified yet';
+      out.push({ topic: 'Upgrades apart from treasury', onChain, squads: cell('Not assessed', 'A dedicated program upgrade account, separate from reserve and operations funds'), stride: NC, seal: cell('Not assessed', 'Treasury on a separate signer set from protocol admin') });
+    } else {
+      const tier = `$100K is the bottom of SEAL's Medium impact tier (${h.thresholdSource})`;
+      const key = h.upgradeKeyVaultUsd;
+      const sqSt: Status = key == null ? 'Not assessed' : key >= h.thresholdUsd ? 'Below' : 'Meets';
+      const sealSt: Status = p.authorityRole === 'both' ? 'Below' : 'Not assessed';
+      const unpriced = h.unpricedTokens ? `; ${h.unpricedTokens} token balance${h.unpricedTokens === 1 ? '' : 's'} with no reliable price not counted` : '';
+      const onChain = `${key != null ? `Upgrade key vault held ${usd(key)}; ` : ''}all four vaults of the upgrade multisig held ${usd(h.usd)} in SOL and priced tokens (read ${h.readAt})${unpriced}`;
+      out.push({
+        topic: 'Upgrades apart from treasury', onChain,
+        squads: cell(sqSt, 'A dedicated program upgrade account, separate from reserve and operations funds', `solgov counts $100K or more in the upgrade key's vault as funds; ${tier}`),
+        stride: NC,
+        seal: cell(sealSt, 'Treasury on a separate signer set from protocol admin', sealSt === 'Below'
+          ? `The upgrade multisig's vaults, which share its signers, held $100K or more; ${tier}`
+          : 'solgov does not compare the signers of a separate treasury multisig, so this is not assessed'),
+      });
+    }
   }
 
   // 7. Verified build.
@@ -218,7 +234,7 @@ function tallyStrongest(ts: Topic[]) {
 }
 
 export const STRONGEST =
-  'For each topic, the strictest figure among the three guides: for example Squads\' 67% ratio, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together.';
+  'For each topic, the strictest figure among the three guides: for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together.';
 
 const esc = (s: string) => s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const sc = (c: Cell) => c.status;

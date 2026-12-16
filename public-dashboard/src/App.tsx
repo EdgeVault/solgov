@@ -1524,6 +1524,7 @@ function App() {
                             {p.upgradeHoldings && (
                               <p className="text-[10px] text-gray-400 mt-1">
                                 The vaults of this multisig held {fmtUSD(p.upgradeHoldings.usd)} in SOL and priced tokens (read {p.upgradeHoldings.readAt}).
+                                {p.upgradeHoldings.unpricedTokens > 0 && ` ${p.upgradeHoldings.unpricedTokens} token balance${p.upgradeHoldings.unpricedTokens === 1 ? '' : 's'} with no reliable price ${p.upgradeHoldings.unpricedTokens === 1 ? 'is' : 'are'} not counted.`}
                                 {p.upgradeHoldings.upgradeLinked && <> solgov labels an upgrade multisig as also a treasury from $100K, the bottom of the <a href={p.upgradeHoldings.thresholdSource} target="_blank" rel="noopener" className="underline hover:text-white">SEAL Medium impact tier</a>.</>}
                               </p>
                             )}

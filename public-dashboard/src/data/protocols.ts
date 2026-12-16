@@ -92,6 +92,7 @@ export interface Protocol {
 
 export interface UpgradeHoldings {
   usd: number;               // SOL and priced tokens across vaults 0 to 3 of the listed multisig
+  upgradeKeyVaultUsd: number | null; // the same, for the vault(s) holding a listed program's upgrade key
   unpricedTokens: number;    // token balances with no reliable price, not counted in usd
   readAt: string;            // YYYY-MM-DD
   upgradeLinked: boolean;    // a listed program's upgrade authority derives from this multisig
@@ -214,7 +215,7 @@ export const PROTOCOLS: Protocol[] = [
       { name: 'Vaults', id: 'vAuLTsyrvSfZRuRB3XgvkPwNGgYSs9YRYymVebLKoxR', authority: 'Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9' },
     ],
     publicDocs: {
-      other: 'Rebranded to Velocity DEX (announced July 2026): a perps-only exchange settled in USDT, with spot markets used as collateral and borrow-lend. The multisig shown is the 4/7 with a 1h timelock that has held upgrade authority for Drift Protocol V2 and the Velocity program since 2026-06-26. Audits: OtterSec assessment of the Velocity program (audit period 19 June to 20 July 2026, final report 3 September 2026: 154 findings, none critical, 41 high, 109 medium, 1 low, 3 informational, with all high findings stated as fixed in the deployed code); Trail of Bits (2022, re-review January 2023) and Neodyme (2024) cover the inherited Drift Protocol v2 code. Velocity\'s admin-keys docs state that the program is not open source yet and will be published once the post-fork audit report is final (read 2026-12-16); no verified build is published for it on-chain. The team states a Solana Foundation STRIDE review is under way and that Asymmetric Research is advising on operational security. $285M exploit April 1, 2026 via compromised multisig signers (pre-signed durable nonce transactions). Recovery (announced April 16, detailed May 5) is a pro-rata recovery-token pool seeded with remaining assets and backed by up to $127.5M from Tether plus $20M from partners, against ~$295M in user losses; users are not yet made whole. On 14 December 2026 Velocity announced it is winding down: reduce-only mode from 16 December 2026 (14:00 UTC), app offline from 31 December 2026 (00:00 UTC), and remaining balances returned to user wallets between 1 and 7 January 2027. Velocity stated that trading activity stayed below the level needed to sustain the exchange, so the partner recovery package, which was tied to exchange revenue, was never deployed (reported by Bankless and Solana Compass).',
+      other: 'Rebranded to Velocity DEX (announced July 2026): a perps-only exchange settled in USDT, with spot markets used as collateral and borrow-lend. The multisig shown is the 4/7 with a 1h timelock that has held upgrade authority for Drift Protocol V2 and the Velocity program since 2026-06-26. Audits: OtterSec assessment of the Velocity program (audit period 19 June to 20 July 2026, final report 3 September 2026: 154 findings, none critical, 41 high, 109 medium, 1 low, 3 informational, with all high findings stated as fixed in the deployed code); Trail of Bits (2022, re-review January 2023) and Neodyme (2024) cover the inherited Drift Protocol v2 code. Velocity\'s admin-keys docs state that the program is not open source yet and will be published once the post-fork audit report is final (read 2026-12-16); no verified build is published for it on-chain. The team states a Solana Foundation STRIDE review is under way and that Asymmetric Research is advising on operational security. $285M exploit on 1 April 2026, executed through pre-signed durable nonce transactions. Recovery (announced April 16, detailed May 5) is a pro-rata recovery-token pool seeded with remaining assets and backed by up to $127.5M from Tether plus $20M from partners, against ~$295M in user losses; users are not yet made whole. On 14 December 2026 Velocity announced it is winding down: reduce-only mode from 16 December 2026 (14:00 UTC), app offline from 31 December 2026 (00:00 UTC), and remaining balances returned to user wallets between 1 and 7 January 2027. Velocity stated that trading activity stayed below the level needed to sustain the exchange, so the partner recovery package, which was tied to exchange revenue, was never deployed (reported by Bankless and Solana Compass).',
       source: 'https://docs.velocity.exchange/protocol/risk-and-safety/audits',
       updatedAt: '2026-12-16',
     },
@@ -273,7 +274,7 @@ export const PROTOCOLS: Protocol[] = [
       { name: 'CAW (mrgn legacy admin)', id: 'CAW7771FWrfBFtxAUrSw38fBVtKHns9WW9KCw65vnVsH', authority: 'Gy7pgCryzquDBHkpGkJGBRAyLpdmdqkifjLdKMoS1GEE' },
     ],
     publicDocs: {
-      other: 'Formerly marginfi. Project 0 rebranded from marginfi Sep 2025 (same team, mrgnlabs to 0dotxyz), retaining the on-chain infrastructure (same Squads V4 multisig, same programs). $160M flash loan vulnerability discovered Sep 2025 by Asymmetric Research, patched via bug bounty before exploitation. 30-minute pause mechanism. Program version 0.1.11 adds oracle setups that do not depend on Switchboard (Kamino Scope feeds and exchange-rate pricing for mSOL, SPL and Sanctum LSTs and Exponent PTs), with banks moving to them from 4 September 2026, per the Project 0 docs. Verifiable builds via solana-verify.',
+      other: 'Formerly marginfi. Project 0 rebranded from marginfi Sep 2025 (same team, mrgnlabs to 0dotxyz), retaining the on-chain infrastructure (same Squads V4 multisig, same programs). $160M flash loan vulnerability discovered Sep 2025 by Asymmetric Research, patched via bug bounty before exploitation. 30-minute pause mechanism. Program version 0.1.11 adds oracle setups that do not depend on Switchboard (Kamino Scope feeds and exchange-rate pricing for mSOL, SPL and Sanctum LSTs and Exponent PTs), with banks moving to them from 4 September 2026, per the Project 0 docs. OtterSec\'s verify API reports the deployed Lending V2 program as not verified (read 2026-12-16).',
       source: 'https://docs.0.xyz/typescript-sdk/program-upgrade-0-1-11',
       updatedAt: '2026-12-16',
     },
@@ -2455,7 +2456,7 @@ insuranceFund: {
     hasTimelock: false,
     multisigAddress: 'Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa',
     authorityAddress: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV',
-    lastUpgrade: '2026-04-09',
+    lastUpgrade: '2026-12-14',
     upgradesLast30d: 3,
     hasRoleSeparation: false,
     members: [
@@ -2476,7 +2477,7 @@ insuranceFund: {
       source: 'https://ore.com/',
       updatedAt: '2026-12-16',
     },
-    verifiedBuild: true,
+    verifiedBuild: 'partial',
     configAuthority: 'autonomous',
     authorityRole: 'program-upgrade',
     authorityRoleNote: 'Vault 0 of Gd31x1km... (3/4, read on-chain 2026-12-16) holds upgrade authority for Ore V3, 3jSk and Liq3oDHe...; LStw and Stake are immutable.',
@@ -2772,13 +2773,16 @@ insuranceFund: {
 {
   const h = UPGRADE_HOLDINGS as {
     readAt: string; thresholdUsd: number; thresholdSource: string;
-    protocols: Record<string, { multisig: string; upgradeAuthority: string | null; usd: number; unpricedTokens: number }>;
+    protocols: Record<string, { multisig: string; upgradeAuthority: string | null; usd: number; unpricedTokens: number; vaults: { address: string; usd: number }[] }>;
   };
   for (const p of PROTOCOLS) {
     const r = h.protocols[p.name];
     if (!r || p.version !== 'Squads V4' || r.multisig !== p.multisigAddress) continue;
+    const keys = new Set([p.authorityAddress, ...(p.programs ?? []).map(x => x.authority)]);
+    const keyVaults = r.vaults.filter(v => keys.has(v.address));
     p.upgradeHoldings = {
       usd: r.usd, unpricedTokens: r.unpricedTokens, readAt: h.readAt.slice(0, 10),
+      upgradeKeyVaultUsd: keyVaults.length ? keyVaults.reduce((s, v) => s + v.usd, 0) : null,
       upgradeLinked: r.upgradeAuthority !== null, thresholdUsd: h.thresholdUsd, thresholdSource: h.thresholdSource,
     };
     if (r.upgradeAuthority !== null) p.authorityRole = r.usd >= h.thresholdUsd ? 'both' : 'program-upgrade';

@@ -162,3 +162,17 @@ sentinel/data/replay/results/
 sentinel/data/replay/scenarios/drift-*.json
 sentinel/test/fixtures/replay/drift-*.json
 sentinel/test/local/
+
+# One-off scan output kept locally as a research library; nothing at runtime reads it.
+sentinel/data/activity/
+sentinel/data/config-history/
+sentinel/data/layerzero/
+sentinel/data/relationships/
+sentinel/data/programs/*.json
+!sentinel/data/programs/program-upgrades.json
+!sentinel/data/programs/tracked-program-watch.json
+sentinel/data/signers/brand-new-signers.json
+sentinel/data/multisig-creation-times.json
+sentinel/data/llama-all.json
+sentinel/data/protocols/team-multisig-inventory.json
+sentinel/data/tracked-programs-registry.json

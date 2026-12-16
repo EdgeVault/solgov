@@ -1,0 +1,1688 @@
+{
+ "readAt": "2026-12-16T11:29:23.802Z",
+ "priceSource": "coins.llama.fi",
+ "solUsd": 55.33,
+ "thresholdUsd": 100000,
+ "thresholdSource": "https://frameworks.securityalliance.org/multisig-for-protocols/planning-and-classification",
+ "thresholdNote": "SEAL impact tiers: Low under $100k, Medium $100k to $1M.",
+ "counted": "SOL and SPL/Token-2022 balances in Squads vaults 0 to 3. Stake accounts, positions in other programs and unpriced tokens are not counted.",
+ "protocols": {
+  "Orca": {
+   "multisig": "BQsDWkL417U4tVE2sDnPks469pKdm6YzFgKH77doiEjF",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Whirlpools",
+    "Wave (waveQX)",
+    "Stake (StaKE6)"
+   ],
+   "usd": 14223743,
+   "unpricedTokens": 29,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV",
+     "sol": 4.772,
+     "usd": 13232707,
+     "tokens": [
+      {
+       "mint": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
+       "symbol": "orca",
+       "amount": 14200768.337139,
+       "usd": 13232333
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "DWo8SNtdBDuebAEeVDf7cWBQ6DUvoDbS7K4QTrQvYS1S",
+     "sol": 0.058,
+     "usd": 991036,
+     "tokens": [
+      {
+       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+       "symbol": "usdc",
+       "amount": 991212.203393,
+       "usd": 991033
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "address": "3yE9At7ViQxNn4RYAtAsxRq3MFfNwxJ9jmEWp5aGHgZL",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "J4Y2ryHy32uiBNksCQ65Ati2euAUQWgd5UHU31oRtncS",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Drift": {
+   "multisig": "7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Velocity",
+    "Protocol V2 (legacy Drift)",
+    "JIT Proxy"
+   ],
+   "usd": 54069,
+   "unpricedTokens": 2,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
+     "sol": 2.304,
+     "usd": 12111,
+     "tokens": [
+      {
+       "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+       "symbol": "usdt",
+       "amount": 11997.435531,
+       "usd": 11983
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "4JM5vsoGPkMMZCZusMC6rTNZpm4pFweBPQf36vT8yZ8x",
+     "sol": 3.585,
+     "usd": 41958,
+     "tokens": [
+      {
+       "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+       "symbol": "pyusd",
+       "amount": 39734.24346,
+       "usd": 39726
+      },
+      {
+       "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+       "symbol": "CASH",
+       "amount": 1842.694914,
+       "usd": 1834
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "address": "783j7kbGnzta3GBmTvCEGCCCm2t9YkUx2ZPyoWKQPy4o",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "6tnjDBW34N9f8mr5GqMzzCjwpzeorCwWFxXxq79EGnFM",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Project 0": {
+   "multisig": "7FCPipJWVbPbdHymVt1gJYwKciakkJz5GahdQySemvHk",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Lending V2"
+   ],
+   "usd": 11039,
+   "unpricedTokens": 1,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "J3oBkTkDXU3TcAggJEa3YeBZE5om5yNAdTtLVNXFD47",
+     "sol": 7.225,
+     "usd": 11039,
+     "tokens": [
+      {
+       "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+       "symbol": "pyusd",
+       "amount": 6700.862186,
+       "usd": 6700
+      },
+      {
+       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+       "symbol": "usdc",
+       "amount": 1723.351397,
+       "usd": 1723
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "8k7d2hRxQzvQbsyks9JNEheFAh3fY3o1vknx5DSPh2gJ",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "5W5HZe8iwMr74CR56pn8SkCiBDFsnE6NLUQ82DNw8xGs",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "7MDwJvwc1Mgj82hzrdhf8c9fbQ61jg8g1V5HG9SHJYf1",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Kamino": {
+   "multisig": "6hhBGCtmg7tPWUSgp3LG6X2rsmYWAc4tNsA6G4CnfQbM",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "kLend"
+   ],
+   "usd": 3,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW",
+     "sol": 0.047,
+     "usd": 3,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "CmHzEtfsgfizjMSqLu6QQkZswyyhfarAkv7BQusduX1h",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "5yf2nqnmegCwJFCyHGQtfASRz4M5kdBUwJFyaPuLoxQx",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "66cTPFZpmFnPbjtEw9puJNwvJeYnuAfE9ohJ9J88i7h4",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Jupiter Perps": {
+   "multisig": "AxkJ8oH5aDu4ZRWfsujPtxdb6Vhq4gDehpoReBgrUUSm",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Perpetuals"
+   ],
+   "usd": 55,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+     "sol": 1.001,
+     "usd": 55,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "4cRDdLYimooyNzmcBrJyEfX7cLY1DwJWAipEJef375Ko",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "JEHTR3pU4kQL3GsSrYrbdwMTCrVpcv6ycmgk45SwUdJx",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "EQTzioYnj9ZBMNCk9sW9X2tUJPpmeFZBkXYqpfHiFNdo",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Jupiter Lend": {
+   "multisig": "J3mJ3wz6xkVUk3T8qHnuAYNxsRH3ixHsryYNZAU2vG8P",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Liquidity",
+    "Lending",
+    "Reward Rate",
+    "Vaults",
+    "Oracle",
+    "Flashloan"
+   ],
+   "usd": 6,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
+     "sol": 0.101,
+     "usd": 6,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "9DtyJcA7bKGtwzTQ6cXt6UBk16G4LZPpWByWMJFcZ26",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "EzHeApKn93xMqDkrbtXqoy611vsjc88282p6sUSXyyEp",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "6h7x8Lj57mKGVkBPU2HMYF7MEmPqoo4TUWQh7ht2KNr2",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Magic Eden": {
+   "multisig": "J2SasfUti5RffbeohWpBDMiGsYGCN11fgyQKTVeREKYE",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Marketplace V2",
+    "AMM",
+    "Luck (LUCK57)",
+    "WDPK",
+    "CMZY",
+    "M3MX",
+    "PCKj"
+   ],
+   "usd": 15,
+   "unpricedTokens": 2,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "9GWPeu3cBfkGSEit6HMaAFKswoirxqgMqykMh7RVH2Bb",
+     "sol": 0.274,
+     "usd": 15,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "6yGNBRPSFTx7wGHhGSLuJ4ZsWrQ4tVZA7Dh2rpt1m4WB",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "Br5MHpAPY1oGxReG5xPeJxmzjgay2KjZpriW63ZitNMP",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "YxqooffDM15uCQ4WiZP8ThzQr6F2AUcnT6mv7H7r1wJ",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Hylo": {
+   "multisig": "2z3t2eBz7VL39Q3vEvaemd5mhT9XLoFofEH2cXvwCJvb",
+   "upgradeAuthority": null,
+   "programsUpgraded": [],
+   "usd": 4148968,
+   "unpricedTokens": 5,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "DLkcqeNNX8nRQgD87DN7LjHkcLQd9K2wuqaCbhkERJxL",
+     "sol": 2.061,
+     "usd": 153251,
+     "tokens": [
+      {
+       "mint": "HnnGv3HrSqjRpgdFmx7vQGjntNEoex1SU4e9Lxcxuihz",
+       "symbol": "sHYUSD",
+       "amount": 424816.940592,
+       "usd": 134786
+      },
+      {
+       "mint": "hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT",
+       "symbol": "hyloSOL",
+       "amount": 266.407806612,
+       "usd": 18348
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "mAQQ9BphDL82kcA5unrA5PJ6ekYh5PxKVh7UBwtgVyV",
+     "sol": 0.102,
+     "usd": 3881152,
+     "tokens": [
+      {
+       "mint": "hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT",
+       "symbol": "hyloSOL",
+       "amount": 38265.593736766,
+       "usd": 2635379
+      },
+      {
+       "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+       "symbol": "hyUSD",
+       "amount": 820386.157805,
+       "usd": 778195
+      },
+      {
+       "mint": "HnnGv3HrSqjRpgdFmx7vQGjntNEoex1SU4e9Lxcxuihz",
+       "symbol": "sHYUSD",
+       "amount": 825041.20912,
+       "usd": 261770
+      },
+      {
+       "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+       "symbol": "JITOSOL",
+       "amount": 1199.638971446,
+       "usd": 87250
+      },
+      {
+       "mint": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+       "symbol": "HYPE",
+       "amount": 890.499496593,
+       "usd": 57257
+      },
+      {
+       "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+       "symbol": "CBBTC",
+       "amount": 0.69215698,
+       "usd": 30407
+      },
+      {
+       "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+       "symbol": "ZEC",
+       "amount": 48.40806361,
+       "usd": 29840
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "address": "4i394D891tVtNYENZfHtHd2a7M2Mbui5BQkWmRYUp1us",
+     "sol": 428.704,
+     "usd": 114564,
+     "tokens": [
+      {
+       "mint": "hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT",
+       "symbol": "hyloSOL",
+       "amount": 1319.026277477,
+       "usd": 90842
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "address": "FaStWAJrPdVStqVciEynsKEHjVJNNQJxCacN4Wxaq8fB",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Loopscale": {
+   "multisig": "C4awuufiuL8DNT5wMDP27HneKKqbgynrsbCa4XYGSuPk",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Loopscale",
+    "Beam"
+   ],
+   "usd": 306,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "DwBXwJDZ4Av4miT62sEssWJUinkzwkmPPB4Fg3fKEfft",
+     "sol": 3.653,
+     "usd": 306,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "2bRVVidN7jV49jSGtSthbAPacsxuUjafN6dwFFGnLCzL",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "UA6EdQ1gMJRS8EopbB3mgAHgYYn4Ata6VcfA5BGtUb5",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "2dHAqSBqcJqhmpt7jBCaycUefz6CdYhHqq7r15G5hhrj",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Exponent": {
+   "multisig": "51smH7pBDKJDgmVnVks3gMWaPQFfmQ5s4Fc223yHcjuH",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Core"
+   ],
+   "usd": 3471,
+   "unpricedTokens": 14,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+     "sol": 0.031,
+     "usd": 3471,
+     "tokens": [
+      {
+       "mint": "G1qbuP11CdquJCzuDjruWqatQAHroajmxhLfeQVgHosF",
+       "symbol": "Exponent Wrapped ONyc",
+       "amount": 2756.286014149,
+       "usd": 3234
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "BMt7aFKiyqHavHZd8jZk5FiCjHnnrVTuAJgmbuXCCyke",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "2sfTypr787aT1vLx7NT7wdQpJr8GKv6HKydKawYATnNb",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "Hvhe5NLX8Xq5YNcThWCcj99UFzTqbAtFAJqVgtf2hNc4",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Huma Finance": {
+   "multisig": "uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Permissionless",
+    "Institutional"
+   ],
+   "usd": 45049,
+   "unpricedTokens": 1,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+     "sol": 3.272,
+     "usd": 45049,
+     "tokens": [
+      {
+       "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
+       "symbol": "PST",
+       "amount": 38909.951185,
+       "usd": 44862
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "3TDmdB66ALb9p1yMknUmK4GYDuN7PJXm9WUaWaeQeBMV",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "8JSxGvgpCrdq7yWmczzECnwirTfRrBsijwkmXXxCYmBN",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "9B5NmaUqhcsShTgpEqTAW6WoDA53FxmDkMLAWKGF7TVu",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Solstice": {
+   "multisig": "AEb1u8FK8EuXLcPtprCy8s4NkqBNoP5mfbuEEop2dJGf",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "USX",
+    "YieldVault"
+   ],
+   "usd": 18,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "BzMuMbtah9bqN4HERkPo2PsVoaQKD2xfvYq1xfDCFwEb",
+     "sol": 0.092,
+     "usd": 7,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "CYr14TrXD5MAertRqcR58KirPz7XoHGZjfBsfn5M2voh",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "Dv7TZA3MMEAkmwvnkhq9T6Rg7T2xWBSFDgwndJzCximb",
+     "sol": 0.02,
+     "usd": 8,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "3mMp6hDkfKV3umHgpebEHnE1AkQjMSNbfR2nvX2eGPC9",
+     "sol": 0.01,
+     "usd": 3,
+     "tokens": []
+    }
+   ]
+  },
+  "Pumpfun + PumpSwap": {
+   "multisig": "2yMoQqQrtbhq3nQ3wFoQQawWS65qcqUXcwHEYha4rshW",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Bonding Curve",
+    "PumpSwap"
+   ],
+   "usd": 17815,
+   "unpricedTokens": 6,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+     "sol": 321.978,
+     "usd": 17815,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "B5Gw2ULzozMc2TjUetrerMX2KgibuWfXisXD7rpHEZ9N",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "3t6inTBphe2rhW67bJLLoaJkNtAYmjcQtoyzTrYGcinE",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "8ju7jsLDgq3q7rGrw5Epq8eeawvRfhGnGEXgsDh9WcRK",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Lulo": {
+   "multisig": "8Sr4rQJL2aQT3EL97mbrk1T9VMw4pCS2mxMPp2QBzHQq",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "FlexLend"
+   ],
+   "usd": 5,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs",
+     "sol": 0.001,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "6a4LF3ZxuB8s84eAvq68WPDi1BV1q99uVPiHgyS8T4hb",
+     "sol": 0.093,
+     "usd": 5,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "GwQc1Hkse56AQK5obQPEbakFJHwEc5nEJTeLPfDaj6kZ",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "DxfsuV85i1gGmHnRq67ggQbXVZSg81zS73TkWZrr8oM6",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Nosana": {
+   "multisig": "ktKWwDt5J8NFMi5jQNRRBDKAhimU5tnrGCcXuYJmxqE",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Jobs",
+    "Staking",
+    "Rewards",
+    "Nodes"
+   ],
+   "usd": 189,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "GXs53JMXbgdMDhtmjE9iNgSmC1gu8f3adZhXuCEq1Bx9",
+     "sol": 2.435,
+     "usd": 189,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "ArqAeLxaoPxbkR63zbuSjTdCdGQ6mpiGLRhnETGCUrRA",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "8n6kyDEXtXDjBY61e98Ytr2AC1WiZVegkZ6XbgMAhirL",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "Gf8dB6mKzBL81mgoRafiiFK7rwcJYdXRsR1YmV6AcV2k",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Switchboard": {
+   "multisig": "93RQfY6VHRkqXBCEhMY5u92bCGp428DTzqZUEA2Hjr9h",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "On-Demand"
+   ],
+   "usd": 6,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "DREcTwxxuehtUVgnGwDpTcKT9zTK5uDmdLbnRY7cijEx",
+     "sol": 0.101,
+     "usd": 6,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "67X4Fobpr3uBKmbSCWnPBCQZKqbDUgDHCuMcfQYBTFxS",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "FfogGkhyTXekRZSjXvoZt1rhUQg6W4MKikN6H3PrCpR5",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "D3ndEUN8fDwvVFptv1g1sxDybYS4JBrjDc53ik1fs9sG",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Stabble": {
+   "multisig": "AFRN2ECAY1YTbfkXD7yvoc1iaxYdt5BdyyqyPRsrHaK2",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Stable Swap"
+   ],
+   "usd": 31,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
+     "sol": 0.563,
+     "usd": 31,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "zU7nGdrXrYiTbVn8QkZAxbX84CC7xqg4TehTtzfB8Ya",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "CxR6mkrG868uumpaKbRGRZiLxqRkLLqDdpy4R4WxwfD",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "9yfZ9DN7kdhgdqADxhGrPijrLLRP1AHBm8bjZm2K1gkV",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Titan": {
+   "multisig": "F1WZezmt2J1dSsXrQWrS2Umn9CYzPPR2eP3sunZrMX29",
+   "upgradeAuthority": null,
+   "programsUpgraded": [],
+   "usd": 32249,
+   "unpricedTokens": 2,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB",
+     "sol": 10.054,
+     "usd": 567,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "Bq5ZzfiU3vTiJPrBJFcr98BnUy9Wc1dg9ASeycB2tX1C",
+     "sol": 133.176,
+     "usd": 15612,
+     "tokens": [
+      {
+       "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+       "symbol": "USD1",
+       "amount": 6661.881127,
+       "usd": 6654
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "address": "16nK76eG62n5Ko8qboGsYdhZuGAXo7WVQ31SVPxuKwo",
+     "sol": 17.565,
+     "usd": 16062,
+     "tokens": [
+      {
+       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+       "symbol": "usdc",
+       "amount": 11300.647305,
+       "usd": 11299
+      },
+      {
+       "mint": "So11111111111111111111111111111111111111112",
+       "symbol": "SOL",
+       "amount": 68.519555913,
+       "usd": 3791
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "address": "D3fxyAUGACaifNjHMYiBZRv3PBzwCVKpLAnLkBxBKw1q",
+     "sol": 0.156,
+     "usd": 9,
+     "tokens": []
+    }
+   ]
+  },
+  "Solayer": {
+   "multisig": "5AQ3c2nC3Ua5Ms1QP4XpcfaU2Q31C8VhiUJGX3c8zFqp",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "sSo1i"
+   ],
+   "usd": 6,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm",
+     "sol": 0.106,
+     "usd": 6,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "65hrKkGoLUDvMrHbHpgFfCY21zPZPJfL5vsgybDQKPkD",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "8phmCcrQdFVYLBwGaUvUuKqKU5tqg1a3USyoH6gpxmUq",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "hmepEFGEf4tt59NNWWM5M9C77FoZ19n4KfmPRMtWZqg",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Flash Trade": {
+   "multisig": "Gb33UeQNnQ4XDuobtGq9M6PVKRVfoH77p8d6JXsgqyXF",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Perpetuals"
+   ],
+   "usd": 653,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "dhfZwJfdesv7fNW3nngCSjeGbx9zWUusLtfPaWbVKvo",
+     "sol": 10.001,
+     "usd": 653,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "DjSEh5dsGbeZoE26Pnns1J3gfNdGLrXhe2x3biZxym7g",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "AJruJNhqVtNEBj3UkUyztYh21YL1HgkER253PnrFDWmY",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "CoXc4tPAhVwK8HWdFWnhJxJsM1NifP3552uuHpwhM4dE",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Raydium": {
+   "multisig": "tr8rgazUrZzgdkfc6Q622nVJHMMzh29trdBE2uBHb4u",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "AMM V4",
+    "CLMM",
+    "CP-Swap",
+    "LaunchLab",
+    "Staking"
+   ],
+   "usd": 1017,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+     "sol": 18.386,
+     "usd": 1017,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "564Ef7dvnoL99H8bywvVY1T4FMGjPHguF1iFqSuSu6tN",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "G4L6tc89rShrENuAREp73jjhDEbd8MmpRCsb34N8hMja",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "FZw47iayxsixM1mpcNxgpW7Kp8EzYJck6VJ3zmCJUrBE",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Wick": {
+   "multisig": "8YmCRSNu7eCjLkhFB4LgDjjjGzfa37ztMoPhXZymWcCA",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Wick"
+   ],
+   "usd": 665,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "3bAHFKgJx7mHeyo2VmDCGp4QmKxTbPdtF5MfPF16R19P",
+     "sol": 12.022,
+     "usd": 665,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "9M11qZfadahBJXHdUoar5VDXcvogsH6nP8ZewTYPJKNV",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "7RZ8s2gJRjMwEQ5UPYEWT2c73jx2eGsgToVKn9kRnYVa",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "AjkiNiX6DmYqJsV5xM8PbGGwyDb4DYMjTnxpuUD6UUn3",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Onre Finance": {
+   "multisig": "2AD4x72wXvjZVxSQPCt77NYZGXNdMbFvtD5F3mcUAtcN",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Core"
+   ],
+   "usd": 27,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "FvmhydbpHGQzMUp51GmhB1fwsrkyfmnRsTg7oPwDe25f",
+     "sol": 0.486,
+     "usd": 27,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "J6YYAaVSgKFFMHY2HPe4dSMJZnab5TrUyoZUuuLA84rp",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "FuXUS6bVhfCz2o6K7XTjZ6PnKLfUwScGPWyhQUiaKJFr",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "6bdhs8zZaDHYQSp89eia45kqjJcXChoN1GDzkTxTHTz9",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "MetaDAO": {
+   "multisig": "8N3Tvc6B1wEVKVC6iD4s6eyaCNqX2ovj2xze2q3Q9DWH",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Futarchy",
+    "Autocrat",
+    "AMM"
+   ],
+   "usd": 3176981,
+   "unpricedTokens": 61,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+     "sol": 7.774,
+     "usd": 3176981,
+     "tokens": [
+      {
+       "mint": "USDvUSpnhCr9yBgj3UyVrD239HRUv4RsHwH2FxsWuMk",
+       "symbol": "USDV",
+       "amount": 2012416.126282,
+       "usd": 2010906
+      },
+      {
+       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+       "symbol": "usdc",
+       "amount": 534277.175995,
+       "usd": 534180
+      },
+      {
+       "mint": "PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta",
+       "symbol": "UMBRA",
+       "amount": 586457.335238,
+       "usd": 125922
+      },
+      {
+       "mint": "CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta",
+       "symbol": "CRED",
+       "amount": 182456.739645,
+       "usd": 119020
+      },
+      {
+       "mint": "BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta",
+       "symbol": "AVICI",
+       "amount": 522780.379693,
+       "usd": 100701
+      },
+      {
+       "mint": "SoLo9oxzLDpcq1dpqAgMwgce5WqkRDtNXK7EPnbmeta",
+       "symbol": "SOLO",
+       "amount": 220002.31623,
+       "usd": 93575
+      },
+      {
+       "mint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
+       "symbol": "META",
+       "amount": 46203.082152,
+       "usd": 81830
+      },
+      {
+       "mint": "CARSsxWPkpQWvfyRBwfGMGvysJBHdHGfE46X5MNgmeta",
+       "symbol": "CARS",
+       "amount": 197862.959504,
+       "usd": 32005
+      },
+      {
+       "mint": "4K1m7gAMDKzrxQn68yuZAd767w57Fw7Ykw69dG3umeta",
+       "symbol": "RAWR",
+       "amount": 637597.13293,
+       "usd": 17596
+      },
+      {
+       "mint": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+       "symbol": "ORE",
+       "amount": 156.18827724485,
+       "usd": 11668
+      },
+      {
+       "mint": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+       "symbol": "MNDE",
+       "amount": 463673.08170284,
+       "usd": 7904
+      },
+      {
+       "mint": "LYLikzBQtpa9ZgVrJsqYGQpR3cC1WMJrBHaXGrQmeta",
+       "symbol": "LOYAL",
+       "amount": 160991.733569,
+       "usd": 7612
+      },
+      {
+       "mint": "CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+       "symbol": "cloud",
+       "amount": 160447.357908309,
+       "usd": 7355
+      },
+      {
+       "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+       "symbol": "jto",
+       "amount": 37709.123813524,
+       "usd": 5619
+      },
+      {
+       "mint": "P2PXup1ZvMpCDkJn3PQxtBYgxeCSfH39SFeurGSmeta",
+       "symbol": "P2P",
+       "amount": 14018.316109,
+       "usd": 5269
+      },
+      {
+       "mint": "MoR1whCWjcLiUqAan4GHLRcn8wK4Jktk2DyDryNmeta",
+       "symbol": "MORI",
+       "amount": 115762.127395,
+       "usd": 4739
+      },
+      {
+       "mint": "omfgRBnxHsNJh6YeGbGAmWenNkenzsXyBXm3WDhmeta",
+       "symbol": "OMFG",
+       "amount": 109698.854994,
+       "usd": 4610
+      },
+      {
+       "mint": "LASocYgQAo8GfypSjedNQgLft8y8DVGg1kSqR3smeta",
+       "symbol": "LASO",
+       "amount": 45987.262958,
+       "usd": 3224
+      },
+      {
+       "mint": "Cbjr1Nvcay3QWDriyRKtokJ7V4PMknesGxeK8z7Zmeta",
+       "symbol": "FUTARDIO",
+       "amount": 368091.997707,
+       "usd": 1495
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "address": "F9Txfy69rTTv6CywXRPmYQSMrfUqTRYQuFJje16vnLzV",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "DRAnLykrVtnNkkaw4EjgbqZsc66KjKuFZPd7ACNpnHSo",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "74WTwLszwFsMUtfFg364ZLGX4d6tApRHheSVKo3jpikk",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Helium": {
+   "multisig": "FXyzyVsmPRuZjbe97tsCpDqPAPPhBny4dr2hemo8XmL1",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Entity Manager",
+    "Data Credits",
+    "Sub DAOs",
+    "Voter Stake Registry",
+    "Modular Governance (proposals)",
+    "Modular Governance (proposals v2)",
+    "Treasury Management",
+    "Mobile Entity",
+    "No-Emit",
+    "IoT Distributor",
+    "Organisations",
+    "Price Oracle",
+    "Hex Boosting",
+    "Circuit Breaker",
+    "Fanout",
+    "Rewards Oracle",
+    "Lazy Distributor",
+    "Mobile Fanout (mfan)",
+    "TukTuk",
+    "Cron",
+    "Top (topqq)",
+    "Stake Controller (stcfi)",
+    "hcrLP",
+    "we1cG"
+   ],
+   "usd": 11069,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
+     "sol": 200.047,
+     "usd": 11069,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "6YDipH8a2XBZhokMnf2ZNCWDqkHEAmHdpZkXCURj5Tgk",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "15JtnkyBKKWqRFkmYmU8S7pAJPHiKXCh4CihLZqTmKn",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "C12jgL2CBF1uVdFjjWXikg9n8h2aUhCcnn7KstpTH2i9",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Voltr": {
+   "multisig": "7szuzpoZzah95BsAu2LQm3bpor5ofiAV4HuinyfFEdse",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Vaults",
+    "Vault (vVoLTR)"
+   ],
+   "usd": 283,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+     "sol": 5.119,
+     "usd": 283,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "FXqYbihGhDGhAKsJy4FnskERSqXutVhAPFwArCYqiTY6",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "6ZBdmgUcFMBWMaVhDmxu4iE9uo7ZF6hFC6P6dxvm8qNK",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "2zBxY6N1eodAU82koMpsQ3t38uj2imP4H4nM3oEiniyu",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Tessera V": {
+   "multisig": "3JW5VWy76TBT5NBbdyrWU6i3fz8XecDko7viGeFSKw7e",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "AMM"
+   ],
+   "usd": 12,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "7bJ9xu9UGVZPtYzH1fMwdaKdvfhqeSJtoFc2eGrXBPhK",
+     "sol": 0.208,
+     "usd": 12,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "9vMBusbP1oiswX2wZEPSGSembToGtN68LxH2tSjRo5UH",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "CQEjsNsqGt9gxQWLG15wVq2ocv6AsY9bVMqkXbZE15z4",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "Gn19ZaYmWGGk3X1nrhNoznvXCzszy9NFtQmawg3ocNbG",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "deBridge": {
+   "multisig": "FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap",
+   "upgradeAuthority": "governance-program",
+   "programsUpgraded": [],
+   "usd": 14928,
+   "unpricedTokens": 2,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+     "sol": 267.211,
+     "usd": 14928,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "D19yBPrXkPQenzkfyevSSaQAQyG3thPw1su2xubPtHXD",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "GWUzZyuRNVeN2rDxXA6Yz37h3XAJfw5uxyKecuF65FBa",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "427P6XTTRjuQ7M3eHGaKaEBhPjyGMAmVY691ciKEpnvG",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "LayerZero OFT": {
+   "multisig": "9XnbnSvCk33J5Daxc9uJ2MxySTKPuM1KKoFJNmaAk7tN",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "OFT"
+   ],
+   "usd": 5,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "6nopWptiA5bw3hDsAzDcwEcLSNcrYfbCErKmM14QZS31",
+     "sol": 0.097,
+     "usd": 5,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "14J2oPsiFxwSMHpTAw2aeRtv4QLBVQeRSqLzf5Kqtp6S",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "7oiL5JXrcE3BJe1UwMRQVverXGVcJgjTi6ocyVDUEdo7",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "FHQd527vTXtJvjWKrvF5TRDDapgyGbqj8X5J4Rar8FCB",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "SolvBTC": {
+   "multisig": "HRr5HqBE7XXMTYD7V6MwojkHxYGttwozEx6atAprp7XE",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Solv Protocol"
+   ],
+   "usd": 10,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "BsF2mR9brTd7u7wGWrejksQzsdrGFNcddRSYeNpHZixM",
+     "sol": 0.189,
+     "usd": 10,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "FrutQpCwdhy6HLnFozUbX9akxewdGu3WBhKiVmtwhcZ4",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "3PNjRjXuJ3hURggKdgEFYiiQweFhASESLJ1riyihYBfq",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "9YVvXSnwPeHjhZ2RH41yUX3FuBqHCqTpzoFGnZZNCLU8",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "GMSOL": {
+   "multisig": "CxnEVpQQcYa628TywzHGXeJ2jdVmbU51rnERat9xunP1",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Core",
+    "Exchange",
+    "LP Manager",
+    "Router",
+    "TimeBQ",
+    "12cJK"
+   ],
+   "usd": 605,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA",
+     "sol": 5.961,
+     "usd": 368,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "ebpa6Yp5ubMEAopN9GqRUrgqsLNwU8Mp6pTaNF6XMr6",
+     "sol": 0.1,
+     "usd": 6,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "ES3bftXyHZ87pWKc8QeFcmhhB7cuEGm1fw1mu3ZxFP6R",
+     "sol": 0.79,
+     "usd": 44,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "8VN4uixgPn22JQaBAVX7USUbbJVpWdWEYqNM6uW8cgsA",
+     "sol": 0.541,
+     "usd": 188,
+     "tokens": []
+    }
+   ]
+  },
+  "Ore": {
+   "multisig": "Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Ore V3",
+    "3jSk",
+    "Liq3"
+   ],
+   "usd": 53,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
+     "sol": 0.957,
+     "usd": 53,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "6Lrw9o8pNzQAYYNn289hJbqcxrFQNMpa7wwxhMTWrw3R",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "GHReHipABvtca77GVuRQ26PUxGxtuPTYEXaW1VA1ib1r",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "5r6gVWX7Y6vHTSF3nuEdV4SLXxtHTmxejbDLNHNP4SU",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Carrot": {
+   "multisig": "BVQn1waSbAD5fd6rJifaKY8yRrXSUCdd6cA9DZfwVDon",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Carrot"
+   ],
+   "usd": 11,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM",
+     "sol": 0.201,
+     "usd": 11,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "AGGVUDQW2RmsBe1DGqSMgkyKtQWU3B1MYsjZx2MXJgPn",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "12fN6W2JVpABTfNAZ7gdw1A8cTEQUUom1s3jmnf6RRcj",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "FJsR19tJE1sQPkqHAQZ2QRhpqHyJyGpz4RFXvVLUnJjS",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "DefiTuna": {
+   "multisig": "7tmQEKTNAwmkepvfo2zKvZ1KDHD4nEtQ39eZGwxQ1fQv",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "DefiTuna"
+   ],
+   "usd": 213,
+   "unpricedTokens": 1,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "FWFrrwQ3kd91FEBD17paLUNmWwCYwpxg9bQCXGAcq7jx",
+     "sol": 3.843,
+     "usd": 213,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "FBxTfGHDEioRLbDbpV57KoMsa6VwjHgvVy2ipXma1iSn",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "6nfbGVndcQexSHqYkLdEssXen8Bee6qounKEeDSV9yfL",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "9bzNKnS5xfrpt1UMDLm6H5UkzknEM2jkHxkkYD9xZm3U",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  },
+  "Phoenix Eternal": {
+   "multisig": "Eq2cke33VYoMpunvbMdeCi44PLX7RLzttgFibvvUjvpc",
+   "upgradeAuthority": "vault",
+   "programsUpgraded": [
+    "Phoenix Perpetuals"
+   ],
+   "usd": 456,
+   "unpricedTokens": 0,
+   "vaults": [
+    {
+     "index": 0,
+     "address": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+     "sol": 8.246,
+     "usd": 456,
+     "tokens": []
+    },
+    {
+     "index": 1,
+     "address": "4qB28ZQoFtLAWcmhoYw2kqTeYtdoBgsrrdWKe6raTGGN",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 2,
+     "address": "5ks36rAH4GVB8Ye9x3cP64vxzh8oTSp269NL1kS52CvT",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    },
+    {
+     "index": 3,
+     "address": "B9fzkWFRy7KFjZgwgczw1LjsxuDiBkatyXrS3nSgycmR",
+     "sol": 0,
+     "usd": 0,
+     "tokens": []
+    }
+   ]
+  }
+ }
+}

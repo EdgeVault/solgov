@@ -12,9 +12,9 @@
 //      multisigs (Squads V4 vault 0..3). A program whose authority derives from no listed
 //      multisig is either mis-attributed or governed by a multisig the entry does not show.
 //
-// Known findings that are not drift (as of 2026-09-16): Raydium's Treasury role is a Squads V3
-// account; Ore's activeVoters counts signers active on-chain, not vote permissions; deBridge's
-// program authority is a PDA of its own governance program, two layers above the Squads vault.
+// Known findings that are not drift (as of 2026-12-16): Raydium's Treasury role is a Squads V3
+// account; deBridge's program authority is a PDA of its own governance program, two layers above
+// the Squads vault.
 //
 // Nothing is written. Run from sentinel/: npm run audit:static
 
@@ -30,7 +30,7 @@ const PROTOCOLS_TS = path.join(__dirname, '..', '..', 'public-dashboard', 'src',
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-interface Entry {
+export interface Entry {
   name: string; version?: string; multisigAddress?: string; authorityAddress?: string;
   threshold: number; totalMembers: number; activeVoters: number; timelockSeconds: number; configAuthority?: string;
   members: { key: string; role: string }[];
@@ -40,7 +40,7 @@ interface Entry {
 
 // Splits the PROTOCOLS array into entry source blocks and pulls the audited fields out of each.
 // A text parse rather than an import so the script needs no TS/JSX toolchain for the dashboard.
-function parseEntries(src: string): Entry[] {
+export function parseEntries(src: string): Entry[] {
   const start = src.indexOf('export const PROTOCOLS');
   const body = src.slice(src.indexOf('= [', start) + 2);
   const blocks: string[] = [];
@@ -82,7 +82,7 @@ const roleOf = (mask: number) =>
 const timelockLabel = (s: number) =>
   s === 0 ? 'None' : s % 3600 === 0 ? `${s / 3600}h` : s % 60 === 0 ? `${s / 60}min` : `${s}s`;
 
-function vaultsOf(ms: string): Set<string> {
+export function vaultsOf(ms: string): Set<string> {
   const out = new Set<string>();
   let pk: PublicKey;
   try { pk = new PublicKey(ms); } catch { return out; }
@@ -153,7 +153,14 @@ async function main() {
     const info = infos[i];
     let onChain = 'no-programdata';
     if (info && info.data.length >= 45) onChain = info.data[12] === 1 ? new PublicKey(info.data.subarray(13, 45)).toBase58() : 'immutable';
-    const linkSet = new Set<string>([...vaultsOf(a.e.multisigAddress || ''), ...vaultsOf(a.e.authorityAddress || ''), ...a.e.roles.flatMap(r => [...vaultsOf(r.address)])]);
+    // For a Squads V4 entry the key must derive from a listed multisig; counting the listed authority
+    // address itself would pass an entry whose headline multisig is the wrong one. Other models (V3,
+    // DAO, single key) have no V4 vault derivation, so their listed authority stands in.
+    const v4 = a.e.version === 'Squads V4' && BASE58.test(a.e.multisigAddress || '');
+    const linkSet = new Set<string>([
+      ...(v4 ? vaultsOf(a.e.multisigAddress!) : vaultsOf(a.e.authorityAddress || '')),
+      ...a.e.roles.flatMap(r => [...vaultsOf(r.address)]),
+    ]);
     const linked = linkSet.has(onChain);
     const st = linkedPerProtocol[a.e.name] = linkedPerProtocol[a.e.name] || { total: 0, linked: 0, immutable: 0 };
     st.total++; if (onChain === 'immutable') st.immutable++; else if (linked) st.linked++;
@@ -173,4 +180,4 @@ async function main() {
   console.log(`\n${findings} finding(s).${rpcErrors ? ` ${rpcErrors} multisig read(s) failed and were not checked; re-run before relying on this result.` : ''} Nothing was written.`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

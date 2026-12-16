@@ -1,5 +1,7 @@
 // This file is the canonical source of truth for all 50+ tracked Solana DeFi protocols. It defines every protocol's governance configuration, multisig details, program authorities, timelocks, audits, and insurance disclosures used by the dashboard and sentinel.
 
+import UPGRADE_HOLDINGS from './upgrade-holdings.json';
+
 export interface Member {
   key: string;
   role: 'Full' | 'Propose + Vote' | 'Propose + Execute' | 'Vote + Execute' | 'Propose' | 'Vote' | 'Execute' | 'None';
@@ -84,6 +86,17 @@ export interface Protocol {
   secondaryVaults?: { label: string; address: string; note?: string }[];
   authorityRole?: 'program-upgrade' | 'treasury' | 'both' | 'unknown';
   authorityRoleNote?: string;
+  // Read from upgrade-holdings.json (sentinel: npm run scan:upgrade-holdings). Squads V4 only.
+  upgradeHoldings?: UpgradeHoldings;
+}
+
+export interface UpgradeHoldings {
+  usd: number;               // SOL and priced tokens across vaults 0 to 3 of the listed multisig
+  unpricedTokens: number;    // token balances with no reliable price, not counted in usd
+  readAt: string;            // YYYY-MM-DD
+  upgradeLinked: boolean;    // a listed program's upgrade authority derives from this multisig
+  thresholdUsd: number;      // at or above this, authorityRole is 'both'
+  thresholdSource: string;
 }
 
 export const SQUADS_MINIMUM = {
@@ -101,7 +114,7 @@ export const PROTOCOLS: Protocol[] = [
     category: 'DEX',
     version: 'Squads V4',
     threshold: 5,
-    totalMembers: 13,
+    totalMembers: 12,
     activeVoters: 9,
     timelockSeconds: 86400,
     timelockLabel: '24h',
@@ -116,18 +129,17 @@ export const PROTOCOLS: Protocol[] = [
     upgradesLast30d: 0,
     hasRoleSeparation: true,
     members: [
-      { key: '2NfC7wE7zwZSeBWqdB5wKJUxgSSNXDxfZAjamVhh7gXb', role: 'Vote' },
       { key: '2UsxUedKwJuJSTywPcBXKPvg2MeA1eBcBxqbUsi7PShG', role: 'Vote' },
+      { key: '3bt2DTgKfo74Fx1WJd9b8vxRaKE9c3KgFhaAPkt1mXvi', role: 'Vote' },
+      { key: '4NJCNincafwMMwXhzK2CgokUJpLxaanZYEPK4avm89jj', role: 'Vote' },
       { key: '4ZnVFX2c2XYSfBbYq3eegrULkcMtqChkAgshkToQKGqg', role: 'Propose + Execute' },
-      { key: '62E2yXt9pyuurzpA74r5RbAP6eswLcWjFwEW8aqoK8mn', role: 'Vote' },
       { key: '6DWfmaUTtgeUQe5cRQoUgHycQefnCDWVY2xkT9iCkddB', role: 'Vote' },
       { key: '6JZgVwXjsEDrhGC3Qva12nkZtuFtE27meni36CXLou1X', role: 'Propose + Execute' },
-      { key: '6Li1bEptmfD1RT3LaPUde8yMTdn2Fpr9Vf726VdSueL9', role: 'Propose' },
-      { key: '744yfFyAtJrH9FhRNHUFbevVhSBU42G3W4q2Zs2J9Npk', role: 'Vote' },
+      { key: '6M7BQ6cChvcS6mpm9zyKKSquawdj1Hf7izXhrutK99HV', role: 'Vote' },
       { key: '8xqdLe2KW5YiYbAGNEdeH2KqP4WvXVfFgt1QbKNSEVvt', role: 'Vote' },
-      { key: '9FtDRFy9Vj3QiDSKRhHH88d89Z9a4c4DnqEXqWyJZMn4', role: 'Propose + Execute' },
       { key: 'BgV5ocPwmVjVgD999RBVDLUAQQxwPm3fRedhQxxBAjyp', role: 'Vote' },
-      { key: 'F1FSHAbRu3YfEjKzyYNHoNGbzPuaoXcmJkEgGyG3gDN9', role: 'Vote' },
+      { key: 'CjEMD2yCavkXrcgxHDe7vSnyYmRxqmAEZZ9L7HvVLZKY', role: 'Propose + Execute' },
+      { key: 'E2T3ah3ZDC32uifwdkD76TFV8AUGvXWo5EVTdmWKiUet', role: 'Vote' },
       { key: 'HNeMErwpEJFTMSNoK9fjhsedwvHQ7LMKxccDW9r2gumk', role: 'Vote' },
     ],
     sharedAuthority: false,
@@ -138,11 +150,11 @@ export const PROTOCOLS: Protocol[] = [
       { name: 'Stake (StaKE6)', id: 'StaKE6XNKVVhG8Qu9hDJBqCW3eRe7MDGLz17nJZetLT', authority: 'GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV' },
     ],
     publicDocs: {
-      other: 'ImmuneFi bug bounty up to $500K (critical). Audit reports published in the Whirlpools repository run from January 2022 to August 2026, most recently two Sec3 incremental reviews dated 11 and 18 August 2026. Whirlpools open-source on GitHub. 24h governance timelock added April 3, 2026. On 2026-06-22 the multisig raised its threshold from 3 to 5, read on-chain. It now requires 5 of 9 voting members (12 members in total, read on-chain 2026-12-15). The ORCA token mint authority is the same 5/9 multisig. On 7 October 2026 Orca and Loopscale announced a merger under a new company, Formation; both products continue to run and ORCA is the token for both (per Loopscale docs and Decrypt).',
+      other: 'ImmuneFi bug bounty up to $500K (critical). Audit reports published in the Whirlpools repository run from January 2022 to September 2026, including two Sec3 incremental reviews dated 11 and 18 August 2026; the most recent file is dated 30 September 2026. Whirlpools open-source on GitHub. 24h governance timelock added April 3, 2026. On 2026-06-22 the multisig raised its threshold from 3 to 5, read on-chain. It now requires 5 of 9 voting members (12 members in total, read on-chain 2026-12-15). The ORCA token mint authority is the same 5/9 multisig. On 7 October 2026 Orca and Loopscale announced a merger under a new company, Formation; both products continue to run and ORCA is the token for both (per Loopscale docs and Decrypt).',
       source: 'https://github.com/orca-so/whirlpools/tree/main/.audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: true,
+    verifiedBuild: false,
     configAuthority: 'autonomous',
     secondaryVaults: [
       { label: 'DAO Fee Treasury Wallet', address: 'DWo8SNtdBDuebAEeVDf7cWBQ6DUvoDbS7K4QTrQvYS1S', note: 'Fee accumulator inside the same multisig. Not the program upgrade authority.' },
@@ -168,7 +180,7 @@ export const PROTOCOLS: Protocol[] = [
     timelockSeconds: 3600,
     timelockLabel: '1h',
     canAddTimelock: true,
-    meetsMinThreshold: false,
+    meetsMinThreshold: true,
     hasTimelock: true,
     multisigAddress: '7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM',
     authorityAddress: '8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai',
@@ -179,9 +191,9 @@ export const PROTOCOLS: Protocol[] = [
     hasRoleSeparation: true,
     members: [
       { key: 'prpHJmuXnqdaz92tBVdwsqmqyhqPLuq5Km35a5QWco3', role: 'Propose' },
-      { key: '3mpTspkdMY6dUgL5dmzzAg3uHHtYEFdG3vMqHzETqAfS', role: 'Full' },
       { key: '7CZffT9hnZtCz1paZiP6pb7GgsFLAN9rAejxuk2MBoKc', role: 'Full' },
       { key: '9jZyScVnafYtT8RLCxKJXQPYfvPXrGfTBM6ruGZXH5bR', role: 'Full' },
+      { key: '9m11XZCWVmcU2ZHoG7VfaPxHBZoJSCRK3MPkTa3BSGRT', role: 'Full' },
       { key: 'DMzKQsLNyyxz5Qy6XTpUrmvKS9jYxHF1izM2fAsbVuuc', role: 'Full' },
       { key: 'F9zc8HRzUgVu76hizRD8PL3svtpuk22Ei7FLYvHWAxpG', role: 'Full' },
       { key: 'FDwWm1wxofzbDHgWcDjYU5ojEFYEgsQWLycqSaefXgoC', role: 'Full' },
@@ -202,9 +214,9 @@ export const PROTOCOLS: Protocol[] = [
       { name: 'Vaults', id: 'vAuLTsyrvSfZRuRB3XgvkPwNGgYSs9YRYymVebLKoxR', authority: 'Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9' },
     ],
     publicDocs: {
-      other: 'Rebranded to Velocity DEX (announced July 2026): a perps-only exchange settled in USDT, with spot markets used as collateral and borrow-lend. The multisig shown is the 4/7 with a 1h timelock that has held upgrade authority for Drift Protocol V2 and the Velocity program since 2026-06-26. Audits: OtterSec assessment of the Velocity program (audit period 19 June to 20 July 2026, final report 3 September 2026: 154 findings, none critical, 41 high, 109 medium, 1 low, 3 informational, with all high findings stated as fixed in the deployed code); Trail of Bits (2022, re-review January 2023) and Neodyme (2024) cover the inherited Drift Protocol v2 code. The Velocity program source is public at github.com/velocity-exchange/velocity-v1 (program ID vELoC1au... declared in source, last deployed 2026-09-07); no verified build is published for it on-chain as of 2026-09-18. The team states a Solana Foundation STRIDE review is under way and that Asymmetric Research is advising on operational security. $285M exploit April 1, 2026 via compromised multisig signers (pre-signed durable nonce transactions). Recovery (announced April 16, detailed May 5) is a pro-rata recovery-token pool seeded with remaining assets and backed by up to $127.5M from Tether plus $20M from partners, against ~$295M in user losses; users are not yet made whole. On 14 December 2026 Velocity announced it is winding down: reduce-only mode from 16 December 2026 (14:00 UTC), app offline from 31 December 2026 (00:00 UTC), and remaining balances returned to user wallets between 1 and 7 January 2027. Velocity stated that trading activity stayed below the level needed to sustain the exchange, so the partner recovery package, which was tied to exchange revenue, was never deployed (reported by Bankless and Solana Compass).',
+      other: 'Rebranded to Velocity DEX (announced July 2026): a perps-only exchange settled in USDT, with spot markets used as collateral and borrow-lend. The multisig shown is the 4/7 with a 1h timelock that has held upgrade authority for Drift Protocol V2 and the Velocity program since 2026-06-26. Audits: OtterSec assessment of the Velocity program (audit period 19 June to 20 July 2026, final report 3 September 2026: 154 findings, none critical, 41 high, 109 medium, 1 low, 3 informational, with all high findings stated as fixed in the deployed code); Trail of Bits (2022, re-review January 2023) and Neodyme (2024) cover the inherited Drift Protocol v2 code. Velocity\'s admin-keys docs state that the program is not open source yet and will be published once the post-fork audit report is final (read 2026-12-16); no verified build is published for it on-chain. The team states a Solana Foundation STRIDE review is under way and that Asymmetric Research is advising on operational security. $285M exploit April 1, 2026 via compromised multisig signers (pre-signed durable nonce transactions). Recovery (announced April 16, detailed May 5) is a pro-rata recovery-token pool seeded with remaining assets and backed by up to $127.5M from Tether plus $20M from partners, against ~$295M in user losses; users are not yet made whole. On 14 December 2026 Velocity announced it is winding down: reduce-only mode from 16 December 2026 (14:00 UTC), app offline from 31 December 2026 (00:00 UTC), and remaining balances returned to user wallets between 1 and 7 January 2027. Velocity stated that trading activity stayed below the level needed to sustain the exchange, so the partner recovery package, which was tied to exchange revenue, was never deployed (reported by Bankless and Solana Compass).',
       source: 'https://docs.velocity.exchange/protocol/risk-and-safety/audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -226,8 +238,8 @@ export const PROTOCOLS: Protocol[] = [
     category: 'Lending',
     version: 'Squads V4',
     threshold: 7,
-    totalMembers: 15,
-    activeVoters: 15,
+    totalMembers: 14,
+    activeVoters: 14,
     timelockSeconds: 0,
     timelockLabel: 'None',
     canAddTimelock: true,
@@ -240,11 +252,11 @@ export const PROTOCOLS: Protocol[] = [
     hasRoleSeparation: false,
     members: [
       { key: '2owonq2d2LaQNCc4iq8s4848GeRsPQqbRdCReLhdx9mW', role: 'Full' },
-      { key: '3CxnkxpkHotfVfan6GpedKK7BTJnYwKGnwNGa38mMEMB', role: 'Full' },
       { key: '53ADjkNA2XvSodVU6ZBhYFyGM7kwFtTPTC1Le7EEPoqm', role: 'Full' },
       { key: '53kWkWcayhQfLqU2B5QAJTD9C7keD4HY7Y9Se4Mdmp9z', role: 'Full' },
       { key: '57vhVhXzzMB5VDSgkgdeg74vgrFKwTiJY1L9crXsfjGX', role: 'Full' },
       { key: '6cjetC6BA3adY8G54KNsiY3pbXXkipMQEHCymMgxVNhr', role: 'Full' },
+      { key: '6vRhat6fru2DVj1ESFghbU7hHgN54PSCuPKBucZmapm9', role: 'Full' },
       { key: '9NQozSJM8yy8JxX2DGgXUYvMnQz7CDmB91PnLAeSXaW8', role: 'Full' },
       { key: '9inNvfZy7Ha5KisZ9CU9cjKBWrVHtEzXzRBD9mSyAnyf', role: 'Full' },
       { key: 'A8tPrJkyrJau857rySaCAvkeYGCpGGSxSxEX11VLxZgD', role: 'Full' },
@@ -253,7 +265,6 @@ export const PROTOCOLS: Protocol[] = [
       { key: 'DAk11ggGw3TR39sJfzxuhSWtSraEVCtSHYBZRaCXKiMf', role: 'Full' },
       { key: 'FAbj8Hm7KGfFoJ8aV9LuW7ATxaqiLLCeQT5kSQ4r4QUE', role: 'Full' },
       { key: 'FGGC4aPUuWip2CXM8WL4aeefJqmPrh6uNr6NLKtBJaMN', role: 'Full' },
-      { key: 'FwZdUdkEw993zHUfBwNGPaX5fKpgtM2FWpv5uf6kYJCX', role: 'Full' },
     ],
     sharedAuthority: false,
     programs: [
@@ -264,7 +275,7 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: 'Formerly marginfi. Project 0 rebranded from marginfi Sep 2025 (same team, mrgnlabs to 0dotxyz), retaining the on-chain infrastructure (same Squads V4 multisig, same programs). $160M flash loan vulnerability discovered Sep 2025 by Asymmetric Research, patched via bug bounty before exploitation. 30-minute pause mechanism. Program version 0.1.11 adds oracle setups that do not depend on Switchboard (Kamino Scope feeds and exchange-rate pricing for mSOL, SPL and Sanctum LSTs and Exponent PTs), with banks moving to them from 4 September 2026, per the Project 0 docs. Verifiable builds via solana-verify.',
       source: 'https://docs.0.xyz/typescript-sdk/program-upgrade-0-1-11',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -334,9 +345,9 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: '20 external security reviews by 6 firms (OtterSec, Sec3, Offside Labs, Certora, Ackee, RX): 15 audits, 4 formal verifications and fuzzing campaigns, per Kamino\'s audits page. 0 critical vulnerabilities found. A $1.5M Immunefi bug bounty was announced in October 2025. Open source (kLend, Earn Vaults, Limit Orders, Scope Oracle). Verifiable builds on kLend, Vaults, and Farms. Kamino\'s oracle documentation describes the Scope aggregator as cross-validating prices from Chainlink Data Streams and Pyth Pro. Fuzzing by Ackee Blockchain. Liquidation stress testing in live environment. RPC, cloud, oracle, liquidator, and crank redundancy. Whitelisted Reserves (April 9, 2026): smart contract-enforced allocation controls prevent vault funds from being redirected to unvetted reserves, even if curator keys are compromised. All UI vaults now require Whitelisted Reserves enabled. solgov now indexes the nine governance multisigs (program deployers, config admins, and the emergency council). The KMNO token treasury sits in a separate multisig not currently indexed.',
       source: 'https://kamino.com/docs/security/audits',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: true,
+    verifiedBuild: 'partial',
     configAuthority: 'autonomous',
     insuranceFund: {
       hasInsuranceFund: false,
@@ -403,12 +414,12 @@ export const PROTOCOLS: Protocol[] = [
     category: 'Lending',
     version: 'Squads V4',
     threshold: 4,
-    totalMembers: 7,
-    activeVoters: 7,
+    totalMembers: 6,
+    activeVoters: 6,
     timelockSeconds: 43200,
     timelockLabel: '12h',
     canAddTimelock: true,
-    meetsMinThreshold: false,
+    meetsMinThreshold: true,
     hasTimelock: true,
     multisigAddress: 'J3mJ3wz6xkVUk3T8qHnuAYNxsRH3ixHsryYNZAU2vG8P',
     authorityAddress: '4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ',
@@ -416,9 +427,8 @@ export const PROTOCOLS: Protocol[] = [
     upgradesLast30d: 2,
     hasRoleSeparation: false,
     members: [
-      { key: '2KXsciM43Uw2SMxeRurSDMfEjTvwvPT2noCKHHM8c3pq', role: 'Full' },
       { key: '3ZR4gMzciDHZudi5e1evdESKZuCQEE9QNHLkMoRsfDxQ', role: 'Full' },
-      { key: '8BR8iAAF9ZnfhLCxmVPzTvF6LcysppKW6SXbjsNKrz9H', role: 'Full' },
+      { key: '5tjChpn1rVdtXpE1vonj6npMPh1PELDfucASi1nmLKzv', role: 'Full' },
       { key: 'AJLekDYVXfwPwPFcfYyyUrkmDGfeEdSdcm12Ue9wZkeY', role: 'Full' },
       { key: 'BicFdNT7gfzuGKEoUDJi1hAKt9Ndtxs5yzVm5ctRfZY2', role: 'Full' },
       { key: 'DEHuZtzW7ggqnQXvhvjNAjVmRU6H8DVdjeWNd5sd3tDv', role: 'Full' },
@@ -438,7 +448,7 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: '4 separate multisigs: Ops (incentives/treasury), Program (6/12, configs), Program II (3/6, new markets only), UPGRADE (4/6 as read on-chain 2026-12-15, 12h timelock, program upgrades; one signer is shared with the Jupiter Perps multisig). Jupiter\'s audits page lists 10 Lend reports from 6 firms (Certora, Code4rena, OtterSec, Offside Labs, MixBytes, Zenith) and 5 Lend AMM reviews by OtterSec, Neodyme and Zenith dated April to June 2026. Formal verification by Certora. 3 oracle integrations (Chainlink, Pyth, RedStone). Transparency dashboard: jup.ag/lend/transparency',
       source: 'https://developers.jup.ag/docs/resources/audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -596,9 +606,9 @@ export const PROTOCOLS: Protocol[] = [
       { name: 'Beam', id: 'beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2', authority: 'DwBXwJDZ4Av4miT62sEssWJUinkzwkmPPB4Fg3fKEfft' },
     ],
     publicDocs: {
-      other: 'Audited by OShield (Feb 2025), Sec3, Adevar Labs, and Highland Security. $5.8M exploit April 2025 (RateX PT pricing), full recovery within 3 days via 10% bounty. Post-exploit code review by Sec3. Backed by CoinFund, Jump Capital, Solana Ventures. The ls-admin multisig vault holds upgrade authority for the Loopscale and Beam programs (on-chain program names, read 2026-09-16). On 7 October 2026 Orca and Loopscale announced a merger under a new company, Formation; Loopscale products continue to run and ORCA is the token for both (per Loopscale docs). On 5 November 2026 Loopscale paused the protocol after an attack campaign on its SOL and USDC Genesis Vaults (an undercollateralised loan of about $412K and about $521K extracted through an inflated vault value), and reopened on 7 November; Loopscale stated that the affected vaults were made whole. After the Hylo exploit in December 2026, Loopscale halted its Hylo USDC and hyUSD vaults (reported by Solana Compass and CryptoBriefing).',
+      other: 'Audited by OShield (Feb 2025), Sec3, Adevar Labs, and Highland Security. $5.8M exploit April 2025 (RateX PT pricing), full recovery within 3 days via 10% bounty. Post-exploit code review by Sec3. Backed by CoinFund, Jump Capital, Solana Ventures. The ls-admin multisig vault holds upgrade authority for the Loopscale and Beam programs (on-chain program names, read 2026-09-16). On 7 October 2026 Orca and Loopscale announced a merger under a new company, Formation; Loopscale products continue to run and ORCA is the token for both (per Loopscale docs). On 5 November 2026 Loopscale paused the protocol after an attack campaign on its SOL and USDC Genesis Vaults (an undercollateralised loan of about $412K and about $521K extracted through an inflated vault value), and reopened on 7 November; Loopscale stated that the affected vaults were made whole. After the Hylo exploit in December 2026, Loopscale halted its Hylo USDC and hyUSD vaults (reported by Solana Compass and CryptoBriefing). Loopscale\'s audits page lists a bug bounty with rewards of up to $250,000.',
       source: 'https://docs.loopscale.com/resources/audits',
-      updatedAt: '2026-12-14',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -646,9 +656,9 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: 'Audit reports run from September 2024 to June 2026 across Offside Labs, OtterSec, Certora, Sec3, Adevar Labs and Accretion, including reviews of the Strategy Vaults and Risk-Tranching programs, with a Certora vault review listed as pending. Bug bounty up to $300,000 for critical vulnerabilities. Source available under the BUSL-1.1 licence. Config change April 9, 2026: threshold bumped 2/3 to 3/4, new member added with Vote+Execute permissions (first role separation for Exponent). A 10h timelock is set on the multisig as read on-chain 2026-12-15.',
       source: 'https://docs.exponent.finance/user-documentation/audits-bug-bounty',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: true,
+    verifiedBuild: false,
     configAuthority: 'autonomous',
     authorityRole: 'program-upgrade',
     authorityRoleNote: 'Squads label: "Exponent Program Upgrades". 3/5 threshold, 10h timelock.',
@@ -673,7 +683,7 @@ export const PROTOCOLS: Protocol[] = [
     timelockSeconds: 43200,
     timelockLabel: '12h',
     canAddTimelock: true,
-    meetsMinThreshold: false,
+    meetsMinThreshold: true,
     hasTimelock: true,
     multisigAddress: 'uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX',
     authorityAddress: 'D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF',
@@ -699,7 +709,7 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: 'Huma\'s security page states that all administrative functions are secured with multisigs and that the contracts are designed so that, even if a multisig were compromised, attackers would be unable to access user assets. Audited by Halborn and Sec3 (Solana), Spearbit (EVM), and Certora (Stellar). Bug bounty via Spearbit/Cantina. Multisig read on-chain 2026-09-16 at 5 of 7 voting members (9 members in total), up from 3 of 6 in June, with the 12h timelock unchanged.',
       source: 'https://docs.huma.finance/ecosystem-resources/security-audits',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -711,7 +721,7 @@ export const PROTOCOLS: Protocol[] = [
       fundType: 'stablecoin',
       fundSizeEstimate: '2-10% First Loss Cover per pool. Capital is unproductive (not deployed).',
       fundAssetType: 'Stablecoins',
-      reimbursementPolicy: 'Has a reserve fund (2-10% per pool) that covers losses if borrowers default. Losses are covered in order: borrower\'s collateral first, then the reserve fund. A dedicated insurance layer is planned but not yet active.',
+      reimbursementPolicy: 'Has a reserve fund that covers losses if borrowers default; Huma\'s docs put typical first-loss coverage at 2% to 10%. Losses are covered in order: borrower\'s collateral first, then the reserve fund. A dedicated insurance layer is listed for future consideration and is not yet active.',
       historicalReimbursement: null,
       sourceUrl: 'https://docs.huma.finance/products/huma-institutional/first-loss-covers',
     },
@@ -722,8 +732,8 @@ export const PROTOCOLS: Protocol[] = [
     category: 'Yield',
     version: 'Squads V4',
     threshold: 3,
-    totalMembers: 5,
-    activeVoters: 5,
+    totalMembers: 7,
+    activeVoters: 7,
     timelockSeconds: 86400,
     timelockLabel: '24h',
     canAddTimelock: true,
@@ -735,10 +745,12 @@ export const PROTOCOLS: Protocol[] = [
     upgradesLast30d: 1,
     hasRoleSeparation: true,
     members: [
+      { key: '5kVCSyx573561Z7KRkpxpmHSbCABNydtEHHmFztRSK1G', role: 'Full' },
       { key: 'BSfsLADCq7q6xDh28HQWcZXqE27ZKKRz24PHsRzMxXZK', role: 'Full' },
       { key: 'DtWpcoMN5LMKmvw4sRXVArExBBDyHNk1mQ7DrbYhGADS', role: 'Full' },
       { key: 'E1iyboRnxBSD8KJncj8mkkzbJu17gr5w6CiTN6q4YoUN', role: 'Full' },
       { key: 'EBCXuPcvNP39vbVSjadH7YwtKRt47iWK7Xs2yATDhmJ7', role: 'Vote' },
+      { key: 'GG2kgy4kBcXnyGo68FQcvDdKzK26xsd5vrCeR7RsUb8E', role: 'Full' },
       { key: 'GHynRYHV1YcePhhRRKvicCvVqnWvnSPm1GiVj7s34K7r', role: 'Vote' },
     ],
     governanceRolesNote: 'Solstice splits program upgrade authority across two multisigs, both read on-chain.',
@@ -761,9 +773,9 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: 'Solstice\'s security page lists three Halborn audits (covering the USX, YieldVault and governance programs) and a Sep2 audit, with reserves shown through Accountable Proof of Solvency. Ceffu and Copper appear in its partner list, and the USX docs (docs.solstice.finance/solstice-for-users/usx) state that a portion of collateral moves to the custodians Copper and Ceffu for off-exchange settlement and moves back on-chain on redemption. USX live on Solana mainnet since Sept 2025; SLX governance token (TGE May 2026); eUSX is the yield-bearing receipt token.',
       source: 'https://solstice.finance/security',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: false,
+    verifiedBuild: 'partial',
     configAuthority: 'autonomous',
     insuranceFund: {
       hasInsuranceFund: false,
@@ -796,10 +808,10 @@ export const PROTOCOLS: Protocol[] = [
     upgradesLast30d: 1,
     hasRoleSeparation: false,
     members: [
+      { key: '3jmnhyiZvc3pma4sxThrGdUodyDFcd3AvvVMTQMfQcbe', role: 'Full' },
       { key: '4tbEe4AquJWyMh7f7yE5poFChhsuPbeGh7EHVQCvq2N8', role: 'Full' },
-      { key: '5sFJMw5dC59oKGKA9LgeYQCSmYS6rLeCegxMkcM2Pwby', role: 'Full' },
-      { key: '6W6qsDbocrEs3vjri5Di15bf9PLRYhfxekPk25MhVHWz', role: 'Full' },
-      { key: '7zc8kzBr5wbsQKxYYv9uCMgfcW5zjxLEopvmuf3ig6iw', role: 'Full' },
+      { key: 'GhsuheYZYG3KEBnGifZmwtkv8wVvQ1unSU2rKkpwZ9Ak', role: 'Full' },
+      { key: 'HD9Lpu4XhzZXSZKTL9ozddccSxMXuX8nwyZKLjDXKuc8', role: 'Full' },
     ],
     sharedAuthority: true,
     programs: [
@@ -809,7 +821,7 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: 'A $2,010,000 Cantina audit competition (21 March to 4 April 2025) covered both the bonding-curve program and the PumpSwap AMM. Per Pump.fun\'s public docs, LP tokens are burned on graduation, locking that liquidity permanently.',
       source: 'https://cantina.xyz/competitions/19c5a5a6-f68d-4da8-b185-3f28c7f97bc1',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -832,8 +844,8 @@ export const PROTOCOLS: Protocol[] = [
     category: 'Aggregator',
     version: 'Squads V4',
     threshold: 3,
-    totalMembers: 8,
-    activeVoters: 8,
+    totalMembers: 5,
+    activeVoters: 5,
     timelockSeconds: 0,
     timelockLabel: 'None',
     canAddTimelock: true,
@@ -845,14 +857,11 @@ export const PROTOCOLS: Protocol[] = [
     upgradesLast30d: 5,
     hasRoleSeparation: false,
     members: [
-      { key: '2dMWrjsnvNQTS6C2BFRYSYbe4GsWR6tdcN7SNmouAYPT', role: 'Full' },
-      { key: '2fqVXJZPnaXmsAeyZXDJXJB1MLW1EH8G5hvGZ7XcuiBD', role: 'Full' },
-      { key: '5c9erkAX6wsrY4ZQvMNDnyZhxwgwSNX5zb7qUgdZA2A4', role: 'Full' },
-      { key: '6r76rmtqLABDp3WhgJuxMaF9RQzyDNLN6VmUStJUSo9G', role: 'Full' },
-      { key: '9RDEimkehgwra1BBWA9965sPSzzFeakbKnei9D6tg8RZ', role: 'Full' },
-      { key: 'At3T1WtGw34Yt8WzJGNT5mrmRKLHuer6kAzZc7UBMWTh', role: 'Full' },
-      { key: 'BQZ9oXc2WyUUtBDakLXc1YnFCDZt8gBS1WyxLfA7JUpk', role: 'Full' },
-      { key: 'DvJu3DJEet34pEpGe2i59AyF82EbCL9gu5HxaduJKPZk', role: 'Full' },
+      { key: '9uyEKfF4k5WfJBaH1uZgRA735zBJEK2WPFTtSZgRJiuy', role: 'Full' },
+      { key: 'ENbmowEDK3UzvUSgpoHtHQJAk8da7MQ3MfneLV3ktNmU', role: 'Full' },
+      { key: 'GginUvd8KPkNonLTZBTRLznPjvh9e4BQwd3vvuL5bCjh', role: 'Full' },
+      { key: 'GqRND88oqNRQhqG5GKU9RwZxxB3m2xzMRnvVpxoi1qYz', role: 'Full' },
+      { key: 'HKzQc8twwh5TZEQ3hKkWLtouzxEkCHjCDM2DQ47EYhz5', role: 'Full' },
     ],
     sharedAuthority: true,
     programs: [
@@ -861,7 +870,7 @@ export const PROTOCOLS: Protocol[] = [
     publicDocs: {
       other: 'On 23 November 2026 Lulo announced it had been acquired by the venture studio 021, with deposits and withdrawals unchanged. 5 independent audits: Certora, Halborn, OtterSec, Offside Labs, Sec3.',
       source: 'https://lulo.fi/docs/audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -1103,16 +1112,18 @@ insuranceFund: {
       { key: 'GjtMGFA81gyP5FRX5skKmwKRT3VV4LdhCJLexwyM4Hjd', role: 'Full' },
     ],
     sharedAuthority: true,
-    programs: [],
+    programs: [
+      { name: 'sSo1i', id: 'sSo1iU21jBrU9VaJ8PJib1MtorefUV4fzC9GURa2KNn', authority: 'GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm' },
+    ],
     publicDocs: {
       other: 'Core team holds a minority of the governing multisig seats, with community-appointed members for the rest. Audited by OtterSec and Halborn. Public forum for multisig seat candidates.',
       source: 'https://docs.solayer.org/resources/security/multisignature-committees',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
     authorityRole: 'program-upgrade',
-    authorityRoleNote: 'Squads label: "Solayer Labs". 3/6 threshold. Protocol TVL is held in PDAs of the staking program, not in this multisig vault.',
+    authorityRoleNote: 'Squads label: "Solayer Labs". 3/6 threshold. Vault 0 (GcYvLKKE...) holds upgrade authority for the sSo1i... program, last deployed 2024-09-05 (read on-chain 2026-12-16). Protocol TVL is held in PDAs of the staking program, not in this multisig vault.',
     insuranceFund: {
       hasInsuranceFund: false,
       fundType: 'none',
@@ -1682,9 +1693,9 @@ insuranceFund: {
     sharedAuthority: true,
     programs: [],
     publicDocs: {
-      other: 'Open-source (built on spl-token-lending). Save\'s audits page lists a Kudelski audit and a Soteria scan. Bug bounty programme up to $1M (10% of value at risk), paid in vesting SLND. Program upgrade authority is RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh, a single-key address with no on-chain account data. Save documents three operational addresses they label as "msigs": treasury msig EaFPY9LTQeFR7SEyfbKKFuVMtYvUBbYiiK7WvBJJ7iBU, LM msig 5QbRL9MU5QakL5Fx2He9YaiUzB3TQpVAUBR2ARKN1NrM, and a deprecated treasury msig BX1VZoS4sDyBeXWuLzfbngYtdJGEEBK39PzUGfWYpFNu. All three are System Program owned with zero data length on chain, and none resolve to a Squads multisig view in app.squads.so. The most defensible reading is that these are plain EOA wallets labelled as multisigs in Save documentation, with any multi-party signing happening off-chain (custody provider or similar) where solgov cannot verify it. The on-chain governance is single-key across the program upgrade authority and the treasury / LM addresses.',
+      other: 'Open-source (built on spl-token-lending). Save\'s risks page states that Solend has been audited by Kudelski, Neodyme and OSEC. Bug bounty programme up to $1M (10% of value at risk), paid in vesting SLND. Program upgrade authority is RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh, a single-key address with no on-chain account data. Save documents three operational addresses they label as "msigs": treasury msig EaFPY9LTQeFR7SEyfbKKFuVMtYvUBbYiiK7WvBJJ7iBU, LM msig 5QbRL9MU5QakL5Fx2He9YaiUzB3TQpVAUBR2ARKN1NrM, and a deprecated treasury msig BX1VZoS4sDyBeXWuLzfbngYtdJGEEBK39PzUGfWYpFNu. All three are System Program owned with zero data length on chain, and none resolve to a Squads multisig view in app.squads.so. The most defensible reading is that these are plain EOA wallets labelled as multisigs in Save documentation, with any multi-party signing happening off-chain (custody provider or similar) where solgov cannot verify it. The on-chain governance is single-key across the program upgrade authority and the treasury / LM addresses.',
       source: 'https://docs.save.finance/getting-started/risks',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     insuranceFund: {
@@ -1774,9 +1785,9 @@ insuranceFund: {
       updatedAt: '2026-04-05',
     },
     publicDocs: {
-      other: 'Built by Lantern. Audited by independent researcher Frank Castle, per Lantern documentation, which also lists a 24h timelock on harvest-limit changes. The program upgrade authority is vault 0 of the 3/5 multisig shown above (24h timelock). The admin key is vault 0 of a separate 3/5 Squads V4 multisig (H9vPCx2r..., no Squads timelock) with the same five signers, read on-chain 2026-09-22.',
+      other: 'Built by Lantern. Audited by independent researcher Frank Castle, per Lantern documentation, which also lists a 24h timelock on increases to the harvest limit (decreases take effect immediately). The program upgrade authority is vault 0 of the 3/5 multisig shown above (24h timelock). The admin key is vault 0 of a separate 3/5 Squads V4 multisig (H9vPCx2r..., no Squads timelock) with the same five signers, read on-chain 2026-09-22.',
       source: 'https://docs.lantern.one/wick/security',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -1796,8 +1807,8 @@ insuranceFund: {
     category: 'Other',
     version: 'Squads V4',
     threshold: 4,
-    totalMembers: 7,
-    activeVoters: 7,
+    totalMembers: 8,
+    activeVoters: 8,
     timelockSeconds: 21600,
     timelockLabel: '6h',
     canAddTimelock: true,
@@ -1811,6 +1822,7 @@ insuranceFund: {
     members: [
       { key: '2HGJuU5LhHoxn1oaRiQWc9wAsVaFSRubrgtMcomu4dJH', role: 'Full' },
       { key: '5xmqRUqK33A2oBRxjyG36HgMjjM19NRt8gYEBT9u78s6', role: 'Full' },
+      { key: '7fwxsoNUsG8m2G7ma7H5xvQq3qdbGiSJqwEUbkWKU8ih', role: 'Full' },
       { key: '8dk5KyDAttJYT4pa9nSQYqLEK85w7ZbcHZdZjBMHoAhz', role: 'Full' },
       { key: '96yg1uazqtxT4R4mTKPDcLSfbp3AAJiXJFMKZj28bsSk', role: 'Full' },
       { key: 'DiNi78eqjYxVdwXiAiran2Fh4sPAbvQA4oDTq2a6mDQe', role: 'Full' },
@@ -1825,15 +1837,15 @@ insuranceFund: {
     programs: [
       { name: 'Core', id: 'onreuGhHHgVzMWSkj2oQDLDtvvGvoepBPkqyaubFcwe', authority: 'FvmhydbpHGQzMUp51GmhB1fwsrkyfmnRsTg7oPwDe25f' },
     ],
-    verifiedBuild: false,
+    verifiedBuild: true,
     configAuthority: 'autonomous',
     squadsProfilePublic: false,
     authorityRole: 'program-upgrade',
     authorityRoleNote: 'Squads profile is private. 4/8 threshold, 6h timelock, autonomous, read on-chain 2026-12-15. Its vault (Fvmhydbp...) holds upgrade authority for the Core program. The main multisig 922xY8... (3 of 6 voting members, 10 in total, no timelock) holds the treasury vault; six of its signers also sit on the 4/8.',
     publicDocs: {
-      other: 'RWA reinsurance protocol. Onre\'s reinsurer is licensed under both the Bermuda Insurance Act 1978 (Class IIGB) and the Digital Asset Business Act 2018 (Class F), with capital ring-fenced under the Segregated Accounts Companies Act 2000. Capital held in legally separate segregated accounts with multi-signature wallet controls and on-chain verification. ONyc is the tokenised-reinsurance yield token, built on the earlier ONe LP token, with monthly NAV attestations by Apex Group. Smart contracts audited by Quantstamp (April, May and September 2025, re-audit January 2026), Ackee (November 2025) and OtterSec (August 2026), per Onre documentation. Two Onre Squads V4 multisigs read on-chain: the main multisig (922xY8..., 3/11, autonomous, zero timelock) holds the treasury vault, and a second multisig created 2026-04-08 (2AD4x72wX..., now 4/7, autonomous, 6h timelock) holds Core program upgrade authority through its vault Fvmhydbp.... On 2026-04-21 the main multisig moved Core program upgrade authority from its own vault (45Ynzauh...) to that second multisig vault; the same day its threshold went from 4 to 3 and one member was rotated (69YoSi... replaced with 2HGJuU...).',
+      other: 'RWA reinsurance protocol. Onre\'s reinsurer is licensed under both the Bermuda Insurance Act 1978 (Class IIGB) and the Digital Asset Business Act 2018 (Class F), with capital ring-fenced under the Segregated Accounts Companies Act 2000. Capital held in legally separate segregated accounts with multi-signature wallet controls and on-chain verification. ONyc is the tokenised-reinsurance yield token, built on the earlier ONe LP token, with monthly NAV attestations by Apex Group. Smart contracts audited by Quantstamp (April, May and September 2025, re-audit January 2026), Ackee (November 2025) and OtterSec (August 2026), per Onre documentation. Two Onre Squads V4 multisigs read on-chain: the main multisig (922xY8..., 3 of 6 voting members with 10 in total, autonomous, zero timelock) holds the treasury vault, and a second multisig created 2026-04-08 (2AD4x72wX..., 4/8 as read on-chain 2026-12-16, autonomous, 6h timelock) holds Core program upgrade authority through its vault Fvmhydbp.... On 2026-04-21 the main multisig moved Core program upgrade authority from its own vault (45Ynzauh...) to that second multisig vault; the same day its threshold went from 4 to 3 and one member was rotated (69YoSi... replaced with 2HGJuU...).',
       source: 'https://docs.onre.finance/security-and-verification/independent-audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     insuranceFund: {
       hasInsuranceFund: true,
@@ -1964,14 +1976,14 @@ insuranceFund: {
       { name: 'Omnix Admin', id: 'omnixgS8fnqHfCcTGKWj6JtKjzpJZ1Y5y9pyFkQDkYE', authority: '4JpPs9Mi11qoj6GthQPiTjUc4gXq8BAoSs3AD6NVjQUZ' },
     ],
     sharedAuthority: true,
-    verifiedBuild: false,
+    verifiedBuild: 'partial',
     configAuthority: 'autonomous',
     authorityRole: 'both',
     authorityRoleNote: 'Squads label: "Helium". 3/5 voters / 6 total members (1 propose-only), read on-chain 2026-09-24. Program upgrade authority for 17 named Helium programs covering Sub DAOs, Modular Governance, Treasury, Voter Stake Registry, Data Credits, IoT/Mobile entities, Hex Boosting, Circuit Breaker, Fanout, Rewards Oracle, Lazy Distributor, Price Oracle, Organisations, Mobile Entity, Modular Governance v2, No-Emit, Entity Manager. Concentration scan also flags 7 additional program data accounts under the same vault that haven\'t been programmatically reverse-derived to programIds yet (work in progress).',
         publicDocs: {
       other: 'DePIN wireless network. Programs audited by Sec3. Open source on GitHub (helium/helium-program-library). Migrated to Solana April 2023.',
       source: 'https://github.com/helium/helium-program-library',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
 insuranceFund: {
       hasInsuranceFund: false,
@@ -1989,8 +2001,8 @@ insuranceFund: {
     category: 'Yield',
     version: 'Squads V4',
     threshold: 3,
-    totalMembers: 7,
-    activeVoters: 5,
+    totalMembers: 6,
+    activeVoters: 4,
     timelockSeconds: 43200,
     timelockLabel: '12h',
     canAddTimelock: true,
@@ -2003,7 +2015,6 @@ insuranceFund: {
     hasRoleSeparation: true,
     members: [
       { key: 'kMTMpo28DPAZAEGzFJUAufMeiRavxkEupnC5sBb2e2g', role: 'Full' },
-      { key: 'mnHi2tfvqeLJfFTHPRSHrBqaLzzRhgj2Fe4BkmtdQbx', role: 'Full' },
       { key: '23wKQvXcZdQfdbGmvBdmAFFnn3BEkv6jXxYYZ3p4Bh8r', role: 'Full' },
       { key: '6zg9CoEA7qEXSA42bA74fHPHNwRvfdAfWxErBWH4oxSx', role: 'Full' },
       { key: 'ADKdu5qWwJfhFMGLtFcM85CdMbhvnthYfdWFbK1cKc1s', role: 'Full' },
@@ -2019,7 +2030,7 @@ insuranceFund: {
         publicDocs: {
       other: 'Yield vault protocol acquired by Ranger Finance (Nov 2025). Sec3 X-ray integrated. Voltr documentation lists vault audits by FYEO and Certora alongside Sec3 X-ray scans, all marked passed. Governance updated 2026-04-14: multisig expanded from 2/3 to 3/5 with 8-hour timelock added (verified on-chain). On 2026-06-24 that multisig moved program upgrade authority to a new 3/7 multisig (5 voters) with a 12-hour timelock, which holds upgrade authority for eight programs including the two listed; the earlier 3/5 multisig now controls no program. Read on-chain 2026-12-15, the upgrade multisig is 3 of 4 voting members (6 in total) with the 12-hour timelock.',
       source: 'https://docs.voltr.xyz/docs/security/security-audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
 insuranceFund: {
       hasInsuranceFund: false,
@@ -2091,7 +2102,7 @@ insuranceFund: {
     timelockSeconds: 0,
     timelockLabel: 'None',
     canAddTimelock: true,
-    meetsMinThreshold: true,
+    meetsMinThreshold: false,
     hasTimelock: false,
     multisigAddress: 'FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap',
     authorityAddress: '6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj',
@@ -2178,18 +2189,18 @@ insuranceFund: {
     meetsMinThreshold: false,
     hasTimelock: false,
     multisigAddress: '',
-    authorityAddress: 'FMP7rvAsrs69YKBsaqgbB5mpnWrimNM8LNDfHLEzngLA',
-    lastUpgrade: '2026-09-12',
-    upgradesLast30d: 13,
+    authorityAddress: 'BYfBnGhT3oBnDAfMojHTQMzYBjrEL9W6hcrdrWMmuY2z',
+    lastUpgrade: '2026-11-17',
+    upgradesLast30d: 1,
     hasRoleSeparation: null,
     members: null,
     programs: [
-      { name: 'AMM', id: '9H6tua7jkLhdm3w8BvgpTn5LZNU7g4ZynDmCiNN3q6Rp', authority: 'FMP7rvAsrs69YKBsaqgbB5mpnWrimNM8LNDfHLEzngLA' },
+      { name: 'AMM', id: '9H6tua7jkLhdm3w8BvgpTn5LZNU7g4ZynDmCiNN3q6Rp', authority: 'BYfBnGhT3oBnDAfMojHTQMzYBjrEL9W6hcrdrWMmuY2z' },
     ],
     verifiedBuild: false,
         publicDocs: {
-      other: 'Proprietary AMM linked to Temporal (DL News). Single key upgrade authority. On 2026-08-22 the authority was rotated twice in one day, from 4p1FfVus... to CY6mygab... and then to FMP7rvAs...; upgrades since are signed by FMP7rvAs... with CY6mygab... paying fees. No public audit. No verified build. No public technical documentation.',
-      updatedAt: '2026-09-25',
+      other: 'Proprietary AMM linked to Temporal (DL News). Single key upgrade authority. On 2026-08-22 the authority was rotated twice in one day, from 4p1FfVus... to CY6mygab... and then to FMP7rvAs..., which signed upgrades with CY6mygab... paying fees. On 2026-11-05 FMP7rvAs... moved the authority to BYfBnGhT..., a single key that has signed the upgrades since on its own (latest 2026-11-17, read on-chain 2026-12-16). No public audit. No verified build. No public technical documentation.',
+      updatedAt: '2026-12-16',
     },
 insuranceFund: {
       hasInsuranceFund: false,
@@ -2249,7 +2260,7 @@ insuranceFund: {
     timelockSeconds: -1,
     timelockLabel: 'N/A (V3)',
     canAddTimelock: false,
-    meetsMinThreshold: true,
+    meetsMinThreshold: false,
     hasTimelock: false,
     multisigAddress: '3yqoHFE4nBGchuVH5rJuZMFvsmnaDTuLLdvGPDUEJcbW',
     authorityAddress: 'dPpFfahSWhm5M2RB3nVaHsXfnh9ooz5bWtR3WeUguDH',
@@ -2308,9 +2319,9 @@ insuranceFund: {
       { name: 'Devtools (A8W6A)', id: 'A8W6AL4JhE4EDDcfXZ1Q8vQpwp83AnPj4UZ6y86gVFKN', authority: 'G9jXsKZ2XXfNEks2dmouKiJJFBWcn8SQHmMkcy3TUVf5' },
     ],
     publicDocs: {
-      other: 'Cross-chain messaging protocol. OFT (Omnichain Fungible Token) program on Solana. 1/2 threshold with only 1 member having vote and execute permissions, so it is effectively a single signer. Multisig label: "MainTest". Created as 2/2, reduced to 1/1 within 5 minutes. Verified build (OFT program). The Solana Endpoint and OFT programs were audited by Halborn, Pashov, OtterSec and Zellic (2024 to 2025), per the LayerZero audits repository. Separately, the LayerZero V2 Endpoint program admin is a single plain keypair that also holds upgrade authority over the ULN, DVN, Executor, Pricefeed and Blocked-MessageLib programs (six components under one key). 20 of 22 Solana DVN programs route program upgrade authority through three plain keypairs. 16 of 22 Solana DVN configs run an internal multisig quorum of 1. Verified on-chain 2026-04-20.',
+      other: 'Cross-chain messaging protocol. OFT (Omnichain Fungible Token) program on Solana. 1/2 threshold with only 1 member having vote and execute permissions, so it is effectively a single signer. Multisig label: "MainTest". Created as 2/2, reduced to 1/1 within 5 minutes. Verified build (OFT program). The Solana Endpoint and OFT programs were audited by Halborn, Pashov, OtterSec and Zellic (2024 to 2026, most recently OtterSec and Zellic diff audits dated September 2026), per the LayerZero audits repository. Separately, the LayerZero V2 Endpoint program admin is a single plain keypair that also holds upgrade authority over the ULN, DVN, Executor, Pricefeed and Blocked-MessageLib programs (six components under one key). 20 of 22 Solana DVN programs route program upgrade authority through three plain keypairs. 16 of 22 Solana DVN configs run an internal multisig quorum of 1. Verified on-chain 2026-04-20.',
       source: 'https://github.com/LayerZero-Labs/Audits',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: true,
     configAuthority: 'autonomous',
@@ -2321,7 +2332,7 @@ insuranceFund: {
       fundType: 'none',
       fundSizeEstimate: null,
       fundAssetType: null,
-      reimbursementPolicy: 'No dedicated insurance fund found. LayerZero runs a $15M Immunefi bug bounty; check its scope for the Solana programs.',
+      reimbursementPolicy: 'No dedicated insurance fund found. LayerZero runs an Immunefi bug bounty with a maximum of $3.5M; check its scope for the Solana programs.',
       historicalReimbursement: null,
       sourceUrl: 'https://immunefi.com/bug-bounty/layerzero/',
     },
@@ -2345,8 +2356,8 @@ insuranceFund: {
     upgradesLast30d: 0,
     hasRoleSeparation: false,
     members: [
-      { key: '2XmSeDwM7sZKPdPoPztbSjasCjejFNEv9ufEShzoThyC', role: 'Full' },
-      { key: '71K5nFw3E3xHqECsRWFAMrr6JvTwkvEyb7mLgs3Gy52q', role: 'Full' },
+      { key: '3AKAuiBcJCzw15mU8pdg9fwyNjUoWejgjJpm1Z8Yfkgt', role: 'Full' },
+      { key: '7ZQUWPk2ATU3snMr4BoYJfaRkA8R7oavuHYmL5cqVu1H', role: 'Full' },
       { key: 'BsLt1EKWx7xBop3DWYg8ZpwGfXXxwEvj3ZYFuEp1DMdD', role: 'Full' },
       { key: 'FDXnob5DQEghkpLsBAsiQsarxodkcbJ728HhhZeykzH6', role: 'Full' },
       { key: 'H2ayWzPpVn6hux2Qmat7oDVcReJwZu31856V2CmNUj3i', role: 'Full' },
@@ -2357,12 +2368,12 @@ insuranceFund: {
     publicDocs: {
       other: 'Bitcoin reserve protocol. SolvBTC wraps BTC for cross-chain DeFi. 3/5 threshold, no timelock. SolvBTC mint authority is a separate 1/2 SPL Token multisig (threshold 1 = effectively single signer). $2.7M exploit March 2026 (EVM, not Solana). Verified build. Audited by OpenZeppelin, Quantstamp, Salus, Paladin, and Offside Labs.',
       source: 'https://docs.solv.finance/',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: true,
     configAuthority: 'autonomous',
     authorityRole: 'both',
-    authorityRoleNote: 'Squads label: "Fund Admin". Acts as both program upgrade authority and fund administrator. Note: SolvBTC mint authority is a separate 1/2 SPL Token multisig (threshold 1 = effectively single signer), not surfaced here.',
+    authorityRoleNote: 'Squads label: "Fund Admin". Its vault holds upgrade authority for the Solv Protocol program. Note: SolvBTC mint authority is a separate 1/2 SPL Token multisig (threshold 1 = effectively single signer), not surfaced here.',
     insuranceFund: {
       hasInsuranceFund: false,
       fundType: 'none',
@@ -2410,11 +2421,11 @@ insuranceFund: {
       { name: '12cJK', id: '12cJKgP9r2bcaruqu3XsCS1hxLqsHrmZhqG5Qy2TWRap', authority: '6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA' },
     ],
     publicDocs: {
-      other: 'GMX V2 fork on Solana (formerly GMXSOL, rebranded GMTrade Nov 2025). One 4/7 Squads multisig with a 10min timelock; its vault holds upgrade authority for all six programs listed. GMX DAO approved. 10 audit reports in the GMX Solana audits repository: Sherlock (December 2024) and nine by Zenith, the latest dated 5 August 2026. Bug bounty hosted on Code4rena. Verified build.',
+      other: 'GMX V2 fork on Solana (formerly GMXSOL, rebranded GMTrade Nov 2025). One 4/7 Squads multisig with a 10min timelock; its vault holds upgrade authority for all six programs listed. GMX DAO approved. 12 audit reports in the GMX Solana audits repository: Sherlock (December 2024) and eleven by Zenith, the latest dated 30 November 2026. Bug bounty on Immunefi (GMTrade, maximum $100,000, live since 6 July 2026). Verified builds published for some of its programs.',
       source: 'https://github.com/gmsol-labs/gmx-solana-audits',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: true,
+    verifiedBuild: 'partial',
     configAuthority: 'autonomous',
     squadsProfilePublic: false,
     authorityRole: 'both',
@@ -2434,40 +2445,41 @@ insuranceFund: {
     tvl: '~$22M (market cap)',
     category: 'Infrastructure',
     version: 'Squads V4',
-    threshold: 2,
+    threshold: 3,
     totalMembers: 4,
-    activeVoters: 3,
+    activeVoters: 4,
     timelockSeconds: 0,
     timelockLabel: 'None',
     canAddTimelock: true,
     meetsMinThreshold: false,
     hasTimelock: false,
-    multisigAddress: 'CHvPhBYPSEdjCrv5xUuzvscqwFYm5wMggWLk2Bvkjgwo',
+    multisigAddress: 'Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa',
     authorityAddress: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV',
     lastUpgrade: '2026-04-09',
     upgradesLast30d: 3,
-    hasRoleSeparation: true,
+    hasRoleSeparation: false,
     members: [
-      { key: 'iqsobyCTnvKErPnQybqTY6ZvhQjpmCverBbxDJfTTWR', role: 'Full' },
+      { key: '6hFNb6UMq2Vp5vnHBbjYVLUgLtnjVcszR7BYrhcG8Xew', role: 'Full' },
       { key: 'A4X677EYc2fAuMcJswQuUiN3Hc8zrNNRZuraJVWYnY13', role: 'Full' },
-      { key: 'BvQhUYDB4CsrDziuzpUvEy9N4EzYTMy1TASgCatFUHcg', role: 'Propose' },
-      { key: 'HC92UzBW5ENtdQ5DSHxZhuSLGchftNfxmdxD1ooj7JiV', role: 'Full' },
+      { key: 'BNLLBZ8yC7bMdWmmcv31LLgRpdm7LuuJ4ZdW3LDrJ82Z', role: 'Full' },
+      { key: 'DUJdgY4eBoTKfMxiBNpzq6SjgenKa9yLDPqFjPLFyonw', role: 'Full' },
     ],
     programs: [
       { name: 'Ore V3', id: 'oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv', authority: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV' },
       { name: '3jSk', id: '3jSkUuYBoJzQPMEzTvkDFXCZUBksPamrVhrnHR9igu2X', authority: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV' },
+      { name: 'Liq3', id: 'Liq3oDHexZahwaAULHBnfe4JUoHtS8MBqiQoyQmguMU', authority: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV' },
       { name: 'LStw', id: 'LStwN2E5Uw6MCtuxHRLhy8RY9hxqW2XRpLzettb696y', authority: 'IMMUTABLE' },
       { name: 'Stake (STkE)', id: 'STkEAu2cEyQp5ktgUauRVq8es6mEP2w6ixw4NEd5tDJ', authority: 'IMMUTABLE' },
     ],
     publicDocs: {
-      other: 'Solana mining protocol; moved from hash-based proof-of-work to a grid-based SOL-staking model (2025), built by Regolith Labs. The ORE mint authority is a PDA of an immutable mint program (mintzxW6..., no upgrade authority), so minting follows fixed program rules (read on-chain 2026-09-25). 2/4 threshold; 1 signer is propose-only and 1 has never signed a governance transaction. No timelock. The LStw and Stake programs have had their upgrade authority removed and are immutable (read 2026-09-16).',
+      other: 'Solana mining protocol; moved from hash-based proof-of-work to a grid-based SOL-staking model (2025), built by Regolith Labs. The ORE mint authority is a PDA of an immutable mint program (mintzxW6..., no upgrade authority), so minting follows fixed program rules (read on-chain 2026-09-25). The upgrade key J5K5tWj3... is vault 0 of Squads multisig Gd31x1km...: 3/4 threshold, all four members with full permissions, no timelock (read on-chain 2026-12-16). The same vault holds upgrade authority for Ore V3, 3jSk and Liq3oDHe... (upgraded 2026-12-08 and 2026-12-14). A separate Squads multisig labelled "ORE Security Council" (CHvPhBYP..., 2/4) holds no upgrade authority over these programs. The LStw and Stake programs have had their upgrade authority removed and are immutable (read 2026-09-16).',
       source: 'https://ore.com/',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: false,
+    verifiedBuild: true,
     configAuthority: 'autonomous',
     authorityRole: 'program-upgrade',
-    authorityRoleNote: 'Squads label: "ORE Security Council". Emergency upgrade authority. 2/4 with 4 members read on-chain 2026-09-16. Vault holds upgrade authority for Ore V3 and 3jSk; LStw and Stake are immutable.',
+    authorityRoleNote: 'Vault 0 of Gd31x1km... (3/4, read on-chain 2026-12-16) holds upgrade authority for Ore V3, 3jSk and Liq3oDHe...; LStw and Stake are immutable.',
     insuranceFund: {
       hasInsuranceFund: false,
       fundType: 'none',
@@ -2509,9 +2521,9 @@ insuranceFund: {
     publicDocs: {
       other: 'WINDING DOWN: Carrot announced permanent shutdown 30 April 2026 after losing approximately $8M of TVL to the Drift exploit cascade (TVL fell ~93% from $28M to $1.99M). The 14 May 2026 withdrawal deadline has passed and TVL has fallen toward zero; the team stated it would then force-deleverage remaining positions to 1x for final CRT redemptions, though completion of the wind-down is not independently confirmed. First major contagion victim of the Drift exploit. Yield vaults and lending protocol. 2/3 threshold, no timelock. Audited by Sec3 and MadShield. Squads multisig label: "Clend".',
       source: 'https://docs.deficarrot.com/',
-      updatedAt: '2026-09-25',
+      updatedAt: '2026-12-16',
     },
-    verifiedBuild: false,
+    verifiedBuild: 'partial',
     configAuthority: 'autonomous',
     authorityRole: 'program-upgrade',
     authorityRoleNote: 'Squads label: "Clend". On-chain scan also identifies a separate vault 3bcxfPkG... controlling 2 Carrot programs.',
@@ -2579,8 +2591,8 @@ insuranceFund: {
     category: 'Perps',
     version: 'Squads V4',
     threshold: 3,
-    totalMembers: 8,
-    activeVoters: 6,
+    totalMembers: 9,
+    activeVoters: 7,
     timelockSeconds: 0,
     timelockLabel: 'None',
     canAddTimelock: true,
@@ -2600,6 +2612,7 @@ insuranceFund: {
       { key: 'DLAjkp9yNEmuSzCX3EmnX1X7AWcwZFtrbLcWba2Ehe1Q', role: 'Full' },
       { key: 'EJ326n22QeFgB7NWhRnk9wsf6V3MZ2anq9EVvkCtDTzZ', role: 'Full' },
       { key: 'EfmQ37LAZ8KdRaaGHeNbDQnreoaEzCcCFRUpUZf7uoFC', role: 'Full' },
+      { key: 'Et1hxiyNF4D82PWN5RZQPVpTq1j2hYHoQgzPschUgED3', role: 'Full' },
     ],
     programs: [
       { name: 'Phoenix Perpetuals', id: 'EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih', authority: 'GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm' },
@@ -2608,7 +2621,7 @@ insuranceFund: {
     publicDocs: {
       other: 'Perpetuals exchange built by Ellipsis Labs (the Phoenix CLOB team), publicly named Phoenix Perpetuals; its docs require an access, referral or invite code to register. The same Squads V4 multisig (3 of 7 voting members, 9 members in total, read on-chain 2026-12-15) also upgrades a separate beta contract that the team uses to test upgrades before they reach the production program (per team statement on Twitter, May 2026). Phoenix V1 CLOB was audited by OtterSec. Audit status of the Phoenix Eternal perps fork has not been separately disclosed in public documentation. An active bug bounty existed for Phoenix V1; an Immunefi page specific to Phoenix Eternal has not been located. Phoenix documentation describes loss handling as order-book liquidation first, then a backstop transfer, with auto-deleveraging against profitable traders as the last step; no insurance fund is described.',
       source: 'https://docs.phoenix.trade/phoenix/perpetual-futures',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
     },
     verifiedBuild: false,
     configAuthority: 'autonomous',
@@ -2690,7 +2703,7 @@ insuranceFund: {
     protocolDisclosed: {
       custodyModel: 'On-chain',
       custodyNote: 'Team-disclosed practices (not yet verified on-chain by solgov): all signing devices are scoped and cannot perform actions outside their specific authorisation; all administrative actions carry time locks before execution; signers use dedicated hardware isolated from general-purpose computing; planned multisig threshold is 4 of 7. Program ID and multisig address will be cross-checked on-chain before going live in the official solgov fields.',
-      other: 'As of May 2026 the protocol documentation described a separate user-facing multisig primitive inside the executor for institutional fund-admin use; it is distinct from the team governance multisig referenced above. The current documentation no longer describes it in that form.',
+      other: 'As of May 2026 the protocol documentation described a separate user-facing multisig primitive inside the executor for institutional fund-admin use; it is distinct from the team governance multisig referenced above. The current API reference lists BULK multisig accounts with signer policies, proposals, voting and execution (read 2026-12-16).',
       updatedAt: '2026-05-20',
     },
     publicDocs: {
@@ -2751,6 +2764,26 @@ insuranceFund: {
     },
   },
 ];
+
+// Upgrades kept apart from treasury: for a Squads V4 multisig whose vaults hold upgrade authority
+// for a listed program, the label follows what those vaults hold. $100k is the bottom of SEAL's
+// Medium impact tier. A holdings read for a different multisig address than the one listed is
+// stale and ignored.
+{
+  const h = UPGRADE_HOLDINGS as {
+    readAt: string; thresholdUsd: number; thresholdSource: string;
+    protocols: Record<string, { multisig: string; upgradeAuthority: string | null; usd: number; unpricedTokens: number }>;
+  };
+  for (const p of PROTOCOLS) {
+    const r = h.protocols[p.name];
+    if (!r || p.version !== 'Squads V4' || r.multisig !== p.multisigAddress) continue;
+    p.upgradeHoldings = {
+      usd: r.usd, unpricedTokens: r.unpricedTokens, readAt: h.readAt.slice(0, 10),
+      upgradeLinked: r.upgradeAuthority !== null, thresholdUsd: h.thresholdUsd, thresholdSource: h.thresholdSource,
+    };
+    if (r.upgradeAuthority !== null) p.authorityRole = r.usd >= h.thresholdUsd ? 'both' : 'program-upgrade';
+  }
+}
 
 export const STATS = {
   total: 0,

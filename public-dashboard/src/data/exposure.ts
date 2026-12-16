@@ -12,8 +12,17 @@ export interface ExposureNode {
   note?: string;
 }
 
+// Dependency nodes labelled by asset or role rather than by the tracked protocol that governs them.
+export const EXPOSURE_NODE_PROTOCOL: Record<string, string> = {
+  'mSOL': 'Marinade',
+  'Sanctum LSTs': 'Sanctum',
+  'Internal AMM': 'Drift',
+};
+
+export const exposureNodeProtocol = (name: string): string => EXPOSURE_NODE_PROTOCOL[name] ?? name;
+
 export function resolveExposureNode(node: ExposureNode): ExposureNode {
-  const live = PROTOCOLS.find(p => p.name === node.name);
+  const live = PROTOCOLS.find(p => p.name === exposureNodeProtocol(node.name));
   if (!live) return node;
   const voters = live.activeVoters > 0 ? live.activeVoters : live.totalMembers;
   const versionTag = live.version === 'Squads V4' ? ' V4' : live.version === 'Squads V3' ? ' V3' : '';
@@ -46,14 +55,14 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     ],
     collateral: [
       { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO (immutable)', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
-      { name: 'mSOL', role: 'Accepted as collateral', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0, note: 'No timelock on Serum multisig. Zero active voters in 90 days.' },
-      { name: 'Sanctum LSTs', role: 'Accepted as collateral', governance: '6/11 V3', timelock: 'None (V3 limitation)', activeVoters: '0/11', configChanges: 0, note: 'If LSTs lose value, collateral is affected across multiple protocols. V3 cannot add timelock. Zero active voters in 90 days.' },
+      { name: 'mSOL', role: 'Accepted as collateral', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0, note: 'No timelock on Serum multisig.' },
+      { name: 'Sanctum LSTs', role: 'Accepted as collateral', governance: '6/11 V3', timelock: 'None (V3 limitation)', activeVoters: '0/11', configChanges: 0, note: 'If LSTs lose value, collateral is affected across multiple protocols. V3 cannot add timelock.' },
     ],
     routing: [
-      { name: 'Jupiter Agg', role: 'Routes liquidations to DEX pools (on-chain verified)', governance: '4/8 V3', timelock: 'None (V3 limitation)', activeVoters: '0/8', configChanges: 0, note: 'Liquidation paths from multiple protocols route through this aggregator. V3 cannot add timelock. Zero config changes ever. Zero active voters in 90 days.' },
+      { name: 'Jupiter Agg', role: 'Routes liquidations to DEX pools (on-chain verified)', governance: '4/8 V3', timelock: 'None (V3 limitation)', activeVoters: '0/8', configChanges: 0, note: 'Liquidation paths from multiple protocols route through this aggregator. V3 cannot add timelock.' },
     ],
     settlement: [
-      { name: 'Orca', role: 'Liquidated assets sold here (on-chain verified)', governance: '3/21', timelock: '24h', activeVoters: '1/21', configChanges: 7, note: 'Multisig expanded 10 → 21 in May 2026; 1 historical signer active in last 90 days' },
+      { name: 'Orca', role: 'Liquidated assets sold here (on-chain verified)', governance: '3/21', timelock: '24h', activeVoters: '1/21', configChanges: 7, note: '24h governance timelock since 3 April 2026.' },
       { name: 'Meteora', role: 'Liquidated assets sold here (on-chain verified)', governance: '4/8 V3', timelock: 'None (V3)', activeVoters: '0/8 (est)', configChanges: 0 },
       { name: 'Raydium', role: 'Liquidated assets sold here (from docs)', governance: '3/4 V4', timelock: 'None', activeVoters: '4/4', configChanges: 2, note: 'Migrated to V4 in April 2026 with 24h timelock; timelock removed 2026-05-22. Tracked at FytDrVz vault.' },
     ],
@@ -105,10 +114,10 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
       { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO', timelock: 'DAO governance', activeVoters: 'External', configChanges: 0 },
     ],
     routing: [
-      { name: 'Jupiter Agg', role: 'Routes liquidations', governance: '4/8 V3', timelock: 'None (V3)', activeVoters: '0/8', configChanges: 0, note: 'V3 cannot add timelock. Zero config changes. Zero active voters in 90 days.' },
+      { name: 'Jupiter Agg', role: 'Routes liquidations', governance: '4/8 V3', timelock: 'None (V3)', activeVoters: '0/8', configChanges: 0, note: 'V3 cannot add timelock.' },
     ],
     settlement: [
-      { name: 'Orca', role: 'Terminal DEX', governance: '3/21', timelock: '24h', activeVoters: '1/21', configChanges: 7, note: 'Multisig expanded 10 → 21 in May 2026; 1 historical active voter in last 90 days' },
+      { name: 'Orca', role: 'Terminal DEX', governance: '3/21', timelock: '24h', activeVoters: '1/21', configChanges: 7, note: '24h governance timelock since 3 April 2026.' },
       { name: 'Raydium', role: 'Terminal DEX', governance: '3/4 V4', timelock: 'None', activeVoters: '4/4', configChanges: 2, note: 'Migrated to V4 in April 2026 with 24h timelock; timelock removed 2026-05-22. Tracked at FytDrVz vault.' },
     ],
   },
@@ -120,7 +129,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     routing: [
       { name: 'Kamino', role: '82% of sampled txs route here (on-chain verified, 49/60 txs)', governance: '5/10', timelock: '12h', activeVoters: '7/10', configChanges: 13 },
       { name: 'Project 0', role: 'Listed in docs as routing target. 0/60 sampled txs routed here.', governance: '7/13', timelock: 'None', activeVoters: '10/13', configChanges: 13, note: 'No timelock. Not observed in on-chain sample. Formerly marginfi.' },
-      { name: 'Drift', role: 'Confirmed historical routing (downstream exploit losses). 0/60 current txs.', governance: '3/5', timelock: 'None', activeVoters: '3/5', configChanges: 0, note: 'Recovery multisig created April 2, 2026. Zero timelock. Zero config changes.' },
+      { name: 'Drift', role: 'Confirmed historical routing (downstream exploit losses). 0/60 current txs.', governance: '3/5', timelock: 'None', activeVoters: '3/5', configChanges: 0, note: 'Upgrade authority moved to a 4/7 multisig with a 1h timelock on 2026-06-26.' },
       { name: 'Save (Solend)', role: 'Listed in docs as routing target. 0/60 sampled txs routed here.', governance: 'Single signer', timelock: 'None', activeVoters: '1/1', configChanges: 0, note: 'Single signer governance. Not observed in on-chain sample.' },
       { name: 'Jupiter Lend', role: 'Listed in docs as routing target. Not in on-chain sample.', governance: '4/7', timelock: '12h', activeVoters: '5/7', configChanges: 14 },
     ],
@@ -136,7 +145,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     collateral: [
       { name: 'USDC', role: 'Primary collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
       { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO', timelock: 'DAO governance', activeVoters: 'External', configChanges: 0 },
-      { name: 'mSOL', role: 'Accepted as collateral', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0, note: 'No timelock on Serum multisig. Zero active voters in 90 days.' },
+      { name: 'mSOL', role: 'Accepted as collateral', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0, note: 'No timelock on Serum multisig.' },
     ],
     routing: [],
     settlement: [],
@@ -326,7 +335,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
       { name: 'HumidiFi', role: '37% of sampled txs (on-chain verified, 37/100 txs).', governance: 'Unknown', timelock: 'Unknown', activeVoters: 'Unknown', configChanges: 0, note: 'Proprietary AMM. No public governance. No verified build.' },
     ],
     settlement: [
-      { name: 'Orca', role: 'Swaps settle on Orca pools (on-chain verified)', governance: '3/21', timelock: '24h', activeVoters: '1/21', configChanges: 7, note: 'Multisig expanded 10 → 21 in May 2026; 1 historical signer active in last 90 days' },
+      { name: 'Orca', role: 'Swaps settle on Orca pools (on-chain verified)', governance: '3/21', timelock: '24h', activeVoters: '1/21', configChanges: 7, note: '24h governance timelock since 3 April 2026.' },
       { name: 'Raydium', role: 'Swaps settle on Raydium pools (from docs)', governance: '3/4 V4', timelock: 'None', activeVoters: '4/4', configChanges: 2, note: 'Migrated to V4 in April 2026 with 24h timelock; timelock removed 2026-05-22.' },
       { name: 'Meteora', role: 'Swaps settle on Meteora DLMM (on-chain verified)', governance: '4/8 V3', timelock: 'None (V3)', activeVoters: '0/8', configChanges: 0 },
       { name: 'Phoenix DEX', role: 'Swaps settle on Phoenix CLOB (from docs)', governance: '2/5 V3', timelock: 'None (V3)', activeVoters: '0/5 (est)', configChanges: 0 },
@@ -537,7 +546,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'GMSOL': {
     name: 'GMSOL',
-    description: 'GMX V2 fork on Solana (GMTrade). One 4/7 Squads multisig with a 10min timelock holds upgrade authority for its programs. GMX DAO approved. 10 audit reports (Sherlock and Zenith). Verified build.',
+    description: 'GMX V2 fork on Solana (GMTrade). One 4/7 Squads multisig with a 10min timelock holds upgrade authority for its programs. GMX DAO approved. 12 audit reports (Sherlock and Zenith). Verified builds published for some of its programs.',
     oracles: [
       { name: 'Pyth', role: 'Price feeds for perpetual markets', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
     ],

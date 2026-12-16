@@ -7,12 +7,13 @@ import type { Protocol } from '../../public-dashboard/src/data/protocols';
 
 const MULTISIG_VERSIONS = new Set(['Squads V4', 'Squads V3', 'Serum Multisig']);
 
-// $285M, $5.2M, $165K.
+// $285M, $5.2M, $165K, $53.
 export function usd(n: number): string {
   if (n >= 1e6) {
     const m = Math.round(n / 1e5) / 10;
     return `$${Number.isInteger(m) ? m.toFixed(0) : m.toFixed(1)}M`;
   }
+  if (n < 1e3) return `$${Math.round(n)}`;
   return `$${Math.round(n / 1e3)}K`;
 }
 
@@ -152,11 +153,11 @@ export function plainEnglish(p: Protocol, label: string, extras: {
 
 // Definitions for the terms solgov uses. Wording matches the dashboard.
 export const GLOSSARY: Record<string, string> = {
-  'upgrade authority': 'The key that can replace a Solana program\'s code. Whoever holds it can change how the protocol behaves.',
-  'multisig': 'A wallet that needs several signers to approve before anything happens. "3 of 5" means 3 of the 5 signers must approve.',
-  'threshold': 'How many signers must approve a change, shown as approvals needed over voting signers, e.g. 4/6. When some members cannot vote, the total is shown separately.',
+  'upgrade authority': 'The key that can replace a Solana program\'s code. Whoever holds it can change how the protocol works, so it matters who holds it and how many people must agree to use it.',
+  'multisig': 'A wallet that needs several people to approve before anything happens. "3 of 5" means 3 of its 5 signers must approve, so no single person can act alone.',
+  'threshold': 'How many signers must approve a change, shown as approvals needed over voting signers, e.g. 4/6. A higher share means more people would have to agree, or be compromised, before a change goes through. When some members cannot vote, the total is shown separately.',
   'squads benchmark': 'Squads, the main multisig provider on Solana, publishes a reference of at least 4 of 6 signers with a two-thirds (67%) or higher ratio. solgov compares each multisig with it: Meets, Partial (one half met) or Below. It is a published reference, not a safety rating.',
-  'timelock': 'A delay between a change being approved and it being executable. During the delay the change is visible on-chain before it takes effect. "None" means an approved change can be executed straight away.',
+  'timelock': 'A waiting period between a change being approved and it being able to run. During the wait the approved change is visible on-chain, which gives users and the team time to notice it before it takes effect. On Squads V4, signers can still cancel an approved change before it runs if enough of them vote to cancel. "None" means an approved change can run straight away.',
   'program timelock': 'A delay built into the program\'s own code, separate from the multisig\'s timelock.',
   'role separation': 'Whether proposing, approving and executing are held by different signers ("Separated") or every signer can do everything ("All equal").',
   'config authority': 'The key that can change the multisig itself (signers, threshold, timelock). "Autonomous" means only the multisig\'s own vote can change it.',
@@ -167,4 +168,9 @@ export const GLOSSARY: Record<string, string> = {
   'insurance fund': 'Money set aside to cover losses. solgov labels: Not found, Small fund (stablecoin), Socialised (losses shared by a class of depositors), Token (protocol token treasury).',
   'realms dao': 'Governance by token-holder voting through SPL Governance instead of a multisig. The Squads benchmark does not apply.',
   'signer independence': 'For teams with several multisigs, how many signers sit on more than one of them. 100% means no shared signers.',
+  'tvl': 'Total value locked: the value of assets deposited in a protocol on Solana, as reported by DefiLlama, which reads it from on-chain balances. It gives a sense of how much money depends on the protocol\'s code and settings.',
+  'vault': 'An account a Squads multisig controls. A multisig can have several vaults; all of them are controlled by the same signers.',
+  'security guides': 'Public security guidance solgov compares against: Squads\' Advanced Security Best Practices, the STRIDE control framework from Asymmetric Research, and the Security Alliance (SEAL) multisig pages. solgov is independent of all three.',
+  'shared minimum': 'What Squads, STRIDE and SEAL all ask for: the upgrade key on a multisig, at least 3 signers, at least half of them needed to approve (never 1-of-n), and a time lock.',
+  'strongest': 'For each topic, the strictest figure among the three guides, for example Squads\' 67% ratio, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together; it shows how far a setup is from the strictest published figure.',
 };

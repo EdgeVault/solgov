@@ -43,7 +43,7 @@ function Dropdown({ value, onChange, options }: { value: string; onChange: (v: s
 import { PROTOCOLS, STATS, SQUADS_MINIMUM } from './data/protocols';
 import { GOV_PROFILES, GOV_PROFILES_AS_OF } from './data/governance';
 import { displayName } from './data/displayNames';
-import { EXPOSURES, EXPOSURE_PROTOCOLS, resolveExposureNode } from './data/exposure';
+import { EXPOSURES, EXPOSURE_PROTOCOLS, resolveExposureNode, exposureNodeProtocol } from './data/exposure';
 import type { ExposureNode } from './data/exposure';
 import { getRelationships } from './data/relationships';
 import { DRIFT_CASE_STUDY } from './data/driftCaseStudy';
@@ -1521,6 +1521,12 @@ function App() {
                             ) : (
                               <p className="text-[12px] text-gray-400">{p.authorityAddress}</p>
                             )}
+                            {p.upgradeHoldings && (
+                              <p className="text-[10px] text-gray-400 mt-1">
+                                The vaults of this multisig held {fmtUSD(p.upgradeHoldings.usd)} in SOL and priced tokens (read {p.upgradeHoldings.readAt}).
+                                {p.upgradeHoldings.upgradeLinked && <> solgov labels an upgrade multisig as also a treasury from $100K, the bottom of the <a href={p.upgradeHoldings.thresholdSource} target="_blank" rel="noopener" className="underline hover:text-white">SEAL Medium impact tier</a>.</>}
+                              </p>
+                            )}
                             {p.authorityRoleNote && (
                               <p className="text-[10px] text-gray-400 mt-1">{p.authorityRoleNote}</p>
                             )}
@@ -2653,7 +2659,8 @@ function GovWatchView({ protocols: liveProtocols, liveStates, liveActivity, live
 // supplied them, static otherwise); the row is only marked live when its threshold, members and
 // timelock were actually read from the live state in this session.
 function overlayExposureNode(node: ExposureNode, liveByName: Record<string, typeof PROTOCOLS[0]>, liveNames: Set<string>): { governance: string; timelock: string; activeVoters: string; isLive: boolean } {
-  const live = liveByName[node.name];
+  const name = exposureNodeProtocol(node.name);
+  const live = liveByName[name];
   if (!live || !live.threshold || !live.totalMembers) {
     return { governance: node.governance, timelock: node.timelock, activeVoters: node.activeVoters, isLive: false };
   }
@@ -2663,10 +2670,8 @@ function overlayExposureNode(node: ExposureNode, liveByName: Record<string, type
   if (live.timelockSeconds === -1) timelock = 'N/A';
   else if (versionTag) timelock = 'None (V3)';
   else timelock = live.hasTimelock ? (live.timelockLabel || node.timelock) : 'None';
-  const activeVoters = versionTag
-    ? node.activeVoters
-    : `${live.activeVoters ?? live.totalMembers}/${live.totalMembers}`;
-  return { governance, timelock, activeVoters, isLive: !versionTag && liveNames.has(node.name) };
+  const activeVoters = `${live.activeVoters || live.totalMembers}/${live.totalMembers}`;
+  return { governance, timelock, activeVoters, isLive: !versionTag && liveNames.has(name) };
 }
 
 function ExposureRow({ node, index, liveByName, liveNames }: { node: ExposureNode; index: number; liveByName: Record<string, typeof PROTOCOLS[0]>; liveNames: Set<string> }) {

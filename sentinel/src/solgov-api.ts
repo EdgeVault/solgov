@@ -64,7 +64,7 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   '9XnbnSvCk33J5Daxc9uJ2MxySTKPuM1KKoFJNmaAk7tN': 'LayerZero OFT',
   'HRr5HqBE7XXMTYD7V6MwojkHxYGttwozEx6atAprp7XE': 'SolvBTC',
   'CxnEVpQQcYa628TywzHGXeJ2jdVmbU51rnERat9xunP1': 'GMSOL',
-  'CHvPhBYPSEdjCrv5xUuzvscqwFYm5wMggWLk2Bvkjgwo': 'Ore',
+  'Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa': 'Ore',
   'BVQn1waSbAD5fd6rJifaKY8yRrXSUCdd6cA9DZfwVDon': 'Carrot',
   '7tmQEKTNAwmkepvfo2zKvZ1KDHD4nEtQ39eZGwxQ1fQv': 'DefiTuna',
   'FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap': 'deBridge',

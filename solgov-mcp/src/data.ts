@@ -13,6 +13,9 @@ import { DISPLAY_NAMES as BUNDLED_DISPLAY_NAMES } from '../../public-dashboard/s
 import bundledSolanaHacks from '../../public-dashboard/src/data/solana-hacks.json';
 import bundledEvmHacks from '../../public-dashboard/src/data/evm-hacks.json';
 import bundledOtherHacks from '../../public-dashboard/src/data/other-chain-hacks.json';
+import tvlSlugs from '../../public-dashboard/src/data/tvl-slugs.json';
+import llamaSnapshot from '../../public-dashboard/src/data/llama-snapshot.json';
+import { solanaTvl } from '../../public-dashboard/src/hooks/useDefiLlama';
 
 export const VERSION = '0.2.0';
 const API_BASE = (process.env.SOLGOV_API_BASE || 'https://solgov.xyz').replace(/\/$/, '');
@@ -125,6 +128,41 @@ export async function getModel(): Promise<Model> {
   const model: Model = { stat, live, stateFetchedAt: state ? new Date(stateAt).toISOString() : null, stateError };
   memo = { key, model };
   return model;
+}
+
+// ---- TVL ------------------------------------------------------------------------------------------
+// Same source and slug map as the dashboard's TVL column: DefiLlama's Solana TVL, summed over each
+// protocol's slugs. Falls back to the snapshot bundled at build time, labelled as such.
+
+const LLAMA_TTL_MS = 10 * 60_000;
+const TVL_SLUGS: Record<string, string[]> = (tvlSlugs as { tvl: Record<string, string[]> }).tvl;
+
+export interface TvlData { tvl: Record<string, number>; readAt: string | null; source: 'DefiLlama (live)' | 'DefiLlama (snapshot bundled with this server)' }
+
+export async function getTvl(): Promise<TvlData> {
+  try {
+    const list = await cachedJson('https://api.llama.fi/protocols', LLAMA_TTL_MS);
+    if (Array.isArray(list)) {
+      const bySlug = new Map<string, number>();
+      for (const p of list as any[]) { const v = solanaTvl(p); if (p?.slug && v > 0) bySlug.set(p.slug, v); }
+      const tvl: Record<string, number> = {};
+      for (const [name, slugs] of Object.entries(TVL_SLUGS)) {
+        const total = slugs.reduce((s, slug) => s + (bySlug.get(slug) || 0), 0);
+        if (total > 0) tvl[name] = total;
+      }
+      if (Object.keys(tvl).length) {
+        const at = cache.get('https://api.llama.fi/protocols')?.at ?? Date.now();
+        return { tvl, readAt: new Date(at).toISOString(), source: 'DefiLlama (live)' };
+      }
+    }
+  } catch { /* fall back to the snapshot */ }
+  const snap = llamaSnapshot as { tvl: Record<string, number>; lastUpdated?: string | null };
+  return { tvl: snap.tvl || {}, readAt: snap.lastUpdated ?? null, source: 'DefiLlama (snapshot bundled with this server)' };
+}
+
+// TVL for one protocol, keyed by the tracked name (the same key the dashboard uses).
+export function tvlFor(name: string, t: TvlData): { usd: number | null; source: string; readAt: string | null } {
+  return { usd: t.tvl[name] ?? null, source: t.source, readAt: t.readAt };
 }
 
 // ---- Protocol name resolution ---------------------------------------------------------------------

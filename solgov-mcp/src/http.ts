@@ -14,9 +14,11 @@
 //
 // Requests from Claude arrive from Anthropic's servers, so one address carries many users: the per-client
 // limit is generous and the overall cap protects the box. Nothing identifying is logged; the client
-// address is held in memory for the current minute only, to apply the limit.
+// address is held in memory for the current minute only, to apply the limit. Request logs are kept 30 days.
 
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { INSTRUCTIONS, registerTools, SERVER_NAME, VERSION } from './tools.js';
@@ -29,6 +31,28 @@ const PER_CLIENT_MAX = parseInt(process.env.SOLGOV_MCP_CLIENT_LIMIT || '300', 10
 const GLOBAL_MAX = parseInt(process.env.SOLGOV_MCP_GLOBAL_LIMIT || '1500', 10);
 const ALLOWED_ORIGINS = new Set(['https://solgov.xyz', 'https://www.solgov.xyz', ...(process.env.SOLGOV_MCP_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean)]);
 const PATHS = new Set(['/mcp', '/api/mcp']);
+
+// Request log: one line per request (time, method or tool name, status, duration; never inputs or
+// addresses), in daily files that are deleted after LOG_RETENTION_DAYS. This is what the connector's
+// privacy policy describes, so it does not depend on pm2's log rotation settings.
+const LOG_DIR = process.env.SOLGOV_MCP_LOG_DIR || path.join(process.cwd(), 'logs');
+const LOG_RETENTION_DAYS = 30;
+fs.mkdirSync(LOG_DIR, { recursive: true });
+
+function logRequest(line: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  fs.appendFile(path.join(LOG_DIR, `requests-${day}.log`), line + '\n', () => {});
+}
+
+function pruneLogs() {
+  const cutoff = new Date(Date.now() - LOG_RETENTION_DAYS * 86400_000).toISOString().slice(0, 10);
+  for (const f of fs.readdirSync(LOG_DIR)) {
+    const m = /^requests-(\d{4}-\d{2}-\d{2})\.log$/.exec(f);
+    if (m && m[1] < cutoff) fs.rmSync(path.join(LOG_DIR, f), { force: true });
+  }
+}
+pruneLogs();
+setInterval(pruneLogs, 6 * 3600_000).unref();
 
 type Bucket = { count: number; start: number };
 const buckets = new Map<string, Bucket>();
@@ -126,7 +150,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     response.headers.forEach((v, k) => { if (k !== 'transfer-encoding' && k !== 'content-length' && k !== 'connection') outHeaders[k] = v; });
     res.writeHead(response.status, outHeaders);
     res.end(text);
-    console.log(`${new Date().toISOString()} ${describe(body)} ${response.status} ${Date.now() - started}ms`);
+    logRequest(`${new Date().toISOString()} ${describe(body)} ${response.status} ${Date.now() - started}ms`);
   } finally {
     transport.close().catch(() => {});
     server.close().catch(() => {});

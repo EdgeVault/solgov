@@ -27,7 +27,7 @@ try {
 
   const list = await rpc('tools/list', {});
   const tools = list.json?.result?.tools || [];
-  ok(tools.length === 14, `tools/list -> ${tools.length} tools`);
+  ok(tools.length === 15,`tools/list -> ${tools.length} tools`);
   for (const t of tools) ok(t.title && t.annotations?.title && t.annotations?.readOnlyHint === true && t.name.length <= 64, `annotations on ${t.name}`);
 
   const calls = [
@@ -36,6 +36,10 @@ try {
     ['solgov_protocol_summary', { protocol: 'marginfi' }],
     ['solgov_protocol_summary', { protocol: 'Velocity' }],
     ['solgov_protocol_summary', { protocol: 'Adrena' }],
+    ['solgov_security_guides', {}],
+    ['solgov_security_guides', { protocol: 'Kamino' }],
+    ['solgov_security_guides', { protocol: 'Velocity' }],
+    ['solgov_security_guides', { protocol: 'Adrena' }],
     ['solgov_circuit_breakers', {}],
     ['solgov_circuit_breakers', { protocol: 'Jupiter Perps' }],
     ['solgov_exploit_history', {}],
@@ -82,6 +86,10 @@ try {
   console.log('\nmarginfi ->', m.protocol, '| Velocity ->', JSON.parse(results['solgov_protocol_summary:{"protocol":"Velocity"}'] || '{}').protocol);
   const a = JSON.parse(results['solgov_protocol_summary:{"protocol":"Adrena"}'] || '{}');
   console.log('\n--- Adrena plainEnglish ---\n' + (a.plainEnglish || []).join('\n'));
+  const sq = JSON.parse(results['solgov_security_guides:{"protocol":"Kamino"}'] || '{}');
+  console.log('\n--- Kamino guides ---\n' + sq.context + '\n' + sq.sharedMinimum?.result + ' | ' + JSON.stringify(sq.byGuide) + '\n' + sq.table);
+  const all = JSON.parse(results['solgov_security_guides:{}'] || '{}');
+  console.log('\n' + all.summary + '\n' + all.table);
 } catch (e) {
   console.error('selftest error:', e); failures++;
 } finally {

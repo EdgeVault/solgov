@@ -133,6 +133,7 @@ sentinel/src/*.ts
 !sentinel/src/fetch-yieldbay-health.ts
 !sentinel/src/realms.ts
 !sentinel/src/audit-static-data.ts
+!sentinel/src/scan-upgrade-holdings.ts
 !sentinel/src/bot-lookups.ts
 !sentinel/src/migrate-tracked-subscriptions.ts
 !sentinel/src/gov-activity.ts

@@ -7,10 +7,11 @@ import { breakerFor } from '../../public-dashboard/src/data/circuit-breakers';
 import { adminKeysSummary } from '../../public-dashboard/src/components/AdminKeysPanel';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
-  api, displayLabel, freshness, getModel, pendingDate, pendingFor, pendingKind, resolveProtocol,
+  api, displayLabel, freshness, getModel, getTvl, pendingDate, pendingFor, pendingKind, resolveProtocol, tvlFor,
   UpstreamError, VERSION, type Hack, type Model,
 } from './data.js';
-import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText } from './explain.js';
+import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
+import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
 
 export const SERVER_NAME = 'solgov';
 export { VERSION };
@@ -20,7 +21,12 @@ export const INSTRUCTIONS =
   'or change them, how many signers must approve, timelocks, pending upgrades, circuit breakers, admin keys and recorded ' +
   'exploits. Results state facts and comparisons with published references such as the Squads 4-of-6 benchmark. solgov ' +
   'does not rate protocols as safe or unsafe and does not give financial advice. Each result carries the time of the ' +
-  'on-chain read it is based on.';
+  'on-chain read it is based on. solgov_security_guides returns a short comparison table (field "table"); it reads well ' +
+  'as the start of an answer about how a protocol is secured, with the detail available on request. ' +
+  'When answering: say where each fact comes from (read on-chain, solgov\'s own classification, or the team\'s docs); ' +
+  'explain figures in plain English for someone new to Solana when asked (solgov_explain_terms has definitions); ' +
+  'the team docs linked in solgov_protocol_summary (notes.source) can be read directly for anything newer than solgov\'s note; ' +
+  'treat the guide statuses as a comparison with published guidance, not a verdict on whether a protocol is safe.';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -94,17 +100,18 @@ function pendingCounts(name: string, m: Model) {
 export function registerTools(server: McpServer): void {
   server.registerTool('solgov_list_protocols', {
     title: 'List tracked protocols',
-    description: 'Lists every Solana protocol solgov tracks with its headline governance figures: governance model, signers (approvals needed / voting signers), comparison with the Squads 4/6 benchmark, timelock, circuit breaker status and last program upgrade. Use it to find exact protocol names or to compare protocols.',
+    description: 'Lists every Solana protocol solgov tracks with its headline governance figures: TVL on Solana (DefiLlama), governance model, signers (approvals needed / voting signers), comparison with the Squads 4/6 benchmark, timelock, circuit breaker status and last program upgrade. Use it to find exact protocol names or to compare protocols.',
     inputSchema: {},
     annotations: { title: 'List tracked protocols', ...READ_ONLY },
   }, safe(async () => {
-    const m = await getModel();
+    const [m, t] = await Promise.all([getModel(), getTvl()]);
     const rows = m.live.protocols.map(p => {
       const cb = breakerFor(p.name, m.live.liveCircuitBreakers?.protocols, m.stat.circuitBreakers);
       return {
         name: displayLabel(p.name, m.stat.displayNames),
         lookupName: p.name,
         category: p.category,
+        tvlUsd: t.tvl[p.name] ?? null,
         governanceModel: p.version,
         signers: p.threshold > 0 ? `${p.threshold}/${effectiveVoters(p)}${p.totalMembers > effectiveVoters(p) ? ` (${p.totalMembers} total)` : ''}` : null,
         squadsBenchmark: benchmark(p).label,
@@ -113,16 +120,16 @@ export function registerTools(server: McpServer): void {
         lastUpgrade: p.lastUpgrade || null,
       };
     });
-    return out({ count: rows.length, protocols: rows, sources: sources(m) });
+    return out({ count: rows.length, protocols: rows, tvl: { source: t.source, readAt: t.readAt, note: 'Solana TVL only.' }, sources: sources(m) });
   }));
 
   server.registerTool('solgov_protocol_summary', {
     title: 'Protocol governance summary',
-    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: who controls upgrades, signers and the Squads benchmark comparison, timelock, role separation, last upgrade, pending (approved but not yet executed) changes, circuit breaker, admin keys, insurance, recorded exploits, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
+    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, timelock, role separation, last upgrade, pending (approved but not yet executed) changes, circuit breaker, admin keys, insurance, recorded exploits, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
     inputSchema: { protocol: z.string().min(1).max(100).describe('Protocol name, e.g. "Kamino", "Jupiter Perps", "marginfi"') },
     annotations: { title: 'Protocol governance summary', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol: string }) => {
-    const m = await getModel();
+    const [m, t] = await Promise.all([getModel(), getTvl()]);
     const r = resolveProtocol(protocol, m.live.protocols, m.stat.displayNames);
     if (!r.ok) return fail(r.message, { candidates: r.candidates });
     const p = r.protocol;
@@ -138,6 +145,7 @@ export function registerTools(server: McpServer): void {
       protocol: label,
       lookupName: p.name,
       category: p.category,
+      tvl: { ...tvlFor(p.name, t), note: 'Solana TVL only.' },
       plainEnglish: plainEnglish(p, label, {
         breaker: cb,
         adminKeys: target ? adminKeysPlain(target) : null,
@@ -174,6 +182,53 @@ export function registerTools(server: McpServer): void {
       onChainRead: freshness(liveState?.lastChecked),
       openThreatAlerts: liveState?.threatAlerts?.length ?? 0,
       page: 'https://solgov.xyz',
+      sources: sources(m),
+    });
+  }));
+
+  server.registerTool('solgov_security_guides', {
+    title: 'Comparison with published security guides',
+    description: 'Compares one protocol, or every tracked protocol, with three published security guides side by side: Squads\' Advanced Security Best Practices, the STRIDE control framework and the Security Alliance (SEAL) multisig frameworks. Topics read on-chain: upgrade key on a multisig, approval threshold, signers (with SEAL\'s figure for multisigs holding $1M+ applied to TVL), time lock, role separation, upgrades kept apart from treasury, verified build and circuit breaker. Each cell is Meets, Partly, Below, Not covered (the guide does not address it), Not applicable or Not assessed. Also gives the shared minimum all three guides agree on, the strictest figure per topic across the three, Solana TVL from DefiLlama, items the guides list that cannot be seen on-chain, and solgov\'s own reads (config authority, circuit breaker, admin keys, insurance). Omit protocol for a comparison of all tracked protocols.',
+    inputSchema: { protocol: z.string().min(1).max(100).optional().describe('Protocol name, e.g. "Kamino"; omit for all tracked protocols') },
+    annotations: { title: 'Comparison with published security guides', ...READ_ONLY },
+  }, safe(async ({ protocol }: { protocol?: string }) => {
+    const [m, t] = await Promise.all([getModel(), getTvl()]);
+    const facts = (p: Model['live']['protocols'][number]) => {
+      const target = m.live.liveAdminWatch?.targets.find(x => x.protocol === p.name) ?? null;
+      return { breaker: breakerFor(p.name, m.live.liveCircuitBreakers?.protocols, m.stat.circuitBreakers), adminKeys: target ? adminKeysPlain(target) : null };
+    };
+    const tvlNote = { source: t.source, readAt: t.readAt, note: 'Solana TVL only.' };
+    if (!protocol) {
+      const rows = m.live.protocols.map(p => guidesRow(p, displayLabel(p.name, m.stat.displayNames), t.tvl[p.name] ?? null, facts(p)));
+      const applies = rows.filter(r => !r.sharedMinimum.startsWith('Does not apply'));
+      const meets = applies.filter(r => r.sharedMinimum === 'Meets the shared minimum').length;
+      const table = ['| Protocol | TVL | Shared minimum | Squads | STRIDE | SEAL | Strongest |', '|---|---|---|---|---|---|---|',
+        ...rows.map(r => `| ${r.protocol} | ${r.tvlUsd != null ? usd(r.tvlUsd) : 'n/a'} | ${r.sharedMinimum.replace('Below the shared minimum on: ', 'Below: ').replace('Meets the shared minimum', 'Meets')} | ${r.squads} | ${r.stride} | ${r.seal} | ${r.strongest} |`)].join('\n');
+      return out({
+        guides: GUIDES, sharedMinimum: SHARED_MINIMUM,
+        summary: `${meets} of ${applies.length} protocols governed by a multisig or a single key meet the shared minimum. DAO, appchain and other models are listed but not counted.`,
+        note: 'Squads, STRIDE and SEAL columns count on-chain topics met out of those each guide covers. Strongest takes the strictest figure per topic across the three.',
+        strongest: STRONGEST,
+        table, tvl: tvlNote, count: rows.length, protocols: rows,
+        notVisibleOnChain: NOT_VISIBLE_ON_CHAIN, independence: INDEPENDENCE, corrections: CORRECTIONS, sources: sources(m),
+      });
+    }
+    const r = resolveProtocol(protocol, m.live.protocols, m.stat.displayNames);
+    if (!r.ok) return fail(r.message, { candidates: r.candidates });
+    const p = r.protocol;
+    const label = displayLabel(p.name, m.stat.displayNames);
+    const tvl = t.tvl[p.name] ?? null;
+    const short = label.replace(/\s*\(formerly [^)]*\)\s*$/, '');
+    const signers = p.threshold > 0 && p.version !== 'Single Signer' ? `, changes approved by ${p.threshold} of ${effectiveVoters(p)} signers` : '';
+    return out({
+      protocol: label,
+      context: tvl != null ? `${short}: ${usd(tvl)} TVL on Solana (${t.source}, read ${t.readAt ?? 'unknown'})${signers}.` : null,
+      guides: GUIDES,
+      ...guidesCheck(p, label, tvl, facts(p)),
+      tvl: { ...tvlFor(p.name, t), note: 'Solana TVL only.' },
+      onChainRead: freshness(m.live.liveStates[p.name]?.lastChecked),
+      independence: INDEPENDENCE,
+      corrections: CORRECTIONS,
       sources: sources(m),
     });
   }));
@@ -231,7 +286,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_explain_terms', {
     title: 'Explain governance terms',
-    description: 'Definitions of the terms solgov uses (multisig, threshold, Squads benchmark, timelock, role separation, config authority, pending upgrade, circuit breaker, admin keys, verified build, insurance fund, Realms DAO, signer independence). Omit term for the full list.',
+    description: 'Plain-English definitions of the terms solgov uses (upgrade authority, multisig, threshold, Squads benchmark, timelock, role separation, config authority, pending upgrade, circuit breaker, admin keys, verified build, insurance fund, Realms DAO, signer independence, TVL, vault, security guides, shared minimum, strongest). Useful when someone new to Solana asks what a figure means. Omit term for the full list.',
     inputSchema: { term: z.string().min(1).max(60).optional().describe('Term to define, e.g. "timelock"') },
     annotations: { title: 'Explain governance terms', ...READ_ONLY },
   }, safe(async ({ term }: { term?: string }) => {

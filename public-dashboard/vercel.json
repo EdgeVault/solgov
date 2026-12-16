@@ -9,6 +9,14 @@
       "destination": "https://api.solgov.xyz/api/$1"
     },
     {
+      "source": "/connector",
+      "destination": "/connector.html"
+    },
+    {
+      "source": "/connector/privacy",
+      "destination": "/connector-privacy.html"
+    },
+    {
       "source": "/((?!.*\\.).*)",
       "destination": "/index.html"
     }

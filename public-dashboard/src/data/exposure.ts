@@ -25,7 +25,7 @@ export function resolveExposureNode(node: ExposureNode): ExposureNode {
   const live = PROTOCOLS.find(p => p.name === exposureNodeProtocol(node.name));
   if (!live) return node;
   const voters = live.activeVoters > 0 ? live.activeVoters : live.totalMembers;
-  const versionTag = live.version === 'Squads V4' ? ' V4' : live.version === 'Squads V3' ? ' V3' : '';
+  const versionTag = live.version === 'Squads V4' ? ' V4' : live.version === 'Squads V3' ? ' V3' : live.version === 'Squads Mesh' ? ' Mesh' : '';
   return {
     ...node,
     governance: `${live.threshold}/${voters}${versionTag}`,
@@ -54,7 +54,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
       { name: 'Switchboard', role: 'Feed into Scope aggregator', governance: '3/7', timelock: 'None', activeVoters: '0/7', configChanges: 7, note: 'Switchboard announced a wind-down on 18 Sep 2026: implementations deprecated, support ends 25 Sep 2026' },
     ],
     collateral: [
-      { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO (immutable)', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
+      { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO', timelock: 'DAO governance', activeVoters: 'External', configChanges: 0 },
       { name: 'mSOL', role: 'Accepted as collateral', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0, note: 'No timelock on Serum multisig.' },
       { name: 'Sanctum LSTs', role: 'Accepted as collateral', governance: '6/11 V3', timelock: 'None (V3 limitation)', activeVoters: '0/11', configChanges: 0, note: 'If LSTs lose value, collateral is affected across multiple protocols. V3 cannot add timelock.' },
     ],
@@ -71,13 +71,13 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Drift', tvl: '$246M',
     description: 'Perpetual trading protocol. Funds sit in vaults that counterparty against traders. On-chain analysis shows 58% of transactions involve Voltr (yield vault protocol, Squads V4 governance). Relaunched as Velocity, which announced a wind-down on 14 December 2026: reduce-only from 16 December, app offline from 31 December 2026.',
     oracles: [
-      { name: 'Pyth', role: 'Primary price feed', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Primary price feed', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
       { name: 'Switchboard', role: 'Backup price feed', governance: '3/7', timelock: 'None', activeVoters: '0/7', configChanges: 7, note: 'Switchboard announced a wind-down on 18 Sep 2026: implementations deprecated, support ends 25 Sep 2026' },
     ],
     collateral: [
       { name: 'USDC', role: 'Primary collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
       { name: 'SOL', role: 'Trading collateral', governance: 'Native asset', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
-      { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO (immutable)', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
+      { name: 'JitoSOL', role: 'Accepted as collateral', governance: 'Jito DAO', timelock: 'DAO governance', activeVoters: 'External', configChanges: 0 },
       { name: 'mSOL', role: 'Accepted as collateral', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0 },
     ],
     routing: [
@@ -90,7 +90,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Solstice', tvl: '$357M',
     description: 'Institutional yield vault. USDC/USDT earns yield through delta-neutral trading strategies. On-chain sampling (40 txs) shows zero routing to external protocols.',
     oracles: [
-      { name: 'Pyth', role: 'Price feeds for strategy', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Price feeds for strategy', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
       { name: 'Chainlink', role: 'Proof of Reserves', governance: 'External', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
     ],
     collateral: [
@@ -105,7 +105,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Jupiter Lend', tvl: '$1.65B',
     description: 'Lending protocol. Deposits are lent to borrowers. Liquidations flow through Jupiter Agg, which routes volume through both public DEXs and proprietary AMMs.',
     oracles: [
-      { name: 'Pyth', role: 'Primary price feed', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Primary price feed', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
       { name: 'Chainlink', role: 'Secondary feed', governance: 'External', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
       { name: 'RedStone', role: 'Additional feed', governance: 'External', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
     ],
@@ -139,7 +139,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Project 0', tvl: '$51M',
     description: 'Lending protocol, formerly marginfi. Project 0 took over operations Sep 2025 and retained the same Squads V4 multisig and on-chain programs. Deposits are lent to borrowers. Third-party liquidators handle liquidations.',
     oracles: [
-      { name: 'Pyth', role: 'Primary oracle', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Primary oracle', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
       { name: 'Switchboard', role: 'Oracle for unsupported assets', governance: '3/7', timelock: 'None', activeVoters: '0/7', configChanges: 7, note: 'Switchboard announced a wind-down on 18 Sep 2026 (support ends 25 Sep 2026); Project 0 program 0.1.11 adds oracle setups that do not depend on Switchboard' },
     ],
     collateral: [
@@ -162,7 +162,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Huma Finance', tvl: '$100M+',
     description: 'PayFi protocol. Payment financing for cross-border settlements and credit. On-chain analysis shows 85% of transactions involve Orca.',
     oracles: [
-      { name: 'Pyth', role: 'Price feeds', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Price feeds', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [
       { name: 'USDC', role: 'Primary collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
@@ -178,7 +178,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     oracles: [
       { name: 'Edge (Chaos Labs)', role: 'Primary oracle (Dove Oracle)', governance: 'Chaos Labs', timelock: 'External', activeVoters: 'External', configChanges: 0 },
       { name: 'Chainlink', role: 'Verification oracle', governance: 'External', timelock: 'External', activeVoters: 'External', configChanges: 0 },
-      { name: 'Pyth', role: 'Verification oracle', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Verification oracle', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [
       { name: 'USDC', role: 'Pool collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
@@ -209,7 +209,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Exponent',
     description: 'Yield trading protocol. On-chain sampling (40 txs) shows zero routing to external protocols.',
     oracles: [
-      { name: 'Pyth', role: 'Price feeds', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Price feeds', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [
       { name: 'USDC', role: 'Collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
@@ -244,7 +244,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     description: 'Stablecoin and leveraged token protocol (hyUSD, xSOL). V2 (beta, March 2026) runs multi-asset pools and uses Pyth price oracles. The Earn Pool was exploited around 11 December 2026 and the protocol was paused.',
     oracles: [],
     collateral: [
-      { name: 'JitoSOL', role: 'LST collateral backing hyUSD', governance: 'Jito DAO (immutable)', timelock: 'N/A', activeVoters: 'External', configChanges: 0 },
+      { name: 'JitoSOL', role: 'LST collateral backing hyUSD', governance: 'Jito DAO', timelock: 'DAO governance', activeVoters: 'External', configChanges: 0 },
       { name: 'mSOL', role: 'LST collateral backing hyUSD', governance: '6/13 Serum', timelock: 'None', activeVoters: '0/13', configChanges: 0 },
     ],
     routing: [],
@@ -254,7 +254,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Loopscale',
     description: 'Lending protocol. Order book-based, auction liquidations, does not route through Jupiter Agg.',
     oracles: [
-      { name: 'Pyth', role: 'Primary price feed (EMA for loans, spot for liquidations)', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Primary price feed (EMA for loans, spot for liquidations)', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [
       { name: 'USDC', role: 'Collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
@@ -290,9 +290,9 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Flash Trade': {
     name: 'Flash Trade',
-    description: 'Perpetual trading. Internal liquidation pool, does not route through Jupiter Agg.',
+    description: 'Perpetual trading, winding down since August 2026. Internal liquidation pool, does not route through Jupiter Agg.',
     oracles: [
-      { name: 'Pyth', role: 'Price feeds', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Price feeds', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [
       { name: 'USDC', role: 'Collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
@@ -377,7 +377,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Parcl',
     description: 'Real estate perpetuals. Internal LP pool for liquidations.',
     oracles: [
-      { name: 'Pyth', role: 'Price feeds', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Price feeds', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [
       { name: 'USDC', role: 'Collateral', governance: 'Circle (regulated)', timelock: 'Legal process', activeVoters: 'External', configChanges: 0 },
@@ -389,7 +389,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Marinade',
     description: 'Liquid staking. mSOL is used as collateral across Kamino, Project 0, Drift, Jupiter Lend, and Save. mSOL price derived from Pyth and Switchboard.',
     oracles: [
-      { name: 'Pyth', role: 'mSOL price feed', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'mSOL price feed', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
       { name: 'Switchboard', role: 'mSOL price feed', governance: '3/7', timelock: 'None', activeVoters: '0/7', configChanges: 7, note: 'Switchboard announced a wind-down on 18 Sep 2026: implementations deprecated, support ends 25 Sep 2026' },
     ],
     collateral: [],
@@ -398,7 +398,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Pyth': {
     name: 'Pyth',
-    description: 'Oracle network. Provides price feeds to 13+ Solana DeFi protocols. Custom governance via Pythian Council with staking-based voting.',
+    description: 'Oracle network. Provides price feeds to 13+ Solana DeFi protocols. Solana program upgrades go through a 6 of 9 Squads Mesh multisig with no timelock, which the Pyth DAO constitution calls the Pythian Multisig Wallet.',
     oracles: [],
     collateral: [],
     routing: [],
@@ -406,7 +406,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Jito': {
     name: 'Jito',
-    description: 'Liquid staking and MEV. JitoSOL used as collateral across 9 protocols. DAO governed.',
+    description: 'Liquid staking and MEV. JitoSOL is accepted as collateral by tracked protocols including Kamino, Project 0, Drift, Jupiter Lend, Save and Loopscale. The Vault, Restaking and tip programs are upgraded through the Jito DAO (Realms); Steward, Validator History and other programs sit with a 4/7 Squads V4 multisig.',
     oracles: [],
     collateral: [],
     routing: [],
@@ -416,7 +416,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'Save (Solend)',
     description: 'Lending protocol. Single signer governance. Receives routed funds from Lulo and Meteora Dynamic Vaults.',
     oracles: [
-      { name: 'Pyth', role: 'Primary price feed', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Primary price feed', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
       { name: 'Switchboard', role: 'Backup feed', governance: '3/7', timelock: 'None', activeVoters: '0/7', configChanges: 7, note: 'Switchboard announced a wind-down on 18 Sep 2026: implementations deprecated, support ends 25 Sep 2026' },
     ],
     collateral: [
@@ -490,7 +490,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Onre Finance': {
     name: 'Onre Finance',
-    description: 'DeFi protocol on Solana. Squads V4 multisig for upgrades (verified via tx analysis). Last upgraded March 4, 2026.',
+    description: 'DeFi protocol on Solana. Squads V4 multisig for upgrades (verified via tx analysis). Last upgraded 1 October 2026 (read on-chain 2026-12-16).',
     oracles: [],
     collateral: [],
     routing: [],
@@ -548,7 +548,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     name: 'GMSOL',
     description: 'GMX V2 fork on Solana (GMTrade). One 4/7 Squads multisig with a 10min timelock holds upgrade authority for its programs. GMX DAO approved. 12 audit reports (Sherlock and Zenith). Verified builds published for some of its programs.',
     oracles: [
-      { name: 'Pyth', role: 'Price feeds for perpetual markets', governance: '13/19 Wormhole guardians', timelock: 'Guardian consensus', activeVoters: '19 guardians on-chain', configChanges: 0 },
+      { name: 'Pyth', role: 'Price feeds for perpetual markets', governance: '6/9 Squads Mesh', timelock: 'None', activeVoters: '9 of 9', configChanges: 0 },
     ],
     collateral: [],
     routing: [],
@@ -556,7 +556,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Ore': {
     name: 'Ore',
-    description: 'Mining protocol on Solana (grid-based SOL staking since 2025, replacing hash-based proof-of-work). 2/4 Squads V4 multisig; 1 signer is propose-only and 1 has never signed a governance transaction. No timelock.',
+    description: 'Mining protocol on Solana (grid-based SOL staking since 2025, replacing hash-based proof-of-work). 3/4 Squads V4 multisig (all four members hold full permissions), no timelock, read on-chain 2026-12-16.',
     oracles: [],
     collateral: [],
     routing: [],
@@ -589,7 +589,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Phoenix Eternal': {
     name: 'Phoenix Eternal',
-    description: 'On-chain perpetuals exchange by Ellipsis Labs (the Phoenix CLOB team), publicly named Phoenix Perpetuals; registration requires an access, referral or invite code. Squads V4 3/6, no timelock. Same multisig also upgrades a beta contract used for testing pre-production upgrades.',
+    description: 'On-chain perpetuals exchange by Ellipsis Labs (the Phoenix CLOB team), publicly named Phoenix Perpetuals; registration requires an access, referral or invite code. Squads V4, 3 of 7 voting members (9 in total), no timelock. Same multisig also upgrades a beta contract used for testing pre-production upgrades.',
     oracles: [],
     collateral: [],
     routing: [],
@@ -597,7 +597,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Adrena': {
     name: 'Adrena',
-    description: 'On-chain perpetuals exchange governed by ADX token holders via SPL Governance (Realms DAO). In maintenance mode from November 2025; on 27 August 2026 it announced the platform would cease to function after two to three weeks. Proposal threshold, voting period, quorum and approval thresholds are not disclosed in public documentation.',
+    description: 'On-chain perpetuals exchange governed by ADX token holders via SPL Governance (Realms DAO). In maintenance mode from November 2025; on 27 August 2026 it announced the platform would cease to function after two to three weeks. As of 15 December 2026 the website and app no longer load. Proposal threshold, voting period, quorum and approval thresholds are not disclosed in public documentation.',
     oracles: [],
     collateral: [],
     routing: [],

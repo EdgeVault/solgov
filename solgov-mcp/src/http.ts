@@ -150,6 +150,11 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
       if (typeof v === 'string') headers.set(k, v);
       else if (Array.isArray(v)) headers.set(k, v.join(', '));
     }
+    // The spec asks clients to accept both JSON and SSE, and the SDK refuses with 406 otherwise. Some
+    // clients send only application/json or no Accept at all; this server always answers in JSON, so
+    // those requests are served rather than refused.
+    const accept = headers.get('accept') || '';
+    if (!accept.includes('application/json') || !accept.includes('text/event-stream')) headers.set('accept', 'application/json, text/event-stream');
     const request = new Request(`http://localhost${url.pathname}`, { method: 'POST', headers, body: raw });
     const response = await transport.handleRequest(request, { parsedBody: body });
     const text = await response.text();

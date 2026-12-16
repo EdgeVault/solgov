@@ -5,7 +5,7 @@ import { effectiveVoters, meetsSquadsBenchmark, meetsSquadsRatio, meetsSquadsSig
 import { BREAKER_LABEL, type CircuitBreaker } from '../../public-dashboard/src/data/circuit-breakers';
 import type { Protocol } from '../../public-dashboard/src/data/protocols';
 
-const MULTISIG_VERSIONS = new Set(['Squads V4', 'Squads V3', 'Serum Multisig']);
+const MULTISIG_VERSIONS = new Set(['Squads V4', 'Squads V3', 'Squads Mesh', 'Serum Multisig']);
 
 // $285M, $5.2M, $165K, $53.
 export function usd(n: number): string {
@@ -21,6 +21,9 @@ export type BenchmarkLabel = 'Meets' | 'Partial' | 'Below' | 'Not applicable';
 
 // Same verdict and wording as the Signers column.
 export function benchmark(p: Protocol): { label: BenchmarkLabel; detail: string } {
+  if (p.version === 'Single Signer') {
+    return { label: 'Not applicable', detail: 'No multisig: the upgrade authority is one wallet key. The Squads figure is a multisig threshold, so no label is given here; in the guide comparison (solgov_security_guides) one key is shown as Below each guide\'s threshold.' };
+  }
   if (!MULTISIG_VERSIONS.has(p.version) || !(p.threshold > 0)) {
     return { label: 'Not applicable', detail: `Different governance model (${p.version}). The Squads benchmark does not apply.` };
   }
@@ -28,7 +31,7 @@ export function benchmark(p: Protocol): { label: BenchmarkLabel; detail: string 
   const ratio = `${p.threshold}/${n} (${ratioPct(p.threshold, n)}%)`;
   if (meetsSquadsBenchmark(p.threshold, n)) return { label: 'Meets', detail: `${ratio}. Meets the Squads benchmark of 4/6+ (67%+).` };
   if (meetsSquadsSignerCount(p.threshold)) return { label: 'Partial', detail: `${ratio}. Meets signer count but below 67% ratio. The Squads benchmark is 4/6+ (67%+).` };
-  if (meetsSquadsRatio(p.threshold, n)) return { label: 'Partial', detail: `${ratio}. Ratio meets 67%+ but fewer than 4 signers. The Squads benchmark is 4/6+ (67%+).` };
+  if (p.threshold >= 3 && meetsSquadsRatio(p.threshold, n)) return { label: 'Partial', detail: `${ratio}. Ratio meets 67%+ but fewer than 4 signers. The Squads benchmark is 4/6+ (67%+).` };
   return { label: 'Below', detail: `${ratio}. Below the Squads benchmark of 4/6+ (67%+).` };
 }
 
@@ -42,7 +45,7 @@ export function rolesLabel(p: Protocol): string {
 export function insuranceLabel(p: Protocol): string {
   const f = p.insuranceFund;
   if (!f || f.fundType === 'none') return 'Not found';
-  if (f.fundType === 'stablecoin') return 'Small fund';
+  if (f.fundType === 'stablecoin') return 'Stablecoin fund';
   if (f.fundType === 'socialized_loss') return 'Socialised';
   if (f.fundType === 'token_treasury') return 'Token';
   return 'Mixed';
@@ -50,6 +53,8 @@ export function insuranceLabel(p: Protocol): string {
 
 export function timelockText(p: Protocol): string {
   if (p.timelockSeconds === -1) return p.timelockLabel || 'Not applicable';
+  // No Solana multisig has been verified for an appchain, so "None" would overstate what was read.
+  if (p.version === 'Appchain') return 'Not verified (appchain)';
   return p.hasTimelock && p.timelockSeconds > 0 ? p.timelockLabel : 'None';
 }
 
@@ -70,20 +75,18 @@ export function plainEnglish(p: Protocol, label: string, extras: {
   switch (p.version) {
     case 'Squads V4':
     case 'Squads V3':
+    case 'Squads Mesh':
     case 'Serum Multisig':
-      lines.push(`${label}'s upgrade authority is a ${p.version} multisig: ${p.threshold} of ${n} voting signers must approve a change${members > n ? ` (${members} members in total, some without a vote)` : ''}.`);
+      lines.push(`${label}'s upgrade authority is a ${p.version.replace(/ Multisig$/, '')} multisig: ${p.threshold} of ${n} voting signers must approve a change${members > n ? ` (${members} members in total, some without a vote)` : ''}.`);
       break;
     case 'Realms DAO':
       lines.push(`${label} is governed by token-holder voting through Realms (SPL Governance), not a multisig. Changes pass by DAO vote, so the Squads signer benchmark does not apply.`);
       break;
     case 'Single Signer':
-      lines.push(`No multisig configuration was found on-chain for ${label}. The upgrade authority is a regular wallet address; whether one key or an off-chain process controls it cannot be confirmed from outside.`);
+      lines.push(`No multisig holds ${label}'s program upgrade authority on-chain. The upgrade authority is a regular wallet address; whether one key or an off-chain process controls it cannot be confirmed from outside.`);
       break;
     case 'Immutable':
       lines.push(`${label}'s program has no upgrade authority, so its code cannot be changed.`);
-      break;
-    case 'Wormhole':
-      lines.push(`${label} uses Wormhole guardian consensus: 13 of 19 independent operators must agree. This is a different security model from a multisig.`);
       break;
     case 'Appchain':
       lines.push(`${label} is an appchain: most of its logic runs outside Solana mainnet. solgov has not verified a governance multisig for it on Solana mainnet.`);
@@ -96,7 +99,7 @@ export function plainEnglish(p: Protocol, label: string, extras: {
       : b.label === 'Below' ? 'is below it'
       : meetsSquadsSignerCount(p.threshold) ? 'meets the signer count but not the 67% ratio'
       : 'meets the 67% ratio but requires fewer than 4 signers';
-    lines.push(`Squads recommends a threshold of 4/6 or higher, which solgov applies as at least 4 signers at a 67% or higher ratio. This multisig ${verdict} (${b.label}).`);
+    lines.push(`Squads' Advanced Security Best Practices, as published until December 2026, recommended a threshold of 4/6 or higher, which solgov applies as at least 4 signers at a 67% or higher ratio. Squads' general setup guidance recommends 2-of-3 or 3-of-5; solgov uses the stricter figure because these multisigs control protocol upgrade keys. This multisig ${verdict} (${b.label}).`);
   }
 
   // Timelock.
@@ -165,12 +168,12 @@ export const GLOSSARY: Record<string, string> = {
   'circuit breaker': 'A limit or pause built into the protocol\'s program that can slow or stop funds leaving. Outflow limit: a withdrawal, borrow or outflow cap is set on-chain. Available, off: supported but not set. Pause only: a pause switch exists, no outflow limit found. Not found: the interface was checked and none found. Not checked: no published interface. Winding down: the protocol is closing.',
   'admin keys': 'Keys inside a protocol\'s own settings accounts that control parameters such as caps or fees. They are separate from the upgrade authority. solgov watches some of them live and reports who holds them.',
   'verified build': 'Proof, via the OtterSec verify registry, that the deployed program matches public source code.',
-  'insurance fund': 'Money set aside to cover losses. solgov labels: Not found, Small fund (stablecoin), Socialised (losses shared by a class of depositors), Token (protocol token treasury).',
+  'insurance fund': 'Money set aside to cover losses. solgov labels: Not found, Stablecoin fund (held in stablecoins; size varies), Socialised (losses shared by a class of depositors), Token (protocol token treasury).',
   'realms dao': 'Governance by token-holder voting through SPL Governance instead of a multisig. The Squads benchmark does not apply.',
   'signer independence': 'For teams with several multisigs, how many signers sit on more than one of them. 100% means no shared signers.',
   'tvl': 'Total value locked: the value of assets deposited in a protocol on Solana, as reported by DefiLlama, which reads it from on-chain balances. It gives a sense of how much money depends on the protocol\'s code and settings.',
   'vault': 'An account a Squads multisig controls. A multisig can have several vaults; all of them are controlled by the same signers.',
-  'security guides': 'Public security guidance solgov compares against: Squads\' Advanced Security Best Practices, the STRIDE control framework from Asymmetric Research, and the Security Alliance (SEAL) multisig pages. solgov is independent of all three.',
-  'shared minimum': 'What Squads, STRIDE and SEAL all ask for: the upgrade key on a multisig, at least 3 signers, at least half of them needed to approve (never 1-of-n), and a time lock.',
-  'strongest': 'For each topic, the strictest figure among the three guides, for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together; it shows how far a setup is from the strictest published figure.',
+  'security guides': 'Public security guidance solgov compares against: Squads\' Advanced Security Best Practices (as published until December 2026; an archived copy is linked), the STRIDE control framework from Asymmetric Research, and the Security Alliance (SEAL) multisig pages. solgov is independent of all three.',
+  'shared minimum': 'The floor the three guides share. Each asks for the upgrade key on a multisig, at least half of the signers needed to approve (never 1-of-n), and a time lock. The minimum of 3 signers is SEAL\'s figure; Squads\' 4/6 is above it and STRIDE sets no signer count.',
+  'strongest': 'For each topic, the strictest figure among the three guides, for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 7-day time lock for upgrades and 7+ signers above $1M. No single guide asks for all of these together; it shows how far a setup is from the strictest published figure.',
 };

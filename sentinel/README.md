@@ -6,7 +6,7 @@ Built in response to the $285M Drift exploit. Continues to run as the data layer
 
 ## What It Surfaces
 
-The scanner output presents on-chain facts. Readers compare against [Squads' published Advanced Security Best Practices](https://docs.squads.so/main/additional-resources/advanced-security-best-practices), which solgov treats as the reference (4/6+ threshold at 67%+ ratio, role separation, timelock durations chosen by action type).
+The scanner output presents on-chain facts. Readers compare against [Squads' Advanced Security Best Practices](https://web.archive.org/web/20260815214044/https://docs.squads.so/main/additional-resources/advanced-security-best-practices) (as published until December 2026, archived copy; Squads' general setup guidance recommends 2-of-3 or 3-of-5), which solgov treats as the reference (4/6+ threshold at 67%+ ratio, role separation, timelock durations chosen by action type).
 
 ### Patterns that matched Drift's exploit-time setup
 

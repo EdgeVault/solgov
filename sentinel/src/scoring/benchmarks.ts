@@ -1,5 +1,6 @@
 // Threshold and timelock benchmarks anchored to Squads' published Advanced Security Best Practices
-// (https://docs.squads.so/main/additional-resources/advanced-security-best-practices).
+// (as published until Dec 2026; archived at
+// https://web.archive.org/web/20260815214044/https://docs.squads.so/main/additional-resources/advanced-security-best-practices).
 
 export const GOLD_STANDARD = {
   // Multisig

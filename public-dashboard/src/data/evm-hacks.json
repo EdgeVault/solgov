@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "source": "EVM-native DeFi exploits only (Ethereum, BSC, Polygon, Arbitrum, Optimism, Avalanche, Blast, Heco, Cronos). Curated from Rekt, Chainalysis, Halborn, Immunefi post-mortems, and protocol disclosures. Excludes centralised exchange compromises (Bybit, DMM, WazirX, HTX, Poloniex, BitMart), wallet-drainer / phishing incidents where the root cause is user-side (Atomic Wallet), prop-trading / market-maker hot-wallet losses (Wintermute), validator-backed L1 bridge incidents where the chain itself is the target (BNB Chain hard-fork bypass), and non-EVM incidents. Bridge hacks whose EVM-side smart contract was the exploited component are included (Ronin, Nomad, Harmony, Poly, Wormhole-EVM-side excluded as Solana primary). Amounts are USD at time of exploit per the cited source.",
   "hacks": [
     {
@@ -31,7 +31,7 @@
       "category": "contract",
       "rootCause": "Flaw in IAVL Merkle proof verification let the attacker forge a valid proof for a withdrawal that was never committed, minting 2M BNB on BSC",
       "recovered": "partial",
-      "recoveryNote": "Validators halted BSC within 3 hours; only ~$137M escaped cross-chain, rest frozen via Moran hardfork",
+      "recoveryNote": "Per rekt, about $127M escaped to other chains before the attacker lost access to the rest; BSC was paused for about 8 hours",
       "affectedProtocols": [],
       "link": "https://rekt.news/bnb-bridge-rekt/"
     },
@@ -82,7 +82,7 @@
     {
       "date": "2021-05-20",
       "protocol": "PancakeBunny",
-      "amountUsd": 200000000,
+      "amountUsd": 45000000,
       "category": "oracle",
       "rootCause": "Flash-loan-manipulated USDT/BNB and BUNNY/BNB pair pricing on PancakeSwap let the attacker mint ~7M BUNNY against distorted collateral, then dump",
       "recovered": "none",
@@ -97,9 +97,9 @@
       "category": "contract",
       "rootCause": "Missing health check on the donateToReserves function let an attacker push a position into deep insolvency then self-liquidate at a profit",
       "recovered": "full",
-      "recoveryNote": "Attacker returned all recoverable funds (~$240M at returned-date ETH prices) after negotiation",
+      "recoveryNote": "Per Euler, the attacker returned all recoverable funds after negotiation (over $177M, per The Block)",
       "affectedProtocols": ["Balancer", "Angle Protocol", "Yearn", "Idle", "Temple DAO"],
-      "link": "https://rekt.news/euler-rekt/"
+      "link": "https://www.theblock.co/post/224705/euler-hacker-returns-funds"
     },
     {
       "date": "2022-08-01",
@@ -119,7 +119,7 @@
       "category": "contract",
       "rootCause": "No execution delay on governance proposals; attacker flash-loaned $1B of stablecoins, accumulated Stalk voting power, passed a malicious BIP, and drained the reserve",
       "recovered": "none",
-      "recoveryNote": "Funds laundered through a mixer; Beanstalk relaunched with a 7-day timelock",
+      "recoveryNote": "Funds laundered through a mixer",
       "affectedProtocols": [],
       "link": "https://rekt.news/beanstalk-rekt/"
     },
@@ -152,7 +152,7 @@
       "category": "oracle",
       "rootCause": "Flash-loan manipulation of yUSD price calculation in the yUSDVault, letting the attacker inflate crYUSD collateral value to 2x and drain the lending pool",
       "recovered": "none",
-      "recoveryNote": "Third major Cream exploit of 2021; protocol never recovered meaningful TVL",
+      "recoveryNote": "Third major Cream exploit of 2021",
       "affectedProtocols": [],
       "link": "https://rekt.news/cream-rekt-2/"
     },
@@ -163,7 +163,7 @@
       "category": "contract",
       "rootCause": "Rounding-direction error in the upscale function of ComposableStablePools during batchSwap; weaponised via 8-9 wei balance manipulation to corrupt the pool invariant",
       "recovered": "partial",
-      "recoveryNote": "~$20M recovered by StakeWise and white-hats; Balancer Labs announced shutdown",
+      "recoveryNote": "~$20M recovered by StakeWise and white-hats; in March 2026 Balancer Labs, the company, announced it was winding down, while the protocol continues",
       "affectedProtocols": ["StakeWise", "Aave ecosystem"],
       "link": "https://rekt.news/balancer-rekt2/"
     },
@@ -182,7 +182,7 @@
       "date": "2021-12-02",
       "protocol": "BadgerDAO",
       "amountUsd": 120000000,
-      "category": "contract",
+      "category": "wallet",
       "rootCause": "Compromised Cloudflare API key injected malicious JS into the Badger front-end, silently inserting unlimited-approval txs into user wallets",
       "recovered": "partial",
       "recoveryNote": "Some funds recovered via CEX cooperation; BadgerDAO covered remainder from treasury",
@@ -218,7 +218,7 @@
       "category": "signer",
       "rootCause": "2-of-5 multisig on the Horizon bridge; two signer keys compromised",
       "recovered": "none",
-      "recoveryNote": "Funds laundered through a mixer; Harmony network economy permanently damaged",
+      "recoveryNote": "Funds laundered through a mixer",
       "affectedProtocols": [],
       "link": "https://rekt.news/harmony-rekt/"
     },
@@ -271,11 +271,11 @@
       "protocol": "Radiant Capital",
       "amountUsd": 50000000,
       "category": "signer",
-      "rootCause": "INLETDRIFT macOS malware delivered via a fake contractor PDF compromised three multisig signers; blind-signing allowed a malicious transferOwnership tx to pass manual review",
+      "rootCause": "Per Radiant's post-incident report, macOS malware delivered via a fake contractor PDF compromised three multisig signers; blind-signing allowed a malicious transferOwnership tx to pass manual review",
       "recovered": "none",
       "recoveryNote": "No on-chain recovery announced",
       "affectedProtocols": [],
-      "link": "https://rekt.news/radiant-rekt/"
+      "link": "https://rekt.news/radiant-capital-rekt2"
     },
     {
       "date": "2023-11-22",
@@ -341,7 +341,7 @@
       "recovered": "none",
       "recoveryNote": "Protocol did not recover; same vulnerability pattern hit multiple Compound forks",
       "affectedProtocols": [],
-      "link": "https://rekt.news/hundred-rekt/"
+      "link": "https://rekt.news/hundred-rekt2"
     },
     {
       "date": "2025-05-28",
@@ -372,7 +372,7 @@
       "category": "contract",
       "rootCause": "Cross-contract reentrancy vulnerability in executeDecreaseOrder function; malicious contract callback manipulated global short average prices, inflating GLP pricing to enable arbitrary mint/redemption cycles",
       "recovered": "partial",
-      "recoveryNote": "$37M returned to GMX Security Multisig after $5M white-hat bounty paid; coordinated vulnerability disclosure rather than a malicious attack",
+      "recoveryNote": "After a $5M bounty was paid to the attacker, the remaining funds were returned to the GMX Security Multisig",
       "affectedProtocols": [],
       "link": "https://rekt.news/gmx-rekt/"
     },
@@ -436,11 +436,11 @@
       "protocol": "Kelp DAO (rsETH via LayerZero)",
       "amountUsd": 290000000,
       "category": "signer",
-      "rootCause": "LayerZero bridge verifier compromised via server-level poisoning of a 1-of-1 validator configuration; attacker minted ~116,500 unbacked rsETH tokens (~18% of circulating supply) across 20+ chains, primarily Ethereum and Arbitrum.",
+      "rootCause": "LayerZero bridge verifier compromised via server-level poisoning of a 1-of-1 validator configuration; a forged message claiming 116,500 rsETH had been locked and burned on Unichain led the bridge adapter to release the funds",
       "recovered": "partial",
       "recoveryNote": "Emergency freezes activated across Aave V3, Aave V4, SparkLend, Fluid, and other platforms. Arbitrum Security Council placed approximately $71M in frozen assets in governance-controlled wallets. Cascade losses of $123-230M estimated across downstream DeFi protocols",
       "affectedProtocols": ["Aave V3", "Aave V4", "SparkLend", "Fluid", "Arbitrum"],
-      "link": "https://rekt.news/kelp-rekt/"
+      "link": "https://rekt.news/kelpdao-rekt/"
     },
     {
       "date": "2016-06-17",
@@ -473,29 +473,29 @@
       "recovered": "full",
       "recoveryNote": "Attacker returned all funds after their IP metadata was linked to identifying information; funds returned within 3 days",
       "affectedProtocols": [],
-      "link": "https://rekt.news/lendfme-rekt/"
+      "link": "https://www.theblock.co/post/62530/dforce-attacker-returns-all-25m-stolen-funds-back-to-the-defi-project"
     },
     {
       "date": "2020-09-28",
       "protocol": "Eminence",
       "amountUsd": 15000000,
       "category": "contract",
-      "rootCause": "Unfinished Andre Cronje test contracts were discovered and flashloan-attacked by a user who minted EMN tokens, then drained the bonding curve reserves",
+      "rootCause": "Unfinished test contracts were discovered and flash-loan attacked by a user who minted EMN tokens, then drained the bonding curve reserves",
       "recovered": "partial",
-      "recoveryNote": "Attacker returned $8M to Andre Cronje for user reimbursement; remaining funds kept",
+      "recoveryNote": "Attacker returned about $8M for user reimbursement; the rest was kept",
       "affectedProtocols": [],
-      "link": "https://rekt.news/eminence-rekt/"
+      "link": "https://www.theblock.co/post/79061/yfi-eminence-defi-protocol-exploited"
     },
     {
       "date": "2020-10-26",
       "protocol": "Harvest Finance",
-      "amountUsd": 25000000,
+      "amountUsd": 33800000,
       "category": "oracle",
       "rootCause": "Flashloan price oracle manipulation on the Curve Y pool, arbitraging the inflated USDC and USDT price against Harvest's fUSDC and fUSDT vaults",
       "recovered": "partial",
-      "recoveryNote": "Attacker returned approximately $2.5M; remaining funds laundered via a mixer",
+      "recoveryNote": "Attacker returned about $2.5M, per The Block",
       "affectedProtocols": [],
-      "link": "https://rekt.news/harvest-finance-rekt/"
+      "link": "https://www.theblock.co/post/82292/defi-protocol-harvest-finance-exploited"
     },
     {
       "date": "2020-11-12",
@@ -522,13 +522,13 @@
     {
       "date": "2020-11-17",
       "protocol": "Origin Protocol",
-      "amountUsd": 8000000,
+      "amountUsd": 7000000,
       "category": "contract",
       "rootCause": "Flashloan reentrancy on OUSD mint function: attacker supplied fake collateral then reentered before the mint accounting updated, inflating their OUSD balance",
       "recovered": "none",
       "recoveryNote": "Team pledged reimbursement via OGN token rewards rather than direct fund recovery",
       "affectedProtocols": [],
-      "link": "https://rekt.news/origin-protocol-rekt/"
+      "link": "https://www.theblock.co/post/84804/defi-protocol-origin-attack-7-million-lost"
     },
     {
       "date": "2020-11-22",
@@ -550,7 +550,7 @@
       "recovered": "none",
       "recoveryNote": "Team did not return; no recovery announced",
       "affectedProtocols": [],
-      "link": "https://rekt.news/compounder-finance-rekt/"
+      "link": "https://rekt.news/deathbed-confessions-c3pr"
     },
     {
       "date": "2020-12-18",
@@ -559,9 +559,9 @@
       "category": "oracle",
       "rootCause": "Flashloan price oracle manipulation on Uniswap LP token valuation: attacker skewed Uniswap pool to inflate LP token collateral value, then borrowed against it and walked away",
       "recovered": "partial",
-      "recoveryNote": "Approximately $5.5M recovered via emergency freeze and partial attacker return",
+      "recoveryNote": "Warp said it recovered about 75% of the stolen funds (about $5.85M), per The Block",
       "affectedProtocols": [],
-      "link": "https://rekt.news/warp-finance-rekt/"
+      "link": "https://www.theblock.co/post/88645/defi-protocol-warp-finance-recovered-funds-flash-loan-attack"
     },
     {
       "date": "2020-12-29",
@@ -569,8 +569,8 @@
       "amountUsd": 9400000,
       "category": "contract",
       "rootCause": "Infinite COVER token mint via shield mining bug: the reward multiplier was incorrectly tracked across deposits and withdrawals, letting the attacker mint trillions of COVER tokens",
-      "recovered": "full",
-      "recoveryNote": "Grap Finance whitehat returned $4.4M; Binance credited users to cover the remainder; new COVER token minted to replace diluted supply",
+      "recovered": "partial",
+      "recoveryNote": "About $3.2M of the $9.4M taken was recovered and about $6.2M was lost, per rekt",
       "affectedProtocols": [],
       "link": "https://rekt.news/cover-rekt/"
     },
@@ -590,22 +590,22 @@
       "protocol": "Term Finance",
       "amountUsd": 8500000,
       "category": "contract",
-      "rootCause": "Attacker took control of the on-chain voting system and drained the vaults in a single transaction sequence",
+      "rootCause": "Term Labs confirmed a governance exploit affecting Term vaults and did not confirm the scale of losses; CertiK estimated about $8.5M",
       "recovered": "none",
       "recoveryNote": "Reported as a governance takeover rather than a flaw in the lending logic",
       "affectedProtocols": [],
-      "link": "https://shattered.io/term-finance-governance-hack-2026/"
+      "link": "https://www.theblock.co/post/412543/term-finance-governance-exploit"
     },
     {
       "date": "2026-08-30",
       "protocol": "Tectonic (Cronos)",
-      "amountUsd": 74000000,
+      "amountUsd": 120400000,
       "category": "oracle",
-      "rootCause": "Roughly $600,000 was used to buy TONIC across three thin liquidity pools, lifting its price about 100x inside twenty minutes; the inflated token was then posted as collateral to borrow approximately $74M from the lending markets",
+      "rootCause": "TONIC was bought up to lift its price, and the inflated token was posted as collateral to borrow about $120.4M across nine lending markets, per the Cronos post-mortem",
       "recovered": "partial",
-      "recoveryNote": "Cronos validators halted the chain and restored state to before the attack, discarding roughly 11,000 blocks and returning about $69M to depositors; approximately $6M had already been bridged out as ETH",
+      "recoveryNote": "Cronos validators halted the chain and discarded 10,961 blocks (1 hour 54 minutes), reversing about $111.2M; about $9.19M had already left the chain and has not been recovered, per the Cronos post-mortem",
       "affectedProtocols": [],
-      "link": "https://www.bleepingcomputer.com/news/security/cronos-blockchain-restarts-after-74-million-tectonic-exploit/"
+      "link": "https://www.theblock.co/news/ecosystems/2026-09-08-cronos-post-mortem-413724"
     },
     {
       "date": "2026-05-18",

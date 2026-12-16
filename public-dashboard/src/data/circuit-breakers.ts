@@ -98,7 +98,7 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
     kind: 'outflow-limit',
     summary: 'Per-window caps on total redemptions and on instant withdrawals in the permissionless pool. A protocol pause is available and currently off.',
     controllers: [
-      { role: 'Protocol config owner', holder: 'Squads V4 multisig, 5 of 9, 12h timelock', address: 'uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX' },
+      { role: 'Protocol config owner', holder: 'Squads V4 multisig, 5 of 7 voting members (9 in total), 12h timelock', address: 'uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX' },
     ],
     readAt: READ,
   },
@@ -106,7 +106,7 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
     kind: 'outflow-limit',
     summary: '12 time-windowed circuit breakers on token mints (including HNT) and treasury accounts, mostly over 24 hours, using Helium\'s open-source circuit breaker program.',
     controllers: [
-      { role: 'Config of 5 breakers', holder: 'Helium Squads V4 multisig, 3 of 6, no timelock', address: 'FXyzyVsmPRuZjbe97tsCpDqPAPPhBny4dr2hemo8XmL1' },
+      { role: 'Config of 5 breakers', holder: 'Helium Squads V4 multisig, 3 of 5 voting members (6 in total), no timelock', address: 'FXyzyVsmPRuZjbe97tsCpDqPAPPhBny4dr2hemo8XmL1' },
       { role: 'Config of 2 breakers', holder: 'Single wallet key', address: 'DmVVsms6sWSwDkeCjeqSHfBSd1wVEwnwpeed4iDw1tf9' },
       { role: 'Config of 5 breakers', holder: 'Program-derived keys, holders not identified' },
     ],

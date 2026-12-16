@@ -121,7 +121,7 @@ export function IndependenceScoreSummary({ onJumpTo, source = groups }: { onJump
         <div>
           <h3 className="text-sm font-semibold text-white">Signer Independence</h3>
           <p className="text-[11px] text-gray-500 mt-0.5">
-            For teams running multiple multisigs, how distinct are the signer sets. 100% = no signer sits on more than one multisig. 0% = the same people staff every seat. Drift's pre-exploit 0% was one of the structural conditions that let two key compromises reach two products.
+            For teams running multiple multisigs, how distinct are the signer sets. 100% = no signer sits on more than one multisig. 0% = the same people staff every seat. Drift's pre-exploit score was 0%: the same signers sat on both of its multisigs.
           </p>
         </div>
       </div>

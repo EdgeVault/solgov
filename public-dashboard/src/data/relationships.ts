@@ -13,8 +13,8 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
   'Pyth': [
     { protocol: 'Kamino', type: 'oracle', direction: 'upstream', detail: 'Provides price feeds via Scope aggregator', verified: 'docs' },
     { protocol: 'Drift', type: 'oracle', direction: 'upstream', detail: 'Primary price feed', verified: 'docs' },
-    { protocol: 'Project 0', type: 'oracle', direction: 'upstream', detail: 'Secondary price feed', verified: 'docs' },
-    { protocol: 'Jupiter Perps', type: 'oracle', direction: 'upstream', detail: 'Primary price feed', verified: 'docs' },
+    { protocol: 'Project 0', type: 'oracle', direction: 'upstream', detail: 'Primary oracle', verified: 'docs' },
+    { protocol: 'Jupiter Perps', type: 'oracle', direction: 'upstream', detail: 'Verification price feed (Edge by Chaos Labs is primary)', verified: 'docs' },
     { protocol: 'Jupiter Lend', type: 'oracle', direction: 'upstream', detail: 'Primary price feed', verified: 'docs' },
     { protocol: 'Save (Solend)', type: 'oracle', direction: 'upstream', detail: 'Primary price feed', verified: 'docs' },
     { protocol: 'Loopscale', type: 'oracle', direction: 'upstream', detail: 'Primary price feed', verified: 'docs' },
@@ -25,7 +25,7 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
   ],
   'Switchboard': [
     { protocol: 'Drift', type: 'oracle', direction: 'upstream', detail: 'Backup price feed', verified: 'docs' },
-    { protocol: 'Project 0', type: 'oracle', direction: 'upstream', detail: 'Primary price feed', verified: 'docs' },
+    { protocol: 'Project 0', type: 'oracle', direction: 'upstream', detail: 'Oracle for unsupported assets', verified: 'docs' },
     { protocol: 'Save (Solend)', type: 'oracle', direction: 'upstream', detail: 'Backup price feed', verified: 'docs' },
     { protocol: 'Kamino', type: 'oracle', direction: 'upstream', detail: 'Feed into Scope aggregator', verified: 'docs' },
     { protocol: 'Loopscale', type: 'oracle', direction: 'upstream', detail: 'Backup price feed', verified: 'docs' },
@@ -113,7 +113,7 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
     { protocol: 'Jupiter Agg', type: 'routing', direction: 'downstream', detail: 'Liquidations route through Jupiter', verified: 'docs' },
   ],
   'Jupiter Perps': [
-    { protocol: 'Pyth', type: 'oracle', direction: 'downstream', detail: 'Primary price feed', verified: 'docs' },
+    { protocol: 'Pyth', type: 'oracle', direction: 'downstream', detail: 'Verification price feed (Edge by Chaos Labs is primary)', verified: 'docs' },
   ],
   'Solstice': [
     { protocol: 'Pyth', type: 'oracle', direction: 'downstream', detail: 'Price feeds for strategy', verified: 'docs' },
@@ -192,8 +192,8 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
     { protocol: 'Raydium', type: 'settlement', direction: 'downstream', detail: 'Bridged tokens settle on Raydium pools', verified: 'docs' },
   ],
   'SolvBTC': [
-    { protocol: 'Kamino', type: 'collateral', direction: 'upstream', detail: 'Solv docs list Kamino as a SolvBTC venue', verified: 'docs', caveat: 'Not live on Kamino\'s on-chain reserve list today. If re-listed, the 1/2 SolvBTC mint authority means a single compromised key could mint counterfeit SolvBTC into this market.' },
-    { protocol: 'Project 0', type: 'collateral', direction: 'upstream', detail: 'Solv docs list Project 0 (formerly marginfi) as a SolvBTC venue', verified: 'docs', caveat: 'Not live on Project 0\'s on-chain bank list today. If re-listed, the 1/2 SolvBTC mint authority means a single compromised key could mint counterfeit SolvBTC into this market.' },
+    { protocol: 'Kamino', type: 'collateral', direction: 'upstream', detail: 'Solv docs list Kamino as a SolvBTC venue', verified: 'docs', caveat: 'Not live on Kamino\'s on-chain reserve list today. If re-listed, the SolvBTC mint authority (a 1/2 SPL Token multisig, so one key) could mint SolvBTC into this market without further approval.' },
+    { protocol: 'Project 0', type: 'collateral', direction: 'upstream', detail: 'Solv docs list Project 0 (formerly marginfi) as a SolvBTC venue', verified: 'docs', caveat: 'Not live on Project 0\'s on-chain bank list today. If re-listed, the SolvBTC mint authority (a 1/2 SPL Token multisig, so one key) could mint SolvBTC into this market without further approval.' },
   ],
   'GMSOL': [
     { protocol: 'Pyth', type: 'oracle', direction: 'downstream', detail: 'Depends on Pyth for perpetual market price feeds', verified: 'docs' },

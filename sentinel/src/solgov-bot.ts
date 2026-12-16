@@ -19,7 +19,7 @@ import { nameMatches, resolveName, findNonceInstruction } from './llm-tools';
 import { addTracked, verifySquadsMultisig, listTracked, MAX_TRACKED } from './user-tracked-multisigs';
 import { Connection } from '@solana/web3.js';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
-import { pendingText, verifiedText, adminText, recentText, healthText, relatedHint, executableProposalCount, timelockShort } from './bot-lookups';
+import { pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
 import { eventLabel, threatLabel, authorityText } from './utils/event-labels';
 import { alertName } from './utils/display-names';
 
@@ -151,113 +151,107 @@ async function answerCallbackQuery(callbackQueryId: string) {
   } catch {}
 }
 
+// House style (shared with the VAULTAGE bot): HTML only, one bold header with at most one emoji,
+// "label · value" lines, short plain copy, and stateless callback data so old buttons keep working.
+const SITE_URL = 'https://solgov.xyz';
+type Button = { text: string; callback_data?: string; url?: string };
+const MENU_BUTTON: Button = { text: '‹ Menu', callback_data: 'cmd:main_menu' };
+const SITE_BUTTON: Button = { text: '🌐 Open solgov.xyz', url: SITE_URL };
+
 function mainMenuKeyboard(userId: number) {
-  const rows: { text: string; callback_data: string }[][] = [
+  const rows: Button[][] = [
+    [
+      { text: '🔎 Look up a protocol', callback_data: 'cmd:check_prompt' },
+      { text: '🔔 Get alerts', callback_data: 'cmd:subscribe_prompt' },
+    ],
+    [
+      { text: '📋 What changed today', callback_data: 'cmd:recent' },
+      { text: '📂 My alerts', callback_data: 'cmd:mysubs' },
+    ],
+    [SITE_BUTTON, { text: '❓ Help', callback_data: 'cmd:help_full' }],
+  ];
+  if (isAdmin(userId)) rows.push([{ text: '🛠 Admin tools', callback_data: 'cmd:admin_menu' }]);
+  return { inline_keyboard: rows };
+}
+
+function adminMenuKeyboard() {
+  const rows: Button[][] = [
+    [
+      { text: '🔍 Full scan', callback_data: 'cmd:scan' },
+      { text: '🏆 Tier 1 scan', callback_data: 'cmd:tier1' },
+    ],
+    [
+      { text: '🔬 Deep scan', callback_data: 'cmd:deep' },
+      { text: '🎯 Nonce check', callback_data: 'cmd:nonce_prompt' },
+    ],
     [
       { text: '📊 Status', callback_data: 'cmd:status' },
       { text: '📋 Report', callback_data: 'cmd:report_prompt' },
     ],
-    [
-      { text: '🔔 Subscribe', callback_data: 'cmd:subscribe_prompt' },
-      { text: '📂 My Subs', callback_data: 'cmd:mysubs' },
-    ],
-    isAdmin(userId)
-      ? [
-          { text: '🔍 Scan', callback_data: 'cmd:scan' },
-          { text: '⚙️ Filters', callback_data: 'cmd:filters_help' },
-        ]
-      : [
-          { text: '🔎 Check protocol', callback_data: 'cmd:check_prompt' },
-          { text: '⚙️ Filters', callback_data: 'cmd:filters_help' },
-        ],
-    [
-      { text: '❓ Full command list', callback_data: 'cmd:help_full' },
-    ],
+    [MENU_BUTTON],
   ];
   return { inline_keyboard: rows };
 }
 
-function fullMenuKeyboard(userId: number) {
-  const admin = isAdmin(userId);
-  const rows: { text: string; callback_data: string }[][] = admin
-    ? [
-        [
-          { text: '📊 Status', callback_data: 'cmd:status' },
-          { text: '🔍 Full scan', callback_data: 'cmd:scan' },
-        ],
-        [
-          { text: '🏆 Tier 1 scan', callback_data: 'cmd:tier1' },
-          { text: '🔬 Deep scan', callback_data: 'cmd:deep' },
-        ],
-        [
-          { text: '📋 Report', callback_data: 'cmd:report_prompt' },
-          { text: '🔎 Check protocol', callback_data: 'cmd:check_prompt' },
-        ],
-        [
-          { text: '🎯 Nonce check', callback_data: 'cmd:nonce_prompt' },
-          { text: '⚙️ Filter help', callback_data: 'cmd:filters_help' },
-        ],
-        [
-          { text: '🔔 Subscribe', callback_data: 'cmd:subscribe_prompt' },
-          { text: '📂 My Subs', callback_data: 'cmd:mysubs' },
-        ],
-        [
-          { text: '🚫 Unsubscribe', callback_data: 'cmd:unsubscribe_prompt' },
-          { text: '❌ Clear all subs', callback_data: 'cmd:unsuball' },
-        ],
-        [
-          { text: '« Main menu', callback_data: 'cmd:main_menu' },
-        ],
-      ]
-    : [
-        [
-          { text: '📊 Status', callback_data: 'cmd:status' },
-          { text: '🔎 Check protocol', callback_data: 'cmd:check_prompt' },
-        ],
-        [
-          { text: '📋 Report', callback_data: 'cmd:report_prompt' },
-          { text: '⚙️ Filter help', callback_data: 'cmd:filters_help' },
-        ],
-        [
-          { text: '🔔 Subscribe', callback_data: 'cmd:subscribe_prompt' },
-          { text: '📂 My Subs', callback_data: 'cmd:mysubs' },
-        ],
-        [
-          { text: '🚫 Unsubscribe', callback_data: 'cmd:unsubscribe_prompt' },
-          { text: '❌ Clear all subs', callback_data: 'cmd:unsuball' },
-        ],
-        [
-          { text: '« Main menu', callback_data: 'cmd:main_menu' },
-        ],
-      ];
-  return { inline_keyboard: rows };
+function backKeyboard(extra: Button[] = []) {
+  return { inline_keyboard: [[...extra, MENU_BUTTON]] };
 }
 
 function welcomeText(): string {
-  return `<b>🟢 SolGov Monitor</b>\n\n` +
-    `Real-time governance monitoring across 50+ Solana DeFi protocols. ` +
-    `Tap a button or use slash commands directly.`;
+  return `🟢 <b>solgov</b>\n` +
+    `Who can change Solana DeFi protocols, read straight from the chain.\n\n` +
+    `Look one up, or get a message when something changes in one you use.`;
 }
 
-function fullHelpText(): string {
-  return `<b>SolGov - full command list</b>\n\n` +
-    `<b>Scanning</b>\n` +
-    `<code>/scan</code>  /tier1  /deep  /status\n\n` +
-    `<b>Lookup</b>\n` +
-    `<code>/check &lt;name&gt;</code>  <code>/nonce &lt;address&gt;</code>\n` +
-    `<code>/pending &lt;name&gt;</code> queued upgrade and config proposals\n` +
-    `<code>/verified &lt;name&gt;</code> verified-build status per program\n` +
-    `<code>/admin [name]</code> protocol admin keys and who holds them\n` +
-    `<code>/recent [24h|7d]</code> governance changes across all protocols\n\n` +
-    `<b>Subscriptions (DM)</b>\n` +
-    `<code>/subscribe &lt;protocol&gt;</code>\n` +
-    `<code>/unsubscribe &lt;protocol&gt;</code>\n` +
-    `<code>/mysubs</code>  <code>/unsuball</code>\n` +
-    `<code>/filters severity:CRITICAL types:AuthorityChange</code>\n\n` +
-    `<b>Track any Squads v4 multisig (DM)</b>\n` +
-    `<code>/track &lt;address&gt; [label]</code>\n\n` +
-    `<b>Report</b>\n` +
-    `<code>/report &lt;protocol&gt; [24h|7d]</code>`;
+function helpText(): string {
+  return `❓ <b>How to use solgov</b>\n\n` +
+    `Look up a protocol · /check kamino\n` +
+    `What's waiting to go live · /pending kamino\n` +
+    `Who holds the admin keys · /admin kamino\n` +
+    `Verified code · /verified kamino\n` +
+    `What changed recently · /recent or /recent 7d\n` +
+    `A short briefing · /report kamino 7d\n` +
+    `Overall numbers · /status\n\n` +
+    `<b>Alerts</b> (in a private chat with the bot)\n` +
+    `Get alerts for a protocol · /subscribe kamino\n` +
+    `Stop them · /unsubscribe kamino\n` +
+    `See yours · /mysubs\n` +
+    `Choose which alerts · /filters\n` +
+    `Watch any Squads V4 multisig · /track address\n\n` +
+    `Everything here is read on-chain. None of it is a rating or advice.`;
+}
+
+// Alert levels in plain words. The levels themselves (CRITICAL, HIGH, MONITOR) are unchanged.
+function alertsLabel(sevs: string[]): string {
+  if (!sevs || sevs.length === 0) return 'everything';
+  const s = new Set(sevs);
+  if (s.size === 1 && s.has('CRITICAL')) return 'critical only';
+  if (s.size === 2 && s.has('CRITICAL') && s.has('HIGH')) return 'critical and high';
+  return sevs.map(x => x.toLowerCase()).join(', ');
+}
+
+function subscriptionText(sub: { protocols: string[]; severities: string[]; types: string[]; createdAt: string }): string {
+  const kinds = sub.types.includes('*') ? 'all kinds' : sub.types.map(t => eventLabel(t).toLowerCase()).join(', ');
+  return `📂 <b>Your alerts</b>\n` +
+    `Following · ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || 'nothing yet'}\n` +
+    `Which alerts · ${alertsLabel(sub.severities)}\n` +
+    `Kinds · ${escapeHtml(kinds)}\n` +
+    `Since · ${sub.createdAt.slice(0, 10)}`;
+}
+
+function subscriptionKeyboard() {
+  return { inline_keyboard: [
+    [{ text: '⚙️ Choose which alerts', callback_data: 'cmd:filters_help' }, { text: '🚫 Stop one', callback_data: 'cmd:unsubscribe_prompt' }],
+    [MENU_BUTTON],
+  ] };
+}
+
+function filtersKeyboard() {
+  return { inline_keyboard: [
+    [{ text: 'Critical only', callback_data: 'flt:c' }, { text: 'Critical + high', callback_data: 'flt:ch' }],
+    [{ text: 'Everything', callback_data: 'flt:all' }],
+    [MENU_BUTTON],
+  ] };
 }
 
 type PendingAction = 'report' | 'subscribe' | 'check' | 'nonce' | 'unsubscribe';
@@ -359,71 +353,162 @@ function getStatus(): string {
       }
     }
 
-    return `<b>SolGov Status</b>\n\n` +
-      `Protocols tracked: ${byCanonical.size}\n` +
-      `With timelock: ${withTimelock}\n` +
-      `No timelock: ${noTimelock}\n` +
-      `Threat alerts: ${threatCount} (${criticalCount} critical)\n` +
-      `Last scan: ${latest.split('T')[0]} ${latest.split('T')[1]?.slice(0, 5)} UTC`;
+    return `📊 <b>solgov status</b>\n` +
+      `Tracking · ${byCanonical.size} protocols\n` +
+      `With a waiting time on changes (timelock) · ${withTimelock}\n` +
+      `Without one · ${noTimelock}\n` +
+      `Signer flags · ${threatCount === 0 ? 'none' : `${threatCount}, ${criticalCount === 0 ? 'none critical' : `${criticalCount} critical`}`}\n` +
+      `Last read on-chain · ${latest.split('T')[0]} ${latest.split('T')[1]?.slice(0, 5)} UTC`;
   } catch {
     return 'Error reading state.';
   }
 }
 
-function checkProtocol(name: string): string {
+// solgov.xyz's published entries, for the governance model and for protocols the live record has no
+// multisig figures for (Squads Mesh, Realms, single keys). Cached for ten minutes; a failed fetch
+// falls back to the last copy.
+let staticCache: { at: number; data: any } | null = null;
+async function loadStatic(): Promise<any | null> {
+  if (staticCache && Date.now() - staticCache.at < 10 * 60_000) return staticCache.data;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
   try {
-    if (!fs.existsSync(STATE_FILE)) return 'No scan data yet. Run /scan first.';
+    const r = await fetch(`${SITE_URL}/data/solgov-static.json`, { signal: ctrl.signal });
+    if (!r.ok) return staticCache?.data ?? null;
+    const data = await r.json();
+    staticCache = { at: Date.now(), data };
+    return data;
+  } catch {
+    return staticCache?.data ?? null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+
+function shortDate(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const d = new Date(String(raw).replace(' GMT', 'Z').replace(' ', 'T'));
+  return Number.isNaN(d.getTime())
+    ? String(raw).slice(0, 10)
+    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+// Newest deploy of any listed program, from the same deploy log the website reads.
+function latestDeploy(names: Set<string>): string | null {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(path.dirname(STATE_FILE), 'program-deploys.json'), 'utf-8'));
+    let best: string | null = null;
+    for (const p of Object.values(j.programs || {}) as any[]) {
+      if (names.has(p.protocol) && p.deployedAt && (!best || p.deployedAt > best)) best = p.deployedAt;
+    }
+    return best;
+  } catch {
+    return null;
+  }
+}
+
+async function checkProtocol(name: string): Promise<{ text: string; key: string | null }> {
+  try {
+    if (!fs.existsSync(STATE_FILE)) return { text: 'No data yet. Try again in a few minutes.', key: null };
     const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
 
     const match = resolveName(Object.keys(state).filter((k) => !k.startsWith('_')), name);
-    if (!match) return `Protocol "${escapeHtml(name)}" not found. Try /status to see tracked protocols.`;
+    if (!match) return { text: `Couldn't find "${escapeHtml(name)}". Try the name as it appears on solgov.xyz, for example Kamino or Jupiter Lend.`, key: null };
 
     const p = state[match];
-    const members = p.members?.length || 0;
-    const tl = timelockShort(p.timeLock ?? 0);
-    const nonces = p.nonceAlerts?.length || 0;
-    const pct = members > 0 ? Math.round((p.threshold / members) * 100) : 0;
+    const stat = await loadStatic();
+    const sp = (Array.isArray(stat?.protocols) ? stat.protocols : []).find((x: any) => x.name === match) ?? null;
+    const version: string = sp?.version ?? '';
 
-    let msg = `<b>${escapeHtml(alertName(match))}</b>\n\n`;
-    msg += `<b>Multisig</b>\n`;
-    msg += `Approvals needed: ${escapeHtml(p.threshold)} of ${members} signers (${pct}%)\n`;
-    msg += `Delay before approved changes take effect (timelock): ${tl}\n`;
-    const threats = p.threatAlerts || [];
-    if (threats.length > 0) {
-      msg += `\n⚠️ <b>Signer risk flags: ${threats.length}</b>\n`;
-      for (const t of threats) {
-        const icon = t.severity === 'CRITICAL' ? '🚨' : t.severity === 'HIGH' ? '⚠️' : 'ℹ️';
-        msg += `${icon} ${escapeHtml(threatLabel(t.category))}: ${escapeHtml(t.detail)}\n`;
-        msg += `  Signer wallet: ${escapeHtml(t.signer?.slice(0, 8))}... | ${escapeHtml(t.detectedAt)}\n`;
-      }
+    // Same denominator as the website: members with a vote (Squads V4 permission), all members otherwise.
+    const members = p.members?.length || 0;
+    const perms = p.memberPerms ? Object.values(p.memberPerms) as string[] : [];
+    const liveVoters = perms.length > 0 ? perms.filter(x => x === 'Full' || x.includes('Vote')).length : members;
+    const fromLive = p.threshold > 0 && members > 0;
+    const t: number = fromLive ? p.threshold : (sp?.threshold || 0);
+    const voters: number = fromLive ? liveVoters : (sp?.activeVoters || sp?.totalMembers || 0);
+    const total: number = fromLive ? members : (sp?.totalMembers || 0);
+    const tlSec: number = fromLive ? (p.timeLock ?? 0) : (sp?.hasTimelock ? sp.timelockSeconds : 0);
+    const tl = tlSec > 0 ? timelockShort(tlSec) : null;
+    const cannotTimelock = sp?.canAddTimelock === false;
+
+    let lead: string;
+    let signers: string;
+    let wait: string | null;
+    if (version === 'Single Signer') {
+      lead = 'One wallet key can upgrade the code, with no multisig and no waiting time. Whether one person or an off-chain setup holds that key is not visible on-chain.';
+      signers = 'one wallet key';
+      wait = 'none';
+    } else if (version === 'Realms DAO') {
+      lead = 'Changes go through a token-holder vote (Realms DAO), not a multisig.';
+      signers = 'DAO vote';
+      wait = null;
+    } else if (version === 'Appchain') {
+      lead = 'Most of it runs outside Solana mainnet. solgov has not verified a multisig for it yet.';
+      signers = 'not verified';
+      wait = 'not verified';
+    } else if (t > 0 && voters > 0) {
+      lead = tl
+        ? `Changes need ${t} of ${voters} signers to agree, then wait ${tl} before they can go live.`
+        : `Changes need ${t} of ${voters} signers to agree and can go live straight away.${cannotTimelock ? ' This type of multisig cannot set a waiting time.' : ''}`;
+      signers = `${t} of ${voters} voting${total > voters ? `, ${total} in total` : ''}${fromLive ? '' : ' (from solgov.xyz)'}`;
+      wait = tl ?? 'none';
     } else {
-      msg += `Signer risk checks: nothing found\n`;
+      lead = 'No multisig figures in the latest read. solgov.xyz shows how it is governed.';
+      signers = 'not available';
+      wait = null;
     }
-    msg += `Last checked: ${escapeHtml(p.lastChecked?.split('T')[0] || 'unknown')}`;
+
+    const last = shortDate(latestDeploy(new Set([match])) ?? (sp?.lastUpgrade !== 'Unknown' ? sp?.lastUpgrade : null));
+    const open = executableProposalCount(match);
+    const threats: any[] = p.threatAlerts || [];
+
+    let msg = `<b>${escapeHtml(alertName(match))}</b>\n${escapeHtml(lead)}\n\n`;
+    msg += `Signers · ${escapeHtml(signers)}\n`;
+    if (wait) msg += `Waiting time · ${escapeHtml(wait)}\n`;
+    if (last) msg += `Last code change · ${escapeHtml(last)}\n`;
+    if (open !== null) msg += `Open proposals · ${open === 0 ? 'none' : `${open}, see /pending ${escapeHtml(match.toLowerCase())}`}\n`;
+    if (threats.length === 0) {
+      msg += `Signer flags · none\n`;
+    } else {
+      const bySev = new Map<string, number>();
+      for (const x of threats) bySev.set(String(x.severity || 'unknown').toLowerCase(), (bySev.get(String(x.severity || 'unknown').toLowerCase()) || 0) + 1);
+      msg += `Signer flags · ${[...bySev].map(([s, n]) => `${n} ${s}`).join(', ')}\n`;
+      for (const x of threats.slice(0, 5)) {
+        msg += `  • ${escapeHtml(threatLabel(x.category))} · ${escapeHtml(x.detail)} · ${escapeHtml(String(x.signer || '').slice(0, 8))}... · ${escapeHtml(x.detectedAt)}\n`;
+      }
+      if (threats.length > 5) msg += `  • and ${threats.length - 5} more\n`;
+    }
+    msg += `Read on-chain · ${escapeHtml(p.lastChecked ? `${p.lastChecked.replace('T', ' ').slice(0, 16)} UTC` : 'unknown')}`;
+
     if (p.programAuthorities) {
       const auths = Object.entries(p.programAuthorities) as [string, string][];
       if (auths.length > 0) {
-        msg += `\n\n<b>Who can upgrade each program (${auths.length})</b>\n`;
+        msg += `\n\n<b>Who can upgrade the code</b>\n`;
         const byAuth = new Map<string, string[]>();
-        for (const [name, auth] of auths) {
+        for (const [prog, auth] of auths) {
           const list = byAuth.get(auth) || [];
-          list.push(name);
+          list.push(prog);
           byAuth.set(auth, list);
         }
-        for (const [auth, names] of byAuth) {
-          const shortAuth = auth === 'IMMUTABLE' ? escapeHtml(authorityText(auth)) : `wallet ${escapeHtml(String(auth).slice(0, 8))}...`;
-          if (names.length === 1) {
-            msg += `${escapeHtml(names[0])}: ${shortAuth}\n`;
-          } else {
-            msg += `${shortAuth} controls ${names.length}:\n  ${names.map(escapeHtml).join(', ')}\n`;
-          }
+        for (const [auth, progs] of byAuth) {
+          const holder = auth === 'IMMUTABLE' ? escapeHtml(authorityText(auth)) : `key ${escapeHtml(String(auth).slice(0, 8))}...`;
+          msg += `${progs.map(escapeHtml).join(', ')} · ${holder}\n`;
         }
       }
     }
-    return msg;
+    return { text: msg, key: match };
   } catch {
-    return 'Error reading state.';
+    return { text: 'Something went wrong reading the data. Try again in a minute.', key: null };
   }
+}
+
+function lookupKeyboard(key: string | null) {
+  if (!key) return backKeyboard();
+  const data = `sub:${key}`;
+  const row: Button[] = Buffer.byteLength(data) <= 64 ? [{ text: `🔔 Alerts for ${alertName(key)}`.slice(0, 60), callback_data: data }] : [];
+  return { inline_keyboard: [[...row, SITE_BUTTON], [MENU_BUTTON]] };
 }
 
 async function checkNonce(address: string): Promise<string> {
@@ -604,6 +689,9 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
           : `${Math.round(lastCheckedAgeH / 24)} d ago (stale)`;
 
     const memberCount = protocolState.members?.length ?? 0;
+    // Same denominator as /check and the website: members with a vote.
+    const permList = protocolState.memberPerms ? Object.values(protocolState.memberPerms) as string[] : [];
+    const voterCount = permList.length > 0 ? permList.filter(x => x === 'Full' || x.includes('Vote')).length : memberCount;
     const thresh = protocolState.threshold ?? '?';
     const tlSec = protocolState.timeLock ?? 0;
     const tlLabel = timelockShort(tlSec);
@@ -615,7 +703,7 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     lines.push(`<b>${displayName} - ${window} briefing</b>`);
     lines.push('');
     lines.push(`<b>Governance</b>`);
-    lines.push(`• Multisig: ${escapeHtml(thresh)}/${memberCount} signers`);
+    lines.push(`• Multisig: ${escapeHtml(thresh)} of ${voterCount} voting signers${memberCount > voterCount ? ` (${memberCount} in total)` : ''}`);
     lines.push(`• Timelock: ${tlLabel}`);
     lines.push(`• State freshness: ${freshness}`);
     if (pendingProposals > 0) {
@@ -623,11 +711,11 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     }
     if (threats.length > 0) {
       lines.push('');
-      lines.push(`<b>Open threat alerts (${threats.length})</b>`);
+      lines.push(`<b>Signer flags (${threats.length})</b>`);
       for (const t of threats.slice(0, 6)) {
         const icon = t.severity === 'CRITICAL' ? '🚨' : t.severity === 'HIGH' ? '⚠️' : 'ℹ️';
         const signer = t.signer ? ` · ${escapeHtml(String(t.signer).slice(0, 8))}…` : '';
-        lines.push(`${icon} ${escapeHtml(t.category)}: ${escapeHtml(t.detail)}${signer}`);
+        lines.push(`${icon} ${escapeHtml(threatLabel(t.category))} · ${escapeHtml(t.detail)}${signer}`);
       }
       if (threats.length > 6) lines.push(`<i>…and ${threats.length - 6} more</i>`);
     }
@@ -650,7 +738,7 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
 
     if (deduped.length === 0 && threats.length === 0 && pendingProposals === 0) {
       lines.push('');
-      lines.push('<i>Clean window: no events, no open threats, no pending proposals.</i>');
+      lines.push('<i>Nothing changed in this window, with no signer flags and no open proposals.</i>');
     }
 
     const final = lines.join('\n');
@@ -695,16 +783,48 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
     return;
   }
 
+  if (data.startsWith('sub:')) {
+    if (!ctx.isPrivate) {
+      await sendMessage(dmOnlyMessage('subscribe', 'Get alerts for a protocol'), replyTo, replyThread);
+      return;
+    }
+    await handleCommand(`/subscribe ${data.slice(4)}`, ctx);
+    return;
+  }
+
   switch (data) {
     case 'cmd:status':
-      await sendMessage(getStatus(), replyTo, replyThread);
+      await sendMessage(getStatus(), replyTo, replyThread, backKeyboard());
       return;
     case 'cmd:help_full':
-      await sendMessage(
-        `<b>SolGov - full command menu</b>\n\nTap a tile or use slash commands directly.`,
-        replyTo, replyThread, fullMenuKeyboard(ctx.userId)
-      );
+      await sendMessage(helpText(), replyTo, replyThread, mainMenuKeyboard(ctx.userId));
       return;
+    case 'cmd:admin_menu':
+      if (!isAdmin(ctx.userId)) return;
+      await sendMessage('🛠 <b>Admin tools</b>', replyTo, replyThread, adminMenuKeyboard());
+      return;
+    case 'cmd:recent':
+      await sendLongMessage(recentText('24h'), replyTo, replyThread, backKeyboard());
+      return;
+    case 'flt:c':
+    case 'flt:ch':
+    case 'flt:all': {
+      if (!ctx.isPrivate) {
+        await sendMessage(dmOnlyMessage('filters', 'Choose which alerts you get'), replyTo, replyThread);
+        return;
+      }
+      const sub = getSubscription(ctx.userId);
+      if (!sub) {
+        await sendMessage('Pick a protocol to follow first.', replyTo, replyThread,
+          backKeyboard([{ text: '🔔 Get alerts', callback_data: 'cmd:subscribe_prompt' }]));
+        return;
+      }
+      const severities: Severity[] = data === 'flt:c' ? ['CRITICAL'] : data === 'flt:ch' ? ['CRITICAL', 'HIGH'] : [];
+      upsertSubscription(ctx.userId, { chatId: ctx.chatId, severities, types: sub.types });
+      const done = data === 'flt:all' ? 'every alert' : `${alertsLabel(severities)} alerts`;
+      await sendMessage(`✅ Done. You'll get ${done}.`, replyTo, replyThread, subscriptionKeyboard());
+      return;
+    }
     case 'cmd:main_menu':
       await sendMessage(welcomeText(), replyTo, replyThread, mainMenuKeyboard(ctx.userId));
       return;
@@ -733,7 +853,7 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
     case 'cmd:check_prompt':
       pendingActions.set(ctx.userId, { action: 'check', createdAt: Date.now() });
       await sendMessage(
-        `🔎 <b>Check protocol</b>\n\nReply with a protocol name to see its governance, multisig, threat status.\nExamples: <code>Drift</code>, <code>Project 0</code>, <code>Kamino</code>`,
+        `🔎 <b>Look up a protocol</b>\nSend its name, for example Kamino, Drift or Jupiter Lend.`,
         replyTo, replyThread
       );
       return;
@@ -751,7 +871,7 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
       }
       pendingActions.set(ctx.userId, { action: 'unsubscribe', createdAt: Date.now() });
       await sendMessage(
-        `🚫 <b>Unsubscribe</b>\n\nReply with the protocol name to remove from your subscriptions.`,
+        `🚫 <b>Stop alerts</b>\nSend the name of the protocol to stop.`,
         replyTo, replyThread
       );
       return;
@@ -764,35 +884,19 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
       return;
     case 'cmd:filters_help':
       await sendMessage(
-        `<b>Filter your subscription</b>\n\n` +
-        `Send <code>/filters severity:CRITICAL</code> to only receive critical alerts.\n\n` +
-        `<b>Severity options:</b> CRITICAL, HIGH, MONITOR (comma-separate for multiple)\n` +
-        `<b>Type options</b> (type the code on the left):\n` +
-        `• AuthorityChange: who can upgrade a program changed, or a protocol admin key changed or was proposed to move\n` +
-        `• ProgramUpgrade: a program's code was updated\n` +
-        `• ConfigChange: multisig settings changed (signers, threshold, timelock)\n` +
-        `• NONCE: pre-signed transaction activity on a signer\n` +
-        `• VaultTx: a transaction sent from the multisig\n` +
-        `• * : everything\n\n` +
-        `Example: <code>/filters severity:CRITICAL,HIGH types:AuthorityChange,ProgramUpgrade</code>`,
-        replyTo,
-        replyThread
+        `⚙️ <b>Which alerts?</b>\n` +
+        `Critical · fewer approvals needed, a waiting time removed, a new outside admin key, or a change to who controls a program holding user funds\n` +
+        `High · adds code updates to programs holding user funds, and signer swaps\n` +
+        `Everything · adds the routine changes too\n\n` +
+        `To choose by kind as well, type /filters.`,
+        replyTo, replyThread, filtersKeyboard()
       );
       return;
     case 'cmd:mysubs': {
       const sub = getSubscription(ctx.userId);
       if (!ctx.isPrivate) {
         if (sub?.chatId && sub.chatId !== ctx.chatId) {
-          const sevLabel = sub.severities.length === 0 ? 'all' : sub.severities.join(', ');
-          const typeLabel = sub.types.includes('*') ? 'all' : sub.types.join(', ');
-          await sendMessage(
-            `<b>Your subscription</b>\n\n` +
-            `Protocols: ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || '(none)'}\n` +
-            `Severities: ${sevLabel}\n` +
-            `Event types: ${typeLabel}\n` +
-            `Since: ${sub.createdAt.slice(0, 10)}`,
-            sub.chatId,
-          );
+          await sendMessage(subscriptionText(sub), sub.chatId, undefined, subscriptionKeyboard());
           await sendMessage('📩 Sent to your DM.', undefined, replyThread);
           return;
         }
@@ -800,19 +904,9 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
         return;
       }
       if (!sub) {
-        await sendMessage('You have no subscriptions yet. Tap 🔔 Subscribe to add one.', replyTo, replyThread);
+        await sendMessage("You're not following any protocols yet.", replyTo, replyThread, backKeyboard([{ text: '🔔 Get alerts', callback_data: 'cmd:subscribe_prompt' }]));
       } else {
-        const sevLabel = sub.severities.length === 0 ? 'all' : sub.severities.join(', ');
-        const typeLabel = sub.types.includes('*') ? 'all' : sub.types.join(', ');
-        await sendMessage(
-          `<b>Your subscription</b>\n\n` +
-          `Protocols: ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || '(none)'}\n` +
-          `Severities: ${sevLabel}\n` +
-          `Event types: ${typeLabel}\n` +
-          `Since: ${sub.createdAt.slice(0, 10)}`,
-          replyTo,
-          replyThread
-        );
+        await sendMessage(subscriptionText(sub), replyTo, replyThread, subscriptionKeyboard());
       }
       return;
     }
@@ -823,7 +917,7 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
       }
       pendingActions.set(ctx.userId, { action: 'subscribe', createdAt: Date.now() });
       await sendMessage(
-        `🔔 <b>Subscribe</b>\n\nReply with the protocol name you want alerts for.\nExamples: <code>Solstice</code>, <code>Drift</code>, <code>Kamino</code>`,
+        `🔔 <b>Get alerts</b>\nSend the name of a protocol you use, for example Kamino. You'll get a message here when its governance changes.`,
         replyTo,
         replyThread
       );
@@ -831,7 +925,7 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
     case 'cmd:report_prompt':
       pendingActions.set(ctx.userId, { action: 'report', createdAt: Date.now() });
       await sendMessage(
-        `📋 <b>Report</b>\n\nReply with the protocol name. Add <code>7d</code> at the end for a 7-day briefing (default is 24h).\nExamples: <code>Solstice</code> or <code>Drift 7d</code>`,
+        `📋 <b>Briefing</b>\nSend a protocol name for the last 24 hours. Add 7d for the last week, for example Drift 7d.`,
         replyTo,
         replyThread
       );
@@ -878,7 +972,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
         return;
       }
     }
-    await sendMessage(welcomeText(), replyTo, replyThread, mainMenuKeyboard(ctx.userId));
+    await sendMessage(cmdLower === '/help' ? helpText() : welcomeText(), replyTo, replyThread, mainMenuKeyboard(ctx.userId));
   } else if (cmdLower === '/myid') {
     await sendMessage(`Your Telegram user ID: <code>${ctx.userId}</code>`, replyTo, replyThread);
   } else if (cmdLower.startsWith('/showcase') || cmdLower.startsWith('/test')) {
@@ -890,7 +984,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     const group = args.find(a => a !== 'live') || 'all';
     if (isLive) {
       await sendMessage(
-        `🟢 <b>SolGov live showcase</b>\nA short walkthrough of some features.`,
+        `🟢 <b>solgov live showcase</b>\nA short walkthrough of some features.`,
         replyTo, replyThread,
       );
       const summary = await runInternalTestSweep(group, ctx.threadId, true);
@@ -907,7 +1001,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     }
     const requested = cmd.slice('/subscribe'.length).trim();
     if (!requested) {
-      await sendMessage('Usage: /subscribe &lt;protocol&gt;\nExample: /subscribe Solstice', replyTo, replyThread);
+      await sendMessage('Add the protocol name, for example /subscribe kamino', replyTo, replyThread);
       return;
     }
     // Store the tracked name when the query resolves to one ("velocity" -> "Drift"), so alerts, which
@@ -919,9 +1013,12 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     } catch {}
     const sub = addProtocolsToSubscription(ctx.userId, ctx.chatId, [protocol], ctx.username);
     await sendMessage(
-      `✅ Subscribed to <b>${escapeHtml(alertName(protocol))}</b>.\nYou will receive alerts for this protocol at your current filter settings.\nProtocols subscribed: ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ')}`,
+      `✅ You'll get alerts for <b>${escapeHtml(alertName(protocol))}</b> here.\n` +
+      `Following · ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ')}\n` +
+      `Which alerts · ${alertsLabel(sub.severities)}`,
       replyTo,
-      replyThread
+      replyThread,
+      { inline_keyboard: [[{ text: '⚙️ Choose which alerts', callback_data: 'cmd:filters_help' }], [MENU_BUTTON]] },
     );
   } else if (cmdLower.startsWith('/unsubscribe')) {
     if (!ctx.isPrivate) {
@@ -935,12 +1032,12 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     }
     const { found, remaining } = removeProtocolFromSubscription(ctx.userId, protocol);
     if (!found) {
-      await sendMessage(`${escapeHtml(protocol)} was not in your subscriptions.`, replyTo, replyThread);
+      await sendMessage(`You weren't following ${escapeHtml(protocol)}.`, replyTo, replyThread);
     } else {
       await sendMessage(
         remaining.length > 0
-          ? `Removed <b>${escapeHtml(protocol)}</b>. Still subscribed to: ${remaining.map(escapeHtml).join(', ')}.`
-          : `Removed <b>${escapeHtml(protocol)}</b>. No remaining subscriptions.`,
+          ? `Stopped alerts for <b>${escapeHtml(protocol)}</b>. Still following · ${remaining.map(p => escapeHtml(alertName(p))).join(', ')}`
+          : `Stopped alerts for <b>${escapeHtml(protocol)}</b>. You're not following anything now.`,
         replyTo, replyThread,
       );
     }
@@ -950,21 +1047,12 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       return;
     }
     const ok = deleteSubscription(ctx.userId);
-    await sendMessage(ok ? 'Subscription cleared.' : 'You had no subscription to clear.', replyTo, replyThread);
+    await sendMessage(ok ? 'All alerts stopped.' : "You weren't following anything.", replyTo, replyThread);
   } else if (cmdLower === '/mysubs') {
     const sub = getSubscription(ctx.userId);
     if (!ctx.isPrivate) {
       if (sub?.chatId && sub.chatId !== ctx.chatId) {
-        const sevLabel = sub.severities.length === 0 ? 'all' : sub.severities.join(', ');
-        const typeLabel = sub.types.includes('*') ? 'all' : sub.types.join(', ');
-        await sendMessage(
-          `<b>Your subscription</b>\n\n` +
-          `Protocols: ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || '(none)'}\n` +
-          `Severities: ${sevLabel}\n` +
-          `Event types: ${typeLabel}\n` +
-          `Since: ${sub.createdAt.slice(0, 10)}`,
-          sub.chatId,
-        );
+        await sendMessage(subscriptionText(sub), sub.chatId, undefined, subscriptionKeyboard());
         await sendMessage('📩 Sent to your DM.', undefined, replyThread);
         return;
       }
@@ -972,19 +1060,9 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       return;
     }
     if (!sub) {
-      await sendMessage('You have no subscriptions yet. Try <code>/subscribe Solstice</code>.', replyTo, replyThread);
+      await sendMessage("You're not following any protocols yet.", replyTo, replyThread, backKeyboard([{ text: '🔔 Get alerts', callback_data: 'cmd:subscribe_prompt' }]));
     } else {
-      const sevLabel = sub.severities.length === 0 ? 'all' : sub.severities.join(', ');
-      const typeLabel = sub.types.includes('*') ? 'all' : sub.types.join(', ');
-      await sendMessage(
-        `<b>Your subscription</b>\n\n` +
-        `Protocols: ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || '(none)'}\n` +
-        `Severities: ${sevLabel}\n` +
-        `Event types: ${typeLabel}\n` +
-        `Since: ${sub.createdAt.slice(0, 10)}`,
-        replyTo,
-        replyThread
-      );
+      await sendMessage(subscriptionText(sub), replyTo, replyThread, subscriptionKeyboard());
     }
   } else if (cmdLower.startsWith('/filters')) {
     if (!ctx.isPrivate) {
@@ -1124,13 +1202,14 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     const result = await checkNonce(address);
     await sendMessage(result, replyTo, replyThread);
   } else if (cmdLower === '/status') {
-    await sendMessage(getStatus(), replyTo, replyThread);
+    await sendMessage(getStatus(), replyTo, replyThread, backKeyboard());
   } else if (cmdLower.startsWith('/check ')) {
     const name = cmd.slice(7).trim();
     if (!name) {
-      await sendMessage('Usage: /check &lt;protocol name&gt;\nExample: /check drift', replyTo, replyThread);
+      await sendMessage('Add the protocol name, for example /check kamino', replyTo, replyThread);
     } else {
-      await sendLongMessage(checkProtocol(name) + relatedHint(name), replyTo, replyThread);
+      const card = await checkProtocol(name);
+      await sendLongMessage(card.text, replyTo, replyThread, lookupKeyboard(card.key));
     }
   } else if (cmdLower.startsWith('/pending')) {
     const name = cmd.slice('/pending'.length).trim();
@@ -1142,7 +1221,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     await sendLongMessage(adminText(cmd.slice('/admin'.length).trim()), replyTo, replyThread);
   } else if (cmdLower.startsWith('/recent')) {
     const arg = cmdLower.slice('/recent'.length).trim();
-    await sendLongMessage(recentText(arg === '7d' ? '7d' : '24h'), replyTo, replyThread);
+    await sendLongMessage(recentText(arg === '7d' ? '7d' : '24h'), replyTo, replyThread, backKeyboard());
   } else if (cmdLower === '/health') {
     if (!isAdmin(ctx.userId)) {
       await sendMessage('Data freshness is admin-only. The public API has the same check at /api/v1/health.', replyTo, replyThread);
@@ -1298,9 +1377,9 @@ async function runInternalTestSweep(group: string, threadIdForCtx?: number, live
 }
 
 async function main() {
-  console.log('SolGov Bot started. Listening for commands...');
+  console.log('solgov bot started. Listening for commands...');
   await fetchBotUsername();
-  await sendMessage('🟢 <b>SolGov Bot online.</b> Type /help for commands.');
+  await sendMessage('🟢 <b>solgov bot online.</b> Type /help for commands.');
 
   let failures = 0;
   while (true) {

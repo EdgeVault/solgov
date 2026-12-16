@@ -12,21 +12,33 @@
 //      multisigs (Squads V4 vault 0..3). A program whose authority derives from no listed
 //      multisig is either mis-attributed or governed by a multisig the entry does not show.
 //
-// Known findings that are not drift (as of 2026-12-16): Raydium's Treasury role is a Squads V3
-// account; deBridge's program authority is a PDA of its own governance program, two layers above
-// the Squads vault.
+//   3. Coverage: a protocol with no programs listed, or a listed program ID with no ProgramData on
+//      chain, has an upgrade key nobody is checking.
 //
-// Nothing is written. Run from sentinel/: npm run audit:static
+// Known findings that are not drift are listed in KNOWN below and never alerted.
+//
+// Run from sentinel/: npm run audit:static. With --telegram (the daily VPS cron) it also writes
+// data/static-drift.json and posts new or changed findings to the internal risk-team thread.
 
 import * as fs from 'fs';
 import * as path from 'path';
 import { PublicKey } from '@solana/web3.js';
 import * as multisig from '@sqds/multisig';
 import bs58 from 'bs58';
+import * as crypto from 'crypto';
 import { getConnection } from './utils/connection';
 import { BPF_UPGRADEABLE_LOADER, SQUADS_V4_PROGRAM } from './utils/constants';
+import { protocolsSourcePath } from './utils/protocols-source';
+import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
+import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 
-const PROTOCOLS_TS = path.join(__dirname, '..', '..', 'public-dashboard', 'src', 'data', 'protocols.ts');
+const OUT_FILE = path.join(__dirname, '..', 'data', 'static-drift.json');
+const RISK_TEAM_THREAD = 75;
+// Findings checked by hand and accepted (2026-12-16): Raydium's Treasury role is a Squads V3 account;
+// deBridge's program authority is a PDA of its own governance program, two layers above the vault.
+const KNOWN = new Set(['Raydium|role-not-v4', 'deBridge|no-linked-program']);
+// Models with no Solana program to check.
+const NO_PROGRAM_MODELS = new Set(['Appchain']);
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -91,11 +103,31 @@ export function vaultsOf(ms: string): Set<string> {
   return out;
 }
 
+interface Finding { protocol: string; kind: string; detail: string }
+
+async function sendRiskTeam(html: string): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return;
+  for (const part of splitTelegramHtml(html)) {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: part, parse_mode: 'HTML', message_thread_id: RISK_TEAM_THREAD, disable_web_page_preview: true }),
+    }).catch(() => undefined);
+  }
+}
+
 async function main() {
+  const telegram = process.argv.includes('--telegram');
   const conn = getConnection();
-  const entries = parseEntries(fs.readFileSync(PROTOCOLS_TS, 'utf-8'));
+  const entries = parseEntries(fs.readFileSync(protocolsSourcePath(), 'utf-8'));
+  if (!entries.length) throw new Error('no entries parsed from protocols.ts');
   console.log(`protocols.ts: ${entries.length} entries, ${entries.reduce((n, e) => n + e.programs.length, 0)} programs\n`);
-  let findings = 0;
+  const found: Finding[] = [];
+  const add = (protocol: string, kind: string, detail: string) => {
+    console.log(`  ${protocol}: ${detail}`);
+    if (!KNOWN.has(`${protocol}|${kind}`)) found.push({ protocol, kind, detail });
+  };
   let rpcErrors = 0; // reads that failed; those items were not checked and are not findings
 
   console.log('== Multisig config vs on-chain');
@@ -110,11 +142,11 @@ async function main() {
       try { info = await conn.getAccountInfo(new PublicKey(c.addr)); }
       catch (err: any) { console.log(`  ${e.name} [${c.label}] ${c.addr}: RPC read failed (${String(err?.message || err).slice(0, 100)}); not checked`); rpcErrors++; continue; }
       await sleep(120);
-      if (!info) { console.log(`  ${e.name} [${c.label}] ${c.addr}: account not found on chain`); findings++; continue; }
-      if (!info.owner.equals(SQUADS_V4_PROGRAM)) { console.log(`  ${e.name} [${c.label}] ${c.addr}: not a Squads V4 multisig account (owner ${info.owner.toBase58()})`); findings++; continue; }
+      if (!info) { add(e.name, 'multisig-missing', `[${c.label}] ${c.addr}: account not found on chain`); continue; }
+      if (!info.owner.equals(SQUADS_V4_PROGRAM)) { add(e.name, 'role-not-v4', `[${c.label}] ${c.addr}: not a Squads V4 multisig account (owner ${info.owner.toBase58()})`); continue; }
       let m: multisig.accounts.Multisig;
       try { [m] = multisig.accounts.Multisig.fromAccountInfo(info); }
-      catch { console.log(`  ${e.name} [${c.label}] ${c.addr}: Squads V4 account that does not decode as a Multisig`); findings++; continue; }
+      catch { add(e.name, 'role-not-v4', `[${c.label}] ${c.addr}: Squads V4 account that does not decode as a Multisig`); continue; }
       const onT = m.threshold, onN = m.members.length, onTl = Number(m.timeLock);
       const onV = m.members.filter(x => x.permissions.mask & 2).length;
       const onCfg = m.configAuthority.toBase58() === '11111111111111111111111111111111' ? 'autonomous' : m.configAuthority.toBase58();
@@ -137,7 +169,7 @@ async function main() {
         if (added.length) diffs.push(`members new ${added.join(',')}`);
         if (roleDiff.length) diffs.push(`roles ${roleDiff.join(',')}`);
       }
-      if (diffs.length) { console.log(`  ${e.name} [${c.label}] ${c.addr.slice(0, 8)}: ${diffs.join('; ')}`); findings++; }
+      if (diffs.length) add(e.name, 'multisig-drift', `[${c.label}] ${c.addr.slice(0, 8)}: ${diffs.join('; ')}`);
     }
   }
 
@@ -165,19 +197,35 @@ async function main() {
     const st = linkedPerProtocol[a.e.name] = linkedPerProtocol[a.e.name] || { total: 0, linked: 0, immutable: 0 };
     st.total++; if (onChain === 'immutable') st.immutable++; else if (linked) st.linked++;
     const listed = a.p.authority === 'IMMUTABLE' ? 'immutable' : a.p.authority;
-    if (listed && listed !== onChain && onChain !== 'no-programdata') {
-      console.log(`  ${a.e.name} / ${a.p.name} ${a.p.id}: listed ${listed} on-chain ${onChain}${linked ? '' : ' (not derived from a listed multisig)'}`); findings++;
-    } else if (!listed && !linked && onChain !== 'immutable' && onChain !== 'no-programdata') {
-      console.log(`  ${a.e.name} / ${a.p.name}: on-chain ${onChain} not derived from a listed multisig`); findings++;
+    if (onChain === 'no-programdata') {
+      add(a.e.name, 'program-missing', `${a.p.name} ${a.p.id}: no ProgramData on chain (wrong ID or closed program)`);
+    } else if (listed && listed !== onChain) {
+      add(a.e.name, 'authority-moved', `${a.p.name} ${a.p.id}: listed ${listed} on-chain ${onChain}${linked ? '' : ' (not derived from a listed multisig)'}`);
+    } else if (!listed && !linked && onChain !== 'immutable') {
+      add(a.e.name, 'authority-unlinked', `${a.p.name}: on-chain ${onChain} not derived from a listed multisig`);
     }
   });
   const unlinked = Object.entries(linkedPerProtocol).filter(([, s]) => s.linked === 0 && s.total > s.immutable);
-  if (unlinked.length) {
-    console.log('\n== Protocols where no listed program derives from a listed multisig (check attribution or add the governing multisig)');
-    for (const [n, s] of unlinked) console.log(`  ${n}: ${s.total} programs, ${s.immutable} immutable`);
-    findings += unlinked.length;
+  if (unlinked.length) console.log('\n== Protocols where no listed program derives from a listed multisig (check attribution or add the governing multisig)');
+  for (const [n, s] of unlinked) add(n, 'no-linked-program', `${s.total} programs, ${s.immutable} immutable`);
+
+  console.log('\n== Coverage');
+  for (const e of entries) {
+    if (!e.programs.length && !NO_PROGRAM_MODELS.has(e.version || '')) add(e.name, 'no-programs', 'no programs listed, so its upgrade key and deploys are not checked');
   }
-  console.log(`\n${findings} finding(s).${rpcErrors ? ` ${rpcErrors} multisig read(s) failed and were not checked; re-run before relying on this result.` : ''} Nothing was written.`);
+
+  console.log(`\n${found.length} finding(s) to review.${rpcErrors ? ` ${rpcErrors} multisig read(s) failed and were not checked; re-run before relying on this result.` : ''}`);
+  if (!telegram) return;
+  // A run with failed reads is incomplete: do not overwrite the last full result or alert on it.
+  if (rpcErrors) { console.log('Not written: some reads failed.'); return; }
+  let previous: { fingerprint?: string } = {};
+  try { previous = readJsonStrict<any>(OUT_FILE, {}); } catch {}
+  const fingerprint = crypto.createHash('sha256').update(JSON.stringify(found.map(f => [f.protocol, f.kind, f.detail]))).digest('hex');
+  writeJsonAtomic(OUT_FILE, { checkedAt: new Date().toISOString(), fingerprint, count: found.length, findings: found });
+  if (found.length && fingerprint !== previous.fingerprint) {
+    const lines = found.slice(0, 60).map(f => `• <b>${escapeHtml(f.protocol)}</b> ${escapeHtml(f.kind)}: ${escapeHtml(f.detail.slice(0, 200))}`);
+    await sendRiskTeam(`<b>Static data vs chain</b>: ${found.length} item(s) to review\n${lines.join('\n')}${found.length > 60 ? `\n…and ${found.length - 60} more in data/static-drift.json` : ''}`);
+  }
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

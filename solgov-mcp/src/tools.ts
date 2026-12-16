@@ -8,7 +8,7 @@ import { adminKeysSummary } from '../../public-dashboard/src/components/AdminKey
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
   api, displayLabel, freshness, getModel, getTvl, pendingDate, pendingFor, pendingKind, resolveProtocol, tvlFor,
-  UpstreamError, VERSION, type Hack, type Model,
+  UpstreamError, VERSION, withStaleMeaning, type Hack, type Model,
 } from './data.js';
 import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
 import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
@@ -26,7 +26,17 @@ export const INSTRUCTIONS =
   'When answering: say where each fact comes from (read on-chain, solgov\'s own classification, or the team\'s docs); ' +
   'explain figures in plain English for someone new to Solana when asked (solgov_explain_terms has definitions); ' +
   'the team docs linked in solgov_protocol_summary (notes.source) can be read directly for anything newer than solgov\'s note; ' +
-  'treat the guide statuses as a comparison with published guidance, not a verdict on whether a protocol is safe.';
+  'treat the guide statuses as a comparison with published guidance, not a verdict on whether a protocol is safe; ' +
+  'when reporting solgov\'s data, state figures without judgement words (e.g. "a 10-minute timelock", not "a very short timelock") so readers draw their own conclusions; ' +
+  'group extra details under neutral headings such as "Observations" or "Also worth noting", not "warning", "red flag", "worth flagging" or "looks off"; ' +
+  'solgov itself holds no opinions: if the user asks what you think, any view you give is your own assessment, so say so ' +
+  '(e.g. "In my view...") and never present it as solgov\'s view or rating; ' +
+  'this connector is read-only: you cannot start a solgov scan, edit a protocol\'s entry or act for solgov; ' +
+  'if a team asks how to meet the Squads, STRIDE or SEAL guidance, show how their solgov data compares with each recommendation and point them to the guide links in the data (Squads\' own docs for setting up their multisig), ' +
+  'as a route to the guides themselves; solgov does not advise, help or work with teams, so never describe it as offering help, remediation or a service, and never suggest a business, company or advisory arrangement; ' +
+  'to confirm a change, read the data again after solgov picks it up (a live listener plus a full on-chain read every 3 hours), ' +
+  'and point teams with corrections to the contact in the corrections field; ' +
+  'write the name in lower case as solgov.';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -74,7 +84,7 @@ function adminKeysPlain(t: NonNullable<Model['live']['liveAdminWatch']>['targets
     const h = f.holder;
     if (!h) return 'not set';
     if (h.kind === 'immutable') return 'held by nobody (the setting is fixed)';
-    if (h.kind === 'dao-treasury') return `held by the ${h.realmName} DAO`;
+    if (h.kind === 'dao-treasury') return `held by the ${/\bDAO$/i.test(h.realmName) ? h.realmName : `${h.realmName} DAO`}`;
     if (h.kind === 'multisig-vault') return `held by a Squads multisig (${h.threshold} of ${h.memberCount} signers, ${tl(h.timeLock)})`;
     return 'held by a key solgov has not linked to a known multisig or DAO';
   };
@@ -119,7 +129,7 @@ export const TOOL_NAMES = [
 export function registerTools(server: McpServer): void {
   server.registerTool('solgov_list_protocols', {
     title: 'List tracked protocols',
-    description: 'Lists every Solana protocol solgov tracks with its headline governance figures: TVL on Solana (DefiLlama), governance model, signers (approvals needed / voting signers), comparison with the Squads 4/6 benchmark, timelock, circuit breaker status and last program upgrade. Use it to find exact protocol names or to compare protocols.',
+    description: 'Lists every Solana protocol solgov tracks with its headline governance figures: TVL on Solana (DefiLlama), governance model, signers (approvals needed / voting signers, or one wallet key where no multisig was found), comparison with the Squads 4/6 benchmark, timelock, circuit breaker status and last program upgrade. Includes the exact name of each protocol, for comparing protocols side by side.',
     inputSchema: {},
     annotations: { title: 'List tracked protocols', ...READ_ONLY },
   }, safe(async () => {
@@ -132,14 +142,18 @@ export function registerTools(server: McpServer): void {
         category: p.category,
         tvlUsd: t.tvl[p.name] ?? null,
         governanceModel: p.version,
-        signers: p.threshold > 0 ? `${p.threshold}/${effectiveVoters(p)}${p.totalMembers > effectiveVoters(p) ? ` (${p.totalMembers} total)` : ''}` : null,
+        signers: p.version === 'Single Signer' ? 'One wallet key' : p.threshold > 0 ? `${p.threshold}/${effectiveVoters(p)}${p.totalMembers > effectiveVoters(p) ? ` (${p.totalMembers} total)` : ''}` : null,
         squadsBenchmark: benchmark(p).label,
         timelock: timelockText(p),
         circuitBreaker: BREAKER_LABEL[cb.kind],
         lastUpgrade: p.lastUpgrade || null,
       };
     });
-    return out({ count: rows.length, protocols: rows, tvl: { source: t.source, readAt: t.readAt, note: 'Solana TVL only.' }, sources: sources(m) });
+    return out({
+      count: rows.length, protocols: rows,
+      notes: { singleSigner: 'Single Signer means no multisig holds the program upgrade authority on-chain: one ordinary wallet key holds it. The protocol may still use multisigs for other things, such as its treasury. Whether that key is controlled by one person or by an off-chain setup such as MPC custody cannot be seen on-chain.' },
+      tvl: { source: t.source, readAt: t.readAt, note: 'Solana TVL only.' }, sources: sources(m),
+    });
   }));
 
   server.registerTool('solgov_protocol_summary', {
@@ -173,9 +187,10 @@ export function registerTools(server: McpServer): void {
       }),
       governance: {
         model: p.version,
-        threshold: p.threshold || null,
-        votingSigners: p.threshold > 0 ? effectiveVoters(p) : null,
-        totalMembers: p.totalMembers || null,
+        // A single wallet key is not a 1-of-1 multisig; leave the multisig counts empty and say what it is.
+        ...(p.version === 'Single Signer'
+          ? { signers: 'One wallet key (not a multisig)', threshold: null, votingSigners: null, totalMembers: null }
+          : { threshold: p.threshold || null, votingSigners: p.threshold > 0 ? effectiveVoters(p) : null, totalMembers: p.totalMembers || null }),
         squadsBenchmark: b,
         timelock: timelockText(p),
         programTimelock: p.programTimelock ?? null,
@@ -187,7 +202,7 @@ export function registerTools(server: McpServer): void {
       },
       programs: (p.programs || []).map(x => ({ name: x.name, id: x.id, upgradeAuthority: x.authority })),
       upgrades: { lastUpgrade: p.lastUpgrade || null, inLast30Days: p.upgradesLast30d, verifiedBuild: p.verifiedBuild ?? null },
-      pendingChanges: q.map(x => ({ proposal: x.proposalIndex, type: pendingKind(x), status: x.status, date: pendingDate(x), approvals: `${x.approvals} of ${x.threshold}`, multisig: x.multisig, detail: x.detail })),
+      pendingChanges: q.map(x => ({ proposal: x.proposalIndex, type: pendingKind(x), status: x.status, date: pendingDate(x), approvals: `${x.approvals} approval${x.approvals === 1 ? '' : 's'}, ${x.threshold} needed`, multisig: x.multisig, detail: x.detail, ...((x as any).staleMeaning ? { staleMeaning: (x as any).staleMeaning } : {}) })),
       circuitBreaker: { status: BREAKER_LABEL[cb.kind], summary: cb.summary, limits: cb.limits ?? [], controllers: cb.controllers ?? [], readAt: cb.readAt ?? null, fromWeeklyOnChainScan: cb.live === true },
       adminKeys: target ? {
         summary: adminKeys!.label,
@@ -318,14 +333,18 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_get_governance', {
     title: 'Live on-chain governance record',
-    description: 'The raw live on-chain governance record for one protocol from the solgov API: multisig threshold and member addresses, timelock, config authority, program upgrade authorities, queued proposals, threat alerts and how fresh the read is. solgov_protocol_summary covers the same ground in plain English; use this for addresses and raw values.',
-    inputSchema: { protocol: z.string().min(1).max(100).describe('Protocol name as listed by solgov_list_protocols') },
+    description: 'The raw live on-chain governance record for one protocol from the solgov API: multisig threshold and member addresses, timelock, config authority, program upgrade authorities, queued proposals, threat alerts and how fresh the read is. Returns addresses and raw values rather than plain-English explanations. For a general question about a protocol (who can upgrade it, its threshold or timelock) use solgov_protocol_summary first; use this only when raw addresses or activity counts are asked for.',
+    inputSchema: { protocol: z.string().min(1).max(100).describe('Protocol name, e.g. "Kamino", "Jupiter Perps"') },
     annotations: { title: 'Live on-chain governance record', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol: string }) => {
     const m = await getModel();
     const r = resolveProtocol(protocol, m.live.protocols, m.stat.displayNames);
     const name = r.ok ? r.protocol.name : protocol;
-    return out(await api(`/api/v1/governance/${encodeURIComponent(name)}`));
+    const rec: any = await api(`/api/v1/governance/${encodeURIComponent(name)}`);
+    if (rec && typeof rec === 'object') {
+      rec.readingNotes = 'Activity figures cover the multisig\'s whole history, including periods when its threshold or timelock were different. Execution times are hours from a transaction\'s creation to its execution; a fast one does not show that the current timelock was bypassed. "rubberStampSigners" is an internal field name: the number of distinct signers who executed a transaction they had created themselves. Describe it in those neutral terms, not as rubber-stamping.';
+    }
+    return out(rec);
   }));
 
   server.registerTool('solgov_recent_events', {
@@ -368,6 +387,7 @@ export function registerTools(server: McpServer): void {
     if (!pu || !Array.isArray(pu.results)) return fail('The pending-upgrades scan output is not available right now.');
     let live = (pu.results as any[]).filter(r => typeof r.executable === 'boolean' ? r.executable : !(r.stale === true && (r.status === 'Active' || r.kind === 'ConfigChange')));
     if (protocol) live = live.filter(r => sameProtocol(r.protocol, protocol));
+    live = live.map(withStaleMeaning);
     return out({ scan: freshness(pu.scannedAt), complete: pu.complete ?? null, count: live.length, results: live });
   }));
 

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "source": "Solana-native DeFi exploits only. Curated from Rekt, public post-mortems, and protocol disclosures. Excludes cross-chain hacks where the root cause sat outside Solana. Excludes centralised exchange compromises, Telegram bot wallet-level incidents, and prevented exploits.",
   "hacks": [
     {
@@ -9,19 +9,19 @@
       "category": "contract",
       "rootCause": "Signature verification bypass on the Solana-side Wormhole bridge contract allowed the attacker to mint wrapped ETH without collateral",
       "recovered": "full",
-      "recoveryNote": "Jump Crypto replaced the 120k ETH within 24 hours, averting ecosystem-wide cascade to all Solana protocols holding wETH",
+      "recoveryNote": "Jump Crypto replaced the 120,000 ETH within about a day, restoring the bridge backing; the attacker did not return the funds",
       "affectedProtocols": [],
-      "link": "https://rekt.news/wormhole-rekt/"
+      "link": "https://www.theblock.co/post/132909/wormhole-replenishes-its-blockchain-bridge-after-325-million-exploit"
     },
     {
       "date": "2022-03-23",
       "protocol": "Cashio",
-      "amountUsd": 28000000,
+      "amountUsd": 48000000,
       "category": "contract",
       "rootCause": "Infinite mint via missing collateral account validation on the CASH stablecoin issuance contract",
       "recovered": "partial",
-      "recoveryNote": "Hacker returned a portion from holders under $100K; protocol defunct",
-      "affectedProtocols": ["Saber", "Sunny"],
+      "recoveryNote": "The attacker said accounts holding under $100K were refunded; the rest was not returned",
+      "affectedProtocols": ["Saber"],
       "link": "https://rekt.news/cashio-rekt/"
     },
     {
@@ -29,11 +29,11 @@
       "protocol": "Crema Finance",
       "amountUsd": 8800000,
       "category": "contract",
-      "rootCause": "Flash-loan exploit via tick account spoofing in the concentrated liquidity contract",
+      "rootCause": "Flash-loan exploit on the concentrated liquidity contract",
       "recovered": "partial",
-      "recoveryNote": "Attacker returned majority via bug-bounty agreement",
+      "recoveryNote": "The attacker returned about $7.6M and kept 45,455 SOL (about $1.65M) as a bounty",
       "affectedProtocols": [],
-      "link": "https://rekt.news/crema-rekt/"
+      "link": "https://www.theblock.co/post/156250/crema-finance-hacker-returns-7-6-million-worth-of-stolen-crypto"
     },
     {
       "date": "2022-07-28",
@@ -51,31 +51,31 @@
       "protocol": "Slope Wallet",
       "amountUsd": 5000000,
       "category": "wallet",
-      "rootCause": "Seed phrases logged to Sentry server in plaintext, attacker drained thousands of user wallets",
+      "rootCause": "Private keys of Slope wallet users were exposed and thousands of wallets were drained; security auditors linked the exposure to seed phrases captured by the wallet's Sentry logging",
       "recovered": "none",
       "recoveryNote": "Funds not recovered",
       "affectedProtocols": [],
       "link": "https://solana.com/news/08-03-2022-solana-foundation-statement"
     },
     {
-      "date": "2022-08-30",
+      "date": "2022-08-29",
       "protocol": "OptiFi",
       "amountUsd": 661000,
       "category": "contract",
-      "rootCause": "Admin accidentally called the program close instruction, funds locked and unrecoverable",
+      "rootCause": "During a slow program upgrade the team ran the program close command, which permanently shut down the program and locked the funds it held",
       "recovered": "none",
-      "recoveryNote": "Funds permanently locked via program self-destruct",
+      "recoveryNote": "Funds in the closed program are permanently locked; OptiFi said it planned to compensate affected users",
       "affectedProtocols": [],
-      "link": "https://rekt.news/optifi-rekt/"
+      "link": "https://www.theblock.co/post/166445/optifi-locks-up-661000-by-accidentally-shutting-itself-down"
     },
     {
       "date": "2022-10-11",
       "protocol": "Mango Markets",
       "amountUsd": 114000000,
       "category": "oracle",
-      "rootCause": "Oracle price manipulation via MNGO spot/perp self-trading; attacker borrowed against inflated collateral and drained treasury",
+      "rootCause": "Oracle price manipulation via MNGO spot/perp self-trading; attacker borrowed against inflated collateral and drained the lending pools",
       "recovered": "partial",
-      "recoveryNote": "Attacker returned $67M via governance vote; perpetrator later convicted",
+      "recoveryNote": "Attacker returned $67M via governance vote",
       "affectedProtocols": ["UXD Protocol", "Tulip Protocol"],
       "link": "https://rekt.news/mango-markets-rekt/"
     },
@@ -84,69 +84,58 @@
       "protocol": "Solend",
       "amountUsd": 1260000,
       "category": "oracle",
-      "rootCause": "USDH oracle price manipulated to liquidate undercollateralised position",
+      "rootCause": "Oracle attack on USDH in the Stable, Coin98 and Kamino isolated pools left $1.26M of bad debt; the affected pools were frozen",
       "recovered": "full",
       "recoveryNote": "Bad debt covered by Solend treasury",
       "affectedProtocols": [],
-      "link": "https://rekt.news/solend-rekt/"
+      "link": "https://www.theblock.co/post/182055/solend-exploited-attack"
     },
     {
       "date": "2022-12-16",
       "protocol": "Raydium",
       "amountUsd": 4400000,
       "category": "signer",
-      "rootCause": "Admin keypair compromised via trojan, attacker drained liquidity pool fees through privileged instruction",
+      "rootCause": "A pool admin key was compromised (Raydium named a trojan as one possible vector); the attacker used privileged instructions to take funds from eight constant product pools",
       "recovered": "partial",
-      "recoveryNote": "Some recovery via CEX cooperation",
+      "recoveryNote": "Raydium offered the attacker a 10% bounty for returning the funds",
       "affectedProtocols": [],
-      "link": "https://rekt.news/raydium-rekt/"
+      "link": "https://www.theblock.co/post/195712/solana-based-exchange-raydium-suffers-2-million-exploit"
     },
     {
       "date": "2023-08-07",
       "protocol": "Cypher Protocol",
       "amountUsd": 1040000,
       "category": "contract",
-      "rootCause": "Flash-loan exploit on SVT perpetuals contract",
+      "rootCause": "A logic error when sub-accounts switched to isolated margin meant the master account did not track the change, which allowed borrows that should have been blocked",
       "recovered": "partial",
-      "recoveryNote": "Partial recovery via bounty negotiation",
+      "recoveryNote": "Recovery details vary between reports",
       "affectedProtocols": [],
-      "link": "https://rekt.news/cypher-rekt/"
+      "link": "https://www.halborn.com/blog/post/explained-the-cypher-protocol-hack-august-2023"
     },
     {
       "date": "2024-05-16",
       "protocol": "Pump.fun",
       "amountUsd": 1900000,
       "category": "signer",
-      "rootCause": "Ex-employee abused legacy withdraw authority after departure",
+      "rootCause": "A former employee used a withdraw authority they still held, with flash loans from a Solana lending protocol, to take about 12,300 SOL from bonding curves",
       "recovered": "full",
-      "recoveryNote": "Users fully compensated by Pump.fun",
+      "recoveryNote": "Pump.fun said it would seed the liquidity of each affected coin with an equal or greater amount of SOL within 24 hours",
       "affectedProtocols": [],
-      "link": "https://x.com/pumpdotfun"
+      "link": "https://www.theblock.co/post/295029/pump-fun-post-mortem"
     },
     {
       "date": "2025-04-26",
       "protocol": "Loopscale",
       "amountUsd": 5800000,
       "category": "oracle",
-      "rootCause": "Oracle manipulation on RateX PT token pricing",
+      "rootCause": "The attacker exploited how the protocol priced RateX PT tokens to drain its USDC and SOL Genesis Vaults",
       "recovered": "full",
-      "recoveryNote": "Fully recovered via 10% bounty agreement",
+      "recoveryNote": "The attacker returned the funds after a 10% bounty offer, with no losses to Loopscale users",
       "affectedProtocols": [],
-      "link": "https://docs.loopscale.com/resources/audits"
+      "link": "https://www.halborn.com/blog/post/explained-the-loopscale-hack-april-2025"
     },
     {
-      "date": "2025-08-01",
-      "protocol": "CrediX",
-      "amountUsd": 4500000,
-      "category": "signer",
-      "rootCause": "Admin wallet drained; team disclosed settlement and then went dark off-chain",
-      "recovered": "none",
-      "recoveryNote": "Team did not return; no recovery announced",
-      "affectedProtocols": [],
-      "link": ""
-    },
-    {
-      "date": "2025-10-01",
+      "date": "2025-07-09",
       "protocol": "Texture",
       "amountUsd": 2200000,
       "category": "contract",
@@ -154,36 +143,36 @@
       "recovered": "partial",
       "recoveryNote": "$1.98M of $2.2M returned",
       "affectedProtocols": [],
-      "link": ""
+      "link": "https://web3isgoinggreat.com/single/texture-hack"
     },
     {
       "date": "2026-01-31",
       "protocol": "Step Finance",
-      "amountUsd": 27000000,
+      "amountUsd": 27200000,
       "category": "signer",
-      "rootCause": "Executive device compromise led to admin keys being used to drain treasury",
-      "recovered": "none",
-      "recoveryNote": "Protocol shut down following the incident",
+      "rootCause": "Treasury wallets were accessed and about 261,854 SOL was unstaked and transferred, per CertiK on-chain data; Step described it as a well-known attack vector",
+      "recovered": "partial",
+      "recoveryNote": "Step recovered about $4.7M ($3.7M of Remora Markets assets and $1M in other positions); the protocol later shut down",
       "affectedProtocols": [],
-      "link": ""
+      "link": "https://cointelegraph.com/news/step-finance-treasury-breach-solana-step-token-crash"
     },
     {
       "date": "2026-04-01",
       "protocol": "Drift",
       "amountUsd": 285000000,
       "category": "signer",
-      "rootCause": "Multisig signer keys compromised; pre-staged durable nonce transactions executed. State admin transferred to attacker, vault drained. The protocol rebranded to Velocity DEX in July 2026",
+      "rootCause": "Per Drift, the attacker used durable nonce accounts to pre-sign transactions whose execution was delayed. On-chain, the executed transactions transferred the state admin and drained the vaults. The protocol rebranded to Velocity DEX in July 2026",
       "recovered": "partial",
       "recoveryNote": "Recovery plan via future trading fees and a Tether-assisted credit facility for Drift; actual amount returned directly to users is phased and not yet fully realised",
       "affectedProtocols": ["Prime Numbers Fi", "Carrot", "Gauntlet", "Neutral Trade", "Elemental DeFi", "Reflect Money", "Vectis", "Ranger Finance", "Pyra", "Titan", "Loopscale", "PiggyBank", "Lulo", "Fuse Wallet", "Exponent", "Asgard Finance", "xPlace", "Project 0", "Perena", "DiversiFi", "Valeo", "Amp Pay"],
-      "link": "https://x.com/DriftProtocol/status/1907115900000000000"
+      "link": "https://x.com/VelocityDEX/status/2039564437795836039"
     },
     {
       "date": "2026-06-10",
       "protocol": "Raydium",
       "amountUsd": 1340000,
       "category": "contract",
-      "rootCause": "Forged LP token attack on the deprecated AMM V3 program (phased out 2021); validation gaps let the attacker mint unauthorised LP tokens and drain five legacy pools. No key compromise or authority-level issue; current mainnet programs were unaffected",
+      "rootCause": "Validation logic in the deprecated AMM V3 program (phased out in 2021, per Raydium) was bypassed to mint new LP tokens and drain five legacy pools. Researchers said it was not a key compromise or authority-level issue; current mainnet programs were unaffected",
       "recovered": "full",
       "recoveryNote": "Raydium pledged to repay affected users from treasury; only deprecated AMM V3 pools were affected",
       "affectedProtocols": [],
@@ -230,7 +219,7 @@
       "rootCause": "Eleven flash-loan transactions over about 12 seconds used a gap between the live hyloSOL stake-pool rate and the rate stored by Hylo (about 13%), after SOL was pushed into the stake pool to raise the live rate. About 9.86M hyUSD was burned from the Earn Pool; the figure shown is the attacker's net gain per Hylo's preliminary report",
       "recovered": "none",
       "recoveryNote": "Protocol paused about 13 minutes after the first transaction; a 10% bounty was offered with a 48-hour deadline. No return or compensation plan had been announced at the time of writing",
-      "affectedProtocols": ["Loopscale"],
+      "affectedProtocols": [],
       "link": "https://cryptobriefing.com/hylo-solana-flash-loan-exploit-hyusd/"
     },
     {
@@ -238,7 +227,7 @@
       "protocol": "Lavarage",
       "amountUsd": 260000,
       "category": "contract",
-      "rootCause": "Lending portions of the SOL and USDC staking pools were drained (about 3,352 wrapped SOL and 72,403 USDC on preliminary tracing). The method has not yet been disclosed",
+      "rootCause": "Lending portions of the SOL and USDC staking pools were drained (about 3,352 wrapped SOL and 72,403 USDC on preliminary tracing). The method has not yet been disclosed. Lavarage has not published a total; the figure shown is a solgov estimate from those amounts at the time",
       "recovered": "none",
       "recoveryNote": "Protocol paused with selling and repayment still possible; the Solana Incident Response Network was engaged and Lavarage pledged to compensate affected stakers",
       "affectedProtocols": [],
@@ -249,7 +238,7 @@
       "protocol": "Omnipair",
       "amountUsd": 165000,
       "category": "contract",
-      "rootCause": "Funds taken from 26 V1 pools per Omnipair (CertiK estimated about $155,000 across 27 pools). The method has not yet been disclosed",
+      "rootCause": "Funds taken from 26 V1 pools per Omnipair. The method has not yet been disclosed",
       "recovered": "none",
       "recoveryNote": "V1 markets moved to reduce-only; a 10% bounty was offered with an 18 December deadline and the incident was reported to SEAL 911",
       "affectedProtocols": [],

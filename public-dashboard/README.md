@@ -25,9 +25,9 @@ A build-time snapshot is bundled into the app, then `/api/state` and `/api/histo
 
 Protocol entries, governance data, and dependency mappings live in `src/data/`:
 
-- `protocols.ts` — every tracked protocol's governance configuration, members, programs, audits, insurance disclosure
-- `governance.ts` — governance activity for each tracked protocol (proposals, signers, off-hours patterns)
-- `exposure.ts` — cross-protocol dependencies for each tracked protocol
-- `relationships.ts` — connection graph for Blast Radius
+- `protocols.ts` - every tracked protocol's governance configuration, members, programs, audits, insurance disclosure
+- `governance.ts` - governance activity for each tracked protocol (proposals, signers, off-hours patterns)
+- `exposure.ts` - cross-protocol dependencies for each tracked protocol
+- `relationships.ts` - connection graph for Blast Radius
 
 Every entry sources to either an on-chain RPC read or a named URL.

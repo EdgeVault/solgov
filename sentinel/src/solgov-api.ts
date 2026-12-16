@@ -39,7 +39,8 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   'ktKWwDt5J8NFMi5jQNRRBDKAhimU5tnrGCcXuYJmxqE': 'Nosana',
   '8Sr4rQJL2aQT3EL97mbrk1T9VMw4pCS2mxMPp2QBzHQq': 'Lulo',
   'AFRN2ECAY1YTbfkXD7yvoc1iaxYdt5BdyyqyPRsrHaK2': 'Stabble',
-  '2z3t2eBz7VL39Q3vEvaemd5mhT9XLoFofEH2cXvwCJvb': 'Hylo',
+  '14Ajz35nKp4KUkHaLxucKfwCEKUeXaRCCuDYXqzK5NJm': 'Hylo',
+  '2z3t2eBz7VL39Q3vEvaemd5mhT9XLoFofEH2cXvwCJvb': 'Hylo (former 3/4)',
   'C4awuufiuL8DNT5wMDP27HneKKqbgynrsbCa4XYGSuPk': 'Loopscale',
   'BQsDWkL417U4tVE2sDnPks469pKdm6YzFgKH77doiEjF': 'Orca',
   '7FCPipJWVbPbdHymVt1gJYwKciakkJz5GahdQySemvHk': 'Project 0',
@@ -82,6 +83,10 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   'GA5aPX7hFNaxoi8akdbcFVMCrkdfbYC42q7BERPguTNo': 'Drift (E44y4Gm vault)',
   '8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai': 'Drift (vault)',
   'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs': 'Voltr (vault)',
+  'GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP': 'Hylo (vault)',
+  '3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM': 'Carrot (vault)',
+  'H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB': 'Titan (vault)',
+  'GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm': 'Solayer (vault)',
   'FvmhydbpHGQzMUp51GmhB1fwsrkyfmnRsTg7oPwDe25f': 'Onre Finance (vault)',
   '8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8': 'Jito (AJVQ vault)',
   '4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ': 'Jupiter Lend (vault)',
@@ -90,7 +95,6 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   'G9jXsKZ2XXfNEks2dmouKiJJFBWcn8SQHmMkcy3TUVf5': 'LayerZero OFT (devtools vault)',
   'Gy7pgCryzquDBHkpGkJGBRAyLpdmdqkifjLdKMoS1GEE': 'Project 0 (vault)',
   'CivjSDKgTpmkRNL4zYcmv9D9QqPJg6yTxBVxMGcXvMuY': 'Kamino (KFarms vault)',
-  '4JpPs9Mi11qoj6GthQPiTjUc4gXq8BAoSs3AD6NVjQUZ': 'Helium (vault)',
   'pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U': 'Helium (vault 2)',
   'BsF2mR9brTd7u7wGWrejksQzsdrGFNcddRSYeNpHZixM': 'SolvBTC (vault)',
   'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV': 'Ore (vault)',
@@ -99,7 +103,6 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   '3hiQADryzHeV6gQa8gojLV5EHNAKXdujtTX2u8evVh1Z': 'Berrie Dex / unknown (mixed-program vault)',
   '2ZgW3Y7o9Ws3CCWWUF2TBry5wSVuM4M98s7xD4XWDUda': 'Flash Trade (vault)',
   'HNc9Ws3TEA9Wm1tHrhWubGAX7ryjJUG9jue6dR8ZvjF9': 'Solstice (vault)',
-  '3bcxfPkGRLbHfkFb5DADLP9k5SCJmGU2H6MhuE2WxVdV': 'Carrot (vault)',
   '87VfCnQ4d7XuZwriJAK7yADmqzrJQBx9FYMqCwdue5kv': 'DefiTuna (vault)',
   '6nopWptiA5bw3hDsAzDcwEcLSNcrYfbCErKmM14QZS31': 'LayerZero (vault)',
   'CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ': 'Jupiter v6 (upgrade auth)',
@@ -110,7 +113,6 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   'GMNVGNk8Kso1cjre4Wx7zx2knP4uKLNVtpfay2FEEaAi': 'Drift (historical GMNVGNk8)',
   '5HzXCm7omo3M7sX5nC4XcAxcTXEC22UHegB1hQiRvbfk': 'Kamino (Farms)',
   '9CiwEGczicmjioXiPsaJV92j4UXG1qMLYLQTxej4U7tr': 'Project 0 (program admin)',
-  '1XEcKnazz6RVxiv6dwqgW45PQxUmYNyqHJpTohPaFzz': 'Helium (Omnix)',
   'HB3boZwyCUmjCo2uPWfVS2WKYmdgGv2XVpRgUaX5CkxC': 'LayerZero OFT (devtools admin)',
   '9dUjjx2Vi7GbBtuxN8N71MEFuD6Yn3QTtwLTYYjvZnLr': 'Berrie Dex (program admin)',
   'BPdkMGWnttz4izo6RD6pXpcbVgGiqD2GR3Jds7HvaXEE': 'Solstice (Aux)',
@@ -208,6 +210,7 @@ const CANONICAL_MAP: Record<string, { canonical: string; role: 'primary' | 'trea
   'Onre Finance (treasury)':      { canonical: 'Onre Finance', role: 'treasury' },
   'Drift (interim recovery)':     { canonical: 'Drift',        role: 'secondary' },
   'Voltr (former 3/5)':           { canonical: 'Voltr',        role: 'secondary' },
+  'Hylo (former 3/4)':            { canonical: 'Hylo',         role: 'secondary' },
   'Jito (program upgrade)':       { canonical: 'Jito',         role: 'governance' },
   'deBridge (governance multisig)': { canonical: 'deBridge',   role: 'governance' },
 };
@@ -1031,7 +1034,7 @@ function buildOpenApiSpec(host: string): any {
       version: '1.0.0',
       description: 'Live Solana governance state across 50+ DeFi protocols.\n\n' +
         '**Data freshness**\n' +
-        '- Live multisig state (threshold, members, timelock, configAuthority): refreshed within ~30 minutes.\n' +
+        '- Live multisig state (threshold, members, timelock, configAuthority): changes are picked up by a live listener, and a full on-chain read runs every 3 hours.\n' +
         '- Activity feed (`/alerts/recent`): real-time, append-only as events land on-chain.\n' +
         '- Historical aggregates (`/historical`): refreshed weekly; expect up to 7 days of lag.\n\n' +
         '**Scope**\n' +

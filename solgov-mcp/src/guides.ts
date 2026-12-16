@@ -1,5 +1,5 @@
 // Compares a protocol's on-chain setup with three published security guides, side by side:
-//   Squads   - Advanced Security Best Practices (docs.squads.so)
+//   Squads   - Advanced Security Best Practices (docs.squads.so, taken down Dec 2026; archived copy linked)
 //   STRIDE   - control framework, controls.json (stride.asymmetric.re)
 //   SEAL     - Security Frameworks, multisig pages (frameworks.securityalliance.org), CC BY-SA 4.0
 // Only items readable on-chain get a status. Where a guide does not cover a topic the cell says so.
@@ -11,7 +11,7 @@ import { effectiveVoters, meetsSquadsBenchmark, meetsSquadsRatio, meetsSquadsSig
 import { insuranceLabel, rolesLabel, usd } from './explain.js';
 
 export const GUIDES = {
-  squads: { name: 'Squads', title: 'Advanced Security Best Practices', url: 'https://docs.squads.so/main/additional-resources/advanced-security-best-practices' },
+  squads: { name: 'Squads', title: 'Advanced Security Best Practices, as published until December 2026 (archived copy). Squads\' general setup guidance recommends 2-of-3 or 3-of-5, and its current docs do not repeat the 4/6 figure. solgov uses the stricter figure because these multisigs control protocol upgrade keys.', url: 'https://web.archive.org/web/20260815214044/https://docs.squads.so/main/additional-resources/advanced-security-best-practices' },
   stride: { name: 'STRIDE', title: 'STRIDE control framework (Asymmetric Research)', url: 'https://stride.asymmetric.re/framework' },
   seal: {
     name: 'SEAL', title: 'Security Alliance Security Frameworks, multisig pages (v0.0.4, CC BY-SA 4.0)',
@@ -25,14 +25,14 @@ export const INDEPENDENCE =
   'Each guide is linked; the statuses are solgov\'s reading of public on-chain data against them.';
 
 export const CORRECTIONS =
-  'If any fact here is wrong or missing context, the protocol team can contact solgov on X at @solgov_ ' +
-  '(https://x.com/solgov_). Corrections are checked on-chain or against a public source before the data changes.';
+  'If any fact here is wrong or missing context, the protocol team can contact solgov on X at @SolGov_ ' +
+  '(https://x.com/SolGov_). Corrections are checked on-chain or against a public source before the data changes.';
 
 export type Status = 'Meets' | 'Partly' | 'Below' | 'Not covered' | 'Not applicable' | 'Not assessed';
 interface Cell { status: Status; asks: string | null; note?: string }
 export interface Topic { topic: string; onChain: string; squads: Cell; stride: Cell; seal: Cell }
 
-const MULTISIG = new Set(['Squads V4', 'Squads V3', 'Serum Multisig']);
+const MULTISIG = new Set(['Squads V4', 'Squads V3', 'Squads Mesh', 'Serum Multisig']);
 const NC: Cell = { status: 'Not covered', asks: null };
 const NA: Cell = { status: 'Not applicable', asks: null };
 const cell = (status: Status, asks: string | null, note?: string): Cell => note ? { status, asks, note } : { status, asks };
@@ -77,7 +77,7 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
 
   // 2. Approval threshold.
   if (ms) {
-    const sq: Status = meetsSquadsBenchmark(t, n) ? 'Meets' : (meetsSquadsSignerCount(t) || meetsSquadsRatio(t, n)) ? 'Partly' : 'Below';
+    const sq: Status = meetsSquadsBenchmark(t, n) ? 'Meets' : (meetsSquadsSignerCount(t) || (t >= 3 && meetsSquadsRatio(t, n))) ? 'Partly' : 'Below';
     const half = t * 2 >= n && t > 1;
     const nOfN = t === n && n > 1;
     out.push({
@@ -85,7 +85,7 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
       onChain: `${t} of ${n} (${Math.round((t / n) * 100)}%)`,
       squads: cell(sq, '4/6 or higher (solgov applies this as 4+ signers at a 67%+ ratio)'),
       stride: cell(half ? 'Meets' : 'Below', 'G4.4 (critical): at least half the signers, never 1-of-n'),
-      seal: nOfN ? cell('Partly', '50% or more; avoid N-of-N', 'N-of-N: losing one key locks the multisig') : cell(t * 2 >= n ? 'Meets' : 'Below', '50% or more; avoid N-of-N'),
+      seal: nOfN ? cell('Partly', '50% or more; avoid N-of-N', 'N-of-N: losing one key locks the multisig') : cell(t > 1 && t * 2 >= n ? 'Meets' : 'Below', '50% or more; avoid N-of-N'),
     });
   } else if (single) {
     out.push({ topic: 'Approval threshold', onChain: 'One key', squads: cell('Below', '4/6 or higher (solgov applies this as 4+ signers at a 67%+ ratio)'), stride: cell('Below', 'G4.4 (critical): at least half the signers, never 1-of-n'), seal: cell('Below', '50% or more') });
@@ -112,13 +112,13 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
   if (ms || single) {
     const has = hasMsTl || progTl;
     const onChain = hasMsTl ? `${p.timelockLabel || tlText(p.timelockSeconds)} on the multisig` : progTl ? 'In the program code (verified); duration not read' : 'None';
-    const sealStatus: Status = !has ? 'Below' : hasMsTl ? (p.timelockSeconds >= 3 * 86400 ? 'Meets' : 'Partly') : 'Not assessed';
+    const sealStatus: Status = !has ? 'Below' : hasMsTl ? (p.timelockSeconds >= 7 * 86400 ? 'Meets' : 'Partly') : 'Not assessed';
     out.push({
       topic: 'Time lock',
       onChain,
       squads: cell(has ? 'Meets' : 'Below', 'Time lock on approved changes (10-15 min upgrade example)'),
       stride: cell(has ? 'Meets' : 'Below', 'G3.1: enforced on-chain timelocks, duration proportional to impact', has ? 'Duration against impact not assessed' : undefined),
-      seal: cell(sealStatus, '3-day default; 7-14+ days for upgrades'),
+      seal: cell(sealStatus, '7-14+ days for contract upgrades (3-day general default)'),
     });
   }
 
@@ -148,7 +148,7 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
       const sqSt: Status = key == null ? 'Not assessed' : key >= h.thresholdUsd ? 'Below' : 'Meets';
       const sealSt: Status = p.authorityRole === 'both' ? 'Below' : 'Not assessed';
       const unpriced = h.unpricedTokens ? `; ${h.unpricedTokens} token balance${h.unpricedTokens === 1 ? '' : 's'} with no reliable price not counted` : '';
-      const onChain = `${key != null ? `Upgrade key vault held ${usd(key)}; ` : ''}all four vaults of the upgrade multisig held ${usd(h.usd)} in SOL and priced tokens (read ${h.readAt})${unpriced}`;
+      const onChain = `${key != null ? `Upgrade key vault held ${usd(key)}; ` : ''}vaults 0 to 3 of the upgrade multisig held ${usd(h.usd)} in SOL and priced tokens (read ${h.readAt})${unpriced}`;
       out.push({
         topic: 'Upgrades apart from treasury', onChain,
         squads: cell(sqSt, 'A dedicated program upgrade account, separate from reserve and operations funds', `solgov counts $100K or more in the upgrade key's vault as funds; ${tier}`),
@@ -182,8 +182,7 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
   return out;
 }
 
-// What all three guides agree on: upgrade key on a multisig, at least 3 signers, at least half must
-// approve and never 1-of-n, and a time lock.
+// The floor the three guides share; the 3-signer minimum is SEAL's (Squads asks more, STRIDE sets none).
 function sharedMinimum(p: Protocol): { meets: boolean | null; missing: string[] } {
   if (p.version === 'Immutable') return { meets: null, missing: [] };
   const ms = MULTISIG.has(p.version) && p.threshold > 0;
@@ -197,7 +196,7 @@ function sharedMinimum(p: Protocol): { meets: boolean | null; missing: string[] 
   return { meets: missing.length === 0, missing };
 }
 
-export const SHARED_MINIMUM = 'What Squads, STRIDE and SEAL all ask for: the upgrade key on a multisig, at least 3 signers, at least half of them needed to approve (never 1-of-n), and a time lock.';
+export const SHARED_MINIMUM = 'The floor the three guides share. Each asks for the upgrade key on a multisig, at least half of the signers needed to approve (never 1-of-n), and a time lock. The minimum of 3 signers is SEAL\'s figure; Squads\' 4/6 is above it and STRIDE sets no signer count.';
 
 function tally(ts: Topic[], g: 'squads' | 'stride' | 'seal') {
   const scored = ts.map(x => x[g].status).filter(s => s === 'Meets' || s === 'Partly' || s === 'Below');
@@ -234,7 +233,7 @@ function tallyStrongest(ts: Topic[]) {
 }
 
 export const STRONGEST =
-  'For each topic, the strictest figure among the three guides: for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 3-day time lock and 7+ signers above $1M. No single guide asks for all of these together.';
+  'For each topic, the strictest figure among the three guides: for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 7-day time lock for upgrades and 7+ signers above $1M. No single guide asks for all of these together.';
 
 const esc = (s: string) => s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const sc = (c: Cell) => c.status;

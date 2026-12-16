@@ -656,7 +656,7 @@ function roleBenchmarkTip(r: any): string {
   const parsed = parseThreshold(r.threshold);
   const thr = parsed ? parsed.threshold : 0, tot = parsed ? parsed.signers : 0, pct = ratioPct(thr, tot);
   const hasTl = r.timelock && r.timelock !== 'None';
-  const ratioOk = meetsSquadsRatio(thr, tot);
+  const ratioOk = thr >= 3 && meetsSquadsRatio(thr, tot);
   const countOk = meetsSquadsSignerCount(thr);
   const thrMeets = ratioOk && countOk;
   return [
@@ -864,7 +864,7 @@ function App() {
                   Continuous reads on every threshold, signer, timelock, config authority and program upgrade. Nine pattern detection rules tuned to the early warning signs in multisig setups, giving teams time to fix gaps and users a clear view of what they are trusting.
                 </p>
                 <p className="mt-3 text-[12px] md:text-[13px] text-gray-300 leading-relaxed">
-                  Drift's $285M April exploit was compromised signers approving pre-positioned transactions, per Drift's post-mortem. The configuration that let those signatures execute instantly was on chain before the attack: zero timelock, a stale external config authority, a multisig migrated days before. solgov reads configuration like this.
+                  Drift says its $285M April exploit used transactions pre-signed with durable nonces. They executed once two of five signers had approved. The configuration that let those signatures execute instantly was on chain before the attack: zero timelock, a stale external config authority, a multisig migrated days before. solgov reads configuration like this.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   <Tooltip text="OpenAPI 3.1 reference. 16 endpoints, live data, try-it-out enabled.">
@@ -886,6 +886,15 @@ function App() {
                       className="px-3.5 py-1.5 text-[13px] text-gray-300 hover:text-white border border-white/[0.1] hover:border-white/[0.25] rounded-md flex items-center gap-2 transition-colors"
                     >
                       Telegram
+                      <span className="text-[10px] uppercase tracking-[0.08em] text-gray-500 border border-white/[0.08] rounded px-1.5 py-[1px]">live</span>
+                    </a>
+                  </Tooltip>
+                  <Tooltip text="Ask Claude, or any AI assistant that supports MCP, about a protocol's governance using solgov's data. Read-only, no sign-in.">
+                    <a
+                      href="/connector"
+                      className="px-3.5 py-1.5 text-[13px] text-gray-300 hover:text-white border border-white/[0.1] hover:border-white/[0.25] rounded-md flex items-center gap-2 transition-colors"
+                    >
+                      MCP
                       <span className="text-[10px] uppercase tracking-[0.08em] text-gray-500 border border-white/[0.08] rounded px-1.5 py-[1px]">live</span>
                     </a>
                   </Tooltip>
@@ -1018,7 +1027,7 @@ function App() {
         <div className="rounded-md border border-white/[0.04] px-3 md:px-4 py-2.5 mb-4 text-[10px] md:text-[11px] text-gray-500 leading-relaxed">
           <span className="text-gray-400">Squads safety benchmark:</span>
           <span className="ml-2"></span>
-          <Tooltip text="The Squads benchmark is a 4/6 threshold (67%+ ratio)."><span className="text-gray-500 cursor-help">Threshold 4/6+<InfoIcon /></span></Tooltip>
+          <Tooltip text="4/6 or higher (67%+ ratio), from Squads' Advanced Security Best Practices as published until December 2026. Squads' general setup guidance recommends 2-of-3 or 3-of-5, and its current docs do not repeat the 4/6 figure. solgov uses the stricter figure because these multisigs control protocol upgrade keys."><span className="text-gray-500 cursor-help">Threshold 4/6+<InfoIcon /></span></Tooltip>
           <span className="mx-1.5 text-gray-700">&middot;</span>
           <Tooltip text="Mandatory delay between approval and execution. Gives time to detect and cancel malicious transactions."><span className="text-gray-500 cursor-help">Timelocks<InfoIcon /></span></Tooltip>
           <span className="mx-1.5 text-gray-700">&middot;</span>
@@ -1032,7 +1041,7 @@ function App() {
           <span className="mx-1.5 text-gray-700">&middot;</span>
           <Tooltip text="Regular rotation of signer keys."><span className="text-gray-500 cursor-help">Key rotation<InfoIcon /></span></Tooltip>
           <span className="mx-2 text-gray-700">|</span>
-          <a href={`https://${SQUADS_MINIMUM.source}`} target="_blank" rel="noopener" className="text-gray-500 underline decoration-gray-700 hover:text-gray-400">Source</a>
+          <a href={SQUADS_MINIMUM.source} target="_blank" rel="noopener" title={`Archived copy. ${SQUADS_MINIMUM.lastUpdated}.`} className="text-gray-500 underline decoration-gray-700 hover:text-gray-400">Source (archived)</a>
           <br className="md:hidden" />
           <div className="mt-1">
             <span className="text-gray-400">Additional:</span>
@@ -1051,10 +1060,10 @@ function App() {
               { value: 'all', label: 'All Versions' },
               { value: 'Squads V4', label: 'Squads V4' },
               { value: 'Squads V3', label: 'Squads V3' },
+              { value: 'Squads Mesh', label: 'Squads Mesh' },
               { value: 'Serum Multisig', label: 'Serum Multisig' },
               { value: 'Realms DAO', label: 'Realms DAO' },
               { value: 'Single Signer', label: 'Single Signer' },
-              { value: 'Wormhole', label: 'Wormhole' },
               { value: 'Immutable', label: 'Immutable' },
             ]}
           />
@@ -1111,7 +1120,7 @@ function App() {
                   <Tooltip text="Which multisig software or governance model the protocol uses. The current version (Squads V4) can set a delay before approved changes take effect; the older version (V3) cannot."><span className="dotted-head">Version</span></Tooltip>
                 </th>
                 <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('threshold')}>
-                  <Tooltip text="Threshold / active voters who can sign. Total members shown if different. The line underneath compares it with the Squads benchmark of 4/6+ (67%+): Meets, Partial or Below."><span className="dotted-head">Signers</span></Tooltip>
+                  <Tooltip text="Threshold / active voters who can sign. Total members shown if different. The line underneath compares it with the Squads benchmark of 4/6+ (67%+): Meets, Partial or Below. The 4/6 figure is from Squads' Advanced Security Best Practices as published until December 2026; Squads' general setup guidance recommends 2-of-3 or 3-of-5."><span className="dotted-head">Signers</span></Tooltip>
                 </th>
                 <th className="px-2 py-2.5 text-left text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap cursor-pointer" onClick={() => handleSort('timelockSeconds')}>
                   <Tooltip text="Timelock configured in the multisig, verified on-chain. '+ program timelock' means the program code itself also has one, verified in code or, where marked, from protocol docs."><span className="dotted-head">Timelock</span></Tooltip>
@@ -1168,18 +1177,13 @@ function App() {
                             <span className="cursor-help dotted-help">Appchain</span>
                           </Tooltip>
                         );
-                        if (p.version === 'Wormhole') return (
-                          <Tooltip text="Wormhole guardian consensus, 13 of 19 independent operators must agree. Different security model.">
-                            <span className="cursor-help dotted-help">Wormhole</span>
-                          </Tooltip>
-                        );
                         if (p.version === 'Realms DAO') return (
                           <Tooltip text="This protocol uses token-weighted DAO voting (SPL Governance), not a multisig. Different security model, not directly comparable to Squads.">
                             <span className="cursor-help dotted-help">Realms DAO</span>
                           </Tooltip>
                         );
-                        if (p.version === 'Squads V3' || p.version === 'Serum Multisig') return (
-                          <Tooltip text="Older multisig version (Squads V3 or Serum). It cannot set a delay before changes take effect or give signers different roles; the current version (Squads V4) can.">
+                        if (p.version === 'Squads V3' || p.version === 'Squads Mesh' || p.version === 'Serum Multisig') return (
+                          <Tooltip text="Older multisig version (Squads V3, Squads Mesh or Serum). It cannot set a delay before changes take effect or give signers different roles; the current version (Squads V4) can.">
                             <span className="cursor-help dotted-help">{p.version}<span className="ml-1 text-[10px] text-gray-400">(older)</span></span>
                           </Tooltip>
                         );
@@ -1291,7 +1295,7 @@ function App() {
                       )}
                     </td>
                     <td className="px-2 py-2 text-center text-xs">
-                      {p.hasRoleSeparation === null || p.version === 'Single Signer' || p.version === 'Realms DAO' || p.version === 'Wormhole' || p.version === 'Immutable' || p.version === 'Appchain' ? (
+                      {p.hasRoleSeparation === null || p.version === 'Single Signer' || p.version === 'Realms DAO' || p.version === 'Immutable' || p.version === 'Appchain' ? (
                         <span className="text-gray-500">N/A</span>
                       ) : p.hasRoleSeparation && (p.threshold ?? 0) >= 2 ? (
                         <span className="text-white">Separated</span>
@@ -1310,7 +1314,7 @@ function App() {
                         </Tooltip>
                       ) : p.insuranceFund.fundType === 'stablecoin' ? (
                         <Tooltip text={p.insuranceFund.reimbursementPolicy}>
-                          <span className="text-gray-300 cursor-help dotted-help whitespace-nowrap">Small fund</span>
+                          <span className="text-gray-300 cursor-help dotted-help whitespace-nowrap">Stablecoin fund</span>
                         </Tooltip>
                       ) : (
                         <Tooltip text={p.insuranceFund.reimbursementPolicy}>
@@ -1610,9 +1614,9 @@ function App() {
                           </div>
 
                           <div className="min-w-0 overflow-hidden">
-                            {(p.version === 'Squads V4' || p.version === 'Squads V3') ? (
+                            {(p.version === 'Squads V4' || p.version === 'Squads V3' || p.version === 'Squads Mesh') ? (
                               <>
-                                <h4 className="font-bold text-white mb-2">Squads Safety Benchmark{p.governanceRoles && p.governanceRoles.length > 0 ? <Tooltip text={rolesBenchmarkTip(p)} align="left"><InfoIcon /></Tooltip> : null}</h4>
+                                <h4 className="font-bold text-white mb-2">Squads Benchmark{p.governanceRoles && p.governanceRoles.length > 0 ? <Tooltip text={rolesBenchmarkTip(p)} align="left"><InfoIcon /></Tooltip> : null}</h4>
                                 <p>{(() => {
                                   const effectiveTotal = effectiveVoters(p);
                                   const pctLabel = ratioPct(p.threshold, effectiveTotal);
@@ -1654,7 +1658,7 @@ function App() {
                                   const tvl = llama.tvl[p.name] || 0;
                                   const hasDelay = (p.timelockSeconds || 0) > 0;
                                   const rows: { ok: boolean; label: string; src: string; href: string }[] = [
-                                    { ok: meetsSquadsBenchmark(t, n), label: `${t}/${n} against Squads 4/6+ (4+ approvals at 67%+)`, src: 'Squads', href: 'https://docs.squads.so/main/additional-resources/advanced-security-best-practices' },
+                                    { ok: meetsSquadsBenchmark(t, n), label: `${t}/${n} against Squads 4/6+ (4+ approvals at 67%+)`, src: 'Squads', href: SQUADS_MINIMUM.source },
                                     { ok: n >= 3 && n > 0 && 2 * t >= n, label: `${t}/${n} against SEAL 3+ signers at 50%`, src: 'SEAL', href: 'https://frameworks.securityalliance.org/wallet-security/secure-multisig-best-practices' },
                                     ...(tvl >= 1_000_000 ? [{ ok: n >= 7, label: `${n} signers against SEAL 7+ when holding over $1M`, src: 'SEAL', href: 'https://frameworks.securityalliance.org/wallet-security/secure-multisig-best-practices' }] : []),
                                     { ok: hasDelay, label: hasDelay ? `${p.timelockLabel} delay between approval and execution (SEAL: mandatory delay)` : 'No delay between approval and execution (SEAL: mandatory delay)', src: 'SEAL', href: 'https://frameworks.securityalliance.org/wallet-security/secure-multisig-best-practices' },
@@ -1683,12 +1687,6 @@ function App() {
                               <>
                                 <h4 className="font-bold text-white mb-2">Governance</h4>
                                 <p className="text-gray-400 text-[11px]">Single wallet, no multisig governance detected on-chain.</p>
-                                <p className="mt-1"><Check pass={p.verifiedBuild === true} label={p.verifiedBuild ? 'Verified build' : 'No verified build'} /></p>
-                              </>
-                            ) : p.version === 'Wormhole' ? (
-                              <>
-                                <h4 className="font-bold text-white mb-2">Governance</h4>
-                                <p className="text-gray-400 text-[11px]">Wormhole governance. On-chain threshold is {p.threshold}/{p.totalMembers} (Pythian Council). Cross-chain guardian consensus requires 13/19 independent operators. Different security model to Squads multisig. Not directly comparable.</p>
                                 <p className="mt-1"><Check pass={p.verifiedBuild === true} label={p.verifiedBuild ? 'Verified build' : 'No verified build'} /></p>
                               </>
                             ) : p.version === 'Realms DAO' ? (
@@ -2256,16 +2254,16 @@ function GovWatchView({ protocols: liveProtocols, liveStates, liveActivity, live
                 Created <Tooltip text="Date the multisig was first created on-chain."><InfoIcon /></Tooltip>
               </th>
               <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                Config <Tooltip text="Total governance config changes (threshold, members, timelock). More = actively maintained."><InfoIcon /></Tooltip>
+                Config <Tooltip text="Total governance config changes (threshold, members, timelock)."><InfoIcon /></Tooltip>
               </th>
               <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                Voters <Tooltip text="Signers active in the last 90 days / total members. 0 active = nobody governing."><InfoIcon /></Tooltip>
+                Voters <Tooltip text="Signers active in the last 90 days / total members."><InfoIcon /></Tooltip>
               </th>
               <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                Avg Exec <Tooltip text="Average time from proposal creation to execution. Longer = more deliberation."><InfoIcon /></Tooltip>
+                Avg Exec <Tooltip text="Average time from proposal creation to execution."><InfoIcon /></Tooltip>
               </th>
               <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
-                Proposers <Tooltip text="Unique signers who create proposals. 1 = single point of control."><InfoIcon /></Tooltip>
+                Proposers <Tooltip text="Unique signers who create proposals."><InfoIcon /></Tooltip>
               </th>
               <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-400 uppercase tracking-wide whitespace-nowrap">
                 Build <Tooltip text="On-chain verified build via OtterSec/Ellipsis verifier. Confirms deployed bytecode matches source code."><InfoIcon /></Tooltip>
@@ -2339,8 +2337,9 @@ function GovWatchView({ protocols: liveProtocols, liveStates, liveActivity, live
                   </td>
                   <td className="px-3 py-2 text-xs text-center text-gray-300">
                     {(() => {
-                      const liveNonces = (liveStates[name]?.threatAlerts || []).filter((a: any) => a.category === 'NONCE').length;
-                      return liveNonces > 0 ? liveNonces : g.nonceFlags;
+                      // Live state is the only current source; the dated snapshot is used only when it has not loaded.
+                      if (liveStates[name]) return (liveStates[name]?.threatAlerts || []).filter((a: any) => a.category === 'NONCE').length;
+                      return g.nonceFlags;
                     })()}
                   </td>
                 </tr>
@@ -2517,8 +2516,9 @@ function GovWatchView({ protocols: liveProtocols, liveStates, liveActivity, live
                           })()}
                           {(() => {
                             const liveNonces = (liveStates[name]?.threatAlerts || []).filter((a: any) => a.category === 'NONCE');
-                            const count = liveNonces.length || g.nonceFlags;
-                            const label = count > 0 ? count + ' signer(s)' : 'None detected';
+                            const isLive = !!liveStates[name];
+                            const count = isLive ? liveNonces.length : g.nonceFlags;
+                            const label = count > 0 ? count + ' signer(s)' + (isLive ? '' : ` (as of ${GOV_PROFILES_AS_OF})`) : 'None detected';
                             const tip = liveNonces.length > 0 ? liveNonces.map((a: any) => a.detail).join(' · ') : '';
                             return (
                               <p>
@@ -2646,7 +2646,7 @@ function GovWatchView({ protocols: liveProtocols, liveStates, liveActivity, live
       </div>
 
       <div className="mt-8 pt-5 border-t border-white/[0.04] text-[11px] text-gray-500 space-y-1">
-        <p>All data verified on-chain via Helius RPC. Continuous monitoring across 50+ protocols.</p>
+        <p>Multisig and program state is read on-chain via Helius RPC; TVL is from DefiLlama. Continuous monitoring across 50+ protocols.</p>
         <p className="flex items-center gap-1.5">
           {snapshotLabel}
           <Tooltip text={snapshotTooltip}><InfoIcon /></Tooltip>
@@ -2665,11 +2665,11 @@ function overlayExposureNode(node: ExposureNode, liveByName: Record<string, type
   if (!live || !live.threshold || !live.totalMembers) {
     return { governance: node.governance, timelock: node.timelock, activeVoters: node.activeVoters, isLive: false };
   }
-  const versionTag = live.version === 'Squads V3' || live.version === 'Serum Multisig' ? ' V3' : '';
-  const governance = `${live.threshold}/${live.totalMembers}${versionTag}`;
+  const versionTag = live.version === 'Squads V3' ? ' V3' : live.version === 'Serum Multisig' ? ' Serum' : live.version === 'Squads Mesh' ? ' Mesh' : '';
+  const governance = `${live.threshold}/${effectiveVoters(live)}${versionTag}`;
   let timelock: string;
   if (live.timelockSeconds === -1) timelock = 'N/A';
-  else if (versionTag) timelock = 'None (V3)';
+  else if (versionTag) timelock = `None (${versionTag.trim()})`;
   else timelock = live.hasTimelock ? (live.timelockLabel || node.timelock) : 'None';
   const activeVoters = `${live.activeVoters || live.totalMembers}/${live.totalMembers}`;
   return { governance, timelock, activeVoters, isLive: !versionTag && liveNames.has(name) };
@@ -2949,7 +2949,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                 </div>
                 <div className="bg-white/[0.03] rounded p-2 md:col-span-3">
                   <p className="text-gray-500">External admin key</p>
-                  <p className="text-gray-300">A single key set as the multisig's external admin key (configAuthority). This key can change the threshold, add or remove members, and change the timelock without any proposal or vote from the multisig. Squads documentation states a Controlled Multisig is not recommended for most use cases. Drift is the only protocol on solgov where this is set to an external key rather than autonomous.</p>
+                  <p className="text-gray-300">A single key set as the multisig's external admin key (configAuthority). This key can change the threshold, add or remove members, and change the timelock without any proposal or vote from the multisig. Squads documentation states a Controlled Multisig is not recommended for most use cases. At the time of the exploit, Drift was the only protocol on solgov where this was set to a single external key rather than autonomous.</p>
                 </div>
               </div>
 
@@ -2977,7 +2977,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                 </div>
                 <div className="bg-white/[0.03] rounded p-2">
                   <p className="text-gray-500">Same signer proposed and executed</p>
-                  <p className="text-gray-300">No - two different compromised signers (39JyWrdb proposed, 6UJbu9ut executed). 39JyWrdb was the only signer carried over from the old group. 6UJbu9ut was a new signer added in the March 25 migration.</p>
+                  <p className="text-gray-300">No - two different signers (39JyWrdb proposed, 6UJbu9ut executed). 39JyWrdb was the only signer carried over from the old group. 6UJbu9ut was a new signer added in the March 25 migration.</p>
                 </div>
                 <div className="bg-white/[0.03] rounded p-2">
                   <p className="text-gray-500">Durable nonces</p>
@@ -3025,7 +3025,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                 </div>
                 <div className="bg-white/[0.03] rounded p-2">
                   <p className="text-gray-500">Outcome on April 1</p>
-                  <p className="text-gray-300">Not drained. Two compromised signer keys met 2/5 on the exploited multisig but not 3/5 on this one</p>
+                  <p className="text-gray-300">Not drained. The two signer approvals used in the exploit met 2/5 on the exploited multisig but not 3/5 on this one</p>
                 </div>
                 <div className="bg-white/[0.03] rounded p-2 md:col-span-3">
                   <p className="text-gray-500">Why this matters</p>
@@ -3086,7 +3086,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                 </div>
                 <div className="bg-white/[0.03] rounded p-2 md:col-span-3">
                   <p className="text-gray-500">Program authority since June 26 2026</p>
-                  <p className="text-gray-300">Upgrade authority for Drift Protocol V2 moved to a new 4/7 multisig (7qipz...) with a 1h timelock, no external admin key and a signer set that shares no key with the exploited or recovery multisigs. The recovery multisig executed the handover.</p>
+                  <p className="text-gray-300">Upgrade authority for Drift Protocol V2 moved to a new multisig (7qipz..., 4 of 6 voting signers, 7 members) with a 1h timelock, no external admin key and a signer set that shares no key with the exploited or recovery multisigs. The recovery multisig executed the handover.</p>
                 </div>
               </div>
 

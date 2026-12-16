@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>solgov connector for Claude</title>
   <meta name="description" content="Connect Claude to solgov's on-chain governance data for Solana DeFi protocols. Read-only, no sign-in.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="solgov">
+  <meta property="og:url" content="https://solgov.xyz/connector">
+  <meta property="og:title" content="solgov connector for Claude">
+  <meta property="og:description" content="Ask Claude who controls a Solana DeFi protocol, how many signers must approve a change, and whether there is a waiting period. Read-only, no sign-in.">
+  <meta property="og:image" content="https://solgov.xyz/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The solgov dashboard: live governance data for Solana DeFi protocols">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="solgov connector for Claude">
+  <meta name="twitter:description" content="Ask Claude who controls a Solana DeFi protocol, how many signers must approve a change, and whether there is a waiting period. Read-only, no sign-in.">
+  <meta name="twitter:image" content="https://solgov.xyz/og-image.png">
+  <meta name="twitter:image:alt" content="The solgov dashboard: live governance data for Solana DeFi protocols">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -30,6 +44,8 @@
     .url button { background: #1f2937; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
     .url button:hover { background: #374151; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    pre { background: #111118; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 14px; overflow-x: auto; margin: 4px 0 14px; }
+    pre code { color: #e5e7eb; white-space: pre; }
     ol, ul { margin: 0 0 12px; padding-left: 22px; }
     li { margin: 4px 0; }
     .ask li { color: #e5e7eb; }
@@ -67,13 +83,22 @@
     <div class="url"><code id="mcp-url">https://solgov.xyz/api/mcp</code><button type="button" id="copy">Copy</button></div>
 
     <h2>Add it to Claude</h2>
+    <p>solgov is listed in the <a href="https://claude.ai/directory/solgov" target="_blank" rel="noopener noreferrer">Claude connectors directory</a>. Open the listing and choose Connect. To add it by hand instead:</p>
     <ol>
       <li>Open Claude's settings and go to Connectors.</li>
       <li>Choose Add custom connector.</li>
       <li>Name it solgov and paste the URL above.</li>
       <li>In a chat, turn solgov on from the tools menu.</li>
     </ol>
-    <p class="muted">Other AI assistants that support remote MCP servers can use the same URL.</p>
+
+    <h2>Other AI assistants</h2>
+    <p>Any assistant or editor that supports remote MCP servers over HTTP can use the same URL with no key or sign-in.</p>
+    <p class="muted">Claude Code</p>
+    <pre><code>claude mcp add --transport http solgov https://solgov.xyz/api/mcp</code></pre>
+    <p class="muted">Cursor (mcp.json)</p>
+    <pre><code>{ "mcpServers": { "solgov": { "url": "https://solgov.xyz/api/mcp" } } }</code></pre>
+    <p class="muted">VS Code (.vscode/mcp.json)</p>
+    <pre><code>{ "servers": { "solgov": { "type": "http", "url": "https://solgov.xyz/api/mcp" } } }</code></pre>
 
     <h2>Things to ask</h2>
     <ul class="ask">
@@ -103,7 +128,7 @@
 
     <h2>What it does not do</h2>
     <p>The connector states facts and compares them with published references. It does not rate protocols as safe or unsafe, give financial advice, or send transactions.</p>
-    <p>solgov is independent and not affiliated with Squads, Asymmetric Research (STRIDE) or the Security Alliance (SEAL). The guide comparison is solgov's reading of public on-chain data against their published guidance.</p>
+    <p>solgov is independent and not affiliated with Squads, Asymmetric Research (STRIDE) or the Security Alliance (SEAL). The guide comparison is solgov's reading of public on-chain data against their published guidance. The Squads 4 of 6 figure is from Squads' Advanced Security Best Practices as published until December 2026 (<a href="https://web.archive.org/web/20260815214044/https://docs.squads.so/main/additional-resources/advanced-security-best-practices">archived copy</a>). Squads' general setup guidance recommends 2 of 3 or 3 of 5, and its current docs do not repeat the 4 of 6 figure. solgov uses the stricter figure because these multisigs control protocol upgrade keys.</p>
     <p>The connector only receives the requests Claude makes to it, such as a protocol name. The rest of your conversation, including anything a team shares about its own setup, stays in your chat.</p>
 
     <h2>Tools</h2>
@@ -125,7 +150,7 @@
 
     <h2>How fresh the data is</h2>
     <ul>
-      <li>Multisig and upgrade data is read on-chain continuously.</li>
+      <li>Changes to tracked multisigs are watched live. A full on-chain read of every multisig and program upgrade runs every 3 hours.</li>
       <li>Circuit breakers are read weekly.</li>
       <li>Notes and exploit records update whenever solgov.xyz does.</li>
     </ul>
@@ -137,7 +162,7 @@
     <ul>
       <li>Privacy policy: <a href="/connector/privacy">solgov.xyz/connector/privacy</a></li>
       <li>Source code: <a href="https://github.com/EdgeVault/solgov" rel="noopener">github.com/EdgeVault/solgov</a></li>
-      <li>Support: <a href="https://x.com/solgov_" rel="noopener">@solgov_</a> on X</li>
+      <li>Support: <a href="https://x.com/SolGov_" rel="noopener">@SolGov_</a> on X</li>
     </ul>
 
     <footer>solgov.xyz does not provide financial advice. It presents on-chain governance configurations for informational purposes.</footer>

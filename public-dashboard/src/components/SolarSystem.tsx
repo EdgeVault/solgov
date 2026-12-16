@@ -15,12 +15,11 @@ function nodeTldr(name: string, protocols: Protocol[], fallbackGovernance?: stri
   const p = protocols.find(x => x.name === name);
   if (!p) return fallbackGovernance || '';
   if (p.version === 'Single Signer') return 'No multisig';
-  if (p.version === 'Wormhole') return 'Wormhole guardian set';
   if (p.version === 'Realms DAO') return 'Realms DAO';
   if (p.version === 'Immutable') return 'Immutable';
   if (!p.threshold || !p.totalMembers) return fallbackGovernance || '';
   const voters = p.activeVoters > 0 ? p.activeVoters : p.totalMembers;
-  const versionTag = p.version === 'Squads V4' ? 'V4' : p.version === 'Squads V3' ? 'V3' : p.version === 'Serum Multisig' ? 'Serum' : '';
+  const versionTag = p.version === 'Squads V4' ? 'V4' : p.version === 'Squads V3' ? 'V3' : p.version === 'Squads Mesh' ? 'Mesh' : p.version === 'Serum Multisig' ? 'Serum' : '';
   const timelock = p.timelockLabel || (p.hasTimelock ? 'timelock set' : 'no timelock');
   return `${p.threshold}/${voters}${versionTag ? ' ' + versionTag : ''} - ${timelock}`;
 }

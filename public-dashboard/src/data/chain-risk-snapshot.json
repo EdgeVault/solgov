@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "windowDays": 365,
   "methodology": {
     "tvl": "DefiLlama historicalChainTvl, 365d trailing average",
@@ -24,17 +24,17 @@
   },
   "chains": {
     "Solana": {
-      "avgTvl": 5952521858.010959,
-      "latestTvl": 3873482258,
-      "yieldPaid1y": 2362879181.950025,
-      "grossLoss1y": 322133000,
+      "avgTvl": 5939706799.553425,
+      "latestTvl": 3841251980,
+      "yieldPaid1y": 2360571867.920026,
+      "grossLoss1y": 322333000,
       "hackCount1y": 9,
       "fullRecoveryCount1y": 2,
-      "partialRecoveryCount1y": 2,
-      "noRecoveryCount1y": 5,
-      "yieldRate": 0.3969543058073849,
-      "lossRate": 0.05411706293299376,
-      "yieldToLossRatio": 7.335104388404867,
+      "partialRecoveryCount1y": 3,
+      "noRecoveryCount1y": 4,
+      "yieldRate": 0.397422288268085,
+      "lossRate": 0.05426749347699023,
+      "yieldToLossRatio": 7.323394960863535,
       "series": [
         {
           "date": "2023-07-01",
@@ -199,258 +199,258 @@
         {
           "date": "2025-03-01",
           "avgTvl": 5952334429.073973,
-          "yieldPaid": 3392425956.18,
+          "yieldPaid": 3392425344.1899996,
           "grossLoss": 1900000,
-          "yieldRate": 0.5699320151787527,
+          "yieldRate": 0.5699319123636291,
           "lossRate": 0.0003192024948597504
         },
         {
           "date": "2025-04-01",
           "avgTvl": 6231752569.515068,
-          "yieldPaid": 3412447730.5500007,
+          "yieldPaid": 3412444735.5700016,
           "grossLoss": 1900000,
-          "yieldRate": 0.5475903756582468,
+          "yieldRate": 0.5475898950582926,
           "lossRate": 0.00030489015390221935
         },
         {
           "date": "2025-05-01",
           "avgTvl": 6483682818.764383,
-          "yieldPaid": 3539659419.88,
+          "yieldPaid": 3539638950.530001,
           "grossLoss": 7700000,
-          "yieldRate": 0.5459334638696229,
+          "yieldRate": 0.5459303068135837,
           "lossRate": 0.0011875966507361342
         },
         {
           "date": "2025-06-01",
           "avgTvl": 6858330500.479452,
-          "yieldPaid": 3815436835.59,
+          "yieldPaid": 3815416853.9100003,
           "grossLoss": 5800000,
-          "yieldRate": 0.5563215180900469,
+          "yieldRate": 0.5563186045996577,
           "lossRate": 0.0008456868620715397
         },
         {
           "date": "2025-07-01",
           "avgTvl": 7189885313.054794,
-          "yieldPaid": 4016607492.2900004,
+          "yieldPaid": 4016518368.410001,
           "grossLoss": 5800000,
-          "yieldRate": 0.558646948790265,
+          "yieldRate": 0.5586345530598578,
           "lossRate": 0.0008066888062134793
         },
         {
           "date": "2025-08-01",
           "avgTvl": 7589839811.575342,
-          "yieldPaid": 4318368116.230003,
-          "grossLoss": 10300000,
-          "yieldRate": 0.5689669641833568,
-          "lossRate": 0.0013570773897350725
+          "yieldPaid": 4318210722.240004,
+          "grossLoss": 8000000,
+          "yieldRate": 0.5689462267246084,
+          "lossRate": 0.001054040691056367
         },
         {
           "date": "2025-09-01",
           "avgTvl": 8087554592.136987,
-          "yieldPaid": 4573448122.800004,
-          "grossLoss": 10300000,
-          "yieldRate": 0.5654920867237763,
-          "lossRate": 0.0012735617277952018
+          "yieldPaid": 4573141645.630005,
+          "grossLoss": 8000000,
+          "yieldRate": 0.5654541918117225,
+          "lossRate": 0.0009891741575108364
         },
         {
           "date": "2025-10-01",
           "avgTvl": 8678737625.70411,
-          "yieldPaid": 4844505711.510004,
-          "grossLoss": 12500000,
-          "yieldRate": 0.5582039601199451,
-          "lossRate": 0.0014403016359174554
+          "yieldPaid": 4844061129.340005,
+          "grossLoss": 8000000,
+          "yieldRate": 0.5581527335258052,
+          "lossRate": 0.0009217930469871714
         },
         {
           "date": "2025-11-01",
           "avgTvl": 9181705436.156164,
-          "yieldPaid": 4978142864.710004,
-          "grossLoss": 12500000,
-          "yieldRate": 0.5421806329254293,
-          "lossRate": 0.0013614028555933514
+          "yieldPaid": 4977573586.540004,
+          "grossLoss": 8000000,
+          "yieldRate": 0.5421186315713281,
+          "lossRate": 0.0008712978275797449
         },
         {
           "date": "2025-12-01",
           "avgTvl": 9329568552.621918,
-          "yieldPaid": 4619453343.160004,
-          "grossLoss": 12500000,
-          "yieldRate": 0.4951411543958037,
-          "lossRate": 0.001339826159108621
+          "yieldPaid": 4618878554.990003,
+          "grossLoss": 8000000,
+          "yieldRate": 0.4950795450977146,
+          "lossRate": 0.0008574887418295174
         },
         {
           "date": "2026-01-01",
           "avgTvl": 9307152911.126028,
-          "yieldPaid": 4352185174.140005,
-          "grossLoss": 12500000,
-          "yieldRate": 0.46761724188900805,
-          "lossRate": 0.001343053038814604
+          "yieldPaid": 4351576287.970006,
+          "grossLoss": 8000000,
+          "yieldRate": 0.4675518205753353,
+          "lossRate": 0.0008595539448413465
         },
         {
           "date": "2026-02-01",
           "avgTvl": 9174223301.482191,
-          "yieldPaid": 3737942578.390002,
-          "grossLoss": 39500000,
-          "yieldRate": 0.4074396769681961,
-          "lossRate": 0.0043055415921278446
+          "yieldPaid": 3737310345.220002,
+          "grossLoss": 35200000,
+          "yieldRate": 0.4073707628869466,
+          "lossRate": 0.003836837064377218
         },
         {
           "date": "2026-03-01",
           "avgTvl": 9011487081.687672,
-          "yieldPaid": 3623454308.0600014,
-          "grossLoss": 39500000,
-          "yieldRate": 0.402092826102282,
-          "lossRate": 0.004383294304473711
+          "yieldPaid": 3622791108.880002,
+          "grossLoss": 35200000,
+          "yieldRate": 0.40201923123675226,
+          "lossRate": 0.0039061255574044215
         },
         {
           "date": "2026-04-01",
           "avgTvl": 8987719909.90959,
-          "yieldPaid": 3618277971.8800006,
-          "grossLoss": 324500000,
-          "yieldRate": 0.4025801880953807,
-          "lossRate": 0.03610481893658213
+          "yieldPaid": 3617564702.6900015,
+          "grossLoss": 320200000,
+          "yieldRate": 0.4025008276794856,
+          "lossRate": 0.0356263883620758
         },
         {
           "date": "2026-05-01",
           "avgTvl": 8868153435.19178,
-          "yieldPaid": 3501968250.130001,
-          "grossLoss": 318700000,
-          "yieldRate": 0.3948926093489798,
-          "lossRate": 0.03593758298489655
+          "yieldPaid": 3501277987.3100014,
+          "grossLoss": 314400000,
+          "yieldRate": 0.39481477321036945,
+          "lossRate": 0.03545270188406487
         },
         {
           "date": "2026-06-01",
           "avgTvl": 8583692653.115068,
-          "yieldPaid": 3255764807.5100026,
-          "grossLoss": 318700000,
-          "yieldRate": 0.37929652645804696,
-          "lossRate": 0.037128542793798895
+          "yieldPaid": 3255065813.1800027,
+          "grossLoss": 314400000,
+          "yieldRate": 0.3792150936344071,
+          "lossRate": 0.03662759289102721
         },
         {
           "date": "2026-07-01",
           "avgTvl": 8288007183.709589,
-          "yieldPaid": 3054738667.900002,
-          "grossLoss": 320040000,
-          "yieldRate": 0.3685733615077233,
-          "lossRate": 0.038614831395060986
+          "yieldPaid": 3054102547.2899995,
+          "grossLoss": 315740000,
+          "yieldRate": 0.36849660957014624,
+          "lossRate": 0.03809600945093287
         },
         {
           "date": "2026-08-01",
           "avgTvl": 7911419970.09863,
-          "yieldPaid": 2720884623.5800037,
-          "grossLoss": 316218000,
-          "yieldRate": 0.34391861813222424,
-          "lossRate": 0.03996981593634926
+          "yieldPaid": 2720310711.350001,
+          "grossLoss": 314218000,
+          "yieldRate": 0.3438460758791051,
+          "lossRate": 0.03971701681715713
         },
         {
           "date": "2026-09-01",
           "avgTvl": 7455476875.682192,
-          "yieldPaid": 2595606300.69,
-          "grossLoss": 318718000,
-          "yieldRate": 0.34814758921138717,
-          "lossRate": 0.0427495122464365
+          "yieldPaid": 2595221463.339999,
+          "grossLoss": 316718000,
+          "yieldRate": 0.34809597113833596,
+          "lossRate": 0.042481253081617217
         },
         {
           "date": "2026-10-01",
           "avgTvl": 6977145364.578082,
-          "yieldPaid": 2604840780.0200005,
-          "grossLoss": 316518000,
-          "yieldRate": 0.37333904396551426,
-          "lossRate": 0.04536497141179175
+          "yieldPaid": 2604575657.480002,
+          "grossLoss": 316718000,
+          "yieldRate": 0.37330104525312613,
+          "lossRate": 0.04539363643015518
         },
         {
           "date": "2026-11-01",
           "avgTvl": 6505293467.706849,
-          "yieldPaid": 2478326765.360001,
-          "grossLoss": 316518000,
-          "yieldRate": 0.3809707859703406,
-          "lossRate": 0.04865545291249932
+          "yieldPaid": 2478116856.950002,
+          "grossLoss": 316718000,
+          "yieldRate": 0.380938518646654,
+          "lossRate": 0.04868619710582324
         },
         {
           "date": "2026-12-01",
           "avgTvl": 6128359758.410959,
-          "yieldPaid": 2404985193.5299997,
-          "grossLoss": 316518000,
-          "yieldRate": 0.3924353804832103,
-          "lossRate": 0.051648077540746545
+          "yieldPaid": 2404760377.760002,
+          "grossLoss": 316718000,
+          "yieldRate": 0.39239869599031824,
+          "lossRate": 0.05168071270054204
         }
       ]
     },
     "EVM": {
-      "avgTvl": 61306368455.99726,
-      "latestTvl": 40084857022,
-      "yieldPaid1y": 4784460264.610107,
-      "grossLoss1y": 509140000,
+      "avgTvl": 61190923274.86027,
+      "latestTvl": 40101005917,
+      "yieldPaid1y": 4779960468.280105,
+      "grossLoss1y": 555540000,
       "hackCount1y": 11,
       "fullRecoveryCount1y": 1,
       "partialRecoveryCount1y": 5,
       "noRecoveryCount1y": 5,
-      "yieldRate": 0.07804181498769025,
-      "lossRate": 0.00830484683439431,
-      "yieldToLossRatio": 9.397140795478862,
+      "yieldRate": 0.07811551472771956,
+      "lossRate": 0.009078797479564074,
+      "yieldToLossRatio": 8.60416975965746,
       "breakdown": {
         "Ethereum": {
-          "avgTvl": 46894711012.73151,
-          "yield1y": 3268254685.020112,
-          "latestTvl": 30425079308
+          "avgTvl": 46799706518.36713,
+          "yield1y": 3264208103.9301085,
+          "latestTvl": 30453842256
         },
         "Arbitrum": {
-          "avgTvl": 1691547913.5424657,
-          "yield1y": 199230040.21000096,
-          "latestTvl": 1030318176
+          "avgTvl": 1686613318.1890411,
+          "yield1y": 198769847.080001,
+          "latestTvl": 1027895137
         },
         "Base": {
-          "avgTvl": 4708600498.320548,
-          "yield1y": 535608185.1699957,
-          "latestTvl": 3660812389
+          "avgTvl": 4707120911.79726,
+          "yield1y": 534357314.69999564,
+          "latestTvl": 3666672996
         },
         "OP Mainnet": {
-          "avgTvl": 326705997.0958904,
-          "yield1y": 27620227.79000001,
-          "latestTvl": 350133310
+          "avgTvl": 326898543.82191783,
+          "yield1y": 27706262.640000008,
+          "latestTvl": 353332609
         },
         "Polygon": {
-          "avgTvl": 971226036.1890411,
-          "yield1y": 191825764.5100001,
-          "latestTvl": 592445653
+          "avgTvl": 969785229.1369863,
+          "yield1y": 191904452.1600001,
+          "latestTvl": 586101673
         },
         "BSC": {
-          "avgTvl": 5449288014.613699,
-          "yield1y": 452024219.83999896,
-          "latestTvl": 3490232415
+          "avgTvl": 5441036554.419178,
+          "yield1y": 453366990.75999916,
+          "latestTvl": 3471292992
         },
         "Avalanche": {
-          "avgTvl": 658238604.3068494,
-          "yield1y": 76115348.29000016,
-          "latestTvl": 388870161
+          "avgTvl": 656080762.7315068,
+          "yield1y": 75930316.97000015,
+          "latestTvl": 396053952
         },
         "Blast": {
-          "avgTvl": 15509815.42739726,
-          "yield1y": 153205.29,
+          "avgTvl": 15399267.45479452,
+          "yield1y": 147360.62999999986,
           "latestTvl": 0
         },
         "Linea": {
-          "avgTvl": 64935005.20547945,
-          "yield1y": 999139.7100000096,
-          "latestTvl": 14470781
+          "avgTvl": 64351274.67123288,
+          "yield1y": 988421.4200000097,
+          "latestTvl": 14450201
         },
         "Mantle": {
-          "avgTvl": 200989994.5260274,
-          "yield1y": 14422827.469999941,
-          "latestTvl": 46464844
+          "avgTvl": 200634483.99726027,
+          "yield1y": 14441621.109999942,
+          "latestTvl": 46112399
         },
         "Sonic": {
-          "avgTvl": 30058633.394520547,
-          "yield1y": 4729095.329999984,
-          "latestTvl": 9388441
+          "avgTvl": 29864755.093150686,
+          "yield1y": 4678384.209999983,
+          "latestTvl": 9435436
         },
         "Cronos": {
-          "avgTvl": 252868987.39178082,
-          "yield1y": 6508068.910000008,
-          "latestTvl": 60215999
+          "avgTvl": 252011485.36164382,
+          "yield1y": 6482265.130000006,
+          "latestTvl": 58900895
         },
         "Unichain": {
-          "avgTvl": 41687943.252054796,
-          "yield1y": 6969457.069999966,
-          "latestTvl": 16425545
+          "avgTvl": 41420169.81917808,
+          "yield1y": 6979127.539999966,
+          "latestTvl": 16915371
         }
       },
       "series": [
@@ -577,218 +577,218 @@
         {
           "date": "2024-10-01",
           "avgTvl": 53543464811.65479,
-          "yieldPaid": 3500469976.1099977,
+          "yieldPaid": 3500446312.1099977,
           "grossLoss": 732300000,
-          "yieldRate": 0.06537623197197451,
+          "yieldRate": 0.0653757900132764,
           "lossRate": 0.013676739123550339
         },
         {
           "date": "2024-11-01",
           "avgTvl": 56146261348.73972,
-          "yieldPaid": 3670459831.79,
+          "yieldPaid": 3670318133.79,
           "grossLoss": 782300000,
-          "yieldRate": 0.065373183247087,
+          "yieldRate": 0.06537065951716098,
           "lossRate": 0.013933251853421222
         },
         {
           "date": "2024-12-01",
           "avgTvl": 59341898351.11507,
-          "yieldPaid": 3948271957.560001,
+          "yieldPaid": 3947873795.560001,
           "grossLoss": 733500000,
-          "yieldRate": 0.06653430488857644,
+          "yieldRate": 0.06652759526163386,
           "lossRate": 0.012360575249211202
         },
         {
           "date": "2025-01-01",
           "avgTvl": 63532545850.926025,
-          "yieldPaid": 4343522997.420002,
+          "yieldPaid": 4342611178.420002,
           "grossLoss": 652000000,
-          "yieldRate": 0.06836689667075088,
+          "yieldRate": 0.06835254467229422,
           "lossRate": 0.010262456686843073
         },
         {
           "date": "2025-02-01",
           "avgTvl": 67232720320.583565,
-          "yieldPaid": 4711344762.670003,
+          "yieldPaid": 4710025358.670003,
           "grossLoss": 645500000,
-          "yieldRate": 0.07007517679197053,
+          "yieldRate": 0.07005555235919868,
           "lossRate": 0.009600979953244248
         },
         {
           "date": "2025-03-01",
           "avgTvl": 69122960411.8685,
-          "yieldPaid": 4923155083.310003,
+          "yieldPaid": 4921475907.310002,
           "grossLoss": 355500000,
-          "yieldRate": 0.07122315152556301,
+          "yieldRate": 0.07119885893175633,
           "lossRate": 0.005143008891427055
         },
         {
           "date": "2025-04-01",
           "avgTvl": 68936568282.04384,
-          "yieldPaid": 4815598814.9,
+          "yieldPaid": 4813547139.9,
           "grossLoss": 293000000,
-          "yieldRate": 0.06985550535671699,
+          "yieldRate": 0.06982574357641476,
           "lossRate": 0.004250284098872366
         },
         {
           "date": "2025-05-01",
           "avgTvl": 68500885689.928764,
-          "yieldPaid": 4757948412.890002,
+          "yieldPaid": 4755470202.890002,
           "grossLoss": 293000000,
-          "yieldRate": 0.06945820283882158,
+          "yieldRate": 0.06942202505841713,
           "lossRate": 0.004277316958006543
         },
         {
           "date": "2025-06-01",
           "avgTvl": 68941110333.37534,
-          "yieldPaid": 4802534738.150001,
+          "yieldPaid": 4799569210.150001,
           "grossLoss": 89000000,
-          "yieldRate": 0.06966140688663999,
+          "yieldRate": 0.06961839150749018,
           "lossRate": 0.0012909568698506134
         },
         {
           "date": "2025-07-01",
           "avgTvl": 69178144659.00548,
-          "yieldPaid": 4856338057.2,
+          "yieldPaid": 4852551483.2,
           "grossLoss": 98800000,
-          "yieldRate": 0.07020046694137251,
+          "yieldRate": 0.07014573037654175,
           "lossRate": 0.0014281967301523807
         },
         {
           "date": "2025-08-01",
           "avgTvl": 71173639562.93973,
-          "yieldPaid": 5090490120.07,
+          "yieldPaid": 5085324409.069999,
           "grossLoss": 140800000,
-          "yieldRate": 0.07152212745237535,
+          "yieldRate": 0.07144954846060646,
           "lossRate": 0.0019782605029701875
         },
         {
           "date": "2025-09-01",
           "avgTvl": 75345831862.69862,
-          "yieldPaid": 5490016459.469998,
+          "yieldPaid": 5483385912.469998,
           "grossLoss": 149200000,
-          "yieldRate": 0.0728642358010508,
+          "yieldRate": 0.0727762342907339,
           "lossRate": 0.0019802024386947445
         },
         {
           "date": "2025-10-01",
           "avgTvl": 79713047221.62192,
-          "yieldPaid": 5930830231.459997,
+          "yieldPaid": 5923033788.459997,
           "grossLoss": 163200000,
-          "yieldRate": 0.07440225205505979,
+          "yieldRate": 0.07430444569497517,
           "lossRate": 0.00204734363681097
         },
         {
           "date": "2025-11-01",
           "avgTvl": 83869871611.18904,
-          "yieldPaid": 6401884095.370002,
+          "yieldPaid": 6393920189.370002,
           "grossLoss": 113200000,
-          "yieldRate": 0.07633115411274731,
+          "yieldRate": 0.07623619860790382,
           "lossRate": 0.0013497099473906676
         },
         {
           "date": "2025-12-01",
           "avgTvl": 85191604383.09863,
-          "yieldPaid": 6446851739.010002,
+          "yieldPaid": 6438465869.010002,
           "grossLoss": 241200000,
-          "yieldRate": 0.07567473092793413,
+          "yieldRate": 0.07557629552387377,
           "lossRate": 0.002831264908632854
         },
         {
           "date": "2026-01-01",
           "avgTvl": 84957053856.4137,
-          "yieldPaid": 6190484282.490004,
+          "yieldPaid": 6182166453.490004,
           "grossLoss": 241200000,
-          "yieldRate": 0.07286604232948767,
+          "yieldRate": 0.07276813605069817,
           "lossRate": 0.00283908150119769
         },
         {
           "date": "2026-02-01",
           "avgTvl": 85241022672.25754,
-          "yieldPaid": 6043562707.050002,
+          "yieldPaid": 6035411955.050002,
           "grossLoss": 267400000,
-          "yieldRate": 0.07089969732398499,
+          "yieldRate": 0.07080407726049351,
           "lossRate": 0.0031369872347510883
         },
         {
           "date": "2026-03-01",
           "avgTvl": 84770150163.66849,
-          "yieldPaid": 5945533227.979999,
+          "yieldPaid": 5937553480.979999,
           "grossLoss": 267400000,
-          "yieldRate": 0.07013710859896749,
+          "yieldRate": 0.07004297467346904,
           "lossRate": 0.003154412248695114
         },
         {
           "date": "2026-04-01",
           "avgTvl": 85074840665.70412,
-          "yieldPaid": 5937039098.010002,
+          "yieldPaid": 5928890343.010002,
           "grossLoss": 320180000,
-          "yieldRate": 0.06978607366823289,
+          "yieldRate": 0.06969029029754142,
           "lossRate": 0.0037635098402138164
         },
         {
           "date": "2026-05-01",
           "avgTvl": 85323626165.90411,
-          "yieldPaid": 6007639606.710005,
+          "yieldPaid": 5999588114.710004,
           "grossLoss": 610180000,
-          "yieldRate": 0.07041003619593816,
+          "yieldRate": 0.07031567203958661,
           "lossRate": 0.0071513603842101115
         },
         {
           "date": "2026-06-01",
           "avgTvl": 83857139430.09315,
-          "yieldPaid": 6014118869.980004,
+          "yieldPaid": 6006332847.47,
           "grossLoss": 609760000,
-          "yieldRate": 0.0717186265934295,
+          "yieldRate": 0.07162577793960087,
           "lossRate": 0.007271414266501681
         },
         {
           "date": "2026-07-01",
           "avgTvl": 81594642793.32329,
-          "yieldPaid": 5981692250.320004,
+          "yieldPaid": 5974573004.339998,
           "grossLoss": 599960000,
-          "yieldRate": 0.07330986502963738,
+          "yieldRate": 0.07322261363988573,
           "lossRate": 0.007352933715509732
         },
         {
           "date": "2026-08-01",
           "avgTvl": 78162222324.41917,
-          "yieldPaid": 5773472996.180002,
+          "yieldPaid": 5767628300.42,
           "grossLoss": 575960000,
-          "yieldRate": 0.07386526156097117,
+          "yieldRate": 0.07379048508217885,
           "lossRate": 0.007368777177412221
         },
         {
           "date": "2026-09-01",
-          "avgTvl": 73677049507.30959,
-          "yieldPaid": 5509005263.029995,
-          "grossLoss": 650060000,
-          "yieldRate": 0.07477233819581008,
-          "lossRate": 0.008823100332424507
+          "avgTvl": 73677049507.30685,
+          "yieldPaid": 5504565915.780002,
+          "grossLoss": 696460000,
+          "yieldRate": 0.07471208405589166,
+          "lossRate": 0.009452875823032642
         },
         {
           "date": "2026-10-01",
-          "avgTvl": 69724908346.61644,
-          "yieldPaid": 5280484895.309994,
-          "grossLoss": 609060000,
-          "yieldRate": 0.07573312063831836,
-          "lossRate": 0.008735185379839312
+          "avgTvl": 69724908346.6,
+          "yieldPaid": 5277204587.260001,
+          "grossLoss": 655460000,
+          "yieldRate": 0.07568607420790296,
+          "lossRate": 0.009400657749763284
         },
         {
           "date": "2026-11-01",
-          "avgTvl": 65864804202.80274,
-          "yieldPaid": 4940922884.599996,
-          "grossLoss": 621560000,
-          "yieldRate": 0.07501613258253252,
-          "lossRate": 0.009436906516660544
+          "avgTvl": 65864804202.79452,
+          "yieldPaid": 4937892499.769993,
+          "grossLoss": 667960000,
+          "yieldRate": 0.07497012341472181,
+          "lossRate": 0.010141379877838606
         },
         {
           "date": "2026-12-01",
-          "avgTvl": 62910166812.671234,
-          "yieldPaid": 4755850013.819998,
-          "grossLoss": 499270000,
-          "yieldRate": 0.07559747898907311,
-          "lossRate": 0.007936237102767276
+          "avgTvl": 62910166813.43014,
+          "yieldPaid": 4753526390.299997,
+          "grossLoss": 545670000,
+          "yieldRate": 0.07556054340782974,
+          "lossRate": 0.008673796742874154
         }
       ]
     }
@@ -796,12 +796,12 @@
   "venues": [
     {
       "name": "Kamino",
-      "avgTvl": 1601600001.5726027,
-      "latestTvl": 923788308,
-      "yieldPaid1y": 2049594,
+      "avgTvl": 1596900919.7287672,
+      "latestTvl": 896653987,
+      "yieldPaid1y": 2046793,
       "grossLoss1y": 0,
       "hackCount1y": 0,
-      "yieldRate": 0.0012797165322099863,
+      "yieldRate": 0.0012817282366821147,
       "lossRate": 0,
       "yieldToLossRatio": null,
       "tvlSlugs": [
@@ -814,36 +814,36 @@
       ],
       "yieldSource": "DefiLlama fees adapter, supply-side revenue",
       "liveApy": {
-        "minApy": 0.02791665593610615,
-        "maxApy": 0.05251007279019393,
-        "topApy": 0.04389461342204193,
+        "minApy": 0.03140280220872582,
+        "maxApy": 0.28292235851737013,
+        "topApy": 0.04540240493105552,
         "topSymbol": "USDC",
-        "topPoolTvl": 85393360.80049075,
+        "topPoolTvl": 84887526.45808896,
         "poolCount": 5
       },
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2022-09-05",
-      "ageYears": 4.2776682377303725,
+      "ageYears": 4.281022442042487,
       "allTime": {
-        "avgTvl": 710612740.1724138,
-        "yieldPaid": 3890038.2257694225,
+        "avgTvl": 710412416.6033725,
+        "yieldPaid": 3898109.1897172406,
         "grossLoss": 0,
         "hackCount": 0,
-        "yieldRate": 0.0012797165322099863,
+        "yieldRate": 0.0012817282366821147,
         "lossRateAnnualised": 0
       }
     },
     {
       "name": "Drift",
-      "avgTvl": 347327547.47671235,
-      "latestTvl": 95578957,
-      "yieldPaid1y": 12402306,
+      "avgTvl": 345289531.09315073,
+      "latestTvl": 94676381,
+      "yieldPaid1y": 12415940,
       "grossLoss1y": 285000000,
       "hackCount1y": 1,
-      "yieldRate": 0.03570780978963827,
-      "lossRate": 0.8205510967111203,
-      "yieldToLossRatio": 0.043516863157894735,
+      "yieldRate": 0.0359580551448879,
+      "lossRate": 0.8253942686814734,
+      "yieldToLossRatio": 0.04356470175438597,
       "tvlSlugs": [
         "drift-trade",
         "drift-staked-sol"
@@ -854,34 +854,34 @@
       ],
       "yieldSource": "DefiLlama fees adapter, supply-side revenue",
       "liveApy": {
-        "minApy": 0.0519967,
-        "maxApy": 0.0519967,
-        "topApy": 0.0519967,
+        "minApy": 0.0519776,
+        "maxApy": 0.0519776,
+        "topApy": 0.0519776,
         "topSymbol": "DSOL",
-        "topPoolTvl": 94227241,
+        "topPoolTvl": 94414098,
         "poolCount": 1
       },
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2021-12-04",
-      "ageYears": 5.0305772041917,
+      "ageYears": 5.033931408503816,
       "allTime": {
-        "avgTvl": 243361369.7522388,
-        "yieldPaid": 43715220.39890361,
+        "avgTvl": 243214743.49105147,
+        "yieldPaid": 44024393.9149641,
         "grossLoss": 285000000,
         "hackCount": 1,
-        "yieldRate": 0.035707809789638265,
-        "lossRateAnnualised": 0.2327959391988366
+        "yieldRate": 0.0359580551448879,
+        "lossRateAnnualised": 0.2327810744217808
       }
     },
     {
       "name": "Project 0",
-      "avgTvl": 69670139.60273972,
-      "latestTvl": 24130867,
-      "yieldPaid1y": 801761.8399999999,
+      "avgTvl": 69258302.1369863,
+      "latestTvl": 23731044,
+      "yieldPaid1y": 802402.4899999999,
       "grossLoss1y": 0,
       "hackCount1y": 0,
-      "yieldRate": 0.01150796947690444,
+      "yieldRate": 0.01158565060421095,
       "lossRate": 0,
       "yieldToLossRatio": null,
       "tvlSlugs": [
@@ -893,11 +893,11 @@
       ],
       "yieldSource": "DefiLlama fees adapter, supply-side revenue",
       "liveApy": {
-        "minApy": 0.0525028,
-        "maxApy": 0.0525028,
-        "topApy": 0.0525028,
+        "minApy": 0.0522822,
+        "maxApy": 0.0522822,
+        "topApy": 0.0522822,
         "topSymbol": "LST",
-        "topPoolTvl": 4435667,
+        "topPoolTvl": 4434382,
         "poolCount": 1
       },
       "cascadeExposure": [
@@ -908,24 +908,24 @@
       ],
       "allHacksFullyRecovered": false,
       "launchDate": "2023-02-22",
-      "ageYears": 3.812233603917915,
+      "ageYears": 3.8155878082300303,
       "allTime": {
-        "avgTvl": 113252651.89728217,
-        "yieldPaid": 4968514.787211044,
+        "avgTvl": 113171528.59384984,
+        "yieldPaid": 5002868.197675674,
         "grossLoss": 0,
         "hackCount": 0,
-        "yieldRate": 0.011507969476904438,
+        "yieldRate": 0.011585650604210948,
         "lossRateAnnualised": 0
       }
     },
     {
       "name": "Save (Solend)",
-      "avgTvl": 86568833.03561644,
-      "latestTvl": 51003617,
-      "yieldPaid1y": 1179939.04,
+      "avgTvl": 86338513.86849315,
+      "latestTvl": 50973870,
+      "yieldPaid1y": 1173027.04,
       "grossLoss1y": 0,
       "hackCount1y": 0,
-      "yieldRate": 0.01363006752689557,
+      "yieldRate": 0.013586370525055605,
       "lossRate": 0,
       "yieldToLossRatio": null,
       "tvlSlugs": [
@@ -938,33 +938,33 @@
       "yieldSource": "DefiLlama fees adapter, supply-side revenue",
       "liveApy": {
         "minApy": 0.0199,
-        "maxApy": 0.0377,
-        "topApy": 0.0199,
-        "topSymbol": "SOL",
-        "topPoolTvl": 4449535,
+        "maxApy": 0.0366,
+        "topApy": 0.0366,
+        "topSymbol": "USDC",
+        "topPoolTvl": 4737155,
         "poolCount": 3
       },
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2021-08-12",
-      "ageYears": 5.3400684202537585,
+      "ageYears": 5.343422624565873,
       "allTime": {
-        "avgTvl": 165008241.2634472,
-        "yieldPaid": 12010206.216864029,
+        "avgTvl": 164898697.32444096,
+        "yieldPaid": 11971269.398897352,
         "grossLoss": 1260000,
         "hackCount": 1,
-        "yieldRate": 0.01363006752689557,
-        "lossRateAnnualised": 0.0014299408997469048
+        "yieldRate": 0.013586370525055605,
+        "lossRateAnnualised": 0.0014299926174200744
       }
     },
     {
       "name": "Jupiter Lend",
-      "avgTvl": 1000812825.249315,
-      "latestTvl": 881144472,
-      "yieldPaid1y": 33316042.852970798,
+      "avgTvl": 1000509517.9945205,
+      "latestTvl": 882155650,
+      "yieldPaid1y": 34201409.03175611,
       "grossLoss1y": 0,
       "hackCount1y": 0,
-      "yieldRate": 0.03328898472566172,
+      "yieldRate": 0.03418399167287424,
       "lossRate": 0,
       "yieldToLossRatio": null,
       "tvlSlugs": [
@@ -973,31 +973,31 @@
       "feeSlugs": [],
       "yieldSource": "DefiLlama yields API, sum of pool TVL times APY (annualised current rates)",
       "liveApy": {
-        "minApy": 0.0315873,
-        "maxApy": 0.0621499,
-        "topApy": 0.0315873,
+        "minApy": 0.032722600000000004,
+        "maxApy": 0.0675797,
+        "topApy": 0.032722600000000004,
         "topSymbol": "USDC",
-        "topPoolTvl": 447507153,
+        "topPoolTvl": 437273693,
         "poolCount": 13
       },
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2025-08-19",
-      "ageYears": 1.323527238414835,
+      "ageYears": 1.3268814427269502,
       "allTime": {
-        "avgTvl": 935502996.4226804,
-        "yieldPaid": 41217212.4100886,
+        "avgTvl": 935412931.1934156,
+        "yieldPaid": 42428557.192873776,
         "grossLoss": 0,
         "hackCount": 0,
-        "yieldRate": 0.03328898472566172,
+        "yieldRate": 0.03418399167287424,
         "lossRateAnnualised": 0
       }
     },
     {
       "name": "Solstice",
-      "avgTvl": 343634279.1479452,
-      "latestTvl": 185084612,
-      "yieldPaid1y": 28865279.4484274,
+      "avgTvl": 343247301.7671233,
+      "latestTvl": 185079437,
+      "yieldPaid1y": 28832773.348438356,
       "grossLoss1y": 0,
       "hackCount1y": 0,
       "yieldRate": 0.084,
@@ -1012,10 +1012,10 @@
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2025-09-30",
-      "ageYears": 1.208537505355287,
+      "ageYears": 1.2118917096674018,
       "allTime": {
-        "avgTvl": 329692893.6772009,
-        "yieldPaid": 33469483.089672863,
+        "avgTvl": 329367242.3445946,
+        "yieldPaid": 33529224.15640797,
         "grossLoss": 0,
         "hackCount": 0,
         "yieldRate": 0.084,
@@ -1024,8 +1024,8 @@
     },
     {
       "name": "Loopscale",
-      "avgTvl": 83211867.89589041,
-      "latestTvl": 46846889,
+      "avgTvl": 83118326.6739726,
+      "latestTvl": 47491680,
       "yieldPaid1y": null,
       "grossLoss1y": 0,
       "hackCount1y": 0,
@@ -1041,32 +1041,28 @@
         {
           "incident": "Drift",
           "date": "2026-04-01"
-        },
-        {
-          "incident": "Hylo",
-          "date": "2026-12-11"
         }
       ],
       "allHacksFullyRecovered": false,
       "launchDate": "2025-07-22",
-      "ageYears": 1.400187060454534,
+      "ageYears": 1.403541264766649,
       "allTime": {
-        "avgTvl": 76670119.60038987,
+        "avgTvl": 76614603.2003891,
         "yieldPaid": null,
         "grossLoss": 5800000,
         "hackCount": 1,
         "yieldRate": null,
-        "lossRateAnnualised": 0.05402761456687561
+        "lossRateAnnualised": 0.05393755442803174
       }
     },
     {
       "name": "Exponent",
-      "avgTvl": 90313194.19726028,
-      "latestTvl": 52762299,
-      "yieldPaid1y": 358639.8600000001,
+      "avgTvl": 90154169.5671233,
+      "latestTvl": 52609651,
+      "yieldPaid1y": 205647.06999999998,
       "grossLoss1y": 0,
       "hackCount1y": 0,
-      "yieldRate": 0.003971068271781708,
+      "yieldRate": 0.002281059999636375,
       "lossRate": 0,
       "yieldToLossRatio": null,
       "tvlSlugs": [
@@ -1085,24 +1081,24 @@
       ],
       "allHacksFullyRecovered": false,
       "launchDate": "2025-02-03",
-      "ageYears": 1.8628838434798591,
+      "ageYears": 1.866238047791974,
       "allTime": {
-        "avgTvl": 77380338.90175954,
-        "yieldPaid": 572431.8070783314,
+        "avgTvl": 77344639.29136164,
+        "yieldPaid": 329256.20376195986,
         "grossLoss": 0,
         "hackCount": 0,
-        "yieldRate": 0.003971068271781707,
+        "yieldRate": 0.002281059999636375,
         "lossRateAnnualised": 0
       }
     },
     {
       "name": "Lulo",
-      "avgTvl": 66997320.87671233,
-      "latestTvl": 18780928,
-      "yieldPaid1y": 2553482.5339196366,
+      "avgTvl": 66783996.789041094,
+      "latestTvl": 18441238,
+      "yieldPaid1y": 2630225.8723078654,
       "grossLoss1y": 0,
       "hackCount1y": 0,
-      "yieldRate": 0.03811320364016532,
+      "yieldRate": 0.0393840740112678,
       "lossRate": 0,
       "yieldToLossRatio": null,
       "tvlSlugs": [
@@ -1111,11 +1107,11 @@
       "feeSlugs": [],
       "yieldSource": "api.lulo.fi/v1/rates.getRates Protected CURRENT (live)",
       "liveApy": {
-        "minApy": 0.03811320364016532,
-        "maxApy": 0.03811320364016532,
-        "topApy": 0.03811320364016532,
+        "minApy": 0.0393840740112678,
+        "maxApy": 0.0393840740112678,
+        "topApy": 0.0393840740112678,
         "topSymbol": "Lulo",
-        "topPoolTvl": 18780928,
+        "topPoolTvl": 18441238,
         "poolCount": 1
       },
       "cascadeExposure": [
@@ -1126,26 +1122,26 @@
       ],
       "allHacksFullyRecovered": false,
       "launchDate": "2024-01-02",
-      "ageYears": 2.9525484567584352,
+      "ageYears": 2.9559026610705503,
       "allTime": {
-        "avgTvl": 62026612.81000927,
-        "yieldPaid": 6979921.764841062,
+        "avgTvl": 61986239.62685185,
+        "yieldPaid": 7216158.408198517,
         "grossLoss": 0,
         "hackCount": 0,
-        "yieldRate": 0.03811320364016532,
+        "yieldRate": 0.0393840740112678,
         "lossRateAnnualised": 0
       }
     },
     {
       "name": "DefiTuna",
-      "avgTvl": 4701548.1424657535,
-      "latestTvl": 424852,
-      "yieldPaid1y": 747144.8700000001,
+      "avgTvl": 4646235.61369863,
+      "latestTvl": 416283,
+      "yieldPaid1y": 734683.6200000001,
       "grossLoss1y": 580000,
       "hackCount1y": 1,
-      "yieldRate": 0.158914648400932,
-      "lossRate": 0.12336362032779605,
-      "yieldToLossRatio": 1.2881808103448278,
+      "yieldRate": 0.15812448637643586,
+      "lossRate": 0.12483224016663498,
+      "yieldToLossRatio": 1.2666958965517243,
       "tvlSlugs": [
         "defituna-lending",
         "defituna-liquidity"
@@ -1158,14 +1154,14 @@
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2025-09-03",
-      "ageYears": 1.2824594766078536,
+      "ageYears": 1.2858136809199685,
       "allTime": {
-        "avgTvl": 5833330.68226333,
-        "yieldPaid": 1188842.1077869188,
+        "avgTvl": 5821105.364820847,
+        "yieldPaid": 1183539.1554694306,
         "grossLoss": 580000,
         "hackCount": 1,
-        "yieldRate": 0.15891464840093203,
-        "lossRateAnnualised": 0.07752963616347672
+        "yieldRate": 0.15812448637643586,
+        "lossRateAnnualised": 0.07748979125406012
       }
     },
     {
@@ -1192,13 +1188,13 @@
       "cascadeExposure": [],
       "allHacksFullyRecovered": false,
       "launchDate": "2025-04-01",
-      "ageYears": 1.7068263486133293,
+      "ageYears": 1.7101805529254444,
       "allTime": {
         "avgTvl": 177763843,
-        "yieldPaid": 24272960.88505305,
+        "yieldPaid": 24320661.38495135,
         "grossLoss": 0,
         "hackCount": 0,
-        "yieldRate": 0.07999999999999999,
+        "yieldRate": 0.08,
         "lossRateAnnualised": 0
       }
     }

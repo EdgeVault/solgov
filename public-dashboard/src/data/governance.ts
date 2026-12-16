@@ -436,7 +436,7 @@ export const GOV_PROFILES: Record<string, GovProfile> = {
   'Pyth': {
     created: '2024-03-06', totalTxs: 0, configChanges: 0, configDates: [],
     membersAdded: 0, membersRemoved: 0, thresholdChanges: 0, timelockChanges: 0,
-    activeVoters90d: 0, totalMembers: 19, voterRate: 0,
+    activeVoters90d: 0, totalMembers: 9, voterRate: 0,
     avgExecuteTimeH: 0, fastestExecuteH: 0, slowestExecuteH: 0,
     proposers: 0, approvers: 0, executors: 0, rubberStampSigners: 0,
     nonceFlags: 0, driftScore: 0, driftFlags: [],

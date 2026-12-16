@@ -558,7 +558,7 @@ export function mergeLiveState(
         role: 'Full' as 'Full',
       }));
       updated.activeVoters = live.members.length;
-      if (updated.version === 'Squads V3' || updated.version === 'Serum Multisig') {
+      if (updated.version === 'Squads V3' || updated.version === 'Squads Mesh' || updated.version === 'Serum Multisig') {
         updated.hasRoleSeparation = false;
       }
     }

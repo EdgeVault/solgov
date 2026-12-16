@@ -392,14 +392,14 @@ function CurrentStateBars({ protocols, liveIntegrity, liveActivity }: { protocol
       count: singleSigner,
       total: totalProtocols,
       label: 'Programs controlled by one key',
-      description: 'One person can push a new version of the program at any time. No committee, no timelock, no review window.',
+      description: 'One wallet key holds upgrade authority. No multisig or on-chain timelock was found; how the key is controlled is not visible on-chain.',
     },
     {
       key: 'squads-recommendation',
       count: meetsSquadsRec,
       total: totalProtocols,
       label: "Teams meeting Squads' threshold recommendation (threshold over voting signers)",
-      description: 'Squads best practice: 4/6 and above, at least 4 approvals and at least two thirds of the signer set. The signer set is the members who can vote, the same denominator as the Threshold column in the main table, so this counts exactly the "Above" cases there, not Partial. Different governance models (Pythian Council, Wormhole Guardians, Realms DAO, Single Signer) are not Squads multisigs and are not directly comparable to this recommendation.',
+      description: 'Squads Advanced Security Best Practices (as published until December 2026; general setup guidance recommends 2-of-3 or 3-of-5): 4/6 and above, at least 4 approvals and at least two thirds of the signer set. The signer set is the members who can vote, the same denominator as the Threshold column in the main table, so this counts exactly the "Meets" cases there, not Partial. Other governance models (Realms DAO, Single Signer, Appchain) are not Squads multisigs and are not directly comparable to this recommendation.',
     },
     {
       key: 'connection-hubs',
@@ -420,7 +420,7 @@ function CurrentStateBars({ protocols, liveIntegrity, liveActivity }: { protocol
       count: externalCa,
       total: totalProtocols,
       label: 'Multisigs with an external config authority set',
-      description: 'A Squads "Controlled Multisig". A single external key can change threshold, members or timelock on the multisig without going through a vote. Squads documents this as not recommended for most use cases.',
+      description: 'A Squads "Controlled Multisig". One external address, which can be a wallet key or another multisig, can change threshold, members or timelock on the multisig without a vote of its own members. Squads documents this as not recommended for most use cases.',
     },
     {
       key: 'freeze-authority',

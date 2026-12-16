@@ -83,11 +83,12 @@ flowchart LR
 
 ### public-dashboard
 
-The web UI at `solgov.xyz`. Four tabs:
+The web UI at `solgov.xyz`. Five tabs:
 
 - **Dashboard** - sortable table of every tracked protocol's governance state
 - **GovWatch** - live activity feed and a governance health view for every team in the table
-- **Blast Radius** - dependency map showing how a compromise in one protocol can cascade
+- **Blast Radius** - dependency map showing how an incident in one protocol can reach others that depend on it
+- **DAOs** - token-holder governance (Realms) for the tracked DAOs
 - **Charts** - exploit history, risk metrics, governance health over time
 
 ![Blast Radius: Drift cascade across 22 downstream protocols](docs/blast-radius.png)
@@ -156,7 +157,7 @@ The rules above are the surface. Underneath, the system is built to handle the p
 ### Methodology
 - TVL-weighted prioritisation: high-TVL protocols with unverifiable governance configuration receive heavier scrutiny than smaller protocols with the same configuration. Capital at stake informs where attention goes, not whether something is surfaced.
 - **Drift-pattern condition match**: count of how many of the eight conditions present in Drift's pre-exploit configuration appear in a tracked protocol. Each condition is enumerated, not weighted.
-- Zero timelock is the single condition with the largest exposure window. It is the control that would have prevented the Drift exploit.
+- Zero timelock is the single condition with the largest exposure window. A zero timelock means an approved change can execute immediately; this was the case on the exploited Drift multisig.
 
 ### Token-layer and adjacent coverage
 - 30 SPL tokens monitored for freeze/mint authority changes.
@@ -250,7 +251,7 @@ Nothing scraped. Anything not from on-chain reads is credited at the source.
 ## Status
 
 - 50+ protocols tracked, with 45 multisigs monitored live (Squads V4, V3, Serum, mean-multisig; count as of December 2026)
-- 183 programs mapped, 22 LayerZero DVNs and 30 SPL tokens included in coverage
+- 190 programs mapped, 22 LayerZero DVNs and 30 SPL tokens included in coverage
 - Durable nonce detection, Token-2022 extension flags, and 1-of-N signer setups all surfaced
 - Public good: open source under MIT, free dashboard, free API with no auth, no token
 - Engagement: ecosystem leaders and protocol teams have reached out privately. See [`disclosures.md`](disclosures.md).

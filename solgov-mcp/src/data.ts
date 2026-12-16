@@ -228,13 +228,21 @@ const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
 // rules as the table's dot: executable flag from the scanner, retired multisigs kept under their own label.
 export function pendingFor(name: string, live: LiveDataResult): PendingUpgrade[] {
   const out: PendingUpgrade[] = [];
-  for (const r of (live.livePendingUpgrades?.results || []) as any[]) {
-    if (typeof r.executable === 'boolean') { if (!r.executable) continue; }
-    else if (r.stale === true && (r.status === 'Active' || r.kind === 'ConfigChange')) continue;
+  for (const r0 of (live.livePendingUpgrades?.results || []) as any[]) {
+    if (typeof r0.executable === 'boolean') { if (!r0.executable) continue; }
+    else if (r0.stale === true && (r0.status === 'Active' || r0.kind === 'ConfigChange')) continue;
+    const r = withStaleMeaning(r0);
     if (/\((former|historical)\b/i.test(r.protocol)) { if (r.protocol === name) out.push(r); continue; }
     if (r.protocol === name || family(r.protocol) === name) out.push(r);
   }
   return out;
+}
+
+// "stale" reads as "dead"; spell out that an approved stale proposal can still run.
+export function withStaleMeaning<T extends { stale?: boolean; executable?: boolean; status?: string }>(r: T): T {
+  return r.stale === true && r.executable !== false && r.status === 'Approved'
+    ? { ...r, staleMeaning: 'Marked stale by Squads because the multisig config changed after it was created. It was approved before that, so it can still be executed.' }
+    : r;
 }
 
 export const pendingDate = (x: PendingUpgrade): string | null => (/(?:active|approved) at (\d{4}-\d{2}-\d{2})/.exec(x.detail) || [])[1] || null;

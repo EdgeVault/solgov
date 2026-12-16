@@ -25,8 +25,8 @@ export const INDEPENDENCE =
   'Each guide is linked; the statuses are solgov\'s reading of public on-chain data against them.';
 
 export const CORRECTIONS =
-  'If any fact here is wrong or missing context, the protocol team can contact solgov on X at @Trader_CSK ' +
-  '(https://x.com/Trader_CSK). Corrections are checked on-chain or against a public source before the data changes.';
+  'If any fact here is wrong or missing context, the protocol team can contact solgov on X at @solgov_ ' +
+  '(https://x.com/solgov_). Corrections are checked on-chain or against a public source before the data changes.';
 
 export type Status = 'Meets' | 'Partly' | 'Below' | 'Not covered' | 'Not applicable' | 'Not assessed';
 interface Cell { status: Status; asks: string | null; note?: string }

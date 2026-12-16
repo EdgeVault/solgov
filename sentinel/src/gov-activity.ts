@@ -395,7 +395,7 @@ async function fetchPage(rpc: string, address: string, fromSlot: number): Promis
   const body = (token?: string) => JSON.stringify({
     jsonrpc: '2.0', id: 'gov-activity', method: 'getTransactionsForAddress',
     params: [address, {
-      transactionDetails: 'full', sortOrder: 'asc', limit: 100, encoding: 'json', maxSupportedTransactionVersion: 0,
+      transactionDetails: 'full', sortOrder: 'asc', limit: 100, encoding: 'json', maxSupportedTransactionVersion: 1,
       filters: { status: 'succeeded', ...(fromSlot > 0 ? { slot: { gte: fromSlot } } : {}) },
       ...(token ? { paginationToken: token } : {}),
     }],
@@ -420,7 +420,7 @@ async function rawTransaction(rpc: string, signature: string): Promise<any | nul
     try {
       const r = await fetch(rpc, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 'gov-activity', method: 'getTransaction', params: [signature, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }] }),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'gov-activity', method: 'getTransaction', params: [signature, { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }] }),
       });
       const j: any = await r.json();
       if (j.error) throw new Error(j.error.message);

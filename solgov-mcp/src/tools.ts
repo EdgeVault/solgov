@@ -144,7 +144,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_protocol_summary', {
     title: 'Protocol governance summary',
-    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, timelock, role separation, last upgrade, pending (approved but not yet executed) changes, circuit breaker, admin keys, insurance, recorded exploits, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
+    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, timelock, role separation, last upgrade, pending changes (proposals not yet executed, approved or still collecting approvals), circuit breaker, admin keys, insurance, recorded exploits, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
     inputSchema: { protocol: z.string().min(1).max(100).describe('Protocol name, e.g. "Kamino", "Jupiter Perps", "marginfi"') },
     annotations: { title: 'Protocol governance summary', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol: string }) => {

@@ -1120,7 +1120,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/stride': {
         get: {
           summary: 'Mapping of solgov fields to STRIDE governance controls',
-          description: 'solgov\'s mapping of the on-chain facts it publishes to the STRIDE Governance controls (G1 to G5) defined by Asymmetric Research for the Solana Foundation. Vocabulary alignment only: no maturity level or score is asserted for any protocol. Includes the source URL.',
+          description: 'solgov\'s mapping of the on-chain facts it publishes to the STRIDE Governance controls (G1 to G5) in the STRIDE framework published by Asymmetric Research. Vocabulary alignment only: no maturity level or score is asserted for any protocol. Includes the source URL.',
           responses: { '200': { description: 'Control-to-evidence mapping' } },
         },
       },

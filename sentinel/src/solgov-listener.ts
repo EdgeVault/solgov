@@ -456,6 +456,28 @@ function saveProgramStateSoon() {
   }, 2000);
 }
 
+// Notifications sent while the socket was down are lost, so compare every watched program with its
+// stored deploy slot and upgrade key after each connect. Reads 45 bytes per account, 100 per call.
+async function recheckPrograms(conn: Connection, watched: { name: string; address: string }[]) {
+  for (let i = 0; i < watched.length; i += 100) {
+    const batch = watched.slice(i, i + 100);
+    try {
+      const infos = await conn.getMultipleAccountsInfo(batch.map(w => new PublicKey(w.address)), { commitment: 'confirmed', dataSlice: { offset: 0, length: 45 } });
+      for (let k = 0; k < batch.length; k++) {
+        const parsed = infos[k] ? readProgramData(infos[k]!.data) : null;
+        const prog = PROGRAM_DATA_WATCH.find(p => p.name === batch[k].name);
+        if (!parsed || !prog || lastDeploySlot[prog.programId] === undefined) continue;
+        if (parsed.deploySlot > lastDeploySlot[prog.programId] || parsed.authority !== lastUpgradeAuthority[prog.programId]) {
+          console.log(`[RECHECK] ${prog.name}: changed while the socket was down`);
+          enqueue(batch[k].address, () => handleProgramUpgrade(prog.name, conn, prog.programId));
+        }
+      }
+    } catch (e: any) {
+      console.error('[RECHECK] program batch failed:', e.message?.slice(0, 80));
+    }
+  }
+}
+
 async function handleProgramUpgrade(name: string, conn: Connection, programId: string) {
   try {
     const info = await conn.getAccountInfo(new PublicKey(programId));
@@ -502,7 +524,16 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
       console.log(`[DEDUPE] suppressing duplicate program alert for ${name} (${programId.slice(0, 12)})`);
       return;
     }
+    const eventDate = !isAuthorityChange && deployTime ? new Date(deployTime * 1000) : new Date();
+    const timestamp = eventDate.toISOString().replace('T', ' ').slice(0, 19);
+    const hour = eventDate.getUTCHours();
+    const kind = isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade';
+    logActivity(name, kind, isAuthorityChange
+      ? `Who can upgrade program ${programId.slice(0, 12)}... changed to ${authAddr === 'IMMUTABLE' ? 'nobody (it can no longer be changed)' : `${authAddr.slice(0, 12)}...`}`
+      : `Program code updated at ${hour}:00 UTC (program ${programId.slice(0, 12)}...)`, undefined, eventDate.toISOString());
+
     recentAlerts.set(`protocol-upgrade:${protocolFamily(name)}`, Date.now() + ALERT_DEDUPE_MS);
+    // Only the message is held back for a batch. The record above is always written.
     if (role === 'peripheral' && !isAuthorityChange) {
       const familyKey = `peripheral-batch:${protocolFamily(name)}`;
       if (recentAlerts.has(familyKey)) {
@@ -511,14 +542,6 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
       }
       recentAlerts.set(familyKey, Date.now() + 5 * 60 * 1000);
     }
-
-    const eventDate = !isAuthorityChange && deployTime ? new Date(deployTime * 1000) : new Date();
-    const timestamp = eventDate.toISOString().replace('T', ' ').slice(0, 19);
-    const hour = eventDate.getUTCHours();
-    const kind = isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade';
-    logActivity(name, kind, isAuthorityChange
-      ? `Who can upgrade program ${programId.slice(0, 12)}... changed to ${authAddr === 'IMMUTABLE' ? 'nobody (it can no longer be changed)' : `${authAddr.slice(0, 12)}...`}`
-      : `Program code updated at ${hour}:00 UTC (program ${programId.slice(0, 12)}...)`, undefined, eventDate.toISOString());
 
     const authLabel = authAddr === 'IMMUTABLE' ? escapeHtml(authorityText(authAddr)) : await labelAddress(authAddr);
     const prevAuthLabel = prevAuth && prevAuth !== 'IMMUTABLE' ? await labelAddress(prevAuth) : prevAuth === 'IMMUTABLE' ? escapeHtml(authorityText(prevAuth)) : 'unknown';
@@ -665,7 +688,7 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
 
     console.log(`[WS] ${allAccounts.length + programDataWatch.length + (adminWatcher?.targets.length || 0)} subscriptions sent`);
     reconnectDelayMs = 5000;
-    setTimeout(() => { void reVerifyAllV4(conn, 'ws-reconnect'); }, 3000);
+    setTimeout(() => { void reVerifyAllV4(conn, 'ws-reconnect'); void recheckPrograms(conn, programDataWatch); }, 3000);
   });
 
   ws.on('message', async (data) => {

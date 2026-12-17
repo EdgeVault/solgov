@@ -83,15 +83,18 @@ flowchart LR
 
 ### public-dashboard
 
-The web UI at `solgov.xyz`. Five tabs:
+The web UI at `solgov.xyz`:
 
-- **Dashboard** - sortable table of every tracked protocol's governance state
-- **GovWatch** - live activity feed and a governance health view for every team in the table
-- **Blast Radius** - dependency map showing how an incident in one protocol can reach others that depend on it
+- **Protocols** - every tracked protocol, with a quick view on each row and a full page behind it
+- **Map** - who relies on who, and how far a problem at one protocol could reach
+- **Activity** - what changed, what is waiting to run and how busy each multisig is. Previously GovWatch
+- **Charts** - exploit history, governance over time, Solana beside EVM chains
 - **DAOs** - token-holder governance (Realms) for the tracked DAOs
-- **Charts** - exploit history, risk metrics, governance health over time
+- **Guide** - how to read all of it
 
-![Blast Radius: Drift cascade across 22 downstream protocols](docs/blast-radius.png)
+The earlier dashboard is still at `solgov.xyz/classic`.
+
+![Map: everything Kamino relies on](docs/map.png)
 
 Data flows: build-time snapshot bundled into the app, then `/api/state` overlays live state on first render, including governance activity, program deploys and queued proposals.
 

@@ -35,7 +35,7 @@ export const WATCH_LIST: { name: string; address: string; type: WatchType }[] = 
   { name: 'Voltr (former 3/5)', address: '5QctVSVmX1wdA9emmQFLQGnVbbiR6zPcDkmX8xEScxGH', type: 'v4' },
   { name: 'Jito (program upgrade)', address: 'AJVQRHk9rg25HzE2TompdcjfvQGuZdytPXhU1SgxUxBa', type: 'v4' },
   { name: 'Tessera V', address: '3JW5VWy76TBT5NBbdyrWU6i3fz8XecDko7viGeFSKw7e', type: 'v4' },
-  { name: 'LayerZero OFT', address: '9XnbnSvCk33J5Daxc9uJ2MxySTKPuM1KKoFJNmaAk7tN', type: 'v4' },
+  { name: 'LayerZero', address: 'DazbcrVYizBrecec7vHJnSrhinc6y3nMWtkPj76hudui', type: 'v3' },
   { name: 'SolvBTC', address: 'HRr5HqBE7XXMTYD7V6MwojkHxYGttwozEx6atAprp7XE', type: 'v4' },
   { name: 'GMSOL', address: 'CxnEVpQQcYa628TywzHGXeJ2jdVmbU51rnERat9xunP1', type: 'v4' },
   { name: 'Ore', address: 'Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa', type: 'v4' },

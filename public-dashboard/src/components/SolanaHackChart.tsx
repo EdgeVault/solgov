@@ -10,6 +10,7 @@ type Hack = {
   category: string;
   rootCause: string;
   recovered?: 'full' | 'partial' | 'none';
+  pledged?: boolean;   // the team said it would repay; no confirmation that it has
   recoveryNote?: string;
   affectedProtocols: string[];
   link?: string;
@@ -22,6 +23,8 @@ const CATEGORY_LABEL: Record<string, string> = {
   contract: 'Contract bug',
   wallet: 'Wallet-level',
   exchange: 'Exchange hot wallet',
+  vote: 'Token vote',
+  undisclosed: 'Not disclosed',
 };
 
 function formatUsd(n: number): string {
@@ -276,7 +279,7 @@ export function SolanaHackChart({ onJumpTo }: { onJumpTo?: (protocol: string) =>
                   <span className="text-[10px] text-gray-500 tabular-nums whitespace-nowrap">{h.date}</span>
                   <span className="text-[10px] text-gray-500 uppercase tracking-wider whitespace-nowrap">{CATEGORY_LABEL[h.category] || h.category}</span>
                   {h.recovered === 'full' && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] text-gray-300 border border-white/[0.08] whitespace-nowrap">Fully recovered</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] text-gray-300 border border-white/[0.08] whitespace-nowrap">{h.pledged ? 'Repayment pledged' : 'Fully recovered'}</span>
                   )}
                   {h.recovered === 'partial' && (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] text-gray-300 border border-white/[0.08] whitespace-nowrap">Partially recovered</span>

@@ -10,6 +10,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   oracle: 'Oracle / pricing',
   wallet: 'Wallet-level',
   exchange: 'Exchange hot wallet',
+  undisclosed: 'Not disclosed',
 };
 
 function formatUsd(n: number): string {

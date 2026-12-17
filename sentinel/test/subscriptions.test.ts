@@ -53,3 +53,18 @@ test('a subscription stored under the rebranded name receives alerts for the int
   fs.writeFileSync(FILE, JSON.stringify({ '7': { chatId: 7, protocols: ['velocity'], severities: [], types: ['*'], createdAt: 'x' } }));
   assert.deepEqual(matchSubscribersForAlert({ protocol: 'Drift', severity: 'HIGH' }).map(m => m.userId), ['7']);
 });
+
+test('the current name stops alerts stored under the earlier one', async () => {
+  const { removeProtocolFromSubscription, addProtocolsToSubscription } = await import('../src/subscriptions');
+  addProtocolsToSubscription('77', 77, ['Drift', 'Kamino']);
+  assert.deepEqual(removeProtocolFromSubscription('77', 'Velocity'), { found: true, remaining: ['Kamino'] });
+});
+
+test('an alert with several kinds of change reaches a subscriber to any one of them', async () => {
+  const { matchSubscribersForAlert } = await import('../src/subscriptions');
+  fs.writeFileSync(FILE, JSON.stringify({ '8': { chatId: 8, protocols: ['kamino'], severities: [], types: ['AuthorityChange'], createdAt: 'x' } }));
+  const ids = (type: any) => matchSubscribersForAlert({ protocol: 'Kamino', severity: 'HIGH', type }).map(m => m.userId);
+  assert.deepEqual(ids(['ConfigChange', 'AuthorityChange']), ['8']);
+  assert.deepEqual(ids(['ConfigChange']), []);
+  assert.deepEqual(ids('AuthorityChange'), ['8']);
+});

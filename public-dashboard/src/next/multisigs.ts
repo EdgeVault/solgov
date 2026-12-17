@@ -1,0 +1,95 @@
+// The multisigs a protocol runs, main one first, so a page can draw any of them. Approvals, voters and
+// timelock come from the live read of each address. An entry with no address comes from the team's own
+// disclosure and is marked as such.
+
+import type { GovernanceRole, Protocol } from '../data/protocols';
+import type { GovActivityEntry, LiveDataResult } from '../hooks/useLiveData';
+import { canVote } from '../lib/roles';
+import { formatTimelock } from '../lib/time';
+import { plain } from './fmt';
+import { parseDuration } from './history';
+import type { PathState } from './ChangePath';
+import type { SignerView } from './model';
+
+export interface MultisigView {
+  id: string;                 // used in the page address: ?multisig=lend-council
+  name: string;               // "Lend Deployer"
+  scope: string | null;       // what it controls
+  address: string | null;
+  basis: 'read' | 'recorded' | 'disclosed' | 'announced';
+  main: boolean;
+  path: PathState;
+  signers: SignerView[] | null;
+  readAt: string | null;
+  use: GovActivityEntry | null;
+}
+
+export const BASIS: Record<MultisigView['basis'], string> = {
+  read: 'Read on-chain',
+  recorded: 'Read on-chain',
+  disclosed: 'Team disclosure',
+  announced: 'Announced by the team',
+};
+
+const shortKey = (k: string) => (k.length > 12 ? `${k.slice(0, 4)}...${k.slice(-4)}` : k);
+export const signerView = (m: { key: string; role: string }): SignerView => ({
+  key: m.key, short: shortKey(m.key), role: m.role, canVote: canVote(m.role), canPropose: /Full|Propose/.test(m.role), canExecute: /Full|Execute/.test(m.role),
+});
+
+// "Program upgrade (Steward, Validator History and 5 more)" is named "Program upgrade"; the rest joins the scope.
+const split = (role: string) => { const m = /^(.+?)\s*\((.+)\)$/.exec(role); return m ? { name: plain(m[1]), rest: m[2] } : { name: plain(role), rest: null }; };
+const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+// "3/6 (10 total)" holds approvals, voting signers and members.
+export function parseThreshold(t: string | null): { threshold: number; voters: number; members: number } | null {
+  const m = /^(\d+)\/(\d+)(?:\s*\((\d+) total\))?/.exec(t ?? '');
+  return m ? { threshold: +m[1], voters: +m[2], members: +(m[3] ?? m[2]) } : null;
+}
+
+const VERSION = { V4: 'Squads V4', V3: 'Squads V3' } as const;
+
+function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null {
+  const read = r.address ? live.liveProgramDeploys?.multisigs?.[r.address] : undefined;
+  const state = r.address ? live.liveMultisigs[r.address] : undefined;
+  const said = parseThreshold(r.threshold);
+  const dao = /dao/i.test(r.role) && !said;
+  // A key listed without an address or a figure has nothing to draw. It stays in the table below.
+  if (!read && !said && !dao) return null;
+  const n = read ?? said;
+  const v3 = read?.version === 'V3';
+  const secs = read ? read.timelockSeconds : parseDuration(r.timelock ?? '');
+  const { name, rest } = split(r.role);
+  return {
+    id: id(name), name, scope: [rest && !r.scope.includes(rest) ? rest : null, r.scope].filter(Boolean).join('. ') || null, address: r.address, main: false,
+    basis: read ? 'read' : r.status === 'verified' ? 'recorded' : r.status,
+    path: dao
+      ? { kind: 'dao', threshold: null, voters: null, members: null, timelockSeconds: null, timelockText: r.timelock, version: null }
+      : {
+          kind: 'multisig', threshold: n!.threshold, voters: n!.voters, members: n!.members,
+          timelockSeconds: v3 ? null : secs, timelockText: v3 ? 'N/A' : secs !== null ? formatTimelock(secs) : r.timelock,
+          version: read ? VERSION[read.version] : null,
+        },
+    signers: state?.members.length ? state.members.map(signerView) : null,
+    readAt: read ? live.liveProgramDeploys?.scannedAt ?? null : null,
+    use: r.address && live.liveGovActivity?.entries[r.address]?.complete ? live.liveGovActivity.entries[r.address] : null,
+  };
+}
+
+export function multisigsOf(p: Protocol, main: Pick<MultisigView, 'path' | 'signers' | 'readAt' | 'address'>, live: LiveDataResult): MultisigView[] {
+  const roles = p.governanceRoles ?? [];
+  const own = main.address ? roles.find(r => r.address === main.address) : undefined;
+  const entry = main.address ? live.liveGovActivity?.entries[main.address] : undefined;
+  const name = own ? split(own.role) : null;
+  const rest = roles.filter(r => r !== own).map(r => roleView(r, live)).filter((v): v is MultisigView => !!v);
+  // A DAO protocol lists its vote as one of its roles, so that role stands in for the main entry.
+  const head: MultisigView = {
+    ...main, id: name ? id(name.name) : 'main', name: name?.name ?? (main.path.kind === 'multisig' ? 'Main multisig' : 'Main setup'),
+    scope: own ? [name!.rest && !own.scope.includes(name!.rest) ? name!.rest : null, own.scope].filter(Boolean).join('. ') : null,
+    basis: 'read', main: true, use: entry?.complete ? entry : null,
+  };
+  if (main.path.kind === 'dao') {
+    const i = rest.findIndex(v => v.path.kind === 'dao');
+    if (i >= 0) return [{ ...rest[i], path: main.path, main: true }, ...rest.filter((_, k) => k !== i)];
+  }
+  return [head, ...rest];
+}

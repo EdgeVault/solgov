@@ -6,23 +6,39 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Governance Dashboard | solgov</title>
-    <meta name="description" content="Multisigs, timelocks and upgrade keys for 50+ Solana DeFi protocols, read live from chain." />
+    <title>solgov: see how Solana protocols manage their security</title>
+    <meta name="description" content="Security practices and on-chain activity for each protocol. Who approves a change, how long it waits and what changed lately." />
     <meta name="theme-color" content="#09090b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="solgov" />
     <meta property="og:url" content="https://solgov.xyz/" />
-    <meta property="og:title" content="Governance Dashboard | solgov" />
-    <meta property="og:description" content="Multisigs, timelocks and upgrade keys for 50+ Solana DeFi protocols, read live from chain." />
-    <meta property="og:image" content="https://solgov.xyz/og-image.png" />
+    <meta property="og:title" content="solgov: see how Solana protocols manage their security" />
+    <meta property="og:description" content="Security practices and on-chain activity for each protocol. Who approves a change, how long it waits and what changed lately." />
+    <meta property="og:image" content="https://solgov.xyz/og-3.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The solgov dashboard: live governance data for Solana DeFi protocols" />
+    <meta property="og:image:alt" content="solgov: see how Solana protocols manage their security" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Governance Dashboard | solgov" />
-    <meta name="twitter:description" content="Multisigs, timelocks and upgrade keys for 50+ Solana DeFi protocols, read live from chain." />
-    <meta name="twitter:image" content="https://solgov.xyz/og-image.png" />
-    <meta name="twitter:image:alt" content="The solgov dashboard: live governance data for Solana DeFi protocols" />
+    <meta name="twitter:title" content="solgov: see how Solana protocols manage their security" />
+    <meta name="twitter:description" content="Security practices and on-chain activity for each protocol. Who approves a change, how long it waits and what changed lately." />
+    <meta name="twitter:image" content="https://solgov.xyz/og-3.png" />
+    <meta name="twitter:image:alt" content="solgov: see how Solana protocols manage their security" />
+    <script>
+      // Paints the right background before the page code loads, for both views and both themes.
+      (function () {
+        var bg = '#08080d', scheme = 'dark'
+        if (!/^\/classic(\/|$)/.test(location.pathname)) {
+          var t = null
+          try { t = localStorage.getItem('sg-theme') } catch (e) {}
+          var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+          bg = dark ? '#12161c' : '#eceef0'
+          scheme = dark ? 'dark' : 'light'
+        }
+        document.documentElement.style.colorScheme = scheme
+        document.documentElement.style.background = bg
+        document.querySelector('meta[name="theme-color"]').content = bg
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

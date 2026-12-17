@@ -22,11 +22,11 @@ export const GUIDES = {
 
 export const INDEPENDENCE =
   'solgov is independent and not affiliated with Squads, Asymmetric Research (STRIDE) or the Security Alliance (SEAL). ' +
-  'Each guide is linked; the statuses are solgov\'s reading of public on-chain data against them.';
+    'Each guide is linked and the statuses are solgov\'s reading of public on-chain data against them.';
 
 export const CORRECTIONS =
-  'If any fact here is wrong or missing context, the protocol team can contact solgov on X at @SolGov_ ' +
-  '(https://x.com/SolGov_). Corrections are checked on-chain or against a public source before the data changes.';
+    'If a fact here is wrong or missing context the protocol team can contact solgov on X at @SolGov_ (https://x.com/SolGov_) ' +
+  'and it gets checked on-chain or against a public source before the data changes.';
 
 export type Status = 'Meets' | 'Partly' | 'Below' | 'Not covered' | 'Not applicable' | 'Not assessed';
 interface Cell { status: Status; asks: string | null; note?: string }
@@ -42,14 +42,14 @@ const tlText = (s: number) => s >= 86400 && s % 86400 === 0 ? `${s / 86400} day$
 
 // What the team operates off-chain, from the same three guides. Listed for the team to confirm, not as missing.
 export const NOT_VISIBLE_ON_CHAIN = [
-  'Hardware wallets used only for signing, from more than one vendor (Squads; STRIDE G4.8)',
-  'Signer identities documented (STRIDE G4.3), and no single entity holding as many keys as the threshold (STRIDE G4.7)',
-  'Key rotation and signer removal procedures (STRIDE G4.5, G4.6); signer changes that do not reduce the signer count or threshold (SEAL)',
-  'Simulating each transaction and checking programs and amounts before approving (Squads)',
-  'Approving and executing as separate steps; live contact between signers while approving (Squads)',
-  'The two-minute rule, and checking that no signer has an unexpected durable nonce account (Squads)',
-  'Treasury split into a reserve account (85-95% of assets) and an operations account (5-15%) (Squads)',
-  'Emergency bypass conditions defined and scoped (STRIDE G3.2); circuit breaker trigger and reset procedures documented (STRIDE M2.3)',
+  'Signers use hardware wallets only for signing, from more than one maker (Squads; STRIDE G4.8)',
+  'The team keeps a record of who each signer is (STRIDE G4.3), and no one person or company holds enough keys to approve alone (STRIDE G4.7)',
+  'There is a set way to replace keys and remove signers (STRIDE G4.5, G4.6), and changing signers never lowers the number of signers or approvals needed (SEAL)',
+  'Signers test each transaction first, and check the programs and amounts in it before approving (Squads)',
+  'Approving a change and running it are two separate steps, and signers talk live while approving (Squads)',
+  'Signers follow the two-minute rule, and check that no signer has a pre-signing account (a durable nonce) they did not expect (Squads)',
+  'The treasury is split: a reserve account with 85-95% of the money, and a day-to-day account with 5-15% (Squads)',
+  'It is written down when the timelock can be skipped in an emergency (STRIDE G3.2), and how a circuit breaker is triggered and reset (STRIDE M2.3)',
 ];
 
 interface Ctx { p: Protocol; tvl: number | null; breaker: CircuitBreaker }
@@ -126,8 +126,8 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
   if (ms) {
     const r = rolesLabel(p);
     const st: Status = r === 'Separated' ? 'Meets' : r === 'Split (trivial)' ? 'Partly' : r === 'All equal' ? 'Below' : 'Not assessed';
-    const onChain = r === 'Separated' ? 'Propose, vote and execute split between members' : r === 'Split (trivial)' ? 'Split, but a threshold of 1' : r === 'All equal' ? 'Every member can propose, vote and execute' : 'Not read';
-    out.push({ topic: 'Role separation', onChain, squads: cell(st, 'Separate Proposer, Voter and Executor'), stride: NC, seal: NC });
+    const onChain = r === 'Separated' ? 'Suggesting, approving and running a change are split between members' : r === 'Split (trivial)' ? 'Split, but a threshold of 1' : r === 'All equal' ? 'Every member can suggest, approve and run a change' : 'Not read';
+    out.push({ topic: 'Who can do what', onChain, squads: cell(st, 'Separate Proposer, Voter and Executor'), stride: NC, seal: NC });
   }
 
   // 6. Upgrades kept apart from treasury, from what the upgrade multisig's vaults hold (protocols.ts overlay
@@ -208,8 +208,8 @@ export interface ExtraFacts { breaker: CircuitBreaker; adminKeys: string | null 
 function extras(p: Protocol, x: ExtraFacts): { item: string; onChain: string }[] {
   const out: { item: string; onChain: string }[] = [];
   if (MULTISIG.has(p.version)) {
-    if (p.configAuthority === 'autonomous') out.push({ item: 'Config authority', onChain: 'Only the multisig\'s own vote can change its signers, threshold or time lock.' });
-    else if (typeof p.configAuthority === 'string' && p.configAuthority) out.push({ item: 'Config authority', onChain: `A separate account (${p.configAuthority}) can change this multisig's signers, threshold and time lock.` });
+    if (p.configAuthority === 'autonomous') out.push({ item: 'Who can change the multisig', onChain: 'Only the multisig\'s own vote can change its signers, threshold or time lock.' });
+    else if (typeof p.configAuthority === 'string' && p.configAuthority) out.push({ item: 'Who can change the multisig', onChain: `A separate account (${p.configAuthority}) can change this multisig's signers, threshold and time lock.` });
   }
   const cb = x.breaker;
   const controllers = (cb.controllers ?? []).length ? ` Keys that control it: ${(cb.controllers ?? []).map(c => `${c.role}: ${c.holder}`).join('; ')}.` : '';

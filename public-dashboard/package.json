@@ -8,10 +8,14 @@
     "prebuild": "node scripts/fetch-snapshot.mjs && node scripts/fetch-historical-tvl.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --test \"test/**/*.test.mjs\"",
     "preview": "vite preview",
     "postbuild": "node -e \"const fs=require('fs');fs.copyFileSync('vercel.json','dist/vercel.json');if(fs.existsSync('.vercel/project.json')){fs.mkdirSync('dist/.vercel',{recursive:true});fs.copyFileSync('.vercel/project.json','dist/.vercel/project.json')}\""
   },
   "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },

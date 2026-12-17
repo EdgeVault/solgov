@@ -142,12 +142,12 @@ export function useDefiLlama(): DefiLlamaData {
   return data;
 }
 
-// Honest provenance label for TVL figures: "Live from DeFiLlama" only after a successful fetch in
-// this session, otherwise "Snapshot from DeFiLlama" with the date it was taken.
+// Honest provenance label for TVL figures: "Live from DefiLlama" only after a successful fetch in
+// this session, otherwise "Snapshot from DefiLlama" with the date it was taken.
 export function tvlSourceLabel(d: DefiLlamaData): string {
-  if (d.source === 'live') return 'Live from DeFiLlama';
+  if (d.source === 'live') return 'Live from DefiLlama';
   const date = d.lastUpdated ? d.lastUpdated.slice(0, 10) : null;
-  return `Snapshot from DeFiLlama${date ? `, ${date}` : ''}`;
+  return `Snapshot from DefiLlama${date ? `, ${date}` : ''}`;
 }
 
 export function formatTvlDisplay(tvl: number | undefined): string | null {

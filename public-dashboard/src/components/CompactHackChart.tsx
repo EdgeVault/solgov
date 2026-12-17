@@ -17,6 +17,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   contract: 'Contract',
   wallet: 'Wallet',
   exchange: 'Exchange',
+  undisclosed: 'Not disclosed',
 };
 
 function formatUsd(n: number): string {

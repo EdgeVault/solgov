@@ -1025,19 +1025,24 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       await sendMessage(dmOnlyMessage('unsubscribe', 'Unsubscribe'), replyTo, replyThread);
       return;
     }
-    const protocol = cmd.slice('/unsubscribe'.length).trim();
+    let protocol = cmd.slice('/unsubscribe'.length).trim();
     if (!protocol) {
-      await sendMessage('Usage: /unsubscribe &lt;protocol&gt;', replyTo, replyThread);
+      await sendMessage('Add the protocol name, for example /unsubscribe kamino', replyTo, replyThread);
       return;
     }
-    const { found, remaining } = removeProtocolFromSubscription(ctx.userId, protocol);
+    // A short form ("huma", "kamino lend") is matched to the name it was stored under, as /subscribe does.
+    let { found, remaining } = removeProtocolFromSubscription(ctx.userId, protocol);
     if (!found) {
-      await sendMessage(`You weren't following ${escapeHtml(protocol)}.`, replyTo, replyThread);
+      const stored = resolveName(getSubscription(ctx.userId)?.protocols ?? [], protocol);
+      if (stored) { protocol = stored; ({ found, remaining } = removeProtocolFromSubscription(ctx.userId, stored)); }
+    }
+    if (!found) {
+      await sendMessage(`You weren't following ${escapeHtml(alertName(protocol))}.`, replyTo, replyThread);
     } else {
       await sendMessage(
         remaining.length > 0
-          ? `Stopped alerts for <b>${escapeHtml(protocol)}</b>. Still following · ${remaining.map(p => escapeHtml(alertName(p))).join(', ')}`
-          : `Stopped alerts for <b>${escapeHtml(protocol)}</b>. You're not following anything now.`,
+          ? `Stopped alerts for <b>${escapeHtml(alertName(protocol))}</b>. Still following · ${remaining.map(p => escapeHtml(alertName(p))).join(', ')}`
+          : `Stopped alerts for <b>${escapeHtml(alertName(protocol))}</b>. You're not following anything now.`,
         replyTo, replyThread,
       );
     }
@@ -1095,9 +1100,12 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     if (typeMatch) {
       types = typeMatch[1].split(',').map(t => t.trim()).filter(t => ['ConfigChange', 'AuthorityChange', 'ProgramUpgrade', 'NONCE', 'VaultTx', '*'].includes(t)) as EventType[];
     }
+    // Nothing recognisable in the list keeps the earlier choice, so a typo cannot silence every alert.
+    if (severities.length === 0) severities = sub.severities;
+    if (types.length === 0) types = sub.types;
     upsertSubscription(ctx.userId, { chatId: ctx.chatId, severities, types });
     await sendMessage(
-      `Filters updated.\nSeverities: ${severities.length > 0 ? severities.join(', ') : 'all'}\nTypes: ${types.includes('*') ? 'all' : types.join(', ')}`,
+      `Saved.\nWhich alerts · ${alertsLabel(severities)}\nKinds · ${types.includes('*') || types.length === 0 ? 'all kinds' : types.map(t => eventLabel(t).toLowerCase()).join(', ')}`,
       replyTo,
       replyThread
     );
@@ -1317,7 +1325,7 @@ async function runInternalTestSweep(group: string, threadIdForCtx?: number, live
     const cannedSteps = [
       {
         label: 'Step 2: Authority check (2 tools)',
-        body: 'Example output. This step reads the program\'s current upgrade authority from its ProgramData account, compares it with the multisig recorded for the protocol, and states the multisig threshold and timelock as read on chain.',
+        body: 'Example output. This step reads which key can change the program\'s code today, compares it with the multisig recorded for the protocol, and states how many approvals that multisig needs and its waiting time, as read on chain.',
         verdict: 'routine',
         nextLabel: 'Priors (step 3)',
       },

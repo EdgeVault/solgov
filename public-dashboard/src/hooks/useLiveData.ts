@@ -158,6 +158,9 @@ export interface LiveProtocolState {
   lastChecked?: string;
 }
 
+// A protocol's further multisigs as last read, keyed by multisig address.
+export interface LiveMultisig { label: string; threshold: number; members: { key: string; role: string }[]; permsRead: boolean; timelockSeconds: number; lastChecked: string | null }
+
 export interface HistoricalProtocolState {
   totalTxs?: number;
   approvedProposals?: number;
@@ -254,6 +257,7 @@ export interface LiveDataResult {
   // Protocols whose threshold, members and timelock were taken from the live state in this render.
   liveGovernanceNames: Set<string>;
   liveStates: Record<string, LiveProtocolState>;
+  liveMultisigs: Record<string, LiveMultisig>;
   liveActivity: ActivityEvent[];
   liveIntegrity: any | null;
   liveHistorical: Record<string, HistoricalProtocolState>;
@@ -303,10 +307,18 @@ export function useLiveData(staticProtocols: Protocol[]): LiveDataResult {
 
   useEffect(() => {
     let cancelled = false;
-    const fetchOpts: RequestInit = { cache: 'no-store' };
+    // A response that stalls counts as failed, so the page falls back to its saved copy instead of waiting.
+    const fetchOpts = (): RequestInit => ({ cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+    // Keeps the last good response if there is one; otherwise shows the cache or the build snapshot,
+    // clearly marked as not live.
+    const showSaved = () => setLoaded(prev => {
+      if (prev) return prev;
+      const fallback = readCache() ?? buildSnapshot();
+      return fallback ? { data: fallback, source: 'fallback', fetchedAt: 0 } : null;
+    });
     async function fetchState() {
       try {
-        const resp = await fetch(API_URL, fetchOpts);
+        const resp = await fetch(API_URL, fetchOpts());
         if (!resp.ok) throw new Error(`status ${resp.status}`);
         const data = sanitiseState(await resp.json());
         if (!data) throw new Error('unexpected response shape');
@@ -314,19 +326,12 @@ export function useLiveData(staticProtocols: Protocol[]): LiveDataResult {
         setLoaded({ data, source: 'live', fetchedAt: Date.now() });
         writeCache(data);
       } catch {
-        if (cancelled) return;
-        // Keep the last good response if there is one; otherwise show the cache or the build snapshot,
-        // clearly marked as not live.
-        setLoaded(prev => {
-          if (prev) return prev;
-          const fallback = readCache() ?? buildSnapshot();
-          return fallback ? { data: fallback, source: 'fallback', fetchedAt: 0 } : null;
-        });
+        if (!cancelled) showSaved();
       }
     }
     async function fetchHistorical() {
       try {
-        const resp = await fetch(HISTORICAL_URL, fetchOpts);
+        const resp = await fetch(HISTORICAL_URL, fetchOpts());
         if (resp.ok) {
           const data = sanitiseState(await resp.json());
           if (data && !cancelled) setHistorical(data);
@@ -335,10 +340,13 @@ export function useLiveData(staticProtocols: Protocol[]): LiveDataResult {
     }
     fetchState();
     fetchHistorical();
+    // On a slow connection the saved copy appears after a short wait, and the live read replaces it.
+    const savedTimer = setTimeout(showSaved, 3_000);
     const stateInterval = setInterval(fetchState, 2 * 60 * 1000);
     const historicalInterval = setInterval(fetchHistorical, 15 * 60 * 1000);
     return () => {
       cancelled = true;
+      clearTimeout(savedTimer);
       clearInterval(stateInterval);
       clearInterval(historicalInterval);
     };
@@ -365,7 +373,7 @@ export function mergeLiveState(
   now: number,
 ): LiveDataResult {
   if (!loaded) {
-    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null };
+    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null };
   }
 
   const liveState = loaded.data;
@@ -448,6 +456,12 @@ export function mergeLiveState(
   const programDeploys: ProgramDeploys | null =
     !isObj(ls._programDeploys) ? (deploysSnapshot as unknown as ProgramDeploys) :
     isObj(ls._programDeploys) && isObj(ls._programDeploys.protocols) && isObj(ls._programDeploys.programs) ? ls._programDeploys : null;
+  // Each program's own deploy record catches an upgrade the activity log missed.
+  for (const d of Object.values(programDeploys?.programs ?? {})) {
+    const t = d.deployedAt ? Date.parse(d.deployedAt) : NaN;
+    const name = resolveProtocolName(d.protocol);
+    if (name && t >= upgradeCutoffMs && t <= now) (upgradeKeysByProtocol[name] = upgradeKeysByProtocol[name] || new Set()).add(d.deployedAt!.slice(0, 13));
+  }
   const vbRaw = ls._verifiedBuilds;
   const vbAt = parseTime(vbRaw?.scannedAt);
   const liveVerifiedBuilds = isObj(vbRaw) && Array.isArray(vbRaw.programs) && vbAt !== null && now - vbAt <= VERIFIED_BUILDS_MAX_AGE_MS ? vbRaw as LiveDataResult['liveVerifiedBuilds'] : null;
@@ -517,16 +531,19 @@ export function mergeLiveState(
     // build that was verified once and then superseded by a later upgrade, which a static flag cannot.
     // A program the scan could not check (verified: null, counted in unknownCount) is neither verified
     // nor unverified. When nothing was verified and some programs went unchecked, the static flag stays.
-    const vb: any = liveVerifiedBuilds?.protocols?.[p.name];
-    const unknownCount = typeof vb?.unknownCount === 'number' ? vb.unknownCount : 0;
-    if (vb && vb.totalPrograms > 0 && (vb.anyVerified || unknownCount === 0)) {
-      const progs = liveVerifiedBuilds!.programs.filter((x: any) => x.protocol === p.name);
+    // Only programs on the protocol's own list count. The scan can run from an older list that still
+    // holds a program since found to belong to another team. A listed program it did not read is unknown.
+    const listed = p.programs ?? [];
+    const progs: any[] = listed.map(x => liveVerifiedBuilds?.programs.find((b: any) => b.programId === x.id)).filter(Boolean);
+    const verifiedCount = progs.filter(x => x.verified === true).length;
+    const anyVerified = verifiedCount > 0;
+    if (progs.length > 0 && (anyVerified || (progs.length === listed.length && progs.every(x => x.verified === false)))) {
       // matchesDeployed is the registry's comparison of the deployed hash with the verified build hash.
       // false means the running program is not the build that was verified; it does not say why.
-      const mismatch = !vb.anyVerified && progs.some((x: any) => x.pdaExists && x.matchesDeployed === false);
+      const mismatch = !anyVerified && progs.some((x: any) => x.pdaExists && x.matchesDeployed === false);
       baseUpdated = {
         ...baseUpdated,
-        verifiedBuild: vb.anyVerified ? (vb.verifiedCount === vb.totalPrograms ? true : 'partial') : false,
+        verifiedBuild: anyVerified ? (verifiedCount === listed.length ? true : 'partial') : false,
         verifiedBuildNote: mismatch ? 'A verified build was published for this program, but the deployed program does not match it' : undefined,
       };
     }
@@ -589,6 +606,7 @@ export function mergeLiveState(
   // lacks (alerts are concatenated); they never overwrite it, and are not listed separately so an
   // alert is not shown twice.
   const liveStates: Record<string, LiveProtocolState> = {};
+  const liveMultisigs: Record<string, LiveMultisig> = {};
   const secondaries: [string, string, any][] = [];
   for (const [monitorName, state] of Object.entries(liveState)) {
     if (monitorName.startsWith('_') || !isObj(state)) continue;
@@ -598,6 +616,18 @@ export function mergeLiveState(
   }
   for (const [label, parent, state] of secondaries) {
     const own = pick(state);
+    // "Raydium (treasury)" has no address in the state file; the role of that name on the entry supplies it.
+    const inner = /\((.*)\)\s*$/.exec(label)?.[1].toLowerCase();
+    const addr: string | undefined = typeof state.address === 'string' ? state.address
+      : merged.find(p => p.name === parent)?.governanceRoles?.find(r => r.address && r.role.toLowerCase() === inner)?.address ?? undefined;
+    if (addr && Array.isArray(state.members) && state.members.length && state.threshold > 0) {
+      const perms = isObj(state.memberPerms) ? state.memberPerms : null;
+      liveMultisigs[addr] = {
+        label, threshold: state.threshold, timelockSeconds: Number(state.timeLock) || 0, permsRead: !!perms,
+        members: state.members.filter((k: unknown) => typeof k === 'string').map((key: string) => ({ key, role: perms ? decodeRole(perms[key]) : 'Full' })),
+        lastChecked: typeof state.lastChecked === 'string' ? state.lastChecked : null,
+      };
+    }
     // Alerts keep a note of which multisig raised them.
     if (own.threatAlerts) own.threatAlerts = own.threatAlerts.map(a => (isObj(a) ? { ...a, detail: a.detail ? `${a.detail} (${label})` : label } : a));
     const head = liveStates[parent] || (liveStates[parent] = {});
@@ -635,6 +665,6 @@ export function mergeLiveState(
   return {
     protocols: merged, lastScan, newestScan, staleEntries, trackedEntries,
     isLive, dataSource: loaded.source, liveGovernanceNames,
-    liveStates, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers,
+    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers,
   };
 }

@@ -1,10 +1,10 @@
 {
-  "name": "SolGov - Solana DeFi Governance Transparency",
-  "short_name": "SolGov",
+  "name": "solgov",
+  "short_name": "solgov",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0A0A0F",
-  "theme_color": "#00C896",
+  "background_color": "#eceef0",
+  "theme_color": "#eceef0",
   "orientation": "portrait-primary",
   "icons": [
     {

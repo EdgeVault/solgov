@@ -71,6 +71,26 @@ export function threatLabel(category: string): string {
   return THREAT_LABELS[category] ?? humanise(category);
 }
 
+// Sentences the daily check writes. classifyChange below reads them back, so wording and type stay together.
+const shortAuth = (a: string, none: string) => (a === 'IMMUTABLE' ? none : `${a.slice(0, 8)}...`);
+export const upgradeKeyChanged = (program: string, from: string, to: string): string =>
+  `⚠️ ${program}: who can upgrade it changed from ${shortAuth(from, 'nobody')} to ${shortAuth(to, 'nobody (it can no longer be changed)')}`;
+export const upgradeKeyUnexpected = (program: string, expected: string, found: string): string =>
+  `🚨 ${program}: upgrade key is not the expected one (expected ${shortAuth(expected, 'none')}, found ${shortAuth(found, 'none')})`;
+
+export type ChangeType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx';
+export type ChangeSeverity = 'CRITICAL' | 'HIGH' | 'MONITOR';
+
+// Event type and severity of one change line from the daily check.
+export function classifyChange(line: string): { type: ChangeType; severity: ChangeSeverity } {
+  const marked: ChangeSeverity = line.includes('🚨') ? 'CRITICAL' : line.includes('⚠️') ? 'HIGH' : 'MONITOR';
+  if (/^(Threshold|Timelock|Members|Added|Removed):/.test(line)) return { type: 'ConfigChange', severity: 'HIGH' };
+  if (line.startsWith('🔄')) return { type: 'ProgramUpgrade', severity: 'MONITOR' };
+  if (/: (who can upgrade it changed from|upgrade key is not the expected one) /.test(line)) return { type: 'AuthorityChange', severity: marked };
+  if (line.includes(`] ${THREAT_LABELS.NONCE}`)) return { type: 'NONCE', severity: marked };
+  return { type: 'VaultTx', severity: marked };
+}
+
 // Upgrade authority for display: "IMMUTABLE" becomes a sentence.
 export function authorityText(authority: string): string {
   return authority === 'IMMUTABLE' ? 'none (the program can no longer be changed)' : authority;

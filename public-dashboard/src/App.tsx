@@ -43,9 +43,9 @@ function Dropdown({ value, onChange, options }: { value: string; onChange: (v: s
 import { PROTOCOLS, STATS, SQUADS_MINIMUM } from './data/protocols';
 import { GOV_PROFILES, GOV_PROFILES_AS_OF } from './data/governance';
 import { displayName } from './data/displayNames';
-import { EXPOSURES, EXPOSURE_PROTOCOLS, resolveExposureNode, exposureNodeProtocol } from './data/exposure';
-import type { ExposureNode } from './data/exposure';
-import { getRelationships } from './data/relationships';
+import { EXPOSURES, EXPOSURE_PROTOCOLS, resolveExposureNode, exposureNodeProtocol } from './data/classicConnections';
+import type { ExposureNode } from './data/classicConnections';
+import { getRelationships } from './data/classicConnections';
 import { DRIFT_CASE_STUDY } from './data/driftCaseStudy';
 import { SolarSystem, OverviewSolarSystem, DriftCaseStudySolar } from './components/SolarSystem';
 import { IndependenceScorePanel, findLiveGroupForProtocol, findCaseStudyGroup } from './components/IndependenceScore';
@@ -72,65 +72,9 @@ import govActivitySnapshot from './data/gov-activity.json';
 import type { GovActivity, GovActivityEntry } from './hooks/useLiveData';
 
 import { Tooltip, InfoIcon } from './components/Tooltip';
+import { ACTIVITY_TYPE_LABELS, GOV_CHANGE_TYPES, humaniseEventType } from './lib/activity';
+import { LOGO_FILENAMES } from './lib/logos';
 import { DaoRiskTab } from './components/DaoRiskTab';
-
-const ACTIVITY_TYPE_LABELS: Record<string, string> = {
-  ConfigChange: 'Multisig settings changed',
-  VaultTx: 'Transaction sent from the multisig',
-  SpendingLimit: 'Spending limit used',
-  ProgramUpgrade: 'Program code updated',
-  Approval: 'Proposal approved',
-  Rejection: 'Proposal rejected',
-  Cancellation: 'Proposal cancelled',
-  ProposalCreated: 'Proposal created',
-  TreasuryProposal: 'Proposal to move treasury funds',
-  AuthorityActivity: 'Activity by a controlling wallet',
-  AuthorityChange: 'Program control changed',
-  ProposalPending: 'Proposal waiting',
-  GovernanceActivity: 'Governance activity',
-  MintAuthorityChange: 'Token minting control changed',
-  DVNConfigChange: 'Cross-chain message checks changed',
-  OFTRouteChange: 'Cross-chain token route changed',
-  IntegrityChange: 'Daily check found a change',
-  NONCE: 'Pre-signed transaction activity',
-  GovernanceConfigProposal: 'DAO voting rules change proposed',
-  TimelockAdded: 'Timelock added',
-  TimelockRemoved: 'Timelock removed',
-  TimelockChanged: 'Timelock changed',
-  ThresholdRaised: 'Threshold raised',
-  ThresholdLowered: 'Threshold lowered',
-  SignersAdded: 'Signers added',
-  SignersRemoved: 'Signers removed',
-  SignerRotation: 'Signers swapped',
-  ExternalAdminKeyAdded: 'External admin key set',
-  ExternalAdminKeyCleared: 'External admin key cleared',
-  ExternalAdminKeyChanged: 'External admin key changed',
-  AdminKeyChanged: 'Protocol admin key changed',
-  AdminHandoverProposed: 'Protocol admin handover proposed',
-  AdminHandoverCleared: 'Proposed admin handover cleared',
-  VotersChanged: 'Voting members changed',
-  VoteConcentration: 'Voting power concentrated',
-  Composability: 'Protocol connection changed',
-};
-
-// Governance-change event types where the detail string is more informative
-// than the generic label (e.g. "Signers: 8 → 7"). cleanLiveActivity surfaces
-// detail for these so the feed shows what actually changed, not just the kind.
-const GOV_CHANGE_TYPES: Set<string> = new Set([
-  'ConfigChange',
-  'TimelockAdded', 'TimelockRemoved', 'TimelockChanged',
-  'ThresholdRaised', 'ThresholdLowered',
-  'SignersAdded', 'SignersRemoved', 'SignerRotation', 'VotersChanged',
-  'ExternalAdminKeyAdded', 'ExternalAdminKeyCleared', 'ExternalAdminKeyChanged',
-  'AdminKeyChanged', 'AdminHandoverProposed', 'AdminHandoverCleared',
-]);
-
-// Fallback for an event type with no label yet: "SomeNewEvent" or "SOME_EVENT" becomes "Some new event",
-// so a raw code name never reaches the public feed.
-function humaniseEventType(t: string): string {
-  const words = t.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim().toLowerCase();
-  return words ? words[0].toUpperCase() + words.slice(1) : t;
-}
 
 function canonProtoName(raw: string): string {
   let s = raw.replace(/\s*\([^)]*\)\s*$/, '').trim();
@@ -194,83 +138,6 @@ function Check({ pass, label }: { pass: boolean; label?: string }) {
     </span>
   );
 }
-
-export const LOGO_FILENAMES: Record<string, string> = {
-  'BonkDAO': 'bonkdao.jpg',
-  'MonkeDAO': 'monkedao.jpg',
-  'SamoDAO': 'samodao.jpg',
-  'Hastra PRIME': 'hastra',
-  'Orca': 'orca',
-  'Drift': 'velocity',
-  'Kamino': 'kamino',
-  'Jupiter Perps': 'jupiter',
-  'Jupiter Lend': 'juplend',
-  'Jupiter Agg': 'jupiter',
-  'Magic Eden': 'magiceden',
-  'Hylo': 'hylo',
-  'Loopscale': 'loopscale',
-  'Exponent': 'exponent',
-  'Huma Finance': 'huma',
-  'Solstice': 'solstice',
-  'Pumpfun + PumpSwap': 'pumpfun',
-  'Lulo': 'lulo',
-  'Nosana': 'nosana',
-  'Switchboard': 'switchboard',
-  'Stabble': 'stabble',
-  'Titan': 'titan',
-  'Sanctum': 'sanctum',
-  'Raydium': 'raydium',
-  'Tensor': 'tensor',
-  'Phoenix DEX': 'phoenix',
-  'Meteora': 'meteora',
-  'Marinade': 'marinade',
-  'Pyth': 'pyth',
-  'Jito': 'jito',
-  'Solayer': 'solayer',
-  'Flash Trade': 'flash',
-  'Parcl': 'parcl',
-  'Save (Solend)': 'save',
-  'Zebec': 'zebec',
-  'Wick': 'wick',
-  'deBridge': 'debridge',
-  'Helium': 'helium',
-  'Tessera V': 'tesserav',
-  'Voltr': 'voltr',
-  'BisonFi': 'bisonfi',
-  'HumidiFi': 'humidifi',
-  'Photon': 'photon',
-  'MetaDAO': 'metadao',
-  'Onre Finance': 'onre',
-  'Edge (Chaos Labs)': 'chaos',
-  'PancakeSwap': 'pancakeswap',
-  'SPL Stake Pool': 'solana-program',
-  'LayerZero': 'layerzero',
-  'SolvBTC': 'solv',
-  'GMSOL': 'gmtrade',
-  'Ore': 'ore',
-  'Carrot': 'carrot',
-  'DefiTuna': 'tuna',
-  'BULK': 'bulk.jpg',
-  'Phoenix Eternal': 'phoenix',
-  'Adrena': 'adrena.jpg',
-  'Bullet': 'bullet.jpg',
-  'Bulk': 'bulktrade.jpg',
-  'Project 0': 'project0',
-  'HawkFi': 'hawkfi',
-  'Perena': 'perena',
-  'Vectis Finance': 'vectis',
-  'Neutral Trade': 'neutral',
-  'USDC': 'usdc',
-  'JitoSOL': 'jito',
-  'mSOL': 'marinade',
-  'Sanctum LSTs': 'sanctum',
-  'Scope (aggregator)': 'kamino',
-  'SOL': 'solana',
-  'Chainlink': 'chainlink',
-  'RedStone': 'redstone',
-  'USDT': 'usdt',
-  'Internal AMM': 'driftamm',
-};
 
 export function ProtocolLogo({ name }: { name: string }) {
   const [failed, setFailed] = useState(false);
@@ -668,6 +535,18 @@ function roleBenchmarkTip(r: any): string {
   ].join('\n');
 }
 
+// One line at the top of the classic view, leading back to the current site.
+function NewLookNotice() {
+  return (
+    <div className="border-b border-white/[0.08] bg-[#101016] text-[13px] text-gray-300">
+      <div className="max-w-[1600px] mx-auto px-4 py-1 flex items-center justify-between gap-3">
+        <span className="py-2 text-gray-400">This is the classic view</span>
+        <a href="/" className="py-2 underline underline-offset-4 decoration-gray-600 hover:decoration-gray-300">Go to the new look</a>
+      </div>
+    </div>
+  );
+}
+
 type SortKey = 'name' | 'threshold' | 'timelockSeconds' | 'totalMembers';
 
 function App() {
@@ -736,7 +615,7 @@ function App() {
   const VALID_SUBS: ChartsSub[] = ['exploits', 'risk', 'governance'];
   function parseLocation(): { tab: Tab; sub: ChartsSub } {
     if (typeof window === 'undefined') return { tab: 'dashboard', sub: 'exploits' };
-    const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    const path = window.location.pathname.replace(/^\/classic(?=\/|$)/, '').replace(/^\/+|\/+$/g, '');
     const hash = window.location.hash.replace(/^#/, '');
     let t = '', s = '';
     if (path) {
@@ -754,13 +633,15 @@ function App() {
   const [activeTab, setActiveTab] = useState<Tab>(initial.tab);
   const [chartsSubTab, setChartsSubTab] = useState<ChartsSub>(initial.sub);
 
+  useEffect(() => { document.title = 'Classic view | solgov'; }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const desired = activeTab === 'dashboard'
-      ? '/'
+      ? '/classic'
       : activeTab === 'charts' && chartsSubTab !== 'exploits'
-        ? `/charts/${chartsSubTab}`
-        : `/${activeTab}`;
+        ? `/classic/charts/${chartsSubTab}`
+        : `/classic/${activeTab}`;
     const current = window.location.pathname + window.location.hash;
     if (current !== desired) {
       window.history.replaceState(null, '', desired + window.location.search);
@@ -847,6 +728,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#08080d] text-gray-200 overflow-x-hidden">
+      <NewLookNotice />
       {activeTab === 'dashboard' ? (
         <section>
           <div className="max-w-[1600px] mx-auto px-4 pt-8 pb-6 md:pt-10 md:pb-8 relative">
@@ -858,7 +740,7 @@ function App() {
                 <h1 className="text-3xl md:text-5xl font-semibold text-white tracking-tight leading-none">solgov</h1>
                 <p className="mt-3 text-[14px] md:text-[15px] text-gray-400 leading-relaxed">
                   Audits inspect code. Transaction monitors fire on on-chain activity.
-                  {' '}<span className="text-white">solgov reads the governance setup itself</span>, across 50+ Solana protocols.
+                  {' '}<span className="text-white">solgov reads the governance setup itself</span>, across Solana DeFi protocols.
                 </p>
                 <p className="mt-3 text-[12px] md:text-[13px] text-gray-500 leading-relaxed">
                   Continuous reads on every threshold, signer, timelock, config authority and program upgrade. Nine pattern detection rules tuned to the early warning signs in multisig setups, giving teams time to fix gaps and users a clear view of what they are trusting.
@@ -955,7 +837,7 @@ function App() {
                       </div>
                     ) : (
                       <div className="px-3.5 py-6 text-center text-[11px] text-gray-500">
-                        No governance activity in the last 30 days.
+                        {dataSource === 'static' ? 'Loading the latest activity.' : 'No governance activity in the last 30 days.'}
                       </div>
                     )}
                   </div>
@@ -1849,7 +1731,7 @@ function App() {
           >
             <img src="/reviewed-by-soladex.svg?v=2" alt="Reviewed by Soladex" className="h-9 w-auto hover:opacity-80 transition-opacity" />
           </a>
-          <p>All governance data decoded directly from on-chain Solana account data. Live updates via Helius webhooks.{!isLive && dataSource === 'fallback' ? ' The live API is unreachable, so the figures below are from the last cached response and are not live.' : ''}{fmtUtc(lastScan) ? ` Oldest protocol read: ${fmtUtc(lastScan)}.` : ''}{fmtUtc(newestScan) && newestScan !== lastScan ? ` Newest: ${fmtUtc(newestScan)}.` : ''}{staleEntries > 0 ? ` ${staleEntries} of ${trackedEntries} protocol reads are older than 24h.` : ''}{liveMeta && fmtUtc(liveMeta.generatedAt) ? ` Response assembled ${fmtUtc(liveMeta.generatedAt)}.` : ''}{!llama.loading && llama.source !== 'none' ? ` TVL: ${tvlSourceLabel(llama)}.` : ''}</p>
+          <p>All governance data decoded directly from on-chain Solana account data. Live updates via Helius webhooks.{!isLive && dataSource === 'fallback' ? ' The live API has not answered, so the figures below are from the last cached response and are not live.' : ''}{fmtUtc(lastScan) ? ` Oldest protocol read: ${fmtUtc(lastScan)}.` : ''}{fmtUtc(newestScan) && newestScan !== lastScan ? ` Newest: ${fmtUtc(newestScan)}.` : ''}{staleEntries > 0 ? ` ${staleEntries} of ${trackedEntries} protocol reads are older than 24h.` : ''}{liveMeta && fmtUtc(liveMeta.generatedAt) ? ` Response assembled ${fmtUtc(liveMeta.generatedAt)}.` : ''}{!llama.loading && llama.source !== 'none' ? ` TVL: ${tvlSourceLabel(llama)}.` : ''}</p>
           <p className="text-gray-700">This dashboard does not provide financial advice. It presents on-chain governance configurations for informational purposes.</p>
         </div>
       </>)}
@@ -2646,7 +2528,7 @@ function GovWatchView({ protocols: liveProtocols, liveStates, liveActivity, live
       </div>
 
       <div className="mt-8 pt-5 border-t border-white/[0.04] text-[11px] text-gray-500 space-y-1">
-        <p>Multisig and program state is read on-chain via Helius RPC; TVL is from DefiLlama. Continuous monitoring across 50+ protocols.</p>
+        <p>Multisig and program state is read on-chain via Helius RPC; TVL is from DefiLlama. Continuous monitoring across Solana DeFi protocols.</p>
         <p className="flex items-center gap-1.5">
           {snapshotLabel}
           <Tooltip text={snapshotTooltip}><InfoIcon /></Tooltip>
@@ -2835,20 +2717,20 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
           <div className="space-y-1">
             <ExposureSection title="Price Feeds (Oracles)" icon="📡" nodes={exposure.oracles} emptyText="No oracle dependencies" liveByName={liveByName} liveNames={liveGovernanceNames} />
             {exposure.oracles.length > 0 && exposure.collateral.length > 0 && (
-              <div className="text-center text-gray-400 text-[10px] py-1">↓ prices feed into ↓</div>
+              <div className="py-1" />
             )}
 
-            <ExposureSection title="Collateral Accepted" icon="🪙" nodes={exposure.collateral} emptyText="No external collateral" liveByName={liveByName} liveNames={liveGovernanceNames} />
+            <ExposureSection title="Tokens held or accepted" icon="🪙" nodes={exposure.collateral} emptyText="No external collateral" liveByName={liveByName} liveNames={liveGovernanceNames} />
             {exposure.collateral.length > 0 && exposure.routing.length > 0 && (
-              <div className="text-center text-gray-400 text-[10px] py-1">↓ if liquidated, flows to ↓</div>
+              <div className="py-1" />
             )}
 
-            <ExposureSection title="Routing" icon="🔀" nodes={exposure.routing} emptyText="" liveByName={liveByName} liveNames={liveGovernanceNames} />
+            <ExposureSection title="Swaps and deposits" icon="🔀" nodes={exposure.routing} emptyText="" liveByName={liveByName} liveNames={liveGovernanceNames} />
             {exposure.routing.length > 0 && exposure.settlement.length > 0 && (
-              <div className="text-center text-gray-400 text-[10px] py-1">↓ settles on ↓</div>
+              <div className="py-1" />
             )}
 
-            <ExposureSection title="Settlement (DEX Pools)" icon="💱" nodes={exposure.settlement} emptyText="" liveByName={liveByName} liveNames={liveGovernanceNames} />
+            <ExposureSection title="Built on" icon="💱" nodes={exposure.settlement} emptyText="" liveByName={liveByName} liveNames={liveGovernanceNames} />
           </div>
 
           {totalWeakLinks > 0 && (
@@ -2889,7 +2771,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                             <span className="text-gray-400 text-[10px]">{r.verified}</span>
                           </div>
                           {r.caveat && (
-                            <div className="mt-1 pl-[124px] text-[10px] text-gray-400/80">On-chain: {r.caveat}</div>
+                            <div className="mt-1 pl-[124px] text-[10px] text-gray-400/80">{r.caveat}</div>
                           )}
                         </div>
                       ))}
@@ -2908,7 +2790,7 @@ function BlastRadiusView({ llama, liveProtocols, liveGovernanceNames, independen
                             <span className="text-gray-400 text-[10px]">{r.verified}</span>
                           </div>
                           {r.caveat && (
-                            <div className="mt-1 pl-[124px] text-[10px] text-gray-400/80">On-chain: {r.caveat}</div>
+                            <div className="mt-1 pl-[124px] text-[10px] text-gray-400/80">{r.caveat}</div>
                           )}
                         </div>
                       ))}

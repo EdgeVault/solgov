@@ -1,12 +1,12 @@
 // Blast Radius view: cross-protocol dependency map showing how a compromise in one protocol can cascade.
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { EXPOSURES, EXPOSURE_PROTOCOLS, resolveExposureNode } from '../data/exposure';
-import type { ExposureNode } from '../data/exposure';
-import { getRelationships } from '../data/relationships';
+import { EXPOSURES, EXPOSURE_PROTOCOLS, resolveExposureNode } from '../data/classicConnections';
+import type { ExposureNode } from '../data/classicConnections';
+import { getRelationships } from '../data/classicConnections';
 import { PROTOCOLS } from '../data/protocols';
 import type { Protocol } from '../data/protocols';
-import { LOGO_FILENAMES } from '../App';
+import { LOGO_FILENAMES } from '../lib/logos';
 import { displayName } from '../data/displayNames';
 
 // Governance summary for the hovered node. Reads the live-merged protocol list passed in by the
@@ -237,7 +237,7 @@ interface SolarNode {
 
 function inferType(name: string): string {
   const lower = name.toLowerCase();
-  if (lower.includes('pyth') || lower.includes('switchboard') || lower.includes('chainlink') || lower.includes('scope') || lower.includes('redstone')) return 'oracle';
+  if (lower.includes('pyth') || lower.includes('switchboard') || lower.includes('chainlink') || lower.includes('scope') || lower.includes('redstone') || lower.includes('chaos labs')) return 'oracle';
   if (lower.includes('usdc') || lower.includes('usdt') || lower.includes('sol') || lower.includes('jito') || lower.includes('msol') || lower.includes('sanctum') || lower.includes('lst')) return 'collateral';
   if (lower.includes('bison') || lower.includes('tessera') || lower.includes('humidi') || lower.includes('pancake')) return 'propamm';
   if (lower.includes('jupiter agg')) return 'aggregator';
@@ -408,7 +408,7 @@ export function SolarSystem({ protocolName, tvlData, protocols = PROTOCOLS }: { 
   const exposureNodeNames = useMemo(() => new Set(exposureNodes.map(n => n.name)), [exposureNodes]);
   const impactNodeNames = useMemo(() => new Set(impactNodes.map(n => n.name)), [impactNodes]);
 
-  const ringLabelsAll: Record<number, string> = { 1: 'Oracles', 2: 'Collateral', 3: 'Routing', 4: 'Settlement', 5: 'Depends on this' };
+  const ringLabelsAll: Record<number, string> = { 1: 'Prices', 2: 'Tokens', 3: 'Swaps and deposits', 4: 'Built on', 5: 'Relies on this' };
   const ringLabelsImpact: Record<number, string> = { 1: 'Direct', 2: 'Connected', 3: 'Indirect' };
   const ringLabels = view === 'impact' ? ringLabelsImpact : ringLabelsAll;
 
@@ -794,10 +794,10 @@ export function SolarSystem({ protocolName, tvlData, protocols = PROTOCOLS }: { 
 
         {maxRing > 0 && (() => {
           const exposureLayers = [
-            { ring: 1, label: 'Price feeds', desc: 'If compromised, may cascade incorrect data to outer layers' },
-            { ring: 2, label: 'Collateral', desc: 'If depegged, may reduce borrowing capacity' },
-            { ring: 3, label: 'Routing', desc: 'If disrupted, may delay or block liquidations' },
-            { ring: 4, label: 'Settlement', desc: 'If impaired, may limit where assets can be sold' },
+            { ring: 1, label: 'Prices', desc: 'Where its price data comes from' },
+            { ring: 2, label: 'Tokens', desc: 'Tokens it holds or accepts' },
+            { ring: 3, label: 'Swaps and deposits', desc: 'Where its trades or money go' },
+            { ring: 4, label: 'Built on', desc: 'Programs it runs on' },
           ];
           const impactLayers = [
             { ring: 1, label: 'Direct dependents', desc: 'Protocols that rely on this one directly' },
@@ -882,7 +882,7 @@ function buildOverviewNodes(): OverviewNode[] {
     const cat = inferCategory(name);
     const { upstream, downstream } = getRelationships(name);
     const connections = upstream.length + downstream.length;
-    const ring = connections > 5 ? 1 : connections > 2 ? 2 : 3;
+    const ring = connections > 9 ? 1 : connections > 2 ? 2 : 3;
     return { name, category: cat, angle: 0, ring, connections };
   });
 

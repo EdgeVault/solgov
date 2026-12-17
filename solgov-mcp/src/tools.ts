@@ -7,9 +7,10 @@ import { breakerFor } from '../../public-dashboard/src/data/circuit-breakers';
 import { adminKeysSummary } from '../../public-dashboard/src/components/AdminKeysPanel';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
-  api, displayLabel, freshness, getModel, getTvl, pendingDate, pendingFor, pendingKind, resolveProtocol, tvlFor,
-  UpstreamError, VERSION, withStaleMeaning, type Hack, type Model,
+  api, displayLabel, freshness, getModel, getTvl, liveState, resolveProtocol, tvlFor,
+  UpstreamError, VERSION, type Model,
 } from './data.js';
+import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, withStaleMeaning } from './facts.js';
 import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
 import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
 
@@ -61,6 +62,20 @@ const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
 const sameProtocol = (candidate: string, wanted: string) =>
   String(candidate).toLowerCase() === wanted.toLowerCase() || family(String(candidate)).toLowerCase() === family(wanted).toLowerCase();
 
+// An optional protocol filter: former and display names become the tracked name, a name shared by several
+// protocols (e.g. "Jupiter") is searched as typed, and an unknown name is reported when nothing matches it,
+// because an empty list on its own reads as "no changes".
+function filterName(query: string, m: Model): { name: string; unknown: Extract<ReturnType<typeof resolveProtocol>, { ok: false }> | null } {
+  const r = resolveProtocol(query, m.live.protocols, m.stat.displayNames);
+  return r.ok ? { name: r.protocol.name, unknown: null } : { name: query, unknown: r };
+}
+
+function changesOnly(rec: any) {
+  if (!Array.isArray(rec?.events)) return rec;
+  const events = rec.events.filter(isChangeEvent);
+  return { ...rec, count: events.length, events };
+}
+
 function sources(m: Model) {
   return {
     onChainStateFetchedAt: m.stateFetchedAt,
@@ -69,42 +84,6 @@ function sources(m: Model) {
     curatedDataSource: m.stat.source === 'published' ? 'https://solgov.xyz/data/solgov-static.json' : 'copy bundled with this server',
     website: 'https://solgov.xyz',
   };
-}
-
-function exploitsFor(name: string, m: Model): Hack[] {
-  const all = [...m.stat.hacks.solana.hacks];
-  return all.filter(h => h.protocol === name || h.protocol.startsWith(`${name} `) || (h.affectedProtocols || []).includes(name));
-}
-
-// Plain-English holder of a protocol's admin keys, from the same Admin Watch read as the table cell.
-function adminKeysPlain(t: NonNullable<Model['live']['liveAdminWatch']>['targets'][number]): string {
-  const active = t.fields.filter(f => f.kind === 'active');
-  const tl = (sec: number) => !sec ? 'no timelock' : sec >= 3600 ? `${Math.round(sec / 3600)}h timelock` : `${Math.round(sec / 60)}min timelock`;
-  const holder = (f: (typeof active)[number]) => {
-    const h = f.holder;
-    if (!h) return 'not set';
-    if (h.kind === 'immutable') return 'held by nobody (the setting is fixed)';
-    if (h.kind === 'dao-treasury') return `held by the ${/\bDAO$/i.test(h.realmName) ? h.realmName : `${h.realmName} DAO`}`;
-    if (h.kind === 'multisig-vault') return `held by a Squads multisig (${h.threshold} of ${h.memberCount} signers, ${tl(h.timeLock)})`;
-    return 'held by a key solgov has not linked to a known multisig or DAO';
-  };
-  if (!active.length) return 'no active admin key was found';
-  const first = `the ${active[0].label.replace(/\s*\(.*\)\s*$/, '')} is ${holder(active[0])}`;
-  const more = active.length > 1 ? `; ${active.length - 1} more admin key${active.length > 2 ? 's are' : ' is'} watched` : '';
-  const handover = t.fields.some(f => f.kind === 'pending' && f.handoverProposed) ? '; a handover of a key is proposed' : '';
-  return first + more + handover;
-}
-
-function pendingCounts(name: string, m: Model) {
-  const q = pendingFor(name, m.live);
-  const cutoff = Date.now() - 30 * 86400_000;
-  let recent = 0, old = 0, proposed = 0;
-  for (const x of q) {
-    if (x.status !== 'Approved') { proposed++; continue; }
-    const d = pendingDate(x);
-    if (!d || Date.parse(d) >= cutoff) recent++; else old++;
-  }
-  return { q, counts: { recent, old, proposed } };
 }
 
 // Every tool name, for the request log (http.ts logs only names on this list).
@@ -170,8 +149,8 @@ export function registerTools(server: McpServer): void {
     const cb = breakerFor(p.name, m.live.liveCircuitBreakers?.protocols, m.stat.circuitBreakers);
     const target = m.live.liveAdminWatch?.targets.find(t => t.protocol === p.name) ?? null;
     const adminKeys = target ? adminKeysSummary(target) : null;
-    const { q, counts } = pendingCounts(p.name, m);
-    const exploits = exploitsFor(p.name, m);
+    const { q, counts } = pendingCounts(p.name, m.live);
+    const exploits = exploitsFor(p.name, m.stat.hacks.solana.hacks);
     const liveState = m.live.liveStates[p.name];
     const b = benchmark(p);
     return out({
@@ -211,7 +190,7 @@ export function registerTools(server: McpServer): void {
         readAt: m.live.liveAdminWatch?.generatedAt ?? null,
       } : null,
       insurance: { label: insuranceLabel(p), policy: p.insuranceFund?.reimbursementPolicy ?? null, source: p.insuranceFund?.sourceUrl ?? null },
-      exploits: exploits.map(h => ({ date: h.date, protocol: h.protocol, amountUsd: h.amountUsd, category: h.category, recovered: h.recovered ?? null, summary: h.rootCause ?? null, link: h.link ?? null })),
+      exploits: exploits.map(h => ({ date: h.date, protocol: h.protocol, amountUsd: h.amountUsd, category: h.category, recovered: h.pledged ? 'pledged by the team, not confirmed as paid' : h.recovered ?? null, summary: h.rootCause ?? null, link: h.link ?? null })),
       notes: p.publicDocs?.other ? { text: p.publicDocs.other, source: p.publicDocs.source ?? null, updatedAt: p.publicDocs.updatedAt ?? null } : null,
       onChainRead: freshness(liveState?.lastChecked),
       openThreatAlerts: liveState?.threatAlerts?.length ?? 0,
@@ -289,7 +268,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_exploit_history', {
     title: 'Exploit history',
-    description: 'Exploits recorded in solgov\'s dataset: date, protocol, amount in USD, category (contract, signer/key, oracle/pricing), recovery and a source link. Defaults to Solana; other chains are available. Solana incidents are included at any size; other chains mostly from about $5M. Optional filters: protocol, chain and a start date.',
+    description: 'Exploits recorded in solgov\'s dataset: date, protocol, amount in USD, category (contract, signer/key, oracle/pricing, token vote, or undisclosed when the cause is not public yet), recovery and a source link. Defaults to Solana; other chains are available. Solana incidents are included at any size; other chains mostly from about $5M. Optional filters: protocol, chain and a start date.',
     inputSchema: {
       protocol: z.string().min(1).max(100).optional().describe('Only incidents involving this protocol (as the exploited or an affected protocol)'),
       chain: z.enum(['solana', 'evm', 'other', 'all']).optional().describe('Dataset to read, default solana'),
@@ -303,17 +282,26 @@ export function registerTools(server: McpServer): void {
     let rows = sets.flatMap(s => m.stat.hacks[s].hacks.map(h => ({ ...h, dataset: s })));
     rows = rows.filter(h => h.category !== 'excluded');
     if (since) rows = rows.filter(h => h.date >= since);
+    let direct = rows;
     if (protocol) {
-      const q = protocol.toLowerCase();
-      rows = rows.filter(h => h.protocol.toLowerCase().includes(q) || (h.affectedProtocols || []).some(a => a.toLowerCase().includes(q)));
+      const f = filterName(protocol, m);
+      const names = [...new Set([protocol.trim().toLowerCase(), f.name.toLowerCase()])].filter(Boolean);
+      const hit = (v: string) => names.some(n => v.toLowerCase().includes(n));
+      rows = rows.filter(h => hit(h.protocol) || (h.affectedProtocols || []).some(hit));
+      direct = rows.filter(h => hit(h.protocol));
     }
     rows.sort((a, b) => b.date.localeCompare(a.date));
-    const total = rows.reduce((s, h) => s + (h.amountUsd || 0), 0);
+    const total = direct.reduce((s, h) => s + (h.amountUsd || 0), 0);
     return out({
       count: rows.length,
       totalUsd: total,
+      ...(protocol ? {
+        directCount: direct.length,
+        affectedCount: rows.length - direct.length,
+        totalNote: 'totalUsd adds up only the incidents where this protocol was the one exploited. Incidents where it is listed as affected show the loss at the exploited protocol, not at this one.',
+      } : {}),
       datasetsUpdated: Object.fromEntries(sets.map(s => [s, m.stat.hacks[s].updatedAt ?? null])),
-      incidents: rows.map(h => ({ date: h.date, protocol: h.protocol, chain: h.chain ?? (h.dataset === 'solana' ? 'Solana' : h.dataset === 'evm' ? 'EVM' : null), amountUsd: h.amountUsd, category: h.category, recovered: h.recovered ?? null, recoveryNote: h.recoveryNote ?? null, summary: h.rootCause ?? null, affectedProtocols: h.affectedProtocols ?? [], link: h.link ?? null })),
+      incidents: rows.map(h => ({ date: h.date, protocol: h.protocol, ...(protocol ? { role: direct.includes(h) ? 'exploited' : 'affected' } : {}), chain: h.chain ?? (h.dataset === 'solana' ? 'Solana' : h.dataset === 'evm' ? 'EVM' : null), amountUsd: h.amountUsd, category: h.category, recovered: h.pledged ? 'pledged by the team, not confirmed as paid' : h.recovered ?? null, recoveryNote: h.recoveryNote ?? null, summary: h.rootCause ?? null, affectedProtocols: h.affectedProtocols ?? [], link: h.link ?? null })),
       sources: sources(m),
     });
   }));
@@ -338,9 +326,10 @@ export function registerTools(server: McpServer): void {
     annotations: { title: 'Live on-chain governance record', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol: string }) => {
     const m = await getModel();
-    const r = resolveProtocol(protocol, m.live.protocols, m.stat.displayNames);
-    const name = r.ok ? r.protocol.name : protocol;
-    const rec: any = await api(`/api/v1/governance/${encodeURIComponent(name)}`);
+    const f = filterName(protocol, m);
+    if (f.unknown?.candidates.length) return fail(f.unknown.message, { candidates: f.unknown.candidates });
+    const rec: any = await api(`/api/v1/governance/${encodeURIComponent(f.name)}`).catch(e => { if (f.unknown) return null; throw e; });
+    if (f.unknown && !rec) return fail(f.unknown.message, { candidates: f.unknown.candidates });
     if (rec && typeof rec === 'object') {
       rec.readingNotes = 'Activity figures cover the multisig\'s whole history, including periods when its threshold or timelock were different. Execution times are hours from a transaction\'s creation to its execution; a fast one does not show that the current timelock was bypassed. "rubberStampSigners" is an internal field name: the number of distinct signers who executed a transaction they had created themselves. Describe it in those neutral terms, not as rubber-stamping.';
     }
@@ -358,10 +347,13 @@ export function registerTools(server: McpServer): void {
     annotations: { title: 'Recent governance events', ...READ_ONLY },
   }, safe(async ({ protocol, type, limit }: { protocol?: string; type?: string; limit?: number }) => {
     const q = new URLSearchParams();
-    if (protocol) q.set('protocol', protocol);
+    const f = protocol ? filterName(protocol, await getModel()) : null;
+    if (f) q.set('protocol', f.name);
     if (type) q.set('type', type);
     q.set('limit', String(limit ?? 50));
-    return out(await api(`/api/v1/alerts/recent?${q.toString()}`));
+    const rec: any = await api(`/api/v1/alerts/recent?${q.toString()}`);
+    if (f?.unknown && !rec?.count) return fail(f.unknown.message, { candidates: f.unknown.candidates });
+    return out(changesOnly(rec));
   }));
 
   server.registerTool('solgov_changelog', {
@@ -371,9 +363,10 @@ export function registerTools(server: McpServer): void {
     annotations: { title: 'Protocol change history', ...READ_ONLY },
   }, safe(async ({ protocol, limit }: { protocol: string; limit?: number }) => {
     const m = await getModel();
-    const r = resolveProtocol(protocol, m.live.protocols, m.stat.displayNames);
-    const name = r.ok ? r.protocol.name : protocol;
-    return out(await api(`/api/v1/changelog/${encodeURIComponent(name)}?limit=${limit ?? 100}`));
+    const f = filterName(protocol, m);
+    const rec: any = await api(`/api/v1/changelog/${encodeURIComponent(f.name)}?limit=${limit ?? 100}`);
+    if (f.unknown && !rec?.count) return fail(f.unknown.message, { candidates: f.unknown.candidates });
+    return out(changesOnly(rec));
   }));
 
   server.registerTool('solgov_pending_upgrades', {
@@ -382,11 +375,15 @@ export function registerTools(server: McpServer): void {
     inputSchema: { protocol: z.string().min(1).max(100).optional().describe('Filter to one protocol') },
     annotations: { title: 'Pending upgrades and changes', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol?: string }) => {
-    const st: any = await api('/api/state');
+    const [m, st]: [Model, any] = await Promise.all([getModel(), liveState()]);
     const pu = st?._pendingUpgrades;
     if (!pu || !Array.isArray(pu.results)) return fail('The pending-upgrades scan output is not available right now.');
     let live = (pu.results as any[]).filter(r => typeof r.executable === 'boolean' ? r.executable : !(r.stale === true && (r.status === 'Active' || r.kind === 'ConfigChange')));
-    if (protocol) live = live.filter(r => sameProtocol(r.protocol, protocol));
+    if (protocol) {
+      const f = filterName(protocol, m);
+      live = live.filter(r => sameProtocol(r.protocol, f.name));
+      if (f.unknown && !live.length) return fail(f.unknown.message, { candidates: f.unknown.candidates });
+    }
     live = live.map(withStaleMeaning);
     return out({ scan: freshness(pu.scannedAt), complete: pu.complete ?? null, count: live.length, results: live });
   }));
@@ -397,11 +394,14 @@ export function registerTools(server: McpServer): void {
     inputSchema: { team: z.string().min(1).max(100).optional().describe('Filter to one team, e.g. "Kamino" or "Jupiter"') },
     annotations: { title: 'Signer independence', ...READ_ONLY },
   }, safe(async ({ team }: { team?: string }) => {
-    const st: any = await api('/api/state');
+    const st: any = await liveState();
     const ind = st?._independence;
     if (!ind || !Array.isArray(ind.groups)) return fail('The signer-independence output is not available right now.');
     let groups: any[] = ind.groups;
     if (team) groups = groups.filter(g => String(g.team).toLowerCase().startsWith(team.toLowerCase()));
+    if (team && !groups.length) {
+      return out({ computed: freshness(ind.computedAt), groups, note: `No group is listed for "${team}". Only teams running two or more multisigs that solgov reads are compared.`, teams: ind.groups.map((g: any) => g.team) });
+    }
     return out({ computed: freshness(ind.computedAt), groups });
   }));
 
@@ -411,24 +411,26 @@ export function registerTools(server: McpServer): void {
     inputSchema: { protocol: z.string().min(1).max(100).optional() },
     annotations: { title: 'Verified builds', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol?: string }) => {
-    const st: any = await api('/api/state');
+    const [m, st]: [Model, any] = await Promise.all([getModel(), liveState()]);
     const vb = st?._verifiedBuilds;
     if (!vb || !Array.isArray(vb.programs)) return fail('The verified-builds scan output is not available right now.');
     let programs: any[] = vb.programs;
     let rollup: Record<string, any> | null = vb.protocols ?? null;
     if (protocol) {
-      programs = programs.filter(p => sameProtocol(p.protocol, protocol));
-      const rows = Object.entries(vb.protocols || {}).filter(([name]) => sameProtocol(name, protocol));
+      const f = filterName(protocol, m);
+      programs = programs.filter(p => sameProtocol(p.protocol, f.name));
+      if (f.unknown && !programs.length) return fail(f.unknown.message, { candidates: f.unknown.candidates });
+      const rows = Object.entries(vb.protocols || {}).filter(([name]) => sameProtocol(name, f.name));
       rollup = rows.length ? Object.fromEntries(rows) : null;
     }
     return out({ scan: freshness(vb.scannedAt), complete: vb.complete ?? null, notes: vb.notes, programs, rollup });
   }));
 
   server.registerTool('solgov_upgrade_cadence', {
-    title: 'Upgrade cadence',
-    description: 'Program upgrade cadence per protocol: upgrades observed, first and last, count in the last 30 days and mean interval in days, from deploy-slot-confirmed upgrade events.',
+    title: 'How often code is upgraded',
+    description: 'How often each protocol upgrades its code (upgrade cadence): upgrades observed, first and last, count in the last 30 days and mean interval in days, from deploy-slot-confirmed upgrade events.',
     inputSchema: {},
-    annotations: { title: 'Upgrade cadence', ...READ_ONLY },
+    annotations: { title: 'How often code is upgraded', ...READ_ONLY },
   }, safe(async () => out(await api('/api/v1/cadence'))));
 
   server.registerTool('solgov_health', {

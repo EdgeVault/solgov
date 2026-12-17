@@ -1,0 +1,371 @@
+// Solana beside EVM chains: what DeFi held, paid out and lost over twelve months.
+import { Logo } from './Logo'
+import { Fragment, useState } from 'react'
+import type { CSSProperties } from 'react'
+import snapshot from '../data/chain-risk-snapshot.json'
+import { useLiveChainTvl } from '../hooks/useLiveChainTvl'
+import { LineChart } from './Chart'
+import { fmtDate, joined } from './fmt'
+
+// The snapshot names the interface each figure was read from. This says the same in plain words.
+const YIELD_SOURCE: [RegExp, string][] = [
+  [/^DefiLlama fees adapter/, "DefiLlama's record of the fees paid to the people who supply the money"],
+  [/^DefiLlama yields API/, "DefiLlama's current rate for each pool as a yearly amount"],
+  [/^Solstice Finance YieldVault page/, "the return over 12 months on Solstice's own page at solstice.finance/usx"],
+  [/^api\.lulo\.fi/, "Lulo's own current rate for its Protected deposits from api.lulo.fi"],
+  [/^Huma Finance Permissionless SDK/, "the target rate Huma sets on-chain for its Classic mode"],
+]
+const yieldSource = (s?: string): string => (!s ? 'has no source so no figure is shown' : `uses ${YIELD_SOURCE.find(([re]) => re.test(s))?.[1] ?? s}`)
+import { label } from './linkText'
+import { Fold } from './Fold'
+import { slugOf, usd } from './model'
+import { useRows } from './Grow'
+import { Brief, Link, RowPlus, Scroll, usePhone } from './ui'
+
+interface ChainRow {
+  avgTvl: number; yieldPaid1y: number; grossLoss1y: number; hackCount1y: number
+  fullRecoveryCount1y: number; partialRecoveryCount1y: number; noRecoveryCount1y: number
+  yieldRate: number; lossRate: number; yieldToLossRatio: number | null
+  series: { date: string; yieldRate: number; lossRate: number }[]
+}
+interface Venue {
+  name: string; avgTvl: number; yieldPaid1y: number | null; grossLoss1y: number; yieldRate?: number | null; lossRate: number
+  liveApy: { minApy: number; maxApy: number } | null
+  cascadeExposure: { incident: string; date: string }[]
+  allHacksFullyRecovered: boolean; ageYears: number | null; yieldSource?: string
+  allTime: { avgTvl: number; yieldPaid: number | null; grossLoss: number; yieldRate?: number | null; lossRateAnnualised: number } | null
+}
+
+const axis = (v: number) => `${Math.round(v * 1000) / 10}%`
+const rate = (v: number | null | undefined) => (v == null ? 'Not available' : `${(v * 100).toFixed(2)}%`)
+const monthOf = (t: number) => fmtDate(new Date(t).toISOString()).replace(/^\d+ /, '')
+const perDollar = (r: number | null) => (r == null ? 'n/a' : `$${r.toFixed(2)}`)
+
+type Pair = [number, number]
+interface Measure { k: string; tab: string; title: string; v: Pair; did: string; say: string }
+
+const NAMES = ['Solana', 'EVM chains'] as const
+const times = (x: number) => `${x >= 10 ? Math.round(x) : x.toFixed(1)} times`
+
+// Two circles drawn to the same scale. The measure changes and the circles grow or shrink to it.
+function Sizes({ list }: { list: Measure[] }) {
+  const [k, setK] = useState<string | null>(null)
+  const m = list.find((x) => x.k === k) ?? list[0]
+  const most = Math.max(...m.v), i = m.v[0] >= m.v[1] ? 0 : 1
+  return (
+    <figure className="sg-fig tight sg-two" aria-labelledby="ch-si">
+      <div className="top">
+        <h2 className="sg-k" id="ch-si">{m.title}</h2>
+      </div>
+      <div className="sg-seg" role="group" aria-label="Amount shown">
+        {list.map((x) => (
+          <button key={x.k} type="button" aria-pressed={x.k === m.k} onClick={() => setK(x.k)}>{x.tab}</button>
+        ))}
+      </div>
+      <div className="body">
+        {NAMES.map((name, j) => (
+          <div key={name} className={j ? 'evm' : 'sol'}>
+            <span className="disc" aria-hidden="true"><i style={{ '--s': Math.sqrt(m.v[j] / most) } as CSSProperties} /></span>
+            <strong>{usd(m.v[j])}</strong>
+            <span>{name}</span>
+          </div>
+        ))}
+      </div>
+      <p className="say" aria-live="polite">{NAMES[i]} {m.did} {times(m.v[i] / m.v[1 - i])} as much as {NAMES[1 - i]}. {m.say}</p>
+    </figure>
+  )
+}
+
+// One dot for each dollar, so the two can be counted.
+function Dollars({ rate: r, kind }: { rate: number; kind: string }) {
+  const n = r * 100
+  return (
+    <span className={`dots ${kind}`} aria-hidden="true">
+      {Array.from({ length: Math.ceil(n) }, (_, i) => (
+        <i key={i} style={{ '--i': i, '--f': Math.min(1, n - i) } as CSSProperties} />
+      ))}
+    </span>
+  )
+}
+
+export default function Chains() {
+  const sol = snapshot.chains.Solana as unknown as ChainRow, evm = snapshot.chains.EVM as unknown as ChainRow
+  const live = useLiveChainTvl()
+  const incidents = (r: ChainRow) => `${r.hackCount1y} incidents with ${r.fullRecoveryCount1y} returned in full and ${r.partialRecoveryCount1y} in part`
+  const sizes: Measure[] = [
+    ...(live.solana != null && live.evm != null ? [{ k: 'now', tab: 'Held now', title: 'Held in DeFi now', v: [live.solana, live.evm] as Pair, did: 'hold', say: 'This is everything DefiLlama lists right now.' }] : []),
+    { k: 'avg', tab: 'Average', title: 'Held on average over the year', v: [sol.avgTvl, evm.avgTvl], did: 'held', say: 'This is the daily average over 12 months.' },
+    { k: 'paid', tab: 'Paid out', title: 'Paid to people supplying the money', v: [sol.yieldPaid1y, evm.yieldPaid1y], did: 'paid out', say: "This doesn't count protocol fees or token rewards." },
+    { k: 'taken', tab: 'Taken', title: 'Taken in exploits', v: [sol.grossLoss1y, evm.grossLoss1y], did: 'lost', say: `This is the amount before anything came back. Solana had ${incidents(sol)}, while EVM chains had ${incidents(evm)}.` },
+  ]
+  const each: { title: string; kind: string; v: Pair }[] = [
+    { title: 'Paid out', kind: 'paid', v: [sol.yieldRate, evm.yieldRate] },
+    { title: 'Taken in exploits', kind: 'taken', v: [sol.lossRate, evm.lossRate] },
+  ]
+  return (
+    <>
+      <section className="sg-hero">
+        <h1 className="sg-h1 small">Solana beside EVM chains</h1>
+        <p className="sg-lede">
+          See what DeFi held, paid out and lost on each side in the 12 months to {fmtDate(snapshot.updatedAt)}.
+        </p>
+      </section>
+      <div className="sg-pair first">
+        <Sizes list={sizes} />
+        <figure className="sg-fig tight sg-hund" aria-labelledby="ch-hu">
+          <div className="top">
+            <h2 className="sg-k" id="ch-hu">For every $100 held</h2>
+            <span className="sg-note">Each dot is $1</span>
+          </div>
+          <div className="body">
+            {each.map((e) => (
+              <div key={e.title}>
+                <h3>{e.title}</h3>
+                <dl>
+                  {NAMES.map((name, j) => (
+                    <div key={name} className={j ? 'evm' : 'sol'}>
+                      <dt>{name}</dt>
+                      <dd>
+                        <Dollars rate={e.v[j]} kind={e.kind} />
+                        <span className="v">${(e.v[j] * 100).toFixed(2)}</span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+          <p className="say">Solana paid out {perDollar(sol.yieldToLossRatio)} for every $1 taken and EVM chains paid out {perDollar(evm.yieldToLossRatio)}. <Link href="/charts">See each exploit</Link></p>
+        </figure>
+      </div>
+
+      <section className="sg-sec" aria-labelledby="ch-ro">
+        <h2 className="sg-h2" id="ch-ro">
+          Month by month
+        </h2>
+        <p>Each point covers the 12 months before it.</p>
+        <div className="sg-pair slide">
+          {([['yieldRate', 'Yield rate'], ['lossRate', 'Loss rate']] as const).map(([k, title]) => (
+            <figure key={k} className="sg-fig tight" aria-labelledby={`ch-${k}`}>
+              <div className="top">
+                <h3 className="sg-k" id={`ch-${k}`}>
+                  {title}
+                </h3>
+              </div>
+              <div className="body">
+                <LineChart
+                  series={[
+                    { name: 'Solana', points: sol.series.map((p) => ({ t: Date.parse(p.date), v: p[k] })) },
+                    { name: 'EVM chains', points: evm.series.map((p) => ({ t: Date.parse(p.date), v: p[k] })), context: true },
+                  ]}
+                  fmt={axis}
+                  height={240}
+                  fill
+                  when={monthOf}
+                  label={`${title} for Solana and EVM chains by month.`}
+                  table={
+                    <div>
+                      <table className="sg-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">12 months to</th>
+                            <th scope="col" className="num">
+                              Solana
+                            </th>
+                            <th scope="col" className="num">
+                              EVM chains
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sol.series.map((p, i) => (
+                            <tr key={p.date}>
+                              <td className="mono">{monthOf(Date.parse(p.date))}</td>
+                              <td className="num">{rate(p[k])}</td>
+                              <td className="num">{rate(evm.series[i]?.[k])}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <Venues list={(snapshot as unknown as { venues?: Venue[] }).venues ?? []} />
+
+      <div className="sg-folds">
+      <Fold id="ch-me" title="How this is worked out" sum="Where each figure comes from">
+        <ul className="sg-fine">
+          <li>TVL is DefiLlama's history for each chain averaged over 365 days.</li>
+          <li>
+            Yield is the fees paid to the people who supply the money rather than to the protocol itself, which DefiLlama calls supply side revenue. Where DefiLlama has no fee record for a protocol it's estimated from current pool rates or the protocol's own published rate, and the table names the source for each one.
+          </li>
+          <li>
+            Losses are the full amount taken before anything came back, with the number of incidents returned in full, in part or not at all shown beside them.
+          </li>
+          <li>When one exploit affects other protocols the loss is only counted once for the protocol that was exploited and the others are marked by name.</li>
+          <li>
+            TVL now covers every EVM chain DefiLlama lists. The averages and yield use the {snapshot.methodology.evmChains.length} EVM chains with fee records, which hold about 97% of EVM TVL and are{' '}
+            {joined(snapshot.methodology.evmChains)}.
+          </li>
+          <li>The Solana list holds incidents of any size while the EVM list mostly holds incidents of about $5M and above, so adding the smaller ones would raise the EVM figure slightly.</li>
+        </ul>
+      </Fold>
+      <Fold id="ch-ll" title="Why the total is lower than DefiLlama's" sum="DefiLlama counts $16.5B">
+          <ul className="sg-fine">
+            <li>Exchange losses are left out and they make up roughly $4B to $6B of DefiLlama's total. They include Bybit at $1.44B, DMM at $304M, WazirX at $235M, BitMart and Atomic Wallet.</li>
+            <li>Wallet drainers such as Inferno and Angel are left out too, along with trading firm losses such as the $162M at Wintermute.</li>
+            <li>
+              Chains that are neither Solana nor EVM aren't compared on this page, but the exploits page covers some of them under all chains such as Cetus at $223M on Sui and Osmosis at $5M.
+            </li>
+            <li>Incidents below $5M on other chains add up to several hundred million dollars and most of them aren't on the list.</li>
+            <li>DefiLlama's own split is about $7.7B for DeFi and $2.9B for bridges with the rest from exchanges and infrastructure, so the total here compares with the first two.</li>
+          </ul>
+      </Fold>
+      </div>
+    </>
+  )
+}
+
+const age = (y: number | null) => (y == null ? 'Not known' : y < 1 ? `${Math.round(y * 12)} months` : `${y.toFixed(1)} years`)
+
+function Venues({ list }: { list: Venue[] }) {
+  const [all, setAll] = useState(false)
+  const phone = usePhone()
+  const { toggle, state } = useRows()
+  if (!list.length) return null
+  const figures = (v: Venue) => {
+    const a = all && v.allTime ? v.allTime : null
+    const paid = a ? a.yieldPaid : v.yieldPaid1y, taken = a ? a.grossLoss : v.grossLoss1y, y = a ? a.yieldRate : v.yieldRate, loss = a ? a.lossRateAnnualised : v.lossRate
+    return {
+      held: usd(a ? a.avgTvl : v.avgTvl), paid: paid == null ? 'Not tracked' : usd(paid), y: y == null ? 'n/a' : rate(y), taken: taken > 0 ? usd(taken) : 'None', loss: rate(loss), back: v.allHacksFullyRecovered && loss > 0,
+      apy: v.liveApy == null ? 'n/a' : v.liveApy.minApy === v.liveApy.maxApy ? rate(v.liveApy.minApy) : `${rate(v.liveApy.minApy)} to ${rate(v.liveApy.maxApy)}`,
+    }
+  }
+  return (
+    <section className="sg-sec" aria-labelledby="ch-ve">
+      <h2 className="sg-h2" id="ch-ve">
+        Where tokenised real-world assets are deposited on Solana
+      </h2>
+      <p>These protocols take deposits of tokens such as eUSX, ACRED, USDY and BUIDL.</p>
+      <div className="sg-chips" role="group" aria-label="Period">
+        <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>
+          Last 12 months
+        </button>
+        <button type="button" aria-pressed={all} onClick={() => setAll(true)}>
+          Since launch, per year
+        </button>
+      </div>
+      {phone ? (
+        <table className="sg-table use short">
+          <caption className="vh">Protocols that take these deposits</caption>
+          <tbody>
+            {list.map((v) => {
+              const f = figures(v), s = slugOf(v.name), st = state(v.name), on = st === 'open'
+              return (
+                <Fragment key={v.name}>
+                  <tr className={on ? 'row on' : 'row'} onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) toggle(v.name) }}>
+                    <th scope="row">
+                      <span className="pline">
+                        {s ? <Link href={`/p/${s}`} className="pname"><Logo name={v.name} />{label(v.name)}</Link> : <span className="pname"><Logo name={v.name} />{v.name}</span>}
+                      </span>
+                      <span className="psub">{f.apy === 'n/a' ? 'APY not available' : `APY ${f.apy}`}</span>
+                    </th>
+                    <td className="end"><span>{f.held}</span><small>average held</small></td>
+                    <RowPlus name={label(v.name)} on={on} toggle={() => toggle(v.name)} />
+                  </tr>
+                  {st ? (
+                    <tr className={on ? 'quick' : 'quick closing'}>
+                      <td colSpan={3}><div className="roll"><div className="in"><div className="pad">
+                        <Brief rows={[['Yield rate', f.y], ['Paid to suppliers', f.paid], ['Taken', f.taken], ['Loss rate', f.back ? `${f.loss} and returned in full` : f.loss], ['Age', age(v.ageYears)], ...v.cascadeExposure.map((c): [string, string] => ['Affected by', `${c.incident} on ${fmtDate(c.date)}`])]} />
+                      </div></div></div></td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              )
+            })}
+          </tbody>
+        </table>
+      ) : (
+      <Scroll label="Deposit protocols table">
+        <table className="sg-table wide venues">
+          <caption className="vh">Protocols that take these deposits</caption>
+          <thead>
+            <tr>
+              <th scope="col">Protocol</th>
+              <th scope="col" className="num">
+                Age
+              </th>
+              <th scope="col" className="num">
+                Average TVL
+              </th>
+              <th scope="col" className="num">
+                Paid to suppliers
+              </th>
+              <th scope="col" className="num">
+                Yield rate
+              </th>
+              <th scope="col" className="num">
+                APY now
+              </th>
+              <th scope="col" className="num">
+                Taken
+              </th>
+              <th scope="col" className="num">
+                Loss rate
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((v) => {
+              const f = figures(v), s = slugOf(v.name)
+              return (
+                <tr key={v.name}>
+                  <th scope="row">
+                    <span className="t"><Logo name={v.name} />{s ? <Link href={`/p/${s}`}>{label(v.name)}</Link> : v.name}</span>
+                    {v.cascadeExposure.map((c) => (
+                      <span key={c.incident} className="psub">
+                        Affected by the {c.incident} exploit on {fmtDate(c.date)}
+                      </span>
+                    ))}
+                  </th>
+                  <td className="num">{age(v.ageYears)}</td>
+                  <td className="num">{f.held}</td>
+                  <td className="num">{f.paid}</td>
+                  <td className="num">{f.y}</td>
+                  <td className="num">{f.apy}</td>
+                  <td className="num">{f.taken}</td>
+                  <td className="num">
+                    {f.loss}
+                    {f.back ? <span className="psub">Returned in full</span> : null}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </Scroll>
+      )}
+      <p className="sg-note gap">
+        {all
+          ? 'These are yearly figures since launch. Yield uses the current rate, and the loss rate is the total taken divided by average TVL and by the number of years.'
+          : "Yield rate is what was paid over the year and APY now is the range across the pools today, taken from the protocol or DefiLlama. DefiLlama doesn't have a fee record for every pool so the amount paid can be lower than the APY suggests, and a protocol less than a year old has fewer months behind its figures."}
+      </p>
+      <details className="gap">
+        <summary>Where each yield figure comes from</summary>
+        <ul className="sg-fine">
+          {list.map((v) => (
+            <li key={v.name}>
+              {label(v.name)} {yieldSource(v.yieldSource)}.
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  )
+}

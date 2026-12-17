@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>solgov connector for Claude</title>
-  <meta name="description" content="Connect Claude to solgov's on-chain governance data for Solana DeFi protocols. Read-only, no sign-in.">
+  <title>solgov connector for your AI</title>
+  <meta name="description" content="Connect Claude, ChatGPT or another AI app to solgov's on-chain governance data for Solana DeFi protocols. Read-only, no sign-in.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="solgov">
   <meta property="og:url" content="https://solgov.xyz/connector">
-  <meta property="og:title" content="solgov connector for Claude">
-  <meta property="og:description" content="Ask Claude who controls a Solana DeFi protocol, how many signers must approve a change, and whether there is a waiting period. Read-only, no sign-in.">
-  <meta property="og:image" content="https://solgov.xyz/og-image.png">
+  <meta property="og:title" content="solgov connector for your AI">
+  <meta property="og:description" content="Ask your AI who controls a Solana DeFi protocol, how many signers must approve a change, and whether there is a waiting period. Read-only, no sign-in.">
+  <meta property="og:image" content="https://solgov.xyz/og-3.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The solgov dashboard: live governance data for Solana DeFi protocols">
+  <meta property="og:image:alt" content="solgov: see how Solana protocols manage their security">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="solgov connector for Claude">
-  <meta name="twitter:description" content="Ask Claude who controls a Solana DeFi protocol, how many signers must approve a change, and whether there is a waiting period. Read-only, no sign-in.">
-  <meta name="twitter:image" content="https://solgov.xyz/og-image.png">
-  <meta name="twitter:image:alt" content="The solgov dashboard: live governance data for Solana DeFi protocols">
+  <meta name="twitter:title" content="solgov connector for your AI">
+  <meta name="twitter:description" content="Ask your AI who controls a Solana DeFi protocol, how many signers must approve a change, and whether there is a waiting period. Read-only, no sign-in.">
+  <meta name="twitter:image" content="https://solgov.xyz/og-3.png">
+  <meta name="twitter:image:alt" content="solgov: see how Solana protocols manage their security">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -75,8 +75,8 @@
     <a href="/">&larr; back to dashboard</a>
   </div>
   <main>
-    <h1>solgov connector for Claude</h1>
-    <p class="lead">The solgov connector lets Claude answer questions about the on-chain governance of Solana DeFi protocols, using the same data as solgov.xyz. Ask who can upgrade a protocol, whether it has a timelock or a circuit breaker, or what has changed recently. Claude answers with solgov's figures and explains what each one means in plain English.</p>
+    <h1>solgov connector for your AI</h1>
+    <p class="lead">The solgov connector lets Claude, ChatGPT and other AI apps answer questions about the on-chain governance of Solana DeFi protocols, using the same data as solgov.xyz. Ask who can upgrade a protocol, whether it has a timelock or a circuit breaker, or what has changed recently. The answers use solgov's figures and explain what each one means in plain English.</p>
     <div class="tags"><span class="tag">Read-only</span><span class="tag">No sign-in</span><span class="tag">No cost</span></div>
 
     <h2>Connector URL</h2>
@@ -93,6 +93,8 @@
 
     <h2>Other AI assistants</h2>
     <p>Any assistant or editor that supports remote MCP servers over HTTP can use the same URL with no key or sign-in.</p>
+    <p class="muted">ChatGPT</p>
+    <p>On plans that allow custom connectors, turn on developer mode in the settings, add a new connector and paste the URL above.</p>
     <p class="muted">Claude Code</p>
     <pre><code>claude mcp add --transport http solgov https://solgov.xyz/api/mcp</code></pre>
     <p class="muted">Cursor (mcp.json)</p>

@@ -459,7 +459,7 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
   },
   'Voltr': {
     name: 'Voltr',
-    description: 'Yield vault protocol acquired by Ranger Finance (Nov 2025). Squads V4 multisig for upgrades (verified via tx analysis). Transactions touch multiple protocols per tx (percentages overlap).',
+    description: 'Yield vault protocol, part of Neutral Trade since September 2026 (per Voltr). Squads V4 multisig for upgrades (verified via tx analysis). Transactions touch multiple protocols per tx (percentages overlap).',
     oracles: [],
     collateral: [],
     routing: [

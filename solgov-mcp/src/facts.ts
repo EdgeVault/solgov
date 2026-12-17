@@ -1,0 +1,75 @@
+// Facts about one protocol, worked out from the live state. Shared by the MCP server and the website so
+// both always give the same answer. No network access and no server imports here.
+
+import type { AdminWatch, LiveDataResult, PendingUpgrade } from '../../public-dashboard/src/hooks/useLiveData';
+
+// ---- Pending proposals ----------------------------------------------------------------------------
+
+const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
+
+// Proposals Squads would still let execute, grouped under the dashboard protocol name, with the same
+// rules as the table's dot: executable flag from the scanner, retired multisigs kept under their own label.
+export function pendingFor(name: string, live: Pick<LiveDataResult, 'livePendingUpgrades'>): PendingUpgrade[] {
+  const out: PendingUpgrade[] = [];
+  for (const r0 of (live.livePendingUpgrades?.results || []) as any[]) {
+    if (typeof r0.executable === 'boolean') { if (!r0.executable) continue; }
+    else if (r0.stale === true && (r0.status === 'Active' || r0.kind === 'ConfigChange')) continue;
+    const r = withStaleMeaning(r0);
+    if (/\((former|historical)\b/i.test(r.protocol)) { if (r.protocol === name) out.push(r); continue; }
+    if (r.protocol === name || family(r.protocol) === name) out.push(r);
+  }
+  return out;
+}
+
+// "stale" reads as "dead"; spell out that an approved stale proposal can still run.
+export function withStaleMeaning<T extends { stale?: boolean; executable?: boolean; status?: string }>(r: T): T {
+  return r.stale === true && r.executable !== false && r.status === 'Approved'
+    ? { ...r, staleMeaning: 'Marked stale by Squads because the multisig settings changed after it was created. It was approved before that, so it can still be executed.' }
+    : r;
+}
+
+export const pendingDate = (x: PendingUpgrade): string | null => (/(?:active|approved) at (\d{4}-\d{2}-\d{2})/.exec(x.detail) || [])[1] || null;
+export const pendingKind = (x: PendingUpgrade): string =>
+  x.kind === 'ProgramUpgrade' ? 'program upgrade' : x.kind === 'SetUpgradeAuthority' ? 'upgrade key change'
+  : x.kind === 'ConfigChange' ? 'change to the multisig itself' : x.kind === 'ProgramClose' ? 'program closure'
+  : x.kind === 'ProgramExtend' ? 'extra space for a program' : 'transaction';
+
+// The daily check used to log a reminder whenever an authority differed from its own stored value. Those
+// rows are not changes, so they are left out of every change list.
+export const isChangeEvent = (e: { type?: string; detail?: string }): boolean =>
+  e.type !== 'Watching' && !/authority MISMATCH:|upgrade key is not the expected one/i.test(e.detail ?? '');
+
+export function exploitsFor<H extends { protocol: string; affectedProtocols?: string[] }>(name: string, solanaHacks: H[]): H[] {
+  return solanaHacks.filter(h => h.protocol === name || h.protocol.startsWith(`${name} `) || (h.affectedProtocols || []).includes(name));
+}
+
+// Plain-English holder of a protocol's admin keys, from the same Admin Watch read as the table cell.
+export function adminKeysPlain(t: AdminWatch['targets'][number]): string {
+  const active = t.fields.filter(f => f.kind === 'active');
+  const tl = (sec: number) => !sec ? 'no timelock' : sec >= 3600 ? `${Math.round(sec / 3600)}h timelock` : `${Math.round(sec / 60)}min timelock`;
+  const holder = (f: (typeof active)[number]) => {
+    const h = f.holder;
+    if (!h) return 'not set';
+    if (h.kind === 'immutable') return 'held by nobody (the setting is fixed)';
+    if (h.kind === 'dao-treasury') return `held by the ${/\bDAO$/i.test(h.realmName) ? h.realmName : `${h.realmName} DAO`}`;
+    if (h.kind === 'multisig-vault') return `held by a Squads multisig (${h.threshold} of ${h.memberCount} signers, ${tl(h.timeLock)})`;
+    return 'held by a key solgov has not linked to a known multisig or DAO';
+  };
+  if (!active.length) return 'no active admin key was found';
+  const first = `the ${active[0].label.replace(/\s*\(.*\)\s*$/, '')} is ${holder(active[0])}`;
+  const more = active.length > 1 ? `; ${active.length - 1} more admin key${active.length > 2 ? 's are' : ' is'} watched` : '';
+  const handover = t.fields.some(f => f.kind === 'pending' && f.handoverProposed) ? '; a handover of a key is proposed' : '';
+  return first + more + handover;
+}
+
+export function pendingCounts(name: string, live: Pick<LiveDataResult, 'livePendingUpgrades'>) {
+  const q = pendingFor(name, live);
+  const cutoff = Date.now() - 30 * 86400_000;
+  let recent = 0, old = 0, proposed = 0;
+  for (const x of q) {
+    if (x.status !== 'Approved') { proposed++; continue; }
+    const d = pendingDate(x);
+    if (!d || Date.parse(d) >= cutoff) recent++; else old++;
+  }
+  return { q, counts: { recent, old, proposed } };
+}

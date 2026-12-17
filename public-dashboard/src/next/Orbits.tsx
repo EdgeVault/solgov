@@ -1,0 +1,195 @@
+// Discs on orbits around a centre, with lines between them. Drawn at two sizes: wide with names, and tall
+// with logos only. The discs are one keyed pool, so a new centre moves them instead of swapping pictures.
+import { useMemo } from 'react'
+import type { CSSProperties } from 'react'
+import { roundSrc } from '../lib/logos'
+import { useHold } from './touch'
+
+interface Geo { w: number; h: number; cx: number; cy: number; rx: number; ry: number; need: number; gap: number; names: boolean; disc: [number, number, number]; centre: number; clear: [number, number] }
+const WIDE: Geo = { w: 1150, h: 664, cx: 575, cy: 322, rx: 522, ry: 286, need: 98, gap: 150, names: true, disc: [19, 16, 13], centre: 32, clear: [84, 60] }
+const TALL: Geo = { w: 344, h: 430, cx: 172, cy: 212, rx: 156, ry: 194, need: 32, gap: 84, names: false, disc: [13, 12, 10.5], centre: 20, clear: [27, 27] }
+
+export interface Ring { title: string; short: string; names: string[]; from?: Record<string, string> } // from: the disc on the ring inside that each one is linked through
+interface Placed { x: number; y: number; r: number }
+
+const around = (rx: number, ry: number) => 2 * Math.PI * Math.sqrt((rx * rx + ry * ry) / 2)
+
+// Ring sizes as shares of the outermost, wide enough for the names on each and never closer than a label's height.
+function scales(rings: Ring[], g: Geo): number[] {
+  const full = around(g.rx, g.ry) - g.gap
+  const apart = rings.length > 3 ? 0.2 : 0.27
+  const out: number[] = []
+  rings.forEach((r, i) => out.push(Math.max((r.names.length * g.need) / full, i === 0 ? (rings.length === 1 ? 0.7 : 0.36) : out[i - 1] + apart)))
+  const top = out[out.length - 1] ?? 1
+  if (rings.length === 1) return [Math.min(1, top)]
+  // Too many to fit: the inner ring keeps what it needs and the rest share the space left.
+  const inner = Math.min(out[0], Math.max(0.5, 1 - 0.16 * (rings.length - 1)))
+  return out.map((s) => (top > 1 ? 1 - ((top - s) / (top - out[0] || 1)) * (1 - inner) : s / top))
+}
+
+// Spaced evenly along the ellipse, starting after the gap kept at the top for the ring's title.
+function spread(n: number, rx: number, ry: number, gap: number, turn: number, want?: number[], sep = 0): [number, number][] {
+  const N = 720, at: number[] = [0], pt: [number, number][] = []
+  for (let i = 0; i <= N; i++) {
+    const a = -Math.PI / 2 + (i / N) * 2 * Math.PI
+    pt.push([Math.cos(a) * rx, Math.sin(a) * ry])
+    if (i) at.push(at[i - 1] + Math.hypot(pt[i][0] - pt[i - 1][0], pt[i][1] - pt[i - 1][1]))
+  }
+  const full = at[N], room = full - gap
+  const out: [number, number][] = []
+  const near = want && settle(want.map((t) => t * full + turn * 160), Math.min(sep, room / n), gap / 2 + 20, full - gap / 2 - 20)
+  for (let k = 0; k < n; k++) {
+    const d = near ? near[k] : gap / 2 + ((k + 0.5 + turn) / n) * room
+    const i = at.findIndex((v) => v >= Math.min(d, full))
+    out.push(pt[i < 0 ? N : i])
+  }
+  return out
+}
+
+// The share of the way round the ring, clockwise from the top, of a point on any of the ellipses.
+function share(x: number, y: number, rx: number, ry: number): number {
+  const a = Math.atan2(y / ry, x / rx) + Math.PI / 2
+  return ((a + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI)
+}
+
+// As near as possible to where each one wants to be, in order, with room between them.
+function settle(want: number[], sep: number, lo: number, hi: number): number[] {
+  const blocks: { sum: number; n: number }[] = []
+  want.forEach((w, i) => {
+    blocks.push({ sum: w - i * sep, n: 1 })
+    while (blocks.length > 1 && blocks[blocks.length - 2].sum / blocks[blocks.length - 2].n > blocks[blocks.length - 1].sum / blocks[blocks.length - 1].n) {
+      const b = blocks.pop()!, a = blocks[blocks.length - 1]
+      a.sum += b.sum
+      a.n += b.n
+    }
+  })
+  const flat = blocks.flatMap((b) => Array.from({ length: b.n }, () => b.sum / b.n))
+  const end = hi - (want.length - 1) * sep
+  return flat.map((v, i) => Math.min(end, Math.max(lo, v)) + i * sep)
+}
+
+const TURNS = Array.from({ length: 17 }, (_, i) => (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.06)
+
+function layout(rings: Ring[], g: Geo, centre: string | null) {
+  const s = scales(rings, g)
+  const pos = new Map<string, Placed>()
+  if (centre) pos.set(centre, { x: g.cx, y: g.cy, r: g.centre })
+  const orbits = rings.map((ring, i) => {
+    const rx = g.rx * s[i], ry = g.ry * s[i]
+    const to = (n: string) => {
+      const p = pos.get(ring.from?.[n] ?? '')
+      return p ? share(p.x - g.cx, p.y - g.cy, rx, ry) : 0
+    }
+    const order = ring.from && i ? [...ring.names].sort((a, b) => to(a) - to(b)) : ring.names
+    const want = ring.from && i ? order.map(to) : undefined
+    // Each ring is turned a little until its discs and names sit clear of the rings inside it.
+    const before = [...pos.values()]
+    let best: [number, number][] = [], least = Infinity
+    for (const turn of TURNS) {
+      const at = spread(ring.names.length, rx, ry, Math.min(g.gap, around(rx, ry) / 3.4), turn, want, g.need * 1.25)
+      let cost = Math.abs(turn) * 0.1
+      for (const [x, y] of at) for (const p of before) {
+        const dx = Math.abs(g.cx + x - p.x) / g.clear[0], dy = Math.abs(g.cy + y - p.y) / g.clear[1]
+        if (dx < 1 && dy < 1) cost += (1 - dx) * (1 - dy) + 0.2
+      }
+      if (cost < least) { least = cost; best = at }
+    }
+    best.forEach(([x, y], k) => pos.set(order[k], { x: g.cx + x, y: g.cy + y, r: g.disc[Math.min(i, 2)] }))
+    return { rx, ry, title: g.names ? ring.title : ring.short }
+  })
+  return { pos, orbits }
+}
+
+export interface Line { key: string; a: string; b: string; hot: boolean; step: number }
+
+export interface OrbitsProps {
+  rings: Ring[]
+  centre: string | null
+  lines: Line[]
+  hot: string | null
+  setHot: (n: string | null) => void
+  nameOf: (n: string) => string
+  onPick?: (n: string) => void
+  canPick?: (n: string) => boolean
+  rest?: Ring[]          // where the discs sit when they are not in use, so they can glide back in
+  view: string           // changes when the drawing shows something else
+}
+
+export function Orbits(p: OrbitsProps) {
+  return (
+    <div className="body map">
+      <div className="wide">
+        <Drawing g={WIDE} {...p} />
+      </div>
+      <div className="tall">
+        <Drawing g={TALL} {...p} />
+      </div>
+    </div>
+  )
+}
+
+function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick, rest, view }: OrbitsProps & { g: Geo }) {
+  const hold = useHold(() => setHot(null))
+  const { pos, orbits } = useMemo(() => layout(rings, g, centre), [rings, g, centre])
+  const home = useMemo(() => layout(rest ?? [], g, null).pos, [rest, g])
+  const ringOf = useMemo(() => new Map(rings.flatMap((r, i) => r.names.map((n) => [n, i + 1] as const))), [rings])
+  const all = useMemo(() => [...new Set([...home.keys(), ...pos.keys()])], [home, pos])
+  const near = new Set(lines.filter((e) => e.hot).flatMap((e) => [e.a, e.b]))
+  const names = g.names || (!!centre && pos.size <= 9)
+  return (
+    <svg className={hot ? 'sg-map hot' : 'sg-map'} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" {...hold}>
+      {orbits.map((o, i) => (
+        <ellipse key={`${view}-${i}`} className="orbit" cx={g.cx} cy={g.cy} rx={o.rx} ry={o.ry} style={{ '--i': i } as CSSProperties} />
+      ))}
+      {lines.map((e) => {
+        const a = pos.get(e.a), b = pos.get(e.b)
+        if (!a || !b) return null
+        const d = Math.hypot(b.x - a.x, b.y - a.y) || 1
+        const at = (p: Placed, q: Placed, sign: number) => [p.x + (sign * (q.x - p.x) * (p.r + 3)) / d, p.y + (sign * (q.y - p.y) * (p.r + 3)) / d]
+        const [x1, y1] = at(a, b, 1), [x2, y2] = at(b, a, 1)
+        return (
+          <g key={`${view}-${e.key}`}>
+            <line className={e.hot ? 'link on' : 'link'} x1={x1} y1={y1} x2={x2} y2={y2} style={{ '--i': e.step } as CSSProperties} />
+            {/* From the one relied on to the one that relies on it. */}
+            {e.hot ? <line className={e.key.startsWith(`${e.a}>`) ? 'go back' : 'go'} x1={x1} y1={y1} x2={x2} y2={y2} /> : null}
+          </g>
+        )
+      })}
+      {orbits.map((o, i) => (
+        <text key={`t-${view}-${i}`} className="ring" x={g.cx} y={g.cy - o.ry + 4} textAnchor="middle">
+          {o.title}
+        </text>
+      ))}
+      {all.map((n) => {
+        const p = pos.get(n) ?? home.get(n)
+        if (!p) return null
+        const on = pos.has(n)
+        const src = roundSrc(n)
+        const cls = ['node', on ? '' : 'off', n === centre ? 'mid' : '', n === hot || near.has(n) ? 'lit' : ''].filter(Boolean).join(' ')
+        const open = !!onPick && (canPick?.(n) ?? true)
+        return (
+          <g
+            key={n}
+            className={cls}
+            style={{ transform: `translate(${p.x}px, ${p.y}px)`, '--i': ringOf.get(n) ?? 0, cursor: open ? 'pointer' : 'default' } as CSSProperties}
+            onPointerEnter={() => on && setHot(n)}
+            onClick={() => (on && open ? onPick(n) : on ? setHot(n) : undefined)}
+          >
+            <circle className="hit" r={Math.max(p.r + 6, 16)} />
+            <g style={{ transform: `scale(${p.r / 20})` }} className="disc">
+              <circle r="20" className={src ? 'plate' : 'plate none'} />
+              {src ? <image href={src} x="-20" y="-20" width="40" height="40" preserveAspectRatio="xMidYMid slice" /> : <text className="ini" textAnchor="middle" y="6">{nameOf(n).charAt(0)}</text>}
+              <circle r="20" className="rim" vectorEffect="non-scaling-stroke" />
+            </g>
+            {names ? (
+              <text className="name" textAnchor="middle" y={p.r + 15}>
+                {nameOf(n)}
+              </text>
+            ) : null}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+

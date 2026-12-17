@@ -70,7 +70,7 @@ try {
   const amb = await rpc('tools/call', { name: 'solgov_protocol_summary', arguments: { protocol: 'Jupiter' } }, 90);
   ok(amb.json?.result?.isError === true && /more than one/.test(amb.json.result.content[0].text), 'ambiguous name returns candidates');
   const unk = await rpc('tools/call', { name: 'solgov_protocol_summary', arguments: { protocol: 'NotAProtocol' } }, 91);
-  ok(amb.json && unk.json?.result?.isError === true && /not one of/.test(unk.json.result.content[0].text), 'unknown name returns a clear message');
+  ok(amb.json && unk.json?.result?.isError === true && /not a protocol solgov tracks/.test(unk.json.result.content[0].text), 'unknown name returns a clear message');
 
   const get = await fetch(URL_);
   ok(get.status === 405, `GET -> ${get.status}`);

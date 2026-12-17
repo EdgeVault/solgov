@@ -4,7 +4,7 @@ import { useMemo, useState, useRef } from 'react';
 import type { Protocol } from '../data/protocols';
 import metricHistory from '../data/metric-history.json';
 import tokenCircuitBreakers from '../data/token-circuit-breakers.json';
-import { connectionCount, RELATIONSHIPS } from '../data/relationships';
+import { connectionCount, RELATIONSHIPS } from '../data/classicConnections';
 import { effectiveVoters, meetsSquadsBenchmark } from '../lib/benchmark';
 
 type ChartSpec = {
@@ -406,7 +406,7 @@ function CurrentStateBars({ protocols, liveIntegrity, liveActivity }: { protocol
       count: hubCount,
       total: totalProtocols,
       label: 'Protocols with 5 or more known connections',
-      description: 'Upstream plus downstream relationships (oracle, collateral, routing, settlement, lending), deduplicated. Sourced from the blast-radius dependency map. Mix of on-chain, docs and news verification. Edges can be stale if a listing or integration changes and the map has not been refreshed.',
+      description: 'Every protocol it uses or is used by, each counted once: prices, tokens, deposits, swaps and shared programs. Checked 17 December 2026 against recent transactions, the live data each protocol publishes and its documents. A link can go out of date if a protocol changes what it uses.',
     },
     {
       key: 'recent-upgrades',

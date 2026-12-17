@@ -55,6 +55,15 @@ export function appendActivity(protocol: string, type: string, detail: string, m
   }
 }
 
+// The daily check once logged a reminder each time an authority differed from its own stored value.
+// Those rows are not changes, so no reader of the log sees them.
+const isChange = (e: ActivityEvent): boolean => !/authority MISMATCH:|upgrade key is not the expected one/i.test(e?.detail ?? '');
+
+// Earlier rows recorded an upgrade key change as an ordinary transaction.
+const withType = (e: ActivityEvent): ActivityEvent =>
+  e?.type === 'VaultTx' && /: who can upgrade it changed from /.test(e.detail ?? '') ? { ...e, type: 'AuthorityChange' } : e;
+const forReaders = (events: ActivityEvent[]): ActivityEvent[] => events.filter(isChange).map(withType);
+
 export function readActivityLog(): ActivityEvent[] {
   migrateOnce();
   try {
@@ -75,9 +84,9 @@ export function readActivityLog(): ActivityEvent[] {
       } catch (e: any) {
         console.error('[ACTIVITY_LOG] trim failed:', e?.message || e);
       }
-      return trimmed;
+      return forReaders(trimmed);
     }
-    return events;
+    return forReaders(events);
   } catch {
     return [];
   }

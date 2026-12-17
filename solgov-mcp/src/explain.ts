@@ -7,8 +7,9 @@ import type { Protocol } from '../../public-dashboard/src/data/protocols';
 
 const MULTISIG_VERSIONS = new Set(['Squads V4', 'Squads V3', 'Squads Mesh', 'Serum Multisig']);
 
-// $285M, $5.2M, $165K, $53.
+// $8.43B, $285M, $5.2M, $165K, $53.
 export function usd(n: number): string {
+  if (n >= 999.95e6) return `$${+(n / 1e9).toFixed(2)}B`;
   if (n >= 1e6) {
     const m = Math.round(n / 1e5) / 10;
     return `$${Number.isInteger(m) ? m.toFixed(0) : m.toFixed(1)}M`;
@@ -46,7 +47,7 @@ export function insuranceLabel(p: Protocol): string {
   const f = p.insuranceFund;
   if (!f || f.fundType === 'none') return 'Not found';
   if (f.fundType === 'stablecoin') return 'Stablecoin fund';
-  if (f.fundType === 'socialized_loss') return 'Socialised';
+  if (f.fundType === 'socialized_loss') return 'Losses shared';
   if (f.fundType === 'token_treasury') return 'Token';
   return 'Mixed';
 }
@@ -58,14 +59,24 @@ export function timelockText(p: Protocol): string {
   return p.hasTimelock && p.timelockSeconds > 0 ? p.timelockLabel : 'None';
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// "2026-12-07" reads as "7 December 2026".
+function plainDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso;
+}
+
 // One sentence per topic, in the order a reader would ask about them.
+export type PlainTopic = 'control' | 'figure' | 'wait' | 'roles' | 'upgrade' | 'pending' | 'breaker' | 'admin' | 'insurance' | 'exploits';
+
 export function plainEnglish(p: Protocol, label: string, extras: {
   breaker: CircuitBreaker;
   adminKeys: string | null;
   pending: { recent: number; old: number; proposed: number };
   exploits: { date: string; amountUsd: number; protocol: string; affected: boolean }[];
-}): string[] {
+}, only?: PlainTopic[]): string[] {
   const lines: string[] = [];
+  const say = (topic: PlainTopic, line: string) => { if (!only || only.includes(topic)) lines.push(line); };
   // Short current name for sentences: "Velocity (formerly Drift)" reads as "Velocity".
   label = label.replace(/\s*\(formerly [^)]*\)\s*$/, '');
   const n = effectiveVoters(p);
@@ -77,103 +88,103 @@ export function plainEnglish(p: Protocol, label: string, extras: {
     case 'Squads V3':
     case 'Squads Mesh':
     case 'Serum Multisig':
-      lines.push(`${label}'s upgrade authority is a ${p.version.replace(/ Multisig$/, '')} multisig: ${p.threshold} of ${n} voting signers must approve a change${members > n ? ` (${members} members in total, some without a vote)` : ''}.`);
+      say('control', `${label}'s code is controlled by a ${p.version.replace(/ Multisig$/, '')} multisig, which is a shared account where ${p.threshold} of the ${n} signers with a vote have to approve each change.${members > n ? ` It has ${members} members in total and some of them have no vote.` : ''}`);
       break;
     case 'Realms DAO':
-      lines.push(`${label} is governed by token-holder voting through Realms (SPL Governance), not a multisig. Changes pass by DAO vote, so the Squads signer benchmark does not apply.`);
+      say('control', `${label} is changed by a vote of its token holders on Realms rather than by a multisig, so the Squads figure doesn't apply here.`);
       break;
     case 'Single Signer':
-      lines.push(`No multisig holds ${label}'s program upgrade authority on-chain. The upgrade authority is a regular wallet address; whether one key or an off-chain process controls it cannot be confirmed from outside.`);
+      say('control', `One ordinary wallet address can change ${label}'s code and no multisig holds that key on-chain. Whether one person or a wider process controls the wallet can't be seen from outside.`);
       break;
     case 'Immutable':
-      lines.push(`${label}'s program has no upgrade authority, so its code cannot be changed.`);
+      say('control', `Nobody holds a key that can change ${label}'s code so it can't be changed.`);
       break;
     case 'Appchain':
-      lines.push(`${label} is an appchain: most of its logic runs outside Solana mainnet. solgov has not verified a governance multisig for it on Solana mainnet.`);
+      say('control', `${label} mostly runs on its own chain rather than on Solana and solgov hasn't confirmed a multisig for it on Solana.`);
       break;
   }
 
   const b = benchmark(p);
   if (b.label !== 'Not applicable') {
-    const verdict = b.label === 'Meets' ? 'meets it'
-      : b.label === 'Below' ? 'is below it'
-      : meetsSquadsSignerCount(p.threshold) ? 'meets the signer count but not the 67% ratio'
-      : 'meets the 67% ratio but requires fewer than 4 signers';
-    lines.push(`Squads' Advanced Security Best Practices, as published until December 2026, recommended a threshold of 4/6 or higher, which solgov applies as at least 4 signers at a 67% or higher ratio. Squads' general setup guidance recommends 2-of-3 or 3-of-5; solgov uses the stricter figure because these multisigs control protocol upgrade keys. This multisig ${verdict} (${b.label}).`);
+        const verdict = b.label === 'Meets' ? 'meets that'
+      : b.label === 'Below' ? 'has fewer than 4 approvals and is under 67% so it shows as Below'
+      : meetsSquadsSignerCount(p.threshold) ? 'needs 4 approvals or more but from less than 67% of its signers so it shows as Partial'
+      : 'needs at least 67% of its signers but fewer than 4 approvals so it shows as Partial';
+    say('figure', `Squads' security guide recommended 4 of 6 or higher until December 2026, which solgov reads as at least 4 approvals from at least 67% of the signers. This multisig ${verdict}. Squads' current docs give 2 of 3 and 3 of 5 as examples for multisigs in general and solgov compares with the higher figure.`);
   }
 
   // Timelock.
   if (p.timelockSeconds !== -1 && MULTISIG_VERSIONS.has(p.version)) {
-    lines.push(p.hasTimelock && p.timelockSeconds > 0
-      ? `There is a ${p.timelockLabel} timelock: once enough signers approve, the change waits ${p.timelockLabel} before it can be executed.`
-      : `There is no timelock: once enough signers approve, a change can be executed straight away.`);
+    say('wait', p.hasTimelock && p.timelockSeconds > 0
+            ? `There's a ${p.timelockLabel} timelock, so once enough signers approve a change it has to wait that long before it can happen.`
+      : `There's no timelock on the multisig so it adds no wait once enough signers approve a change.`);
   }
-  if (p.programTimelock === 'verified') lines.push('The program code itself also has a timelock, verified in code.');
-  else if (p.programTimelock === 'self-reported') lines.push('The protocol documents a program-level timelock as well; solgov has not verified it on-chain.');
+  if (p.programTimelock === 'verified') say('wait', 'The program also has a delay of its own that solgov read in its code.');
+  else if (p.programTimelock === 'self-reported') say('wait', "The team says the program also has a delay of its own but solgov hasn't confirmed it on-chain.");
 
   // Roles.
   const r = rolesLabel(p);
-  if (r === 'Separated') lines.push('Proposing, approving and executing are split between different signers.');
-  else if (r === 'Split (trivial)') lines.push('Permissions are split, but with a threshold of 1 a single signer can still execute without co-approval.');
-  else if (r === 'All equal') lines.push('Every signer can propose, approve and execute.');
+  if (r === 'Separated') say('roles', 'Suggesting, approving and running a change are split between different signers.');
+  else if (r === 'Split (trivial)') say('roles', 'Permissions are split, but only one approval is needed so a single signer can still run a change without a second approval.');
+  else if (r === 'All equal') say('roles', 'Every signer can suggest a change, approve it and run it.');
 
   // Last upgrade and recent cadence.
   if (p.lastUpgrade && /^\d{4}-\d{2}-\d{2}/.test(p.lastUpgrade)) {
-    lines.push(`The most recent program upgrade on-chain was ${p.lastUpgrade}, with ${p.upgradesLast30d} observed in the last 30 days.`);
+    say('upgrade', `The code was last changed on ${plainDate(p.lastUpgrade)} and it changed ${p.upgradesLast30d === 1 ? 'once' : `${p.upgradesLast30d} times`} in the last 30 days.`.replace('it changed 0 times', "it hasn't changed"));
   }
 
   // Pending proposals.
   const { recent, old, proposed } = extras.pending;
-  if (recent) lines.push(`${recent} approved change${recent === 1 ? ' is' : 's are'} waiting to be carried out (approved in the last 30 days).`);
-  if (old) lines.push(`${old} change${old === 1 ? ' was' : 's were'} approved more than 30 days ago and ${old === 1 ? 'has' : 'have'} not been carried out; Squads still allows ${old === 1 ? 'it' : 'them'} to execute.`);
-  if (proposed) lines.push(`${proposed} proposed change${proposed === 1 ? ' is' : 's are'} still collecting approvals.`);
+  if (recent) say('pending', `${recent} change${recent === 1 ? ' was' : 's were'} approved in the last 30 days and ${recent === 1 ? 'is' : 'are'} waiting to be carried out.`);
+  if (old) say('pending', `${old} change${old === 1 ? ' was' : 's were'} approved more than 30 days ago and ${old === 1 ? 'has' : 'have'} not been carried out, but Squads still allows ${old === 1 ? 'it' : 'them'} to run.`);
+  if (proposed) say('pending', `${proposed} proposed change${proposed === 1 ? ' is' : 's are'} still collecting approvals.`);
 
   // Circuit breaker.
   const cb = extras.breaker;
-  if (cb.kind === 'winding-down') lines.push(`Status: winding down. ${cb.summary}`);
-  else lines.push(`Circuit breaker: ${BREAKER_LABEL[cb.kind]}. ${cb.summary}`);
+  if (cb.kind === 'winding-down') say('breaker', `It's winding down. ${cb.summary}`);
+  else say('breaker', `Its circuit breaker is marked as "${BREAKER_LABEL[cb.kind]}". ${cb.summary}`);
 
   // Admin keys.
-  lines.push(extras.adminKeys
-    ? `solgov watches ${label}'s admin keys live (separate from the upgrade key): ${extras.adminKeys}.`
-    : `solgov does not yet watch ${label}'s admin keys live.`);
+  say('admin', extras.adminKeys
+    ? `solgov also watches ${label}'s admin keys live, which are separate from the upgrade key, and they are ${extras.adminKeys}.`
+    : `solgov doesn't watch ${label}'s admin keys live yet.`);
 
   // Insurance.
   const ins = insuranceLabel(p);
-  lines.push(ins === 'Not found'
+  say('insurance', ins === 'Not found'
     ? 'No insurance fund or reimbursement mechanism was found in public documentation.'
-    : `Insurance: ${ins}. ${p.insuranceFund?.reimbursementPolicy ?? ''}`.trim());
+    : `Its insurance is marked as "${ins}". ${p.insuranceFund?.reimbursementPolicy ?? ''}`.trim());
 
   // Exploit history.
   for (const e of extras.exploits) {
     const amt = usd(e.amountUsd);
-    lines.push(e.affected
-      ? `solgov's exploit data lists ${label} as affected by the ${e.protocol} exploit on ${e.date} (${amt} in that incident).`
-      : `solgov's exploit data records an exploit at ${e.protocol} on ${e.date} (${amt}).`);
+    say('exploits', e.affected
+      ? `${label} is listed as affected by the ${e.protocol} exploit on ${plainDate(e.date)} where ${amt} was taken.`
+      : `An exploit at ${e.protocol} on ${plainDate(e.date)} is on record with ${amt} taken.`);
   }
   return lines;
 }
 
 // Definitions for the terms solgov uses. Wording matches the dashboard.
 export const GLOSSARY: Record<string, string> = {
-  'upgrade authority': 'The key that can replace a Solana program\'s code. Whoever holds it can change how the protocol works, so it matters who holds it and how many people must agree to use it.',
-  'multisig': 'A wallet that needs several people to approve before anything happens. "3 of 5" means 3 of its 5 signers must approve, so no single person can act alone.',
-  'threshold': 'How many signers must approve a change, shown as approvals needed over voting signers, e.g. 4/6. A higher share means more people would have to agree, or be compromised, before a change goes through. When some members cannot vote, the total is shown separately.',
-  'squads benchmark': 'Squads, the main multisig provider on Solana, recommends a threshold of 4 of 6 or higher; solgov applies it as at least 4 signers and a two-thirds (67%) or higher ratio. solgov compares each multisig with it: Meets, Partial (one half met) or Below. It is a published reference, not a safety rating.',
-  'timelock': 'A waiting period between a change being approved and it being able to run. During the wait the approved change is visible on-chain, which gives users and the team time to notice it before it takes effect. On Squads V4, signers can still cancel an approved change before it runs if enough of them vote to cancel. "None" means an approved change can run straight away.',
-  'program timelock': 'A delay built into the program\'s own code, separate from the multisig\'s timelock.',
-  'role separation': 'Whether proposing, approving and executing are held by different signers ("Separated") or every signer can do everything ("All equal").',
-  'config authority': 'The key that can change the multisig itself (signers, threshold, timelock). "Autonomous" means only the multisig\'s own vote can change it.',
-  'pending upgrade': 'A Squads proposal to upgrade a program, move an upgrade authority or change a multisig that has not been executed yet. Approved ones can still be executed; old approvals stay executable until used or cancelled.',
-  'circuit breaker': 'A limit or pause built into the protocol\'s program that can slow or stop funds leaving. Outflow limit: a withdrawal, borrow or outflow cap is set on-chain. Available, off: supported but not set. Pause only: a pause switch exists, no outflow limit found. Not found: the interface was checked and none found. Not checked: no published interface. Winding down: the protocol is closing.',
-  'admin keys': 'Keys inside a protocol\'s own settings accounts that control parameters such as caps or fees. They are separate from the upgrade authority. solgov watches some of them live and reports who holds them.',
-  'verified build': 'Proof, via the OtterSec verify registry, that the deployed program matches public source code.',
-  'insurance fund': 'Money set aside to cover losses. solgov labels: Not found, Stablecoin fund (held in stablecoins; size varies), Socialised (losses shared by a class of depositors), Token (protocol token treasury).',
-  'realms dao': 'Governance by token-holder voting through SPL Governance instead of a multisig. The Squads benchmark does not apply.',
-  'signer independence': 'For teams with several multisigs, how many signers sit on more than one of them. 100% means no shared signers.',
-  'tvl': 'Total value locked: the value of assets deposited in a protocol on Solana, as reported by DefiLlama, which reads it from on-chain balances. It gives a sense of how much money depends on the protocol\'s code and settings.',
-  'vault': 'An account a Squads multisig controls. A multisig can have several vaults; all of them are controlled by the same signers.',
-  'security guides': 'Public security guidance solgov compares against: Squads\' Advanced Security Best Practices (as published until December 2026; an archived copy is linked), the STRIDE control framework from Asymmetric Research, and the Security Alliance (SEAL) multisig pages. solgov is independent of all three.',
-  'shared minimum': 'The floor the three guides share. Each asks for the upgrade key on a multisig, at least half of the signers needed to approve (never 1-of-n), and a time lock. The minimum of 3 signers is SEAL\'s figure; Squads\' 4/6 is above it and STRIDE sets no signer count.',
-  'strongest': 'For each topic, the strictest figure among the three guides, for example the 67% ratio solgov takes from Squads\' 4/6, SEAL\'s 7-day time lock for upgrades and 7+ signers above $1M. No single guide asks for all of these together; it shows how far a setup is from the strictest published figure.',
+  'upgrade authority': 'The key that can replace a Solana program\'s code, also called the upgrade key. Whoever holds it can change how the protocol works, so it matters who that is and how many people have to agree before it\'s used.',
+  'multisig': 'A shared account where several people have to approve before anything happens. On a 3 of 5 multisig any 3 of the 5 signers have to approve, so no one person can act alone.',
+  'threshold': 'How many signers have to approve a change, so 4/6 means 4 approvals out of the 6 signers who can vote. Members who can\'t vote are counted separately.',
+  'squads benchmark': 'Squads makes a multisig that many Solana teams use and its security guide recommended 4 of 6 or higher, as published until December 2026. solgov reads that as at least 4 approvals from at least two thirds (67%) of the signers. A multisig that does both is shown as Meets, one that does only one of them is Partial and the rest are Below.',
+  'timelock': 'A waiting time between a change being approved and the change happening. Anyone can see the approved change on-chain while it waits, so users and the team have time to notice it, and on Squads V4 the signers can still cancel it. Where there\'s no timelock an approved change can happen straight away.',
+  'program timelock': 'A waiting time written into the program\'s own code, which is separate from the timelock on the multisig.',
+  'role separation': 'This shows who can do what on the multisig. Separated means suggesting a change, approving it and running it are split between different signers, while All equal means every signer can do all three.',
+  'config authority': 'A key that can change the multisig itself, which covers its signers, the approvals needed and the timelock. Autonomous means there\'s no such key and only a vote by the signers can change it.',
+  'pending upgrade': 'A change that has been suggested on a Squads multisig but hasn\'t happened yet, such as new program code, a new upgrade key or a change to the multisig itself. Once it\'s approved it can be run later unless it\'s cancelled.',
+  'circuit breaker': 'A limit or an off switch built into the protocol that can slow or stop money leaving. Outflow limit means there\'s a cap on how much can be withdrawn or borrowed, while Available, off means the protocol supports a cap but none is set. Pause only means it can be paused but no cap was found. Not found means solgov looked and found neither, and Not checked means the protocol doesn\'t publish what solgov needs to look. Winding down means the protocol is closing.',
+  'admin keys': 'Keys that can change a protocol\'s settings, such as caps or fees, without replacing its code. They\'re separate from the upgrade key and solgov watches some of them live and reports who holds them.',
+  'verified build': 'A check that the code running on Solana matches source code anyone can read, which solgov takes from the OtterSec verify registry.',
+  'insurance fund': 'Money set aside to cover losses. A Stablecoin fund is held in stablecoins and its size varies, Losses shared means a group of depositors takes the loss between them and Token means it\'s held in the protocol\'s own token. Not found means solgov didn\'t find one.',
+  'realms dao': 'Token holders vote on changes here instead of a fixed group of signers, and Realms is the app most Solana DAOs vote on. The Squads figure doesn\'t apply to these.',
+  'signer independence': 'For teams with several multisigs this shows how many signers are on more than one of them, where 100% means none are shared.',
+  'tvl': 'Total value locked, which is how much money is deposited in a protocol on Solana as reported by DefiLlama. It gives a sense of how much depends on the protocol\'s code and settings.',
+  'vault': 'An account that a Squads multisig controls and where its money or keys sit. One multisig can have several vaults and they\'re all controlled by the same signers.',
+  'security guides': 'The three public guides solgov compares with. They are Squads\' Advanced Security Best Practices as published until December 2026, which is linked as an archived copy, then STRIDE from Asymmetric Research and the multisig pages from the Security Alliance (SEAL). solgov is independent of all three.',
+  'shared minimum': 'What all three guides agree on, which is that the upgrade key sits on a multisig, at least half of the signers have to approve and never just one, and there is a timelock. SEAL also asks for at least 3 signers. Squads\' 4 of 6 is higher than this and STRIDE gives no number of signers.',
+  'strongest': 'The strictest figure any of the three guides gives on each topic, such as two thirds of the signers from solgov\'s reading of Squads\' 4 of 6, or a 7-day timelock for upgrades and 7 or more signers above $1M, which both come from SEAL. No single guide asks for all of these, so it shows how far a setup is from the strictest figure published.',
 };

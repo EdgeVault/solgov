@@ -6,7 +6,7 @@
 //     on every dashboard build), with the copy bundled at build time as a fallback.
 // The live merge is the dashboard's own mergeLiveState, so every number matches the solgov.xyz table.
 
-import { mergeLiveState, sanitiseState, type LiveDataResult, type MonitorState, type PendingUpgrade } from '../../public-dashboard/src/hooks/useLiveData';
+import { mergeLiveState, sanitiseState, type LiveDataResult, type MonitorState } from '../../public-dashboard/src/hooks/useLiveData';
 import { PROTOCOLS as BUNDLED_PROTOCOLS, type Protocol } from '../../public-dashboard/src/data/protocols';
 import { CIRCUIT_BREAKERS as BUNDLED_BREAKERS, type CircuitBreaker } from '../../public-dashboard/src/data/circuit-breakers';
 import { DISPLAY_NAMES as BUNDLED_DISPLAY_NAMES } from '../../public-dashboard/src/data/displayNames';
@@ -61,7 +61,7 @@ export const api = (path: string) => cachedJson(`${API_BASE}${path}`, API_TTL_MS
 
 export interface Hack {
   date: string; protocol: string; amountUsd: number; category: string; rootCause?: string;
-  recovered?: string; recoveryNote?: string; affectedProtocols?: string[]; link?: string; chain?: string;
+  recovered?: string; pledged?: boolean; recoveryNote?: string; affectedProtocols?: string[]; link?: string; chain?: string;
 }
 export interface HackList { updatedAt?: string; source?: string; hacks: Hack[] }
 export interface StaticData {
@@ -114,11 +114,14 @@ let memo: { key: string; model: Model } | null = null;
 
 // Static entries merged with the live API state, exactly as the dashboard does it. Without live state the
 // static entries are returned and stateError says why.
+// The state response with entries that belong to other teams taken out, as the dashboard reads it.
+export const liveState = async () => sanitiseState(await api('/api/state'));
+
 export async function getModel(): Promise<Model> {
   const stat = await getStatic();
   let state: MonitorState | null = null;
   let stateError: string | null = null;
-  try { state = sanitiseState(await api('/api/state')); if (!state) stateError = 'The live state had an unexpected shape.'; }
+  try { state = await liveState(); if (!state) stateError = 'The live state had an unexpected shape.'; }
   catch (e) { stateError = (e as Error).message; }
   const stateAt = state ? (cache.get(`${API_BASE}/api/state`)?.at ?? Date.now()) : 0;
   const key = `${stat.source}|${stat.generatedAt}|${stateAt}`;
@@ -185,7 +188,7 @@ const ALIASES: Record<string, string> = {
   jupiteraggregator: 'Jupiter Agg',
   jupiterswap: 'Jupiter Agg',
   kaminolend: 'Kamino',
-  layerzero: 'LayerZero OFT',
+  layerzerooft: 'LayerZero',
   solv: 'SolvBTC',
   phoenix: '', // ambiguous on purpose: Phoenix DEX or Phoenix Eternal
   jupiter: '', // ambiguous on purpose: Jupiter Agg, Jupiter Perps or Jupiter Lend
@@ -211,7 +214,7 @@ export function resolveProtocol(query: string, protocols: Protocol[], displayNam
   }
   return {
     ok: false,
-    message: `"${query}" is not one of the ${protocols.length} protocols solgov tracks. solgov_list_protocols returns every tracked name.`,
+    message: `"${query}" is not a protocol solgov tracks. solgov_list_protocols returns every tracked name.`,
     candidates: [],
   };
 }
@@ -219,37 +222,6 @@ export function resolveProtocol(query: string, protocols: Protocol[], displayNam
 export function displayLabel(name: string, displayNames: Record<string, string>): string {
   return displayNames[name] ?? name;
 }
-
-// ---- Pending proposals ----------------------------------------------------------------------------
-
-const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
-
-// Proposals Squads would still let execute, grouped under the dashboard protocol name, with the same
-// rules as the table's dot: executable flag from the scanner, retired multisigs kept under their own label.
-export function pendingFor(name: string, live: LiveDataResult): PendingUpgrade[] {
-  const out: PendingUpgrade[] = [];
-  for (const r0 of (live.livePendingUpgrades?.results || []) as any[]) {
-    if (typeof r0.executable === 'boolean') { if (!r0.executable) continue; }
-    else if (r0.stale === true && (r0.status === 'Active' || r0.kind === 'ConfigChange')) continue;
-    const r = withStaleMeaning(r0);
-    if (/\((former|historical)\b/i.test(r.protocol)) { if (r.protocol === name) out.push(r); continue; }
-    if (r.protocol === name || family(r.protocol) === name) out.push(r);
-  }
-  return out;
-}
-
-// "stale" reads as "dead"; spell out that an approved stale proposal can still run.
-export function withStaleMeaning<T extends { stale?: boolean; executable?: boolean; status?: string }>(r: T): T {
-  return r.stale === true && r.executable !== false && r.status === 'Approved'
-    ? { ...r, staleMeaning: 'Marked stale by Squads because the multisig config changed after it was created. It was approved before that, so it can still be executed.' }
-    : r;
-}
-
-export const pendingDate = (x: PendingUpgrade): string | null => (/(?:active|approved) at (\d{4}-\d{2}-\d{2})/.exec(x.detail) || [])[1] || null;
-export const pendingKind = (x: PendingUpgrade): string =>
-  x.kind === 'ProgramUpgrade' ? 'program upgrade' : x.kind === 'SetUpgradeAuthority' ? 'upgrade authority change'
-  : x.kind === 'ConfigChange' ? 'multisig config change' : x.kind === 'ProgramClose' ? 'program close'
-  : x.kind === 'ProgramExtend' ? 'program extend' : 'vault transaction';
 
 export function freshness(stamp: unknown): { readAt: string | null; ageHours: number | null } {
   const iso = typeof stamp === 'string' ? stamp : null;

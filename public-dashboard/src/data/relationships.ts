@@ -157,7 +157,7 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
   ],
   'Phoenix DEX': [
     { protocol: 'Jupiter Agg', type: 'routing', direction: 'upstream', detail: 'Receives swaps from Jupiter', verified: 'docs' },
-    { protocol: 'Drift', type: 'settlement', direction: 'upstream', detail: 'Phoenix users were directly impacted by Drift exploit. Phoenix matched losses up to $5,000 per user.', verified: 'news' },
+    { protocol: 'Drift', type: 'settlement', direction: 'downstream', detail: 'Phoenix users were directly impacted by Drift exploit. Phoenix matched losses up to $5,000 per user.', verified: 'news' },
   ],
   'Pumpfun + PumpSwap': [
     { protocol: 'Jupiter Agg', type: 'routing', direction: 'upstream', detail: 'PumpSwap receives swaps from Jupiter', verified: 'docs' },

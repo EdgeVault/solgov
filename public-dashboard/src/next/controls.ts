@@ -1,0 +1,113 @@
+// Who holds which power over a protocol: the code, the settings, the withdrawal limits, the pause and the
+// treasury. Put together from the multisigs on the entry, the admin keys and the keys behind the circuit
+// breaker, with the same address counted once.
+import type { GovernanceRole } from '../data/protocols'
+import { shortText } from './ChangePath'
+import type { PathState } from './ChangePath'
+import { plain, short } from './fmt'
+import type { PView, Site } from './model'
+
+export type Power = 'code' | 'settings' | 'limits' | 'pause' | 'treasury'
+export const POWERS: Record<Power, { title: string; sub: string }> = {
+  code: { title: 'Change the code', sub: 'Replace what a program does' },
+  settings: { title: 'Change the settings', sub: 'Fees, caps and other options' },
+  limits: { title: 'Change the withdrawal limits', sub: 'How much can leave in a set time' },
+  pause: { title: 'Pause it', sub: 'Stop parts of it for a time' },
+  treasury: { title: 'Move its own money', sub: 'Treasury and collected fees' },
+}
+const ORDER = Object.keys(POWERS) as Power[]
+
+export interface Holder { id: string; name: string; path: PathState | null; sub: string; say: string; powers: Power[] }
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+const stop = (t: string) => plain(t).replace(/\.?$/, '.')
+const bare = (t: string) => plain(t).replace(/\s*\(.*\)\s*$/, '')
+
+function powersOf(r: GovernanceRole): Power[] {
+  const t = `${r.role} ${r.scope}`
+  if (/emergency|pause/i.test(t)) return ['pause']
+  if (/^treasury$/i.test(r.role)) return /program-admin/i.test(t) ? ['treasury', 'settings'] : ['treasury']
+  if (/config admin|parameter changes|one purpose-specific key/i.test(t)) return ['settings']
+  return ['code']
+}
+
+// "Squads V4 multisig, 3 of 8, no timelock" holds the figures of a multisig that has no entry of its own.
+function pathFrom(text: string): PathState | null {
+  const m = /(\d+) of (\d+)(?: signers)?, (?:(no)|(\d+)h)\b/.exec(text)
+  if (!m) return null
+  const secs = m[4] ? +m[4] * 3600 : 0
+  const v3 = /V3/.test(text)
+  return { kind: 'multisig', threshold: +m[1], voters: +m[2], members: +m[2], timelockSeconds: v3 ? null : secs, timelockText: v3 ? 'N/A' : secs ? `${m[4]}h` : 'None', version: v3 ? 'Squads V3' : 'Squads V4' }
+}
+
+export function holdersOf(p: PView, site: Site): Holder[] {
+  const out: Holder[] = []
+  const find = (a: string | null | undefined) => (a ? out.find((h) => h.id === a) : undefined)
+  const give = (h: Holder, power: Power, say: string) => {
+    if (!h.powers.includes(power)) h.powers.push(power)
+    if (!h.say.includes(say)) h.say = `${h.say} ${say}`.trim()
+  }
+  if (p.kind === 'appchain' || p.kind === 'immutable') return []
+
+  if (p.roles.length) {
+    for (const r of p.roles) {
+      const v = p.multisigs.find((m) => (r.address ? m.address === r.address : !m.address && plain(r.role).startsWith(m.name)))
+      out.push({ id: r.address ?? r.role, name: v?.name ?? bare(r.role), path: v?.path ?? null, sub: v ? shortText(v.path) : r.status === 'disclosed' ? "From the team's documents" : 'Not read', say: stop(r.scope), powers: powersOf(r) })
+    }
+  } else {
+    const m = p.multisigs[0]
+    const own = p.programs.filter((x) => !x.authority || x.authority === p.authorityAddress).map((x) => x.name)
+    out.push({
+      id: m.address ?? p.authorityAddress ?? 'main',
+      name: p.kind === 'single-key' ? 'One wallet' : p.kind === 'dao' ? 'DAO vote' : 'Main multisig',
+      path: m.path, sub: shortText(m.path), say: own.length ? `Can replace the code of ${own.join(', ')}.` : 'Can replace the code.', powers: ['code'],
+    })
+    if (p.details.splitAuthority) {
+      const vaults = new Set(p.details.vaults.map((v) => v.address))
+      for (const x of p.programs) {
+        if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.authority) || x.authority === p.authorityAddress || vaults.has(x.authority)) continue
+        const was = find(x.authority)
+        if (was) was.say = was.say.replace(/\.$/, `, ${x.name}.`)
+        else out.push({ id: x.authority, name: 'Another upgrade key', path: null, sub: short(x.authority), say: `Can replace the code of ${x.name}.`, powers: ['code'] })
+      }
+    }
+  }
+
+  for (const t of site.live.liveAdminWatch?.targets.filter((x) => x.protocol === p.key) ?? []) {
+    for (const f of t.fields) {
+      if (f.kind !== 'active' || !f.holder || f.holder.kind === 'immutable') continue
+      const h = f.holder as { kind: string; address?: string; multisigName?: string }
+      const what = cap(bare(f.label).replace(new RegExp(`^${p.key}\\s+|^${p.shortName}\\s+`, 'i'), ''))
+      const power: Power = /fee collection/i.test(f.label) ? 'treasury' : 'settings'
+      const say = `Holds the ${what.charAt(0).toLowerCase()}${what.slice(1)}.`
+      const id = h.address ?? f.value
+      const was = find(id) ?? find(f.value)
+      if (was) { give(was, power, say); continue }
+      const path = h.kind === 'multisig-vault' ? pathFrom(f.holderText) : null
+      out.push({
+        id, path, powers: [power], say,
+        name: h.kind === 'multisig-vault' && h.multisigName ? `${bare(h.multisigName)} multisig` : h.kind === 'dao-treasury' ? `${p.shortName} DAO` : what,
+        sub: path ? shortText(path) : h.kind === 'dao-treasury' ? 'Token holder vote' : 'Not linked to a multisig',
+      })
+    }
+  }
+
+  for (const c of p.breaker.controllers) {
+    const powers: Power[] = p.breaker.kind === 'pause-only' || /council|^pause/i.test(c.role) ? ['pause'] : /pause/i.test(c.role) ? ['limits', 'pause'] : ['limits']
+    const say = stop(c.role)
+    const was = find(c.address)
+    if (was) { powers.forEach((x) => give(was, x, say)); continue }
+    const path = /multisig/i.test(c.holder) ? pathFrom(c.holder) : null
+    const config = /^Config of/i.test(c.role)
+    const one = /single wallet/i.test(c.holder)
+    out.push({
+      id: c.address ?? `${c.role}/${c.holder}`, path, powers,
+      name: config ? (one ? 'One wallet' : 'Keys held by a program') : bare(c.role),
+      sub: path ? shortText(path) : one ? 'One wallet' : 'Holder not identified',
+      say: `${say} ${stop(c.holder)}`,
+    })
+  }
+  return out.map((h) => ({ ...h, powers: ORDER.filter((x) => h.powers.includes(x)) }))
+}
+
+export const powersHeld = (list: Holder[]): Power[] => ORDER.filter((x) => list.some((h) => h.powers.includes(x)))

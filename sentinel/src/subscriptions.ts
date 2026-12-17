@@ -92,8 +92,9 @@ export function removeProtocolFromSubscription(
 ): { found: boolean; remaining: string[] } {
   const existing = getSubscription(userId);
   if (!existing) return { found: false, remaining: [] };
-  const target = protocol.toLowerCase();
-  const remaining = existing.protocols.filter(p => p.toLowerCase() !== target);
+  // "velocity" stops alerts stored under the internal name "Drift".
+  const target = canonicalLower(protocol);
+  const remaining = existing.protocols.filter(p => canonicalLower(p) !== target);
   if (remaining.length === existing.protocols.length) {
     return { found: false, remaining: existing.protocols };
   }
@@ -109,10 +110,11 @@ export function removeProtocolFromSubscription(
 export function matchSubscribersForAlert(event: {
   protocol: string;
   severity: Severity;
-  type?: EventType;
+  type?: EventType | EventType[];   // one alert can report several kinds of change
 }): Array<{ userId: string; subscription: Subscription }> {
   const subs = loadSubscriptions();
   const matches: Array<{ userId: string; subscription: Subscription }> = [];
+  const eventTypes = event.type === undefined ? [] : Array.isArray(event.type) ? event.type : [event.type];
   const targetProto = canonicalLower(event.protocol);
   // User-tracked multisigs carry a user-chosen label, so a fuzzy match would let a label such as
   // "Drift" reach every Drift subscriber. Their events only go to exact subscriptions of that name.
@@ -129,7 +131,7 @@ export function matchSubscribersForAlert(event: {
     // Severity match: empty array = accept all
     if (sub.severities.length > 0 && !sub.severities.includes(event.severity)) continue;
     // Type match: empty or contains '*' = accept all
-    if (sub.types.length > 0 && !sub.types.includes('*') && event.type && !sub.types.includes(event.type)) continue;
+    if (sub.types.length > 0 && !sub.types.includes('*') && eventTypes.length > 0 && !eventTypes.some(t => sub.types.includes(t))) continue;
     matches.push({ userId, subscription: sub });
   }
   return matches;

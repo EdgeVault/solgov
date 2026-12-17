@@ -6,7 +6,7 @@ export function Logo({ name, size = 22 }: { name: string; size?: number }) {
   const src = roundSrc(name)
   return (
     <span className="sg-logo" aria-hidden="true" style={{ width: size, height: size }}>
-      {src ? <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <i>{name.charAt(0)}</i>}
+      {src ? <img src={src} alt="" width={size} height={size} decoding="async" fetchPriority="low" /> : <i>{name.charAt(0)}</i>}
     </span>
   )
 }

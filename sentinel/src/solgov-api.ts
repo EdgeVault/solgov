@@ -16,6 +16,7 @@ import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { readJsonStrict } from './utils/json-file';
 import { checkWebhookUrl } from './utils/net-guard';
+import { getTvl } from './tvl-cache';
 import * as crypto from 'crypto';
 
 const HELIUS_RPC_URL = process.env.HELIUS_RPC_URL || '';
@@ -1375,6 +1376,17 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       res.writeHead(500);
       res.end(JSON.stringify({ error: 'State file not found' }));
     }
+  } else if (url.pathname === '/api/tvl' && req.method === 'GET') {
+    getTvl().then((list) => {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      res.writeHead(200);
+      res.end(JSON.stringify(list));
+    }).catch(() => {
+      res.setHeader('Content-Type', 'application/json');
+      res.writeHead(503);
+      res.end(JSON.stringify({ error: 'TVL could not be read from DefiLlama' }));
+    });
   } else if (url.pathname === '/api/historical' && req.method === 'GET') {
     try {
       const raw = fs.existsSync(HISTORICAL_FILE)

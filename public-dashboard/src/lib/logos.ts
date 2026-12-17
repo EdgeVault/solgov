@@ -191,6 +191,8 @@ export function logoSrc(name: string): string | null {
 }
 
 // The same logo drawn to fill a circle by scripts/round-logos.py, which is run whenever a logo is added.
+// Browsers keep these for a year, so the address carries a stamp that changes when any of them is redrawn.
+declare const __LOGOS__: string;
 export function roundSrc(name: string): string | null {
-  return logoSrc(name)?.replace('/logos/', '/logos/r/').replace(/\.\w+$/, '.webp') ?? null;
+  return logoSrc(name)?.replace('/logos/', '/logos/r/').replace(/\.\w+$/, `.webp?${__LOGOS__}`) ?? null;
 }

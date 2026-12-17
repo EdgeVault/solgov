@@ -6,6 +6,7 @@ import slugs from '../data/tvl-slugs.json';
 
 const LLAMA_BASE = 'https://api.llama.fi';
 const CACHE_KEY = 'solgov:llama:v2';
+const EVERY_MS = 10 * 60 * 1000;
 
 // Slug lists live in one JSON file shared with scripts/fetch-snapshot.mjs so the live fetch and the
 // build-time fallback always cover the same protocols.
@@ -75,6 +76,42 @@ function initialData(): DefiLlamaData {
   return { tvl: {}, volume24h: {}, lastUpdated: null, loading: true, source: 'none' };
 }
 
+interface Figures { slugs: Map<string, number>; dex: any[]; at: string }
+
+// The solgov API keeps the Solana part of DefiLlama's list, which is a few KB instead of 10 MB.
+async function fromSolgov(): Promise<Figures | null> {
+  try {
+    const resp = await fetch('/api/tvl');
+    if (!resp.ok) return null;
+    const d = await resp.json();
+    const slugs = new Map(Object.entries(d?.tvl ?? {}).filter((e): e is [string, number] => typeof e[1] === 'number'));
+    return slugs.size > 0 && typeof d.at === 'string' ? { slugs, dex: Array.isArray(d.dex) ? d.dex : [], at: d.at } : null;
+  } catch { return null; }
+}
+
+// The whole list from DefiLlama itself, for when the solgov API has no figures. It is big, so it waits
+// until the page has been up for a moment.
+async function fromLlama(): Promise<Figures | null> {
+  await new Promise((r) => setTimeout(r, 5000));
+  try {
+    const at = new Date().toISOString();
+    const resp = await fetch(`${LLAMA_BASE}/protocols`);
+    if (!resp.ok) return null;
+    const list = await resp.json();
+    const slugs = new Map<string, number>();
+    for (const p of Array.isArray(list) ? list : []) {
+      const v = solanaTvl(p);
+      if (p?.slug && v > 0) slugs.set(p.slug, v);
+    }
+    let dex: any[] = [];
+    try {
+      const r = await fetch(`${LLAMA_BASE}/overview/dexs/solana?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`);
+      if (r.ok) dex = (await r.json())?.protocols ?? [];
+    } catch {}
+    return { slugs, dex, at };
+  } catch { return null; }
+}
+
 export function useDefiLlama(): DefiLlamaData {
   const [data, setData] = useState<DefiLlamaData>(initialData);
 
@@ -82,51 +119,29 @@ export function useDefiLlama(): DefiLlamaData {
     let cancelled = false;
 
     async function fetchAll() {
+      const got = (await fromSolgov()) ?? (cancelled ? null : await fromLlama());
+      if (cancelled) return;
       const tvl: Record<string, number> = {};
       const volume24h: Record<string, number> = {};
-      let ok = false;
-
-      try {
-        const resp = await fetch(`${LLAMA_BASE}/protocols`);
-        if (resp.ok) {
-          const protocols = await resp.json();
-          const slugMap = new Map<string, number>();
-          if (Array.isArray(protocols)) {
-            for (const p of protocols) {
-              const v = solanaTvl(p);
-              if (p?.slug && v > 0) slugMap.set(p.slug, v);
-            }
-          }
-          for (const [name, list] of Object.entries(TVL_SLUGS)) {
-            let total = 0;
-            for (const slug of list) total += slugMap.get(slug) || 0;
-            if (total > 0) tvl[name] = total;
-          }
-          ok = Object.keys(tvl).length > 0;
+      if (got) {
+        for (const [name, list] of Object.entries(TVL_SLUGS)) {
+          let total = 0;
+          for (const slug of list) total += got.slugs.get(slug) || 0;
+          if (total > 0) tvl[name] = total;
         }
-      } catch {}
-
-      try {
-        const resp = await fetch(`${LLAMA_BASE}/overview/dexs/solana?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`);
-        if (resp.ok) {
-          const dex = await resp.json();
-          if (Array.isArray(dex?.protocols)) {
-            for (const [name, slug] of Object.entries(DEX_SLUGS)) {
-              const found = dex.protocols.find((p: any) =>
-                p.name?.toLowerCase() === slug.toLowerCase() ||
-                p.slug?.toLowerCase() === slug.toLowerCase() ||
-                p.displayName?.toLowerCase().includes(slug.toLowerCase())
-              );
-              if (found && found.total24h) volume24h[name] = found.total24h;
-            }
-          }
+        for (const [name, slug] of Object.entries(DEX_SLUGS)) {
+          const found = got.dex.find((p: any) =>
+            p.name?.toLowerCase() === slug.toLowerCase() ||
+            p.slug?.toLowerCase() === slug.toLowerCase() ||
+            p.displayName?.toLowerCase().includes(slug.toLowerCase())
+          );
+          if (found && found.total24h) volume24h[name] = found.total24h;
         }
-      } catch {}
-
-      if (cancelled) return;
-
-      if (ok) {
-        const fresh: DefiLlamaData = { tvl, volume24h, lastUpdated: new Date().toISOString(), loading: false, source: 'live' };
+      }
+      if (got && Object.keys(tvl).length > 0) {
+        // A list read more than half an hour ago is shown with its date rather than as live.
+        const recent = Date.now() - Date.parse(got.at) < 30 * 60 * 1000;
+        const fresh: DefiLlamaData = { tvl, volume24h, lastUpdated: got.at, loading: false, source: recent ? 'live' : 'cache' };
         setData(fresh);
         writeCache(fresh);
       } else {
@@ -135,7 +150,7 @@ export function useDefiLlama(): DefiLlamaData {
     }
 
     fetchAll();
-    const interval = setInterval(fetchAll, 10 * 60 * 1000);
+    const interval = setInterval(fetchAll, EVERY_MS);
     return () => { cancelled = true; clearInterval(interval); };
   }, []);
 

@@ -944,17 +944,19 @@ h2.sg-k { font-family: var(--sans); }
   .sg-flow .box { transition: opacity var(--sg-quick) linear, border-color var(--sg-fast) linear; }
   .sg-flow .ln { transition: opacity var(--sg-quick) linear; }
   .sg-wal .dot, .sg-wal .join { transition: fill var(--sg-fast) linear, stroke var(--sg-fast) linear; }
-  /* Changing colours: the new ones sweep in from the switch behind a soft band of hatching, and the keys jingle.
+  /* Changing colours: dark sweeps in from the switch behind a soft band of hatching and light comes back from
+     the opposite corner, and the keys jingle.
      The sweep starts and ends off the page, so neither end of it can jump. */
   html[data-vt='theme']::view-transition-old(root) { animation: sg-hold 680ms linear; }
   html[data-vt='theme']::view-transition-new(root) {
     animation: sg-sweep 680ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
     mask-image:
-      linear-gradient(225deg, #000 calc(var(--sg-h) - 30%), transparent var(--sg-h)),
+      linear-gradient(var(--sg-from, 225deg), #000 calc(var(--sg-h) - 30%), transparent var(--sg-h)),
       repeating-linear-gradient(135deg, #000 0 2px, transparent 2.5px 8.5px, #000 9px),
-      linear-gradient(225deg, #000 calc(var(--sg-h) - 15%), transparent calc(var(--sg-h) + 15%));
+      linear-gradient(var(--sg-from, 225deg), #000 calc(var(--sg-h) - 15%), transparent calc(var(--sg-h) + 15%));
     mask-composite: add, intersect;
   }
+  html[data-vt='theme'][data-to='light']::view-transition-new(root) { --sg-from: 45deg; }
 }
 @media (prefers-reduced-motion: reduce) { .sg-flow .go { display: none; } .sg-flow .on .ln { opacity: 1; } }
 @property --sg-h { syntax: '<percentage>'; inherits: false; initial-value: 130%; }

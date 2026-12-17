@@ -87,7 +87,7 @@ export function useTheme() {
     transition(() => {
       document.documentElement.setAttribute('data-theme', t)
       setThemeState(t)
-    }, 'theme')
+    }, 'theme', t)
   }, [])
 
   return { theme, setTheme }

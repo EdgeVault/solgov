@@ -7,7 +7,7 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 
 OUT = os.path.join(HERE, 'r')
 SHARP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo-sources')
 N = 512  # working size
-SIZE = 128
+SIZE = 96  # shown at 18 to 44, so this stays sharp on a phone
 
 WHITE, DARK = (255, 255, 255), (18, 22, 28)
 # Round pictures whose own edge is soft, see-through or has corners of another colour: the colour just inside
@@ -87,6 +87,6 @@ for f in sorted(os.listdir(HERE)):
         continue
     sharp = os.path.join(SHARP, name + '.png')
     path = sharp if os.path.exists(sharp) else os.path.join(HERE, f)
-    draw(name, path).convert('RGB').resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, name + '.webp'), quality=92, method=6)
+    draw(name, path).convert('RGB').resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, name + '.webp'), quality=86, method=6)
     n += 1
 print(n, 'drawn')

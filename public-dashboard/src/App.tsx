@@ -827,11 +827,11 @@ function App() {
                         {recentEvents.map((e, i) => (
                           <div
                             key={i}
-                            className={`px-3.5 py-2 flex items-center gap-3 text-[11px] ${i >= 3 ? 'hidden md:flex' : ''}`}
+                            className={`px-3.5 py-2 flex items-start gap-3 text-[11px] leading-snug ${i >= 3 ? 'hidden md:flex' : ''}`}
                           >
                             <span className="text-gray-500 font-mono w-[68px] flex-shrink-0">{e.date}</span>
-                            <span className="text-white font-medium w-[150px] truncate flex-shrink-0">{activityLabel(e)}</span>
-                            <span className="text-gray-400 truncate">{e.type}</span>
+                            <span className="text-white font-medium w-[104px] sm:w-[150px] truncate flex-shrink-0">{activityLabel(e)}</span>
+                            <span className="text-gray-400 min-w-0 flex-1 break-words">{e.type}</span>
                           </div>
                         ))}
                       </div>

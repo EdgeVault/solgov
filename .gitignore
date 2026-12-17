@@ -121,6 +121,7 @@ sentinel/src/*.ts
 !sentinel/src/solgov-listener.ts
 !sentinel/src/solgov-monitor.ts
 !sentinel/src/activity-log.ts
+!sentinel/src/tvl-cache.ts
 !sentinel/src/subscriptions.ts
 !sentinel/src/llm-client.ts
 !sentinel/src/llm-tools.ts

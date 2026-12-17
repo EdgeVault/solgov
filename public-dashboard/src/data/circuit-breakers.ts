@@ -112,10 +112,10 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
     ],
     readAt: READ,
   },
-  'LayerZero OFT': {
-    kind: 'available-off',
-    summary: 'The OFT program supports inbound and outbound rate limits and a pause. On the generic OFT program, the one token store has no rate limits set. Most OFT tokens run their own program, which solgov has not read.',
-    readAt: READ,
+  'LayerZero': {
+    kind: 'not-found',
+    summary: 'No pause or outflow limit in the published Endpoint and message library code. A token that uses LayerZero can have its own limits, set by that token\'s team.',
+    readAt: '2026-12-17',
   },
   'Marinade': {
     kind: 'pause-only',

@@ -186,7 +186,7 @@ export const RELATIONSHIPS: Record<string, Relationship[]> = {
   'Photon': [
     { protocol: 'Pumpfun + PumpSwap', type: 'routing', direction: 'downstream', detail: '75% of Photon txs route to Pumpfun', verified: 'on-chain' },
   ],
-  'LayerZero OFT': [
+  'LayerZero': [
     { protocol: 'Jupiter Agg', type: 'routing', direction: 'downstream', detail: 'Bridged tokens depend on Jupiter for trading', verified: 'docs' },
     { protocol: 'Orca', type: 'settlement', direction: 'downstream', detail: 'Bridged tokens settle on Orca pools', verified: 'docs' },
     { protocol: 'Raydium', type: 'settlement', direction: 'downstream', detail: 'Bridged tokens settle on Raydium pools', verified: 'docs' },

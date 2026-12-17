@@ -528,9 +528,9 @@ export const EXPOSURES: Record<string, ProtocolExposure> = {
     routing: [],
     settlement: [],
   },
-  'LayerZero OFT': {
-    name: 'LayerZero OFT',
-    description: 'Cross-chain messaging protocol. OFT program handles omnichain fungible token bridging on Solana. 1/2 threshold with only 1 member able to vote and execute, so it is effectively a single signer. Verified build. The Solana Endpoint and OFT programs were audited by Halborn, Pashov, OtterSec and Zellic.',
+  'LayerZero': {
+    name: 'LayerZero',
+    description: 'Cross-chain messaging protocol. The Endpoint V2 program on Solana is upgraded by a 4/5 Squads V3 multisig. The Solana Endpoint and OFT programs were audited by Halborn, Pashov, OtterSec and Zellic.',
     oracles: [],
     collateral: [],
     routing: [],

@@ -1,6 +1,7 @@
 // Per-team signer-independence score: how distinct each team's multisig signer sets are from one another.
 
 import scores from '../data/independence-scores.json';
+import { isNotTheirs } from '../lib/notTheirs';
 
 type Overlap = { a: string; b: string; shared: number; sharedPctOfMinSet: number };
 export type Group = {
@@ -15,7 +16,7 @@ export type Group = {
   pairwiseOverlap: Overlap[];
 };
 
-const groups: Group[] = (scores as any).groups;
+const groups: Group[] = ((scores as any).groups as Group[]).filter(g => !g.multisigs.some(m => isNotTheirs(m.address)));
 
 function scoreColour(_pct: number): string {
   return 'text-white border-white/[0.12] bg-white/[0.04]';

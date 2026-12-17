@@ -7,6 +7,7 @@ import deploysSnapshot from '../data/program-deploys.json';
 import { decodeRole, canVote } from '../lib/roles';
 import { effectiveVoters, meetsSquadsBenchmark } from '../lib/benchmark';
 import { formatTimelock, parseTime } from '../lib/time';
+import { dropNotTheirs } from '../lib/notTheirs';
 import type { CircuitBreaker } from '../data/circuit-breakers';
 
 const API_URL = '/api/state';
@@ -146,7 +147,7 @@ export function sanitiseState(raw: unknown): MonitorState | null {
   for (const [k, v] of Object.entries(raw)) {
     if (v && typeof v === 'object') out[k] = v;
   }
-  return out;
+  return dropNotTheirs(out) as MonitorState;
 }
 
 export interface LiveProtocolState {

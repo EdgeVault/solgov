@@ -244,7 +244,7 @@ export const LOGO_FILENAMES: Record<string, string> = {
   'Edge (Chaos Labs)': 'chaos',
   'PancakeSwap': 'pancakeswap',
   'SPL Stake Pool': 'solana-program',
-  'LayerZero OFT': 'layerzero',
+  'LayerZero': 'layerzero',
   'SolvBTC': 'solv',
   'GMSOL': 'gmtrade',
   'Ore': 'ore',

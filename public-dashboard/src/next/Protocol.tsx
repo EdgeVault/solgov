@@ -18,7 +18,7 @@ import { ConnectionFlow, ControlFlow, hasControl } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
 import { fmtDate, fmtDateTime, fmtTime, fmtTvl, noTimelockName, plain, short, spoken } from './fmt'
-import { Corrections, EventText, explorer, Link, Mark, memory, pathOf, Scroll, setupText, useShortList } from './ui'
+import { Corrections, EventText, explorer, Link, Mark, memory, pathOf, Scroll, Notes, setupText, useShortList } from './ui'
 import { yieldbayCovers, YieldbayOpen } from './Yieldbay'
 import { AllMultisigs, MultisigLine, MultisigSwitch, Published, Signers, Token, Use } from './ProtocolParts'
 
@@ -277,13 +277,15 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 </dt>
                 <dd>
                   {/^N\/A/i.test(p.timelockText) ? `${noTimelockName(p.version)} has no timelock setting` : p.timelockText}
-                  {p.kind === 'multisig' && p.timelockSeconds === 0 && d.canAddTimelock ? <small>{p.version} supports one and it can be added by a vote of the multisig.</small> : null}
-                  {d.programTimelock ? (
-                    <small>
-                      The program has a delay of its own {d.programTimelock === 'read' ? 'that solgov read in its code' : "according to the team's documents"}.
-                      {p.programTimelockNote ? ` ${plain(p.programTimelockNote)}` : ''}
-                    </small>
-                  ) : null}
+                  <Notes>
+                    {p.kind === 'multisig' && p.timelockSeconds === 0 && d.canAddTimelock ? <small>{p.version} supports one and it can be added by a vote of the multisig.</small> : null}
+                    {d.programTimelock ? (
+                      <small>
+                        The program has a delay of its own {d.programTimelock === 'read' ? 'that solgov read in its code' : "according to the team's documents"}.
+                        {p.programTimelockNote ? ` ${plain(p.programTimelockNote)}` : ''}
+                      </small>
+                    ) : null}
+                  </Notes>
                 </dd>
               </div>
               <div>
@@ -295,7 +297,9 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   <dt>What the key is for</dt>
                   <dd>
                     {d.keyUse.label}
-                    {d.keyUse.note ? <small>{plain(d.keyUse.note)}</small> : null}
+                    <Notes>
+                      {d.keyUse.note ? <small>{plain(d.keyUse.note)}</small> : null}
+                    </Notes>
                   </dd>
                 </div>
               ) : null}
@@ -304,14 +308,16 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   <dt>Who can change the multisig</dt>
                   <dd>
                     {outside ? 'A key outside the multisig' : 'Only its own vote'}
-                    {outside ? (
-                      <small>
-                        <a className="mono" href={explorer(outside)} title={outside}>
-                          {short(outside)}
-                        </a>{' '}
-                        can change its signers, approvals and timelock without a vote of the multisig.
-                      </small>
-                    ) : null}
+                    <Notes>
+                      {outside ? (
+                        <small>
+                          <a className="mono" href={explorer(outside)} title={outside}>
+                            {short(outside)}
+                          </a>{' '}
+                          can change its signers, approvals and timelock without a vote of the multisig.
+                        </small>
+                      ) : null}
+                    </Notes>
                   </dd>
                 </div>
               ) : null}
@@ -321,35 +327,37 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 </dt>
                 <dd>
                   {p.breaker.label}
-                  <small>
-                    {plain(p.breaker.summary)}
-                    {p.breaker.readAt ? ` This was read on ${fmtDate(p.breaker.readAt)}.` : ''}
-                  </small>
-                  {p.breaker.limits.map((l) => (
-                    <small key={l} className="mono">
-                      {l}
+                  <Notes>
+                    <small>
+                      {plain(p.breaker.summary)}
+                      {p.breaker.readAt ? ` This was read on ${fmtDate(p.breaker.readAt)}.` : ''}
                     </small>
-                  ))}
-                  {p.breaker.note ? <small>{plain(p.breaker.note)}</small> : null}
-                  {p.breaker.controllers.length ? (
-                    <details>
-                      <summary className="sg-note">Who can change it</summary>
-                      {p.breaker.controllers.map((c) => (
-                        <small key={c.role}>
-                          <strong>{c.role}</strong>: {c.holder}
-                          {c.address ? (
-                            <>
-                              {' '}
-                              <a className="mono" href={explorer(c.address)} title={c.address}>
-                                {short(c.address)}
-                              </a>
-                            </>
-                          ) : null}
-                          {c.changed ? '. This key changed since the previous weekly read' : ''}.
-                        </small>
-                      ))}
-                    </details>
-                  ) : null}
+                    {p.breaker.limits.map((l) => (
+                      <small key={l} className="mono">
+                        {l}
+                      </small>
+                    ))}
+                    {p.breaker.note ? <small>{plain(p.breaker.note)}</small> : null}
+                    {p.breaker.controllers.length ? (
+                      <details>
+                        <summary className="sg-note">Who can change it</summary>
+                        {p.breaker.controllers.map((c) => (
+                          <small key={c.role}>
+                            <strong>{c.role}</strong>: {c.holder}
+                            {c.address ? (
+                              <>
+                                {' '}
+                                <a className="mono" href={explorer(c.address)} title={c.address}>
+                                  {short(c.address)}
+                                </a>
+                              </>
+                            ) : null}
+                            {c.changed ? '. This key changed since the previous weekly read' : ''}.
+                          </small>
+                        ))}
+                      </details>
+                    ) : null}
+                  </Notes>
                 </dd>
               </div>
               <div>
@@ -357,24 +365,26 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   <Term k="adminKey">Admin keys</Term>
                 </dt>
                 <dd>
-                  <small>{p.admin ? p.admin.text : none("These haven't been read for this protocol.")}</small>
-                  {p.admin?.keys.length ? (
-                    <details>
-                      <summary className="sg-note">Each key</summary>
-                      {p.admin.keys.map((k) => (
-                        <small key={`${k.account}-${k.label}-${k.pending}`}>
-                          <strong>{k.label.charAt(0).toUpperCase() + k.label.slice(1)}</strong>
-                          {k.pending ? ' (next holder)' : ''}: {k.holder}.{' '}
-                          {k.handoverProposed ? 'A handover has been proposed. ' : ''}
-                          {k.lastChange ? `It last changed on ${fmtDate(k.lastChange)}. ` : ''}
-                          <a href={explorer(k.account)} title={k.account}>
-                            Settings account
-                          </a>
-                        </small>
-                      ))}
-                      {p.admin.readAt ? <small className="muted">These were read on {fmtDate(p.admin.readAt)}.</small> : null}
-                    </details>
-                  ) : null}
+                  <Notes>
+                    <small>{p.admin ? p.admin.text : none("These haven't been read for this protocol.")}</small>
+                    {p.admin?.keys.length ? (
+                      <details>
+                        <summary className="sg-note">Each key</summary>
+                        {p.admin.keys.map((k) => (
+                          <small key={`${k.account}-${k.label}-${k.pending}`}>
+                            <strong>{k.label.charAt(0).toUpperCase() + k.label.slice(1)}</strong>
+                            {k.pending ? ' (next holder)' : ''}: {k.holder}.{' '}
+                            {k.handoverProposed ? 'A handover has been proposed. ' : ''}
+                            {k.lastChange ? `It last changed on ${fmtDate(k.lastChange)}. ` : ''}
+                            <a href={explorer(k.account)} title={k.account}>
+                              Settings account
+                            </a>
+                          </small>
+                        ))}
+                        {p.admin.readAt ? <small className="muted">These were read on {fmtDate(p.admin.readAt)}.</small> : null}
+                      </details>
+                    ) : null}
+                  </Notes>
                 </dd>
               </div>
               <div>
@@ -383,68 +393,76 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 </dt>
                 <dd>
                   {p.verifiedBuild === true ? 'Found' : p.verifiedBuild === 'partial' ? 'Found for some programs' : p.verifiedBuild === false ? 'None found' : none('Not checked')}
-                  {p.verifiedBuildNote ? <small>{plain(p.verifiedBuildNote)}</small> : null}
-                  {p.buildsCheckedAt && p.verifiedBuild !== null ? <small className="muted">This was checked on {fmtDate(p.buildsCheckedAt)}{p.buildDate ? ` and the build on record is from ${fmtDate(p.buildDate)}` : ''}.</small> : null}
+                  <Notes>
+                    {p.verifiedBuildNote ? <small>{plain(p.verifiedBuildNote)}</small> : null}
+                    {p.buildsCheckedAt && p.verifiedBuild !== null ? <small className="muted">This was checked on {fmtDate(p.buildsCheckedAt)}{p.buildDate ? ` and the build on record is from ${fmtDate(p.buildDate)}` : ''}.</small> : null}
+                  </Notes>
                 </dd>
               </div>
               <div>
                 <dt>Price sources</dt>
                 <dd>
                   {d.oracles ? d.oracles.names.join(', ') : none('Not read for this protocol')}
-                  {d.oracles ? <small>{d.oracles.note}</small> : null}
+                  <Notes>
+                    {d.oracles ? <small>{d.oracles.note}</small> : null}
+                  </Notes>
                 </dd>
               </div>
               <div>
                 <dt>Insurance</dt>
                 <dd>
                   {p.insurance.label}
-                  {d.insurance?.size ? <small>The estimated size is {d.insurance.size}</small> : null}
-                  {p.insurance.detail ? <small>{plain(p.insurance.detail)}</small> : null}
-                  {d.insurance?.record ? <small>{plain(d.insurance.record)}</small> : null}
-                  {p.insurance.source ? (
-                    <small>
-                      <a href={p.insurance.source}>Source</a>
-                    </small>
-                  ) : null}
+                  <Notes>
+                    {d.insurance?.size ? <small>The estimated size is {d.insurance.size}</small> : null}
+                    {p.insurance.detail ? <small>{plain(p.insurance.detail)}</small> : null}
+                    {d.insurance?.record ? <small>{plain(d.insurance.record)}</small> : null}
+                    {p.insurance.source ? (
+                      <small>
+                        <a href={p.insurance.source}>Source</a>
+                      </small>
+                    ) : null}
+                  </Notes>
                 </dd>
               </div>
               <div>
                 <dt>Addresses</dt>
                 <dd>
-                  <small>
-                    The multisig is{' '}
-                    {p.multisigAddress ? (
-                      <a className="mono" href={explorer(p.multisigAddress)} title={p.multisigAddress}>
-                        {short(p.multisigAddress)}
-                      </a>
-                    ) : (
-                      'not recorded'
-                    )}
-                    {' '}and the <Term k="upgradeKey">upgrade key</Term> is{' '}
-                    {p.authorityAddress ? (
-                      <a className="mono" href={explorer(p.authorityAddress)} title={p.authorityAddress}>
-                        {short(p.authorityAddress)}
-                      </a>
-                    ) : (
-                      'not recorded'
-                    )}
-                    .
-                  </small>
-                  {d.vaults.map((v) => (
-                    <small key={v.address}>
-                      {v.label}{' '}
-                      <a className="mono" href={explorer(v.address)} title={v.address}>
-                        {short(v.address)}
-                      </a>
-                      . {plain(v.note ?? '')}
-                    </small>
-                  ))}
-                  {d.squadsApp && !d.squadsPrivate ? (
+                  <Notes>
                     <small>
-                      <a href={d.squadsApp}>Open in the Squads app</a>
+                      The multisig is{' '}
+                      {p.multisigAddress ? (
+                        <a className="mono" href={explorer(p.multisigAddress)} title={p.multisigAddress}>
+                          {short(p.multisigAddress)}
+                        </a>
+                      ) : (
+                        'not recorded'
+                      )}
+                      {' '}and the <Term k="upgradeKey">upgrade key</Term> is{' '}
+                      {p.authorityAddress ? (
+                        <a className="mono" href={explorer(p.authorityAddress)} title={p.authorityAddress}>
+                          {short(p.authorityAddress)}
+                        </a>
+                      ) : (
+                        'not recorded'
+                      )}
+                      .
                     </small>
-                  ) : null}
-                  {d.squadsPrivate ? <small>Its Squads profile is private so the Squads app hides it from non-members, but the settings here are read on-chain where they're public.</small> : null}
+                    {d.vaults.map((v) => (
+                      <small key={v.address}>
+                        {v.label}{' '}
+                        <a className="mono" href={explorer(v.address)} title={v.address}>
+                          {short(v.address)}
+                        </a>
+                        . {plain(v.note ?? '')}
+                      </small>
+                    ))}
+                    {d.squadsApp && !d.squadsPrivate ? (
+                      <small>
+                        <a href={d.squadsApp}>Open in the Squads app</a>
+                      </small>
+                    ) : null}
+                    {d.squadsPrivate ? <small>Its Squads profile is private so the Squads app hides it from non-members, but the settings here are read on-chain where they're public.</small> : null}
+                  </Notes>
                 </dd>
               </div>
               {p.holdings ? (
@@ -452,16 +470,18 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   <dt>Held in its vaults</dt>
                   <dd>
                     {usd(p.holdings.usd)}
-                    <small>
-                      This counts SOL and priced tokens and was read on {fmtDate(p.holdings.readAt)}.
-                      {d.unpricedTokens ? ` ${d.unpricedTokens} token balance${d.unpricedTokens === 1 ? '' : 's'} with no reliable price ${d.unpricedTokens === 1 ? "isn't" : "aren't"} counted.` : ''}
-                      {d.upgradeLinked && d.holdingsSource ? (
-                        <>
-                          {' '}
-                          solgov also calls an upgrade multisig a treasury once it holds $100K, which is where the <a href={d.holdingsSource}>SEAL Medium tier</a> starts.
-                        </>
-                      ) : null}
-                    </small>
+                    <Notes>
+                      <small>
+                        This counts SOL and priced tokens and was read on {fmtDate(p.holdings.readAt)}.
+                        {d.unpricedTokens ? ` ${d.unpricedTokens} token balance${d.unpricedTokens === 1 ? '' : 's'} with no reliable price ${d.unpricedTokens === 1 ? "isn't" : "aren't"} counted.` : ''}
+                        {d.upgradeLinked && d.holdingsSource ? (
+                          <>
+                            {' '}
+                            solgov also calls an upgrade multisig a treasury once it holds $100K, which is where the <a href={d.holdingsSource}>SEAL Medium tier</a> starts.
+                          </>
+                        ) : null}
+                      </small>
+                    </Notes>
                   </dd>
                 </div>
               ) : null}

@@ -261,7 +261,7 @@ p .sg-term { text-decoration-color: var(--muted); text-decoration-style: dotted;
   .sg-table.stack td::before { content: attr(data-l); margin-right: 6px; color: var(--muted); font-family: var(--sans); font-size: var(--t-note); }
   .sg-table.stack td .psub { display: inline; margin-left: 6px; }
 }
-.sg-all { display: block; margin-top: 12px; font-size: var(--t-small); }
+.sg-all { margin-top: 16px; }
 .sg-table caption p { margin-top: 8px; max-width: 46em; }
 .sg-table.exploits { margin-top: 24px; }
 
@@ -364,7 +364,6 @@ p .sg-term { text-decoration-color: var(--muted); text-decoration-style: dotted;
 .sg-facts dd small { display: block; font-family: var(--sans); font-size: var(--t-small); line-height: 1.5; color: var(--ink2); margin-top: 4px; max-width: 40em; }
 .sg-facts dd > small:first-child { margin-top: 0; }
 .sg-facts dd small.mono { font-family: var(--mono); font-size: var(--t-note); }
-@media (max-width: 640px) { .sg-facts > div { grid-template-columns: minmax(0, 1fr); } }
 .sg-plain { margin-top: 16px; display: grid; gap: 12px; font-family: var(--serif); font-size: var(--t-lead); line-height: 1.45; max-width: 40em; }
 .sg-list > li { padding: 12px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 16px; align-items: baseline; }
 .sg-list.three > li { grid-template-columns: 96px 220px minmax(0, 1fr); }
@@ -1520,8 +1519,17 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
 .sg-flow.ctl .say { min-height: 70px; }
 /* On a phone the guide notes wait behind a button so each topic fits in a few lines. */
 .sg-asks { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 640px) {
   .sg-asks { display: inline-block; margin-top: 8px; font-size: var(--t-small); }
   .sg-table.guide:not(.asks) td .psub { display: none; }
 }
 @media (max-width: 860px) { .sg-links .sg-all { margin-left: 16px; } }
+/* Each setting's notes: two lines on a phone with a button for the rest, and the label beside the value. */
+.sg-facts dd > .sg-notes:first-child > small:first-child { margin-top: 0; }
+@media (max-width: 640px) {
+  .sg-facts > div { grid-template-columns: 108px minmax(0, 1fr); align-items: baseline; gap: 2px 12px; padding: 10px 0; }
+  .sg-facts dt { padding-top: 0; font-size: var(--t-note); }
+  .sg-facts dd { font-size: var(--t-body); }
+  .sg-notes.clip { max-height: calc(var(--t-small) * 1.5 * 2 + 4px); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+  .sg-morenote { font-family: var(--sans); font-size: var(--t-note); margin-top: 2px; }
+}

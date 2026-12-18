@@ -1,6 +1,6 @@
 // Small shared pieces: in-app links and the place the last opened protocol is remembered, so a row can
 // open into its page and the page can close back into the same row.
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import type { Go } from './NextEntry'
 import { CORRECTIONS } from './model'
@@ -118,6 +118,30 @@ const onPhone = (tell: () => void) => {
 }
 export const usePhone = () => useSyncExternalStore(onPhone, () => window.matchMedia(PHONE).matches)
 
+// A setting's notes show two lines on a phone, with a button for the rest.
+export function Notes({ children }: { children: ReactNode }) {
+  const phone = usePhone()
+  const ref = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [long, setLong] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    setLong(!!el && phone && !open && el.scrollHeight > el.clientHeight + 2)
+  })
+  return (
+    <>
+      <div ref={ref} className={phone && !open ? 'sg-notes clip' : 'sg-notes'}>
+        {children}
+      </div>
+      {long ? (
+        <button type="button" className="sg-clear sg-morenote" onClick={() => setOpen(true)}>
+          More
+        </button>
+      ) : null}
+    </>
+  )
+}
+
 // Long lists show their first few on a phone, with a button for the rest.
 export function useShortList<T>(items: T[], keep = 6): [T[], ReactNode] {
   const phone = usePhone()
@@ -125,7 +149,7 @@ export function useShortList<T>(items: T[], keep = 6): [T[], ReactNode] {
   if (!phone || all || items.length <= keep + 2) return [items, null]
   return [
     items.slice(0, keep),
-    <button type="button" className="sg-clear sg-all" onClick={() => setAll(true)}>
+    <button type="button" className="sg-btn sg-all" onClick={() => setAll(true)}>
       Show all {items.length}
     </button>,
   ]

@@ -10,7 +10,7 @@ import { Term } from './Term'
 import { Fold } from './Fold'
 import { Grow } from './Grow'
 import { fmtDate, hours, plain, plural, short } from './fmt'
-import { Copy, explorer, Link, Named, Scroll, useShortList } from './ui'
+import { Copy, explorer, Link, Named, Notes, Scroll, useShortList } from './ui'
 
 const figure = (m: MultisigView) => (m.path.kind === 'dao' ? 'vote' : m.path.threshold && m.path.voters ? `${m.path.threshold}/${m.path.voters}` : '')
 
@@ -260,7 +260,7 @@ export function Signers({ p, m, many }: { p: PView; m: MultisigView; many: boole
                   <a className="mono" href={explorer(x.key)} title={x.key}>
                     {x.short}
                   </a>
-                  {same || x.role === 'None' ? null : <span className="muted"> {x.role === 'Full' ? 'full' : x.role.toLowerCase()}</span>}
+                  {same || x.role === 'None' ? null : <span className="muted r"> {x.role === 'Full' ? 'full' : x.role.toLowerCase()}</span>}
                 </span>
                 <span className="end">
                   {Number.isFinite(bal[x.key]) ? <span className="mono muted">{bal[x.key].toFixed(2)} SOL</span> : null}
@@ -463,7 +463,9 @@ export function Published({ p }: { p: PView }) {
     <Fold id="sg-no" title="From the team's documents" sum="What the team says with sources">
       {p.notes ? (
         <>
-          <p>{plain(p.notes.text)}</p>
+          <Notes kind="body">
+            <p>{plain(p.notes.text)}</p>
+          </Notes>
           <p className="sg-note gap">
             {p.notes.source ? <a href={p.notes.source}>Source</a> : 'No source link on record'}
             {p.notes.updatedAt ? ` with the note updated on ${fmtDate(p.notes.updatedAt)}` : ''}

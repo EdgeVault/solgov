@@ -118,8 +118,8 @@ const onPhone = (tell: () => void) => {
 }
 export const usePhone = () => useSyncExternalStore(onPhone, () => window.matchMedia(PHONE).matches)
 
-// A setting's notes show two lines on a phone, with a button for the rest.
-export function Notes({ children }: { children: ReactNode }) {
+// Notes show their first lines on a phone, with a button for the rest.
+export function Notes({ children, kind = '' }: { children: ReactNode; kind?: string }) {
   const phone = usePhone()
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -130,7 +130,7 @@ export function Notes({ children }: { children: ReactNode }) {
   })
   return (
     <>
-      <div ref={ref} className={phone && !open ? 'sg-notes clip' : 'sg-notes'}>
+      <div ref={ref} className={`sg-notes${kind ? ` ${kind}` : ''}${phone && !open ? ' clip' : ''}`}>
         {children}
       </div>
       {long ? (

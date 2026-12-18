@@ -1533,3 +1533,12 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
   .sg-notes.clip { max-height: calc(var(--t-small) * 1.5 * 2 + 4px); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
   .sg-morenote { font-family: var(--sans); font-size: var(--t-note); margin-top: 2px; }
 }
+/* On a phone each signer's permission sits in its own column, and a team's note shows five lines with a button for the rest. */
+@media (max-width: 640px) {
+  .sg-signers li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; }
+  .sg-signers li > span:first-child { display: contents; }
+  .sg-signers li .r { white-space: normal; }
+  .sg-signers li .end { grid-column: 3; }
+  .sg-notes.body { margin-top: 0; }
+  .sg-notes.body.clip { max-height: calc(var(--t-body) * 1.55 * 5); }
+}

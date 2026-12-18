@@ -18,7 +18,7 @@ import { ConnectionFlow, ControlFlow, hasControl } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
 import { fmtDate, fmtDateTime, fmtTime, fmtTvl, noTimelockName, plain, short, spoken } from './fmt'
-import { Corrections, EventText, explorer, Link, Mark, memory, pathOf, Scroll, setupText } from './ui'
+import { Corrections, EventText, explorer, Link, Mark, memory, pathOf, Scroll, setupText, useShortList } from './ui'
 import { yieldbayCovers, YieldbayOpen } from './Yieldbay'
 import { AllMultisigs, MultisigLine, MultisigSwitch, Published, Signers, Token, Use } from './ProtocolParts'
 
@@ -47,10 +47,12 @@ function EventRow({ e }: { e: EventView }) {
 }
 
 function ConnList({ items, of, site }: { items: Edge[]; of: 'source' | 'user'; site: Site }) {
+  const [shown, more] = useShortList(items)
   if (items.length === 0) return <p className="none">Nothing recorded</p>
   return (
+    <>
     <ul>
-      {items.map((e) => {
+      {shown.map((e) => {
         const name = e[of], slug = slugOf(name), setup = setupOf(site, name)
         return (
           <li key={name}>
@@ -64,6 +66,8 @@ function ConnList({ items, of, site }: { items: Edge[]; of: 'source' | 'user'; s
         )
       })}
     </ul>
+    {more}
+    </>
   )
 }
 
@@ -146,6 +150,8 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
   const past = n > 1 && index < n - 1
   const now = useMemo(() => Date.parse(site.asOf ?? '') || Date.now(), [site.asOf])
   const [more, setMore] = useState(false)
+  const [progs, progMore] = useShortList(p.programs)
+  const [asks, setAsks] = useState(false)
 
   useEffect(() => {
     document.title = `${p.shortName}: who can change it | solgov`
@@ -536,7 +542,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {p.programs.map((x) => (
+                    {progs.map((x) => (
                       <tr key={x.id}>
                         <th scope="row">
                           <span className="t">{x.name}</span>
@@ -567,13 +573,17 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   </tbody>
                 </table>
               </Scroll>
+              {progMore}
             </Fold>
           )}
 
       <Fold id="sg-gu" title="Against three published guides" sum="Squads, STRIDE and SEAL side by side">
-        <table className="sg-table guide">
+        <table className={asks ? 'sg-table guide asks' : 'sg-table guide'}>
           <caption>
             <p>{p.guides.sharedMinimum.replace(/\.?$/, '.')}</p>
+            <button type="button" className="sg-clear sg-asks" aria-expanded={asks} onClick={() => setAsks(!asks)}>
+              {asks ? 'Hide what each guide asks' : 'Show what each guide asks'}
+            </button>
           </caption>
           <thead>
             <tr>

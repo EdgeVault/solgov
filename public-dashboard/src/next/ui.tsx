@@ -118,6 +118,19 @@ const onPhone = (tell: () => void) => {
 }
 export const usePhone = () => useSyncExternalStore(onPhone, () => window.matchMedia(PHONE).matches)
 
+// Long lists show their first few on a phone, with a button for the rest.
+export function useShortList<T>(items: T[], keep = 6): [T[], ReactNode] {
+  const phone = usePhone()
+  const [all, setAll] = useState(false)
+  if (!phone || all || items.length <= keep + 2) return [items, null]
+  return [
+    items.slice(0, keep),
+    <button type="button" className="sg-clear sg-all" onClick={() => setAll(true)}>
+      Show all {items.length}
+    </button>,
+  ]
+}
+
 // Tablets get the same short rows as phones wherever the full table would not fit.
 export function useNarrow(px: number): boolean {
   const q = `(max-width: ${px}px)`

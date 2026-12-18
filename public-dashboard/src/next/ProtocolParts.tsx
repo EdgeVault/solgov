@@ -10,7 +10,7 @@ import { Term } from './Term'
 import { Fold } from './Fold'
 import { Grow } from './Grow'
 import { fmtDate, hours, plain, plural, short } from './fmt'
-import { Copy, explorer, Link, Named, Scroll } from './ui'
+import { Copy, explorer, Link, Named, Scroll, useShortList } from './ui'
 
 const figure = (m: MultisigView) => (m.path.kind === 'dao' ? 'vote' : m.path.threshold && m.path.voters ? `${m.path.threshold}/${m.path.voters}` : '')
 
@@ -276,6 +276,7 @@ export function Signers({ p, m, many }: { p: PView; m: MultisigView; many: boole
 }
 
 export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site; shown: string; onPick: (id: string) => void }) {
+  const [roles, rest] = useShortList(p.roles)
   if (p.roles.length === 0) return null
   const group = groupFor(site, p)
   const viewOf = (address: string | null, role: string) => p.multisigs.find((m) => (address ? m.address === address : m.address === null && plain(role).startsWith(m.name)))
@@ -306,7 +307,7 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
             </tr>
           </thead>
           <tbody>
-            {p.roles.map((r) => {
+            {roles.map((r) => {
               const v = viewOf(r.address, r.role)
               return (
                 <tr key={r.role}>
@@ -348,6 +349,7 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
           </tbody>
         </table>
       </Scroll>
+      {rest}
       {group ? (
         <p className="gap" style={{ maxWidth: '46em' }}>
           You can <a href="#sg-sw">see which signers are on more than one</a> or <Link href="/activity">compare with other teams</Link>.

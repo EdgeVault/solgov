@@ -236,9 +236,12 @@ p .sg-term { text-decoration-color: var(--muted); text-decoration-style: dotted;
   .sg-table.guide, .sg-table.guide tbody { display: block; }
   .sg-table.guide thead { display: none; }
   .sg-table.guide caption { display: block; }
-  .sg-table.guide tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .sg-table.guide th, .sg-table.guide td { display: block; padding: 4px 0; border: 0; }
-  .sg-table.guide td[data-l]::before { content: attr(data-l) ': '; color: var(--muted); font-size: var(--t-note); }
+  .sg-table.guide tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .sg-table.guide th, .sg-table.guide td { display: block; padding: 0; border: 0; min-width: 0; }
+  .sg-table.guide th { grid-column: 1 / -1; }
+  .sg-table.guide td { font-size: var(--t-small); line-height: 1.35; }
+  .sg-table.guide td[data-l]::before { content: attr(data-l); display: block; color: var(--muted); font-size: var(--t-note); }
+  .sg-table.guide td .psub { margin-top: 2px; line-height: 1.35; }
 }
 .sg-scroll { overflow-x: auto; }
 .sg-table.wide { min-width: 620px; }
@@ -252,11 +255,13 @@ p .sg-term { text-decoration-color: var(--muted); text-decoration-style: dotted;
   .sg-table.stack, .sg-table.stack tbody, .sg-table.stack caption { display: block; }
   .sg-table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sg-table.stack tbody { margin-top: 16px; border-top: 1px solid var(--ink); }
-  .sg-table.stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .sg-table.stack tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .sg-table.stack tbody th, .sg-table.stack td { display: block; width: auto; padding: 0; border: 0; white-space: normal; }
-  .sg-table.stack tbody th:first-child { grid-column: 1 / -1; width: auto; }
-  .sg-table.stack td::before { content: attr(data-l); display: block; color: var(--muted); font-family: var(--sans); font-size: var(--t-note); }
+  .sg-table.stack tbody th:first-child { flex: 1 0 100%; width: auto; margin-bottom: 4px; }
+  .sg-table.stack td::before { content: attr(data-l); margin-right: 6px; color: var(--muted); font-family: var(--sans); font-size: var(--t-note); }
+  .sg-table.stack td .psub { display: inline; margin-left: 6px; }
 }
+.sg-all { display: block; margin-top: 12px; font-size: var(--t-small); }
 .sg-table caption p { margin-top: 8px; max-width: 46em; }
 .sg-table.exploits { margin-top: 24px; }
 
@@ -1513,3 +1518,10 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
   .sg-signers button { position: relative; } .sg-signers button::before { content: ''; position: absolute; inset: -10px -8px; }
 }
 .sg-flow.ctl .say { min-height: 70px; }
+/* On a phone the guide notes wait behind a button so each topic fits in a few lines. */
+.sg-asks { display: none; }
+@media (max-width: 860px) {
+  .sg-asks { display: inline-block; margin-top: 8px; font-size: var(--t-small); }
+  .sg-table.guide:not(.asks) td .psub { display: none; }
+}
+@media (max-width: 860px) { .sg-links .sg-all { margin-left: 16px; } }

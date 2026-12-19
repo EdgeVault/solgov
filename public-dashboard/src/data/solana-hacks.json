@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-19",
   "source": "Solana-native DeFi exploits only. Curated from Rekt, public post-mortems, and protocol disclosures. Excludes cross-chain hacks where the root cause sat outside Solana. Excludes centralised exchange compromises, Telegram bot wallet-level incidents, and prevented exploits.",
   "hacks": [
     {
@@ -261,13 +261,13 @@
       "date": "2026-12-14",
       "protocol": "Lavarage",
       "amountUsd": 260000,
-      "category": "undisclosed",
-      "rootCause": "Lending portions of the SOL and USDC staking pools were drained (about 3,352 wrapped SOL and 72,403 USDC on preliminary tracing). The method has not yet been disclosed. Lavarage has not published a total; the figure shown is a solgov estimate from those amounts at the time",
+      "category": "signer",
+      "rootCause": "Per Lavarage's post-mortem, a vulnerability in its internal deployment tooling gave the attacker access to the server holding the key that signs its prices. Forged prices signed with that key made collateral look worth far more than it was, and loans against it drew about 3,352 SOL and 72,403 USDC of idle liquidity from the lending portion of the SOL and USDC pools. Lavarage puts the total at roughly $260,000 at the time and says the signed price was not checked against an independent market source before it was accepted. It says the flaw was not in its lending, risk or liquidation logic",
       "recovered": "full",
       "pledged": true,
-      "recoveryNote": "Lavarage said it will make affected stakers whole. It paused the protocol with selling and repayment still possible, and is investigating with the Solana Incident Response Network. The funds were traced to Ethereum, and most went through Tornado Cash",
+      "recoveryNote": "Lavarage said it will make affected stakers whole and that its recovery plans will follow in a separate announcement. It says its team held about 53% of the SOL pool and 72% of the USDC pool. New positions are paused while repaying and selling stay open. The funds were bridged to Ethereum and 183 ETH was moved into Tornado Cash. A 10% bounty was offered and its deadline passed at 02:00 UTC on 17 December",
       "affectedProtocols": [],
-      "link": "https://x.com/Lavaragexyz/status/2132709558993002959"
+      "link": "https://x.com/Lavaragexyz/status/2134236742337306706"
     },
     {
       "date": "2026-12-14",

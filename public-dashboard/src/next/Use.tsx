@@ -112,7 +112,7 @@ export function Latest({ site, n = 5 }: { site: Site; n?: number }) {
               <span className="d">{fmtDate(e.at).replace(/ \d{4}$/, '')}</span>
               <Logo name={(e.slug && keyOf(e.slug)) ?? e.name} size={20} />
               <span>
-                {e.slug ? <Link href={`/p/${e.slug}`}>{site.bySlug(e.slug)?.shortName ?? e.name}</Link> : e.name}
+                {e.slug ? <Link href={`/p/${e.slug}`}>{site.bySlug(e.slug)?.shortName ?? e.name}</Link> : <strong>{e.name}</strong>}
                 <small>
                   {parts.length > 1 ? `${parts.length} programs updated` : e.group === 'code' ? (e.part ? `${e.part} code updated` : 'Code updated') : `${e.label}${e.part ? ` on ${e.part}` : ''}`}
                 </small>

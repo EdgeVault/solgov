@@ -54,7 +54,7 @@ export function parseRoute(pathname: string): Route {
 
 // Addresses that moved. The site was first at /new, and the classic view's tabs had addresses of their own,
 // some of them after a #. Each opens the page that replaced it.
-const MOVED: Record<string, string> = { '/dashboard': '/', '/govwatch': '/activity', '/use': '/activity', '/blast': '/map', '/charts/risk': '/charts', '/charts/exploits': '/charts' };
+const MOVED: Record<string, string> = { '/dashboard': '/', '/govwatch': '/activity', '/use': '/activity', '/blast': '/map', '/charts/risk': '/charts', '/charts/exploits': '/charts', '/guide': '/about', '/guides': '/about' };
 export function movedTo(pathname: string, hash = ''): string | null {
   let p = pathname.replace(/^\/new(?=\/|$)/, '').replace(/\/+$/, '') || '/';
   const old = p === '/' ? /^#(dashboard|govwatch|blast|daos|charts)(?::(\w+))?$/.exec(hash) : null;

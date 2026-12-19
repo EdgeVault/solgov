@@ -881,7 +881,7 @@ h2.sg-k { font-family: var(--sans); }
 .sg-latest .sg-logo { margin: 0; }
 .sg-latest .d { font-family: var(--mono); font-size: var(--t-fine); color: var(--muted); }
 .sg-latest li a { text-decoration: none; } @media (hover: hover) { .sg-latest li a:hover { text-decoration: underline; } }
-.sg-latest li > span > a { font-weight: 600; }
+.sg-latest li > span > :is(a, strong) { font-weight: 600; }
 .sg-latest small { display: block; font-size: var(--t-note); color: var(--ink2); }
 .sg-latest small a { font-weight: 400; text-decoration: underline; }
 .sg-latest .ap { text-align: right; }

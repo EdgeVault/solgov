@@ -73,7 +73,7 @@ export default function Governance({ site }: { site: Site }) {
     trait('fixed', 'Supply is fixed', (t) => t.mintAuthority?.type === 'null', "There's no mint key so no more can be created."),
     trait('one', 'One of several keys can mint', (t) => t.mintAuthority?.type === 'spl-multisig' && t.mintAuthority.m === 1, 'The mint key is a token multisig that only needs one approval so any one of its signers can mint.'),
     trait('cb', 'Minting is rate limited', (t) => !!t.circuitBreakerWrapped, "This is Helium, where a program with no private key holds the mint key and limits how fast it can mint. It's open source and was audited by Sec3."),
-    trait('t22', 'Uses Token-2022', (t) => !!t.isToken2022, 'This is the newer token standard and the only one that supports transfer hooks.'),
+    trait('t22', 'Uses Token\u20112022', (t) => !!t.isToken2022, 'This is the newer token standard and the only one that supports transfer hooks.'),
     trait('hook', 'Has a transfer hook running', (t) => !!t.hasTransferHook, 'This is a program that runs on every transfer and it only counts when one is set.'),
   ]
   return (

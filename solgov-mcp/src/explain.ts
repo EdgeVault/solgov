@@ -146,7 +146,7 @@ export function plainEnglish(p: Protocol, label: string, extras: {
 
   // Admin keys.
   say('admin', extras.adminKeys
-    ? `solgov also watches ${label}'s admin keys live, which are separate from the upgrade key, and they are ${extras.adminKeys}.`
+    ? `solgov also watches ${label}'s admin keys live, which are separate from the upgrade key, and ${extras.adminKeys}.`
     : `solgov doesn't watch ${label}'s admin keys live yet.`);
 
   // Insurance.

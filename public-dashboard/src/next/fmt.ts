@@ -2,6 +2,9 @@
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+// An answer that says solgov has nothing to show here. It is drawn quieter than a real one.
+export const isBlank = (v: unknown): boolean => typeof v === 'string' && /^(Not (checked|read|found|recorded)|N\/A|Loading)$/.test(v)
+
 export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return 'Not recorded'
   const d = new Date(iso)

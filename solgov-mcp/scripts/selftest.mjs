@@ -79,6 +79,12 @@ try {
   const good = await rpc('tools/list', {}, 93, { Origin: 'https://solgov.xyz' });
   ok(good.status === 200, `solgov.xyz Origin -> ${good.status}`);
 
+  const post = (body) => fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const big = await post({ x: 'a'.repeat(70_000) });
+  ok(big.status === 413, `body over 64 KB -> ${big.status}`);
+  const batch = await post(Array.from({ length: 101 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' })));
+  ok(batch.status === 400, `batch of 101 -> ${batch.status}`);
+
   const k = JSON.parse(results['solgov_protocol_summary:{"protocol":"Kamino"}'] || '{}');
   console.log('\n--- Kamino plainEnglish ---\n' + (k.plainEnglish || []).join('\n'));
   console.log('sources:', JSON.stringify(k.sources));

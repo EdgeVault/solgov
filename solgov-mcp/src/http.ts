@@ -90,7 +90,7 @@ function readBody(req: http.IncomingMessage): Promise<string | null> {
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => {
       size += c.length;
-      if (size > MAX_BODY) { resolve(null); req.destroy(); return; }
+      if (size > MAX_BODY) { chunks.length = 0; resolve(null); return; }
       chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
@@ -133,7 +133,11 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
   if (!bump(b, PER_CLIENT_MAX, now)) return send(res, 429, rpcError(-32000, 'Too many requests from this client. Try again in a minute.'), { 'Retry-After': '60' });
 
   const raw = await readBody(req);
-  if (raw === null) return send(res, 413, rpcError(-32000, 'Request body too large.'));
+  if (raw === null) {
+    // Answered first and cut off a second later, so the client sees the 413 rather than a dropped connection.
+    res.on('finish', () => setTimeout(() => req.destroy(), 1000).unref());
+    return send(res, 413, rpcError(-32000, 'Request body too large.'), { Connection: 'close' });
+  }
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return send(res, 400, rpcError(-32700, 'Parse error: the request body is not valid JSON.')); }
 
@@ -175,6 +179,9 @@ const httpServer = http.createServer((req, res) => {
     send(res, 500, rpcError(-32603, 'solgov could not process this request. Try again shortly.'));
   });
 });
+
+// Node closes an idle connection after 5 seconds by default, and a request sent on it at that moment fails.
+httpServer.keepAliveTimeout = 65_000;
 
 httpServer.listen(PORT, HOST, () => {
   console.log(`solgov MCP ${VERSION} listening on http://${HOST}:${PORT}/api/mcp`);

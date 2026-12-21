@@ -97,6 +97,7 @@ export function Latest({ site, n = 5 }: { site: Site; n?: number }) {
     }
     return out
   }, [site.events, n])
+  const today = new Date().toISOString().slice(0, 10)
   return (
     <section className="sg-latest" aria-labelledby="sg-la">
       <div className="h">
@@ -109,7 +110,7 @@ export function Latest({ site, n = 5 }: { site: Site; n?: number }) {
         <ul className="few">
           {list.map(({ e, parts }) => (
             <li key={e.id}>
-              <span className="d">{fmtDate(e.at).replace(/ \d{4}$/, '')}</span>
+              {e.at.slice(0, 10) === today ? <span className="d new">Today</span> : <span className="d">{fmtDate(e.at).replace(/ \d{4}$/, '')}</span>}
               <Logo name={(e.slug && keyOf(e.slug)) ?? e.name} size={20} />
               <span>
                 {e.slug ? <Link href={`/p/${e.slug}`}>{site.bySlug(e.slug)?.shortName ?? e.name}</Link> : <strong>{e.name}</strong>}

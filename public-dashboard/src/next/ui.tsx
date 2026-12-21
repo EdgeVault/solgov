@@ -1,5 +1,6 @@
 // Small shared pieces: in-app links and the place the last opened protocol is remembered, so a row can
 // open into its page and the page can close back into the same row.
+import { isBlank } from './fmt'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import type { Go } from './NextEntry'
@@ -68,7 +69,7 @@ export function Brief({ rows }: { rows: [ReactNode, ReactNode][] }) {
       {rows.map(([k, v], i) => (
         <div key={i}>
           <dt>{k}</dt>
-          <dd>{v}</dd>
+          <dd className={isBlank(v) ? 'mut' : undefined}>{v}</dd>
         </div>
       ))}
     </dl>

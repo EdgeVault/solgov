@@ -8,7 +8,7 @@ import { Term } from './Term'
 import { Logo } from './Logo'
 import { Keys, QuickBrief, QuickView } from './Glance'
 import { mapHref } from './linkText'
-import { fmtDate, fmtDateTime, fmtTvl } from './fmt'
+import { fmtDate, fmtDateTime, fmtTvl, isBlank } from './fmt'
 import { useSwipe } from './touch'
 import { KIND_LABEL, Link, Mark, memory, Named, pathOf, Rest, RowPlus, setupText, SOME, Strip, useNarrow, usePhone } from './ui'
 
@@ -319,12 +319,6 @@ export default function Home({ site }: { site: Site }) {
               <th scope="col" className="c-y">
                 Price sources
               </th>
-              <th scope="col" className="c-y">
-                Insurance
-              </th>
-              <th scope="col" className="c-y">
-                Roles
-              </th>
               <th scope="col" className="num" aria-sort={sort === 'upgrade' ? 'descending' : undefined}>
                 <button type="button" onClick={() => setSort('upgrade')}>
                   Last upgrade
@@ -378,24 +372,22 @@ export default function Home({ site }: { site: Site }) {
                         {p.kind === 'dao' ? 'DAO vote' : shortText(s)}
                       </span>
                     </td>
-                    <td className="c-bench" data-l="Squads 4/6">
+                    <td className={/^Not app/.test(p.benchmark.label) ? 'c-bench mut' : 'c-bench'} data-l="Squads 4/6">
                       <span className="mk">
                         <Mark status={p.benchmark.label} />
                         <span>{/^Not app/.test(p.benchmark.label) ? 'N/A' : p.benchmark.label}</span>
                       </span>
                     </td>
-                    <td className="c-x" data-l="Circuit breaker">{p.breaker.label}</td>
-                    <td className="c-x" data-l="Admin keys">
+                    <td className={isBlank(p.breaker.label) ? 'c-x mut' : 'c-x'} data-l="Circuit breaker">{p.breaker.label}</td>
+                    <td className={p.admin ? 'c-x' : 'c-x mut'} data-l="Admin keys">
                       {p.admin ? p.admin.short.replace('Not linked to', 'Not linked, to').split(', ').map((x, i) => (i ? <span key={x} className="psub">{x}</span> : x)) : none}
                       {p.admin && p.admin.more > 0 ? <span className="psub">and {p.admin.more} more</span> : null}
                     </td>
-                    <td className="c-y" data-l="Price sources">
+                    <td className={src.length ? 'c-y' : 'c-y mut'} data-l="Price sources">
                       {src[0]?.replace(/ \(.*\)$/, '') ?? none}
                       {src.length > 1 ? <span className="psub">and {src.length - 1} more</span> : null}
                     </td>
-                    <td className="c-y" data-l="Insurance">{p.insurance.label}</td>
-                    <td className="c-y" data-l="Roles">{p.rolesText}</td>
-                    <td className="num c-up" data-l="Last upgrade">
+                    <td className={p.lastUpgrade ? 'num c-up' : 'num c-up mut'} data-l="Last upgrade">
                       {p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded'}
                       {p.lastUpgrade ? <span className="psub">{p.upgradesLast30d} in 30 days</span> : null}
                     </td>
@@ -405,7 +397,7 @@ export default function Home({ site }: { site: Site }) {
                   </tr>
                   {st ? (
                     <tr className={on ? 'quick' : 'quick closing'} id={`q-${p.slug}`}>
-                      <td colSpan={11}>
+                      <td colSpan={9}>
                         <div className="roll">
                           <div className="in">
                             {compact ? <p className="kind">{p.name === p.shortName ? '' : 'Formerly Drift. '}{p.category}, {p.kind === 'single-key' ? 'single wallet' : p.version}</p> : null}

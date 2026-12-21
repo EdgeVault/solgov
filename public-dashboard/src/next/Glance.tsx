@@ -5,7 +5,7 @@ import { usd, useHistory } from './model'
 import type { History, PView, Site } from './model'
 import { endedOf, usersOf, usesOf } from './graph'
 import { Term } from './Term'
-import { fmtDate, fmtDuration, plain, plural, short } from './fmt'
+import { fmtDate, fmtDuration, isBlank, plain, plural, short } from './fmt'
 import { Brief, explorer, Mark } from './ui'
 
 interface Cell { k: ReactNode; v: ReactNode; s?: ReactNode }
@@ -120,7 +120,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
             {cells.map((c, i) => (
               <div key={i}>
                 <dt>{c.k}</dt>
-                <dd>
+                <dd className={isBlank(c.v) ? 'mut' : undefined}>
                   {c.v}
                   {c.s ? <small>{c.s}</small> : null}
                 </dd>

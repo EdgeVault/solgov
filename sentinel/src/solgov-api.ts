@@ -232,6 +232,8 @@ const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Sanctum': 'squads-v3',
   'Jupiter Agg': 'squads-v3',
   'Raydium': 'squads-v4',
+  'Raydium (treasury)': 'squads-v3',
+  'LayerZero': 'squads-v3',
   'Tensor': 'squads-v3',
   'Phoenix DEX': 'squads-v3',
   'Meteora': 'squads-v3',
@@ -245,12 +247,13 @@ const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'HumidiFi': 'single-signer',
   'Photon': 'single-signer',
   'Jito': 'realms-dao',
+  'Adrena': 'realms-dao',
 };
-function resolveGovernanceModel(name: string): GovernanceModel {
+// The monitor stores `address` only on rows it read as a Squads V4 multisig. A row with neither a map
+// entry nor an address is reported as unknown rather than assumed to be V4.
+function resolveGovernanceModel(name: string, row: any): GovernanceModel {
   if (GOVERNANCE_MODEL_MAP[name]) return GOVERNANCE_MODEL_MAP[name];
-  const { canonical } = resolveCanonical(name);
-  if (GOVERNANCE_MODEL_MAP[canonical]) return GOVERNANCE_MODEL_MAP[canonical];
-  return 'squads-v4';
+  return row?.address ? 'squads-v4' : 'unknown';
 }
 
 function normalizeConfigAuthority(value: unknown): string {
@@ -1187,6 +1190,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/webhooks': {
         post: {
           summary: 'Subscribe to push delivery',
+          description: 'Each event is sent to your URL as a signed POST. If there is no answer within 5 seconds, or the answer is 429 or 5xx, it is sent again after 2 seconds and once more after 8. Repeats carry the same `X-SolGov-Event` header, so you can ignore one you already have.',
           requestBody: {
             required: true,
             content: { 'application/json': {
@@ -1456,7 +1460,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         out[name] = {
           canonical,
           role,
-          governanceModel: resolveGovernanceModel(name),
+          governanceModel: resolveGovernanceModel(name, p),
           lastChecked: lastCheckedIso,
           stalenessHours,
           multisig: { threshold: p.threshold ?? null, totalMembers: memberKeys.length },
@@ -1671,7 +1675,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       res.end(JSON.stringify({
         asOf: new Date().toISOString(),
         protocol: matchKey,
-        governanceModel: resolveGovernanceModel(matchKey),
+        governanceModel: resolveGovernanceModel(matchKey, p),
         lastChecked: lastCheckedIso,
         stalenessHours,
         multisig: {

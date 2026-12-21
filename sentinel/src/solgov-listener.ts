@@ -8,6 +8,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { resolveIdentities, formatAddress, labelAddress } from './utils/identity';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
+import { postTelegram } from './utils/telegram-post';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { isTrackedName, listTracked } from './user-tracked-multisigs';
@@ -90,32 +91,7 @@ async function sendTelegram(message: string, severity: Severity = 'MONITOR') {
 
 async function sendTelegramPart(message: string, severity: Severity) {
   const threadId = TG_THREADS[severity];
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: TG_CHAT_ID,
-          text: message,
-          parse_mode: 'HTML',
-          message_thread_id: threadId,
-        }),
-      });
-      if (resp.ok) return;
-      const errText = await resp.text();
-      console.error(`[TG] Send failed (attempt ${attempt}): ${resp.status} thread=${threadId}`, errText.slice(0, 200));
-      if (resp.status === 429) {
-        const retryAfter = parseInt(JSON.parse(errText)?.parameters?.retry_after, 10);
-        await sleep((retryAfter > 0 ? retryAfter : 5) * 1000);
-      } else if (attempt === 1) {
-        await sleep(1500);
-      }
-    } catch (e: any) {
-      console.error(`[TG] Error (attempt ${attempt}):`, e.message);
-      if (attempt === 1) await sleep(1500);
-    }
-  }
+  await postTelegram({ chat_id: TG_CHAT_ID, text: message, parse_mode: 'HTML', message_thread_id: threadId }, `[TG] thread=${threadId}`);
 }
 
 async function sendToSubscribers(event: {
@@ -133,17 +109,12 @@ async function sendToSubscribers(event: {
     const matches = matchSubscribersForAlert(event);
     for (const { userId, subscription } of matches) {
       try {
-        const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: subscription.chatId,
-            text: splitTelegramHtml(`🔔 <b>Your subscription: ${escapeHtml(alertName(event.protocol))}</b>\n\n${event.message}`)[0],
-            parse_mode: 'HTML',
-          }),
-        });
-        if (resp.ok) touchNotified(userId);
-        else console.error(`[SUBS] DM to ${userId} failed: ${resp.status}`);
+        const sent = await postTelegram({
+          chat_id: subscription.chatId,
+          text: splitTelegramHtml(`🔔 <b>Your subscription: ${escapeHtml(alertName(event.protocol))}</b>\n\n${event.message}`)[0],
+          parse_mode: 'HTML',
+        }, `[SUBS] DM to ${userId}`);
+        if (sent) touchNotified(userId);
       } catch (e: any) {
         console.error(`[SUBS] DM to ${userId} failed:`, e.message);
       }
@@ -189,16 +160,7 @@ async function sendPublic(message: string) {
     body.chat_id = TG_CHAT_ID;
     body.message_thread_id = TG_THREADS.PUBLIC;
   }
-  try {
-    const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!resp.ok) console.error('[PUBLIC] Send failed:', resp.status, await resp.text());
-  } catch (e: any) {
-    console.error('[PUBLIC] Error:', e.message);
-  }
+  await postTelegram(body, '[PUBLIC]');
 }
 
 function decodePerms(mask: number): string {

@@ -19,6 +19,7 @@ import { resolveName, findNonceInstruction } from './llm-tools';
 import { follows } from './utils/protocol-names';
 import { addTracked, verifySquadsMultisig, releaseUnfollowed, isTrackedName, MAX_PER_SUBMITTER } from './user-tracked-multisigs';
 import { currentRows } from './utils/live-rows';
+import { followableName } from './utils/followable';
 import { Connection } from '@solana/web3.js';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
@@ -544,7 +545,7 @@ async function checkNonce(address: string): Promise<string> {
         body: JSON.stringify({
           jsonrpc: '2.0', id: 1,
           method: 'getTransaction',
-          params: [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }],
+          params: [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }],
         }),
       });
       const txData = await txResp.json() as any;
@@ -1013,13 +1014,19 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       await sendMessage('Add the protocol name, for example /subscribe kamino', replyTo, replyThread);
       return;
     }
-    // Store the tracked name when the query resolves to one ("velocity" -> "Drift"), so alerts, which
-    // carry the tracked name, reach the subscriber. An unknown name is stored as typed.
-    let protocol = requested;
-    try {
-      const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
-      protocol = resolveName(Object.keys(state).filter(k => !k.startsWith('_')), requested) ?? requested;
-    } catch {}
+    // Stored under the name alerts carry ("velocity" -> "Drift"). A name solgov sends no alerts for is
+    // refused, because confirming it would promise alerts that never come.
+    const protocol = followableName(requested);
+    if (!protocol) {
+      await sendMessage(
+        `solgov doesn't send alerts for <b>${escapeHtml(requested.slice(0, 60))}</b>, so nothing was added.\n` +
+        `Check the spelling, or follow any Squads multisig by its address with /track.`,
+        replyTo,
+        replyThread,
+        { inline_keyboard: [[MENU_BUTTON]] },
+      );
+      return;
+    }
     const sub = addProtocolsToSubscription(ctx.userId, ctx.chatId, [protocol], ctx.username);
     await sendMessage(
       `✅ You'll get alerts for <b>${escapeHtml(alertName(protocol))}</b> here.\n` +
@@ -1324,9 +1331,9 @@ async function runInternalTestSweep(group: string, threadIdForCtx?: number, live
     { name: 'cb:mysubs', fn: () => handleCallback('cmd:mysubs', dmCtx) },
   ];
   const subFlows: Flow[] = live ? [
-    { name: '/subscribe (DM redirect)', fn: () => handleCommand('/subscribe TestProtocol', dmCtx) },
+    { name: '/subscribe (DM redirect)', fn: () => handleCommand('/subscribe kamino', dmCtx) },
   ] : [
-    { name: '/subscribe', fn: () => handleCommand('/subscribe TestProtocol', dmCtx) },
+    { name: '/subscribe', fn: () => handleCommand('/subscribe kamino', dmCtx) },
     { name: '/mysubs', fn: () => handleCommand('/mysubs', dmCtx) },
     { name: '/filters', fn: () => handleCommand('/filters severity:CRITICAL', dmCtx) },
     { name: '/unsubscribe', fn: () => handleCommand('/unsubscribe TestProtocol', dmCtx) },

@@ -216,7 +216,8 @@ export class AdminWatcher {
       const sigs = await this.conn.getSignaturesForAddress(new PublicKey(r.multisig), { limit: 5 });
       for (const s of sigs) {
         if (s.err || !s.blockTime || Date.now() / 1000 - s.blockTime > 3600) continue;
-        const tx = await this.conn.getTransaction(s.signature, { maxSupportedTransactionVersion: 0 });
+        // One transaction that cannot be decoded (a newer version, for example) must not end the search.
+        const tx = await this.conn.getTransaction(s.signature, { maxSupportedTransactionVersion: 0 }).catch(() => null);
         const keys = tx?.transaction.message.getAccountKeys({ accountKeysFromLookups: tx.meta?.loadedAddresses }).keySegments().flat().map(k => k.toBase58()) || [];
         if (keys.includes(account)) return `https://solscan.io/tx/${s.signature}`;
       }

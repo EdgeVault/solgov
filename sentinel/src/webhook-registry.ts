@@ -133,11 +133,50 @@ function toPlainText(html: string): string {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 }
 
+// Waits before each repeat of a delivery that failed in a way that can clear by itself: no response,
+// 429 or a 5xx. Any other status is the receiver's answer and is not repeated.
+const RETRY_DELAYS_MS = [2_000, 8_000];
+const canRetry = (status: number): boolean => status === 429 || status >= 500;
+
+export async function deliver(sub: WebhookSubscription, payload: string, eventId: string, delays: number[]): Promise<boolean> {
+  const sig = crypto.createHmac('sha256', sub.secret).update(payload).digest('hex');
+  for (let attempt = 0; ; attempt++) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    let retry = true;
+    try {
+      await assertPublicDestination(sub.url);
+      const resp = await fetch(sub.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-SolGov-Signature': `sha256=${sig}`,
+          'X-SolGov-Subscription': sub.id,
+          'X-SolGov-Event': eventId,
+        },
+        body: payload,
+        signal: ctrl.signal,
+        redirect: 'manual',
+      });
+      if (resp.ok) return true;
+      retry = canRetry(resp.status);
+      console.error(`[WEBHOOK] ${sub.id} -> ${resp.status} (attempt ${attempt + 1})`);
+    } catch (e: any) {
+      console.error(`[WEBHOOK] ${sub.id} delivery error (attempt ${attempt + 1}): ${e.message?.slice(0, 80)}`);
+    } finally {
+      clearTimeout(t);
+    }
+    if (!retry || attempt >= delays.length) return false;
+    await new Promise(r => setTimeout(r, delays[attempt]));
+  }
+}
+
 /**
  * Fan out an event to every matching subscriber. Each delivery has a 5-second
  * timeout, does not follow redirects, and is refused if the destination now
  * resolves to a private address. Body is signed with HMAC-SHA256(secret, body)
- * so the partner can verify origin.
+ * so the partner can verify origin. A repeated delivery carries the same
+ * X-SolGov-Event id, so a receiver can drop one it already has.
  */
 export async function fanoutEvent(event: {
   protocol: string;
@@ -148,7 +187,7 @@ export async function fanoutEvent(event: {
   programId?: string;
   authority?: string;
   trackedAddress?: string;
-}): Promise<void> {
+}, retryDelays: number[] = RETRY_DELAYS_MS): Promise<void> {
   const reg = loadRegistry();
   if (reg.subscribers.length === 0) return;
   const matches = reg.subscribers.filter(s => eventMatchesSubscription(event, s));
@@ -170,32 +209,8 @@ export async function fanoutEvent(event: {
   });
 
   const results = new Map<string, boolean>();
-  await Promise.all(matches.map(async sub => {
-    const sig = crypto.createHmac('sha256', sub.secret).update(payload).digest('hex');
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 5000);
-    try {
-      await assertPublicDestination(sub.url);
-      const resp = await fetch(sub.url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-SolGov-Signature': `sha256=${sig}`,
-          'X-SolGov-Subscription': sub.id,
-        },
-        body: payload,
-        signal: ctrl.signal,
-        redirect: 'manual',
-      });
-      results.set(sub.id, resp.ok);
-      if (!resp.ok) console.error(`[WEBHOOK] ${sub.id} -> ${resp.status}`);
-    } catch (e: any) {
-      results.set(sub.id, false);
-      console.error(`[WEBHOOK] ${sub.id} delivery error: ${e.message?.slice(0, 80)}`);
-    } finally {
-      clearTimeout(t);
-    }
-  }));
+  const eventId = crypto.randomUUID();
+  await Promise.all(matches.map(async sub => { results.set(sub.id, await deliver(sub, payload, eventId, retryDelays)); }));
 
   // Re-read after delivery and update counters only on subscriptions that still exist.
   try {

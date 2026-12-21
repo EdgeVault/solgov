@@ -7,9 +7,10 @@
 
 import * as crypto from 'crypto';
 import * as path from 'path';
-import { nameMatches } from './llm-tools';
+import { follows } from './utils/protocol-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { assertPublicDestination } from './utils/net-guard';
+import { escapeHtml } from './utils/telegram-html';
 
 const REGISTRY_FILE = path.join(__dirname, '..', 'data', 'webhook-subscribers.json');
 
@@ -109,15 +110,17 @@ export function deleteSubscription(id: string, secret: string): boolean {
   return true;
 }
 
-function eventMatchesSubscription(
-  event: { protocol: string; severity: Severity; type?: string },
+export function eventMatchesSubscription(
+  event: { protocol: string; severity: Severity; type?: string; trackedAddress?: string },
   sub: WebhookSubscription,
 ): boolean {
   if ((sub.failureCount ?? 0) >= MAX_CONSECUTIVE_FAILURES) return false;
   if (sub.severities && !sub.severities.includes(event.severity)) return false;
   if (sub.types && event.type && !sub.types.includes(event.type)) return false;
+  // A multisig someone asked solgov to track goes only to a subscriber that named its address.
+  if (event.trackedAddress) return !!sub.protocols?.includes(event.trackedAddress);
   if (sub.protocols) {
-    const hit = sub.protocols.some(p => nameMatches(event.protocol, p));
+    const hit = sub.protocols.some(p => follows(event.protocol, p));
     if (!hit) return false;
   }
   return true;
@@ -144,6 +147,7 @@ export async function fanoutEvent(event: {
   timestamp: string;
   programId?: string;
   authority?: string;
+  trackedAddress?: string;
 }): Promise<void> {
   const reg = loadRegistry();
   if (reg.subscribers.length === 0) return;
@@ -153,10 +157,11 @@ export async function fanoutEvent(event: {
   const payload = JSON.stringify({
     asOf: new Date().toISOString(),
     event: {
-      protocol: event.protocol,
+      // The label on a tracked multisig is private to whoever wrote it.
+      protocol: event.trackedAddress ?? event.protocol,
       severity: event.severity,
       type: event.type,
-      detail: toPlainText(event.message),
+      detail: toPlainText(event.trackedAddress ? event.message.split(escapeHtml(event.protocol)).join(event.trackedAddress) : event.message),
       timestamp: event.timestamp,
       programId: event.programId ?? null,
       authority: event.authority ?? null,

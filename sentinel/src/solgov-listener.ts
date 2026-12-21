@@ -10,7 +10,7 @@ import { resolveIdentities, formatAddress, labelAddress } from './utils/identity
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
-import { isTrackedName } from './user-tracked-multisigs';
+import { isTrackedName, listTracked } from './user-tracked-multisigs';
 import { authorityText, ROLE_LABELS } from './utils/event-labels';
 import { classifyV4Change, overallSeverity, snapshotFromV4, type Severity, type MultisigSnapshot } from './detectors/multisig-config';
 import { readProgramData, decideProgramEvent, classifyProgramSeverity, type ProgramRole } from './detectors/program-upgrade';
@@ -56,7 +56,6 @@ type PrevEntry = MultisigSnapshot;
 const prevState: Record<string, PrevEntry> = {};
 
 let reconnectDelayMs = 5000;
-let currentWs: WebSocket | null = null;
 
 const v3LastPingMs = new Map<string, number>();
 
@@ -126,6 +125,7 @@ async function sendToSubscribers(event: {
   message: string;
   programId?: string;
   authority?: string;
+  trackedAddress?: string; // set for a multisig someone asked solgov to track
 }) {
   if (!TG_TOKEN) return;
   try {
@@ -152,7 +152,7 @@ async function sendToSubscribers(event: {
   } catch (e: any) {
     console.error('[SUBS] routing error:', e.message);
   }
-  if (!isTrackedName(event.protocol)) {
+  if (!isTrackedName(event.protocol) || event.trackedAddress) {
     try {
       const { fanoutEvent } = require('./webhook-registry');
       await fanoutEvent({
@@ -163,6 +163,7 @@ async function sendToSubscribers(event: {
         timestamp: new Date().toISOString(),
         programId: event.programId,
         authority: event.authority,
+        trackedAddress: event.trackedAddress,
       });
     } catch (e: any) {
       console.error('[WEBHOOK] fanout error:', e.message);
@@ -286,6 +287,9 @@ async function processV4State(name: string, ms: any, address: string) {
       console.log(`[INIT] ${name}: multisig address changed ${prev.address.slice(0, 8)} -> ${address.slice(0, 8)}, re-baselining`);
       prev = undefined;
     }
+    // A tracked multisig is compared with the settings its owner was shown when they added it, so a
+    // change made before the first notification is still reported.
+    if (!prev && tracked) prev = listTracked().find(m => m.address === address)?.baseline;
     if (!prev) {
       prevState[name] = { address, threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys };
       savePrevState();
@@ -340,6 +344,7 @@ async function processV4State(name: string, ms: any, address: string) {
         severity,
         type: 'ConfigChange',
         message: alertMsg,
+        ...(tracked ? { trackedAddress: address } : {}),
       });
     }
 
@@ -359,21 +364,27 @@ async function reVerifyAllV4(conn: Connection, reason: string) {
   }
   lastReVerify = now;
 
-  const v4Items = WATCH_LIST.filter(w => w.type === 'v4');
-  const pubkeys = v4Items.map(w => new PublicKey(w.address));
+  const items = [...WATCH_LIST.filter(w => w.type === 'v4'), ...trackedItems()];
+  for (let i = 0; i < items.length; i += 100) await readV4(conn, items.slice(i, i + 100), reason);
+}
+
+const trackedItems = () => listTracked().map(m => ({ name: m.label, address: m.address, type: 'v4' as const }));
+
+// Reads up to 100 multisigs in one call and compares each with its stored settings, in the same queue as
+// live notifications and skipping any read older than one already processed.
+async function readV4(conn: Connection, items: { name: string; address: string }[], reason: string) {
   try {
-    const infos = await conn.getMultipleAccountsInfo(pubkeys, 'confirmed');
-    console.log(`[RE-VERIFY] ${reason}: decoded ${v4Items.length} V4 accounts in 1 RPC`);
-    for (let i = 0; i < v4Items.length; i++) {
+    const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(items.map(w => new PublicKey(w.address)), 'confirmed');
+    console.log(`[RE-VERIFY] ${reason}: read ${items.length} V4 accounts in 1 RPC`);
+    items.forEach((item, i) => {
       const info = infos[i];
-      if (!info) continue;
-      try {
+      if (!info) return;
+      enqueue(item.address, async () => {
+        if (isStaleSlot(item.address, context.slot)) return;
         const [ms] = multisig.accounts.Multisig.fromAccountInfo(info);
-        await processV4State(v4Items[i].name, ms, v4Items[i].address);
-      } catch (e: any) {
-        console.error(`[RE-VERIFY] ${v4Items[i].name}: decode failed: ${e.message?.slice(0, 40)}`);
-      }
-    }
+        await processV4State(item.name, ms, item.address);
+      });
+    });
   } catch (e: any) {
     console.error(`[RE-VERIFY] Batch fetch failed: ${e.message?.slice(0, 60)}`);
   }
@@ -623,6 +634,36 @@ async function handleAdminNotification(account: string, value: any) {
   if (alerts.length) await adminWatcher.writeSnapshot();
 }
 
+// Reads every admin account again, so a change missed while the socket was down is reported, and stamps
+// the public snapshot with the time of this read.
+let lastAdminRead = 0;
+async function recheckAdmin(conn: Connection, reason: string) {
+  const w = adminWatcher;
+  if (!w || !w.targets.length || Date.now() - lastAdminRead < 120000) return;
+  lastAdminRead = Date.now();
+  try {
+    const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(w.targets.map(t => new PublicKey(t.account)), 'confirmed');
+    let read = 0;
+    w.targets.forEach((t, i) => {
+      const info = infos[i];
+      if (!info) return;
+      read++;
+      enqueue(t.account, async () => {
+        if (!isStaleSlot(t.account, context.slot)) await handleAdminNotification(t.account, { owner: info.owner.toBase58(), data: [info.data.toString('base64'), 'base64'] });
+      });
+    });
+    await Promise.all(w.targets.map(t => queueByAddress.get(t.account)));
+    // An incomplete read leaves the old time in place, and the health check then shows it as stale.
+    if (read === w.targets.length) await w.writeSnapshot();
+    console.log(`[ADMIN] ${reason}: read ${read} of ${w.targets.length} admin accounts`);
+  } catch (e: any) {
+    console.error(`[ADMIN] ${reason}: re-read failed: ${e.message?.slice(0, 80)}`);
+  }
+}
+
+// Set while a socket is open: starts and stops watching tracked multisigs without reconnecting.
+let syncTracked: (() => void) | null = null;
+
 function connectWebSocket(conn: Connection, programDataWatch: { name: string; address: string }[] = []) {
   const wsUrl = process.env.HELIUS_RPC_URL?.replace('https://', 'wss://') || '';
   if (!wsUrl) {
@@ -632,26 +673,14 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
 
   console.log(`[WS] Connecting to ${wsUrl.slice(0, 40)}...`);
   const ws = new WebSocket(wsUrl);
-  currentWs = ws;
 
   const pendingByReqId = new Map<number, { name: string; address: string; type: string }>();
   const itemBySubId = new Map<number, { name: string; address: string; type: string }>();
   let subId = 0;
 
   ws.on('open', () => {
-    let userTracked: { name: string; address: string; type: 'v4' }[] = [];
-    try {
-      const { listTracked } = require('./user-tracked-multisigs');
-      // listTracked() returns namespaced names ("Tracked: ..."), which processV4State keeps DM-only.
-      userTracked = (listTracked() as Array<any>).map(m => ({
-        name: m.label,
-        address: m.address,
-        type: 'v4' as const,
-      }));
-    } catch (e: any) {
-      console.warn('[USER-TRACKED] load failed at connect:', e?.message);
-    }
-
+    // Tracked names are namespaced ("Tracked: ..."), which processV4State keeps out of the public channel.
+    const userTracked = trackedItems();
     const allAccounts = [...WATCH_LIST, ...userTracked];
     console.log(`[WS] Connected. Subscribing to ${WATCH_LIST.length} curated + ${userTracked.length} user-tracked accounts...`);
 
@@ -686,9 +715,33 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
       ws.send(JSON.stringify({ jsonrpc: '2.0', id: subId, method: 'accountSubscribe', params: [t.account, { encoding: 'base64', commitment: 'confirmed' }] }));
     }
 
+    const watching = new Map(userTracked.map(m => [m.address, m]));
+    syncTracked = () => {
+      if (ws.readyState !== WebSocket.OPEN) return;
+      const wanted = new Map(trackedItems().map(m => [m.address, m]));
+      const added = [...wanted.values()].filter(m => !watching.has(m.address));
+      for (const m of added) {
+        watching.set(m.address, m);
+        subId++;
+        pendingByReqId.set(subId, m);
+        ws.send(JSON.stringify({ jsonrpc: '2.0', id: subId, method: 'accountSubscribe', params: [m.address, { encoding: 'base64', commitment: 'confirmed' }] }));
+      }
+      for (const m of [...watching.values()].filter(x => !wanted.has(x.address))) {
+        watching.delete(m.address);
+        delete prevState[m.name];
+        for (const [server, item] of itemBySubId) if (item.name === m.name) {
+          itemBySubId.delete(server);
+          subId++;
+          ws.send(JSON.stringify({ jsonrpc: '2.0', id: subId, method: 'accountUnsubscribe', params: [server] }));
+        }
+      }
+      savePrevState();
+      if (added.length) void readV4(conn, added, 'newly tracked');
+    };
+
     console.log(`[WS] ${allAccounts.length + programDataWatch.length + (adminWatcher?.targets.length || 0)} subscriptions sent`);
     reconnectDelayMs = 5000;
-    setTimeout(() => { void reVerifyAllV4(conn, 'ws-reconnect'); void recheckPrograms(conn, programDataWatch); }, 3000);
+    setTimeout(() => { void reVerifyAllV4(conn, 'ws-reconnect'); void recheckPrograms(conn, programDataWatch); void recheckAdmin(conn, 'ws-reconnect'); }, 3000);
   });
 
   ws.on('message', async (data) => {
@@ -817,6 +870,8 @@ async function main() {
       }
     }
     lastReVerify = Date.now();
+    const tracked = trackedItems();
+    for (let i = 0; i < tracked.length; i += 100) await readV4(conn, tracked.slice(i, i + 100), 'start-up');
   } catch (e: any) {
     console.error('Initial state batch fetch failed:', e.message?.slice(0, 60));
   }
@@ -873,6 +928,7 @@ async function main() {
     const changedWhileDownAdmin = await adminWatcher.initialRead();
     for (const a of changedWhileDownAdmin) await dispatchAdminAlert(a);
     await adminWatcher.writeSnapshot();
+    lastAdminRead = Date.now();
   } catch (e: any) {
     console.error('[ADMIN] init failed; Admin Watch off this session:', e.message);
     adminWatcher = null;
@@ -880,16 +936,11 @@ async function main() {
 
   console.log(`\nStarting WebSocket listener (${WATCH_LIST.length} accounts + ${programDataWatch.length} program data + ${adminWatcher?.targets.length || 0} admin accounts)...\n`);
   connectWebSocket(conn, programDataWatch);
+  setInterval(() => { void reVerifyAllV4(conn, 'every 6h'); void recheckAdmin(conn, 'every 6h'); }, 6 * 3600_000);
 
   try {
     const { watchRegistry } = require('./user-tracked-multisigs');
-    let lastSize = -1;
-    watchRegistry((list: any[]) => {
-      if (list.length === lastSize) return;
-      lastSize = list.length;
-      console.log(`[USER-TRACKED] registry now has ${list.length} addresses; cycling WebSocket`);
-      try { currentWs?.close(); } catch {}
-    });
+    watchRegistry(() => syncTracked?.());
   } catch (e: any) {
     console.warn('[USER-TRACKED] watchRegistry not available:', e?.message);
   }

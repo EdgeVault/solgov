@@ -56,6 +56,6 @@ export const WATCH_LIST: { name: string; address: string; type: WatchType }[] = 
   { name: 'USD1 mint authority', address: '7RiokaeTceeKT57YtZzWXXDuHwtQG7HvWa8hpC8riYTE', type: 'authority' },
   { name: 'PYUSD freeze authority', address: '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk', type: 'authority' },
 
-  { name: 'deBridge (governance multisig)', address: 'FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap', type: 'v4' },
+  { name: 'deBridge', address: 'FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap', type: 'v4' },
   { name: 'Phoenix Eternal', address: 'Eq2cke33VYoMpunvbMdeCi44PLX7RLzttgFibvvUjvpc', type: 'v4' },
 ];

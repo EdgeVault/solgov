@@ -21,6 +21,14 @@ export function pendingFor(name: string, live: Pick<LiveDataResult, 'livePending
   return out;
 }
 
+// Whether the scan read this protocol's own multisig. It covers Squads V4 only, so for anything else an
+// empty list says nothing about what is queued.
+export function pendingRead(p: { version: string; multisigAddress?: string }, live: Pick<LiveDataResult, 'livePendingUpgrades'>): boolean {
+  const snap = live.livePendingUpgrades;
+  if (!snap || p.version !== 'Squads V4') return false;
+  return snap.multisigsRead ? snap.multisigsRead.some(m => m.address === p.multisigAddress) : true;
+}
+
 // "stale" reads as "dead"; spell out that an approved stale proposal can still run.
 export function withStaleMeaning<T extends { stale?: boolean; executable?: boolean; status?: string }>(r: T): T {
   return r.stale === true && r.executable !== false && r.status === 'Approved'

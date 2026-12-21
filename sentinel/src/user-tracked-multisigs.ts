@@ -11,6 +11,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { readJsonStrict, writeJsonAtomic, JsonReadError } from './utils/json-file';
+import { snapshotFromV4, type MultisigSnapshot } from './detectors/multisig-config';
+import { loadSubscriptions } from './subscriptions';
 
 const REGISTRY_FILE = path.join(__dirname, '..', 'data', 'user-tracked-multisigs.json');
 
@@ -26,6 +28,7 @@ export interface UserTrackedMultisig {
   label: string;        // namespaced display name, always starts with TRACKED_PREFIX
   addedAt: string;
   addedBy?: string;     // optional opaque ID (telegram user, IP) for audit
+  baseline?: MultisigSnapshot; // settings read when it was added; the first comparison is made against these
 }
 
 interface Registry { multisigs: UserTrackedMultisig[] }
@@ -96,7 +99,7 @@ export function isAddressValidBase58(addr: string): boolean {
 export async function verifySquadsMultisig(
   conn: Connection,
   address: string,
-): Promise<{ ok: true; threshold: number; memberCount: number } | { ok: false; error: string }> {
+): Promise<{ ok: true; threshold: number; memberCount: number; baseline: MultisigSnapshot } | { ok: false; error: string }> {
   if (!isAddressValidBase58(address)) return { ok: false, error: 'That is not a valid Solana address.' };
   let info;
   try {
@@ -115,15 +118,20 @@ export async function verifySquadsMultisig(
   try {
     const multisig: any = await import('@sqds/multisig');
     const [ms] = multisig.accounts.Multisig.fromAccountInfo(info);
-    const memberCount = Array.isArray(ms.members) ? ms.members.length : 0;
-    return { ok: true, threshold: Number(ms.threshold || 0), memberCount };
+    const s = snapshotFromV4(ms);
+    return { ok: true, threshold: s.threshold, memberCount: s.memberCount, baseline: { ...s, address } };
   } catch (e: any) {
     console.error('[USER-TRACKED] Squads decode failed:', e?.message);
     return { ok: false, error: 'That account could not be read as a Squads V4 multisig.' };
   }
 }
 
-export function addTracked(input: { address: string; label?: string; addedBy?: string }): { ok: boolean; error?: string; entry?: UserTrackedMultisig } {
+const isFollowed = (label: string, subs = loadSubscriptions()) => Object.values(subs).some(s => s.protocols.includes(label));
+
+// An entry nobody followed within this time makes room for a new one once the list is full.
+const UNFOLLOWED_KEEP_MS = 30 * 86400_000;
+
+export function addTracked(input: { address: string; label?: string; addedBy?: string; baseline?: MultisigSnapshot }): { ok: boolean; error?: string; entry?: UserTrackedMultisig; existing?: boolean } {
   let reg: Registry;
   try {
     reg = readRegistryStrict();
@@ -132,7 +140,13 @@ export function addTracked(input: { address: string; label?: string; addedBy?: s
     throw e;
   }
   const existing = reg.multisigs.find(m => m.address === input.address);
-  if (existing) return { ok: true, entry: { ...existing, label: trackedName(existing.address, existing.label) } };
+  if (existing) return { ok: true, existing: true, entry: { ...existing, label: trackedName(existing.address, existing.label) } };
+  if (reg.multisigs.length >= MAX_TRACKED) {
+    const subs = loadSubscriptions();
+    // Webhook subscribers follow by address, so those entries stay too.
+    const hooked = new Set(webhookAddresses());
+    reg.multisigs = reg.multisigs.filter(m => Date.now() - Date.parse(m.addedAt) < UNFOLLOWED_KEEP_MS || hooked.has(m.address) || isFollowed(trackedName(m.address, m.label), subs));
+  }
   if (reg.multisigs.length >= MAX_TRACKED) {
     return { ok: false, error: `The tracking list is full (${MAX_TRACKED} multisigs), so no new ones can be added right now.` };
   }
@@ -144,10 +158,25 @@ export function addTracked(input: { address: string; label?: string; addedBy?: s
     label: trackedName(input.address, input.label),
     addedAt: new Date().toISOString(),
     addedBy: input.addedBy,
+    baseline: input.baseline,
   };
   reg.multisigs.push(entry);
   saveRegistry(reg);
   return { ok: true, entry };
+}
+
+function webhookAddresses(): string[] {
+  try { return require('./webhook-registry').loadRegistry().subscribers.flatMap((s: any) => s.protocols ?? []); } catch { return []; }
+}
+
+// Called after someone stops following tracked multisigs: any that nobody follows any more stops being
+// watched, which also frees the place it took up.
+export function releaseUnfollowed(labels: string[]): void {
+  const hooked = new Set(webhookAddresses());
+  for (const label of labels.filter(isTrackedName)) {
+    const entry = listTracked().find(m => m.label === label);
+    if (entry && !hooked.has(entry.address) && !isFollowed(label)) removeTracked(entry.address);
+  }
 }
 
 export function removeTracked(address: string): boolean {

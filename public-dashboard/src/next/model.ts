@@ -19,7 +19,7 @@ import { joined } from './fmt';
 import { benchmark, insuranceLabel, plainEnglish, rolesLabel, timelockText, type BenchmarkLabel } from '../../../solgov-mcp/src/explain';
 import { CORRECTIONS, GUIDES, guidesCheck, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, type Topic } from '../../../solgov-mcp/src/guides';
 import { EXPLOITS_PLAIN } from '../data/exploitsPlain';
-import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingFor, pendingKind } from '../../../solgov-mcp/src/facts';
+import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingFor, pendingKind, pendingRead } from '../../../solgov-mcp/src/facts';
 import { parseDuration, rebuildStates, type HistoryState, type RawChange } from './history';
 import { multisigsOf, signerView, type MultisigView } from './multisigs';
 import { detailsOf, type DetailsView } from './details';
@@ -71,6 +71,7 @@ export interface PView {
   lastUpgrade: string | null; upgradesLast30d: number;
   verifiedBuild: boolean | 'partial' | null; verifiedBuildNote: string | null; buildsCheckedAt: string | null; buildDate: string | null;
   pending: PendingView[];
+  pendingRead: boolean;
   plain: string[];
   programs: ProgramView[];
   multisigs: MultisigView[];          // main one first; more than one when the protocol splits control
@@ -353,6 +354,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
     verifiedBuild: p.verifiedBuild ?? null, verifiedBuildNote: p.verifiedBuildNote ?? null,
     // The date on record describes the profile's own reading, so it shows only while the live check agrees.
     buildsCheckedAt: (p.programs ?? []).some(x => builds.has(x.id)) ? live.liveVerifiedBuilds!.scannedAt : null, buildDate: p.verifiedBuild === true && GOV_PROFILES[p.name]?.verifiedBuild ? (GOV_PROFILES[p.name].verifiedBuildDate ?? null) : null,
+    pendingRead: pendingRead(p, live),
     pending: pendingFor(p.name, live).map(x => ({ id: x.proposalIndex, kind: pendingKind(x), status: x.status === 'Approved' ? 'Approved' as const : 'Collecting approvals' as const, approvals: x.approvals, needed: x.threshold, date: pendingDate(x), multisig: x.multisig, note: (x as { staleMeaning?: string }).staleMeaning ?? null, account: x.proposalPda, detail: x.detail, timelockSeconds: x.timelockSeconds })),
     // The page shows the circuit breaker, admin keys, roles, insurance, proposals and exploits in their own places.
     plain: plainEnglish(p, name, {

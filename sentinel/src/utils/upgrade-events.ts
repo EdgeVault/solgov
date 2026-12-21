@@ -1,5 +1,7 @@
-// Pure helpers for reasoning about program-upgrade events in the activity log. Kept dependency-free
+// Pure helpers for reasoning about program-upgrade events in the activity log. Kept free of I/O
 // so they can be unit-tested and shared by the API (cadence endpoint) and any scanner.
+
+import { protocolOf } from './protocol-names';
 
 export interface UpgradeEventLike { protocol?: string; type?: string; detail?: string; timestamp?: string; date?: string }
 
@@ -31,7 +33,7 @@ export function dedupeUpgradesByFamily(events: UpgradeEventLike[]): Map<string, 
     if (!e || e.type !== 'ProgramUpgrade' || !e.protocol || e.protocol === 'Unknown') continue;
     const k = upgradeHourKey(e);
     if (!k) continue;
-    const fam = protocolFamily(e.protocol);
+    const fam = protocolOf(e.protocol);
     if (!out.has(fam)) out.set(fam, new Set());
     out.get(fam)!.add(k);
   }

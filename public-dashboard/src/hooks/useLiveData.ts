@@ -151,7 +151,7 @@ export function sanitiseState(raw: unknown): MonitorState | null {
 }
 
 export interface LiveProtocolState {
-  pendingProposals?: number;
+  pendingProposals?: number | null; // null when the multisig was not read
   threatAlerts?: { signer: string; category: string; severity: string; detail: string; detectedAt: string; signature?: string; precedent: string }[];
   signerBalances?: Record<string, number>;
   programAuthorities?: Record<string, string>;
@@ -265,7 +265,7 @@ export interface LiveDataResult {
   liveDaos: DaoProfile[];
   liveOracles: OracleProfile[];
   liveIndependence: { computedAt: string; groups: IndependenceGroup[] } | null;
-  livePendingUpgrades: { scannedAt: string; results: PendingUpgrade[] } | null;
+  livePendingUpgrades: { scannedAt: string; results: PendingUpgrade[]; multisigsRead?: { name: string; address: string }[] } | null;
   liveVerifiedBuilds: { scannedAt: string; programs: VerifiedBuildProgram[]; protocols: Record<string, { anyVerified: boolean; verifiedCount: number; totalPrograms: number }> } | null;
   liveTokenTransparency: TokenTransparency | null;
   liveMeta: { generatedAt: string; stateFileWrittenAt: string } | null;

@@ -3,6 +3,7 @@
 import * as path from 'path';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { canonicalLower } from './utils/display-names';
+import { follows } from './utils/protocol-names';
 
 export type Severity = 'CRITICAL' | 'HIGH' | 'MONITOR';
 export type EventType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx' | '*';
@@ -104,8 +105,7 @@ export function removeProtocolFromSubscription(
 
 /**
  * Return every subscription that should receive an alert for a given event.
- * Matches by protocol name (case-insensitive substring), severity, and type.
- * Case-insensitive on protocol so "drift" matches "Drift".
+ * Matches by protocol (see utils/protocol-names), severity and type.
  */
 export function matchSubscribersForAlert(event: {
   protocol: string;
@@ -120,12 +120,10 @@ export function matchSubscribersForAlert(event: {
   // "Drift" reach every Drift subscriber. Their events only go to exact subscriptions of that name.
   const trackedEvent = targetProto.startsWith('tracked: ');
   for (const [userId, sub] of Object.entries(subs)) {
-    // Protocol match: any subscribed protocol name is a substring of the event
-    // protocol (or vice versa) to allow fuzzy matches like "Drift" → "Drift (Protocol V2)".
     const protoMatch = sub.protocols.some(p => {
       const q = canonicalLower(p);
       if (trackedEvent || q.startsWith('tracked: ')) return q === targetProto;
-      return targetProto.includes(q) || q.includes(targetProto);
+      return follows(event.protocol, p);
     });
     if (!protoMatch) continue;
     // Severity match: empty array = accept all

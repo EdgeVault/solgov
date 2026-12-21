@@ -40,6 +40,10 @@ function wait(p: PView): Cell {
   return { k, v: /^N\/A/i.test(p.timelockText) ? 'No setting' : p.timelockText, s: own ?? (/^N\/A/i.test(p.timelockText) ? `${p.version} has none` : undefined) }
 }
 
+// A single key has no proposals to wait for, and a multisig that wasn't read may still have some.
+const queued = (p: PView, none: (text: string) => string): string =>
+  p.pending.length ? plural(p.pending.length, 'proposal') : p.kind === 'single-key' ? 'N/A' : none(p.pendingRead ? 'None' : 'Not read')
+
 // Under a table row the change log is fetched when the row opens. A protocol page already has it.
 export function QuickView({ p, site }: { p: PView; site: Site }) {
   return <Glance p={p} site={site} log={useHistory(p, null)} />
@@ -63,7 +67,7 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
         ['Price sources', p.details.oracles ? p.details.oracles.names.map((x) => x.replace(/ \(.*\)$/, '')).join(', ') : none('Not read')],
         ['Insurance', p.insurance.label],
         ['Last code change', p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded'],
-        ['Waiting to run', p.pending.length ? plural(p.pending.length, 'proposal') : none('None')],
+        ['Waiting to run', queued(p, none)],
         ['Exploits on record', hit ? (own.length ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : `Affected on ${fmtDate(hit.date)}`) : 'None recorded'],
         ['Connections', n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded'],
       ]}
@@ -97,7 +101,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
     ['Activity', [
       { k: 'Last code change', v: p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded', s: p.lastUpgrade ? `${p.upgradesLast30d} in the last 30 days` : undefined },
       { k: 'Last setting change', v: set ? fmtDate(set.at) : log.loading ? 'Loading' : log.failed ? 'Could not be loaded' : 'None recorded', s: set ? `${set.label}${set.part ? ` on ${set.part}` : ''}` : undefined },
-      { k: 'Waiting to run', v: p.pending.length ? plural(p.pending.length, 'proposal') : none('None'), s: p.pending.length ? `${approved} approved` : undefined },
+      { k: 'Waiting to run', v: queued(p, none), s: p.pending.length ? `${approved} approved` : undefined },
       { k: 'Exploits on record', v: hit ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : 'None recorded', s: hit ? [own.length ? null : `It happened at ${hit.name} and this one is listed as affected`, p.exploits.length > 1 ? `There are ${p.exploits.length} in total` : null].filter(Boolean).join('. ') || undefined : undefined },
     ]],
     ['Reach', [

@@ -15,8 +15,10 @@ import {
   EventType,
 } from './subscriptions';
 import { readActivityLog } from './activity-log';
-import { nameMatches, resolveName, findNonceInstruction } from './llm-tools';
-import { addTracked, verifySquadsMultisig, listTracked, MAX_TRACKED } from './user-tracked-multisigs';
+import { resolveName, findNonceInstruction } from './llm-tools';
+import { follows } from './utils/protocol-names';
+import { addTracked, verifySquadsMultisig, releaseUnfollowed, isTrackedName, MAX_PER_SUBMITTER } from './user-tracked-multisigs';
+import { currentRows } from './utils/live-rows';
 import { Connection } from '@solana/web3.js';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
@@ -217,7 +219,8 @@ function helpText(): string {
     `Stop them · /unsubscribe kamino\n` +
     `See yours · /mysubs\n` +
     `Choose which alerts · /filters\n` +
-    `Watch any Squads V4 multisig · /track address\n\n` +
+    `Watch any Squads V4 multisig · /track address\n` +
+    `Stop watching it · /untrack address\n\n` +
     `Everything here is read on-chain. None of it is a rating or advice.`;
 }
 
@@ -313,7 +316,7 @@ const STATUS_NAME_MAP: Record<string, string> = {
 function getStatus(): string {
   try {
     if (!fs.existsSync(STATE_FILE)) return 'No scan data yet. Run /scan first.';
-    const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+    const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
     const rawNames = Object.keys(state).filter(k => !k.startsWith('_'));
     if (rawNames.length === 0) return 'No scan data yet. Run /scan first.';
 
@@ -411,7 +414,7 @@ function latestDeploy(names: Set<string>): string | null {
 async function checkProtocol(name: string): Promise<{ text: string; key: string | null }> {
   try {
     if (!fs.existsSync(STATE_FILE)) return { text: 'No data yet. Try again in a few minutes.', key: null };
-    const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+    const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
 
     const match = resolveName(Object.keys(state).filter((k) => !k.startsWith('_')), name);
     if (!match) return { text: `Couldn't find "${escapeHtml(name)}". Try the name as it appears on solgov.xyz, for example Kamino or Jupiter Lend.`, key: null };
@@ -468,7 +471,8 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
     msg += `Signers · ${escapeHtml(signers)}\n`;
     if (wait) msg += `Waiting time · ${escapeHtml(wait)}\n`;
     if (last) msg += `Last code change · ${escapeHtml(last)}\n`;
-    if (open !== null) msg += `Open proposals · ${open === 0 ? 'none' : `${open}, see /pending ${escapeHtml(match.toLowerCase())}`}\n`;
+    if (open === null) msg += 'Open proposals · not read\n';
+    else msg += `Open proposals · ${open === 0 ? 'none' : `${open}, see /pending ${escapeHtml(match.toLowerCase())}`}\n`;
     if (threats.length === 0) {
       msg += `Signer flags · none\n`;
     } else {
@@ -628,7 +632,7 @@ function pruneBotState(): void {
 
 async function generateReport(protocol: string, window: '24h' | '7d', userId?: number): Promise<string> {
   try {
-    const state = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')) : {};
+    const state = fs.existsSync(STATE_FILE) ? currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'))) : {};
     const protocolName = resolveName(Object.keys(state).filter(k => !k.startsWith('_')), protocol);
     const protocolState = protocolName ? state[protocolName] : null;
 
@@ -647,7 +651,7 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     const cutoff = new Date(cutoffMs).toISOString().slice(0, 10);
     const cutoffIso = new Date(cutoffMs).toISOString();
     const relevant = activity.filter((e: any) => {
-      const protoMatch = e.protocol && nameMatches(e.protocol, protocolName || protocol);
+      const protoMatch = e.protocol && follows(e.protocol, protocolName || protocol);
       if (!protoMatch) return false;
       if (e.timestamp) return e.timestamp >= cutoffIso;
       return e.date >= cutoff;
@@ -697,7 +701,7 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     const tlLabel = timelockShort(tlSec);
     const threats = (protocolState.threatAlerts || []) as Array<any>;
     // Proposals that can still execute, from the pending-upgrades scan (not monitor-state's activity count).
-    const pendingProposals = executableProposalCount(protocolName || protocol) ?? 0;
+    const pendingProposals = executableProposalCount(protocolName || protocol);
 
     const lines: string[] = [];
     lines.push(`<b>${displayName} - ${window} briefing</b>`);
@@ -706,7 +710,8 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     lines.push(`• Multisig: ${escapeHtml(thresh)} of ${voterCount} voting signers${memberCount > voterCount ? ` (${memberCount} in total)` : ''}`);
     lines.push(`• Timelock: ${tlLabel}`);
     lines.push(`• State freshness: ${freshness}`);
-    if (pendingProposals > 0) {
+    if (pendingProposals === null) lines.push('• Pending proposals: not read, this check covers Squads V4 multisigs only');
+    else if (pendingProposals > 0) {
       lines.push(`• <b>Pending proposals</b>: ${pendingProposals} queued in the multisig (not yet executed)`);
     }
     if (threats.length > 0) {
@@ -736,9 +741,9 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
       if (deduped.length > shown.length) lines.push(`<i>…and ${deduped.length - shown.length} more</i>`);
     }
 
-    if (deduped.length === 0 && threats.length === 0 && pendingProposals === 0) {
+    if (deduped.length === 0 && threats.length === 0 && !pendingProposals) {
       lines.push('');
-      lines.push('<i>Nothing changed in this window, with no signer flags and no open proposals.</i>');
+      lines.push(`<i>Nothing changed in this window, with no signer flags${pendingProposals === null ? '' : ' and no open proposals'}.</i>`);
     }
 
     const final = lines.join('\n');
@@ -751,7 +756,7 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
 }
 
 export async function handleCallback(data: string, ctx: { userId: number; chatId: number; username?: string; isPrivate: boolean; threadId?: number }) {
-  const replyTo = ctx.isPrivate ? ctx.chatId : undefined;
+  const replyTo = ctx.chatId;
   const replyThread = ctx.isPrivate ? undefined : ctx.threadId;
 
   if (data.startsWith('triage:')) {
@@ -897,7 +902,7 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
       if (!ctx.isPrivate) {
         if (sub?.chatId && sub.chatId !== ctx.chatId) {
           await sendMessage(subscriptionText(sub), sub.chatId, undefined, subscriptionKeyboard());
-          await sendMessage('📩 Sent to your DM.', undefined, replyThread);
+          await sendMessage('📩 Sent to your DM.', replyTo, replyThread);
           return;
         }
         await sendMessage(dmOnlyMessage('mysubs', 'View your subscriptions'), replyTo, replyThread);
@@ -951,13 +956,17 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
 export async function handleCommand(text: string, ctx: { userId: number; chatId: number; username?: string; isPrivate: boolean; threadId?: number }) {
   const cmd = text.trim().replace(/@\w+/g, '');
   const cmdLower = cmd.toLowerCase();
-  const replyTo = ctx.isPrivate ? ctx.chatId : undefined;
+  const replyTo = ctx.chatId;
   const replyThread = ctx.isPrivate ? undefined : ctx.threadId;
 
   if (cmdLower === '/help' || cmdLower.startsWith('/start')) {
     const startArg = cmdLower.startsWith('/start')
       ? cmd.slice('/start'.length).trim().toLowerCase()
       : '';
+    if (ctx.isPrivate && startArg === 'track') {
+      await handleCommand('/track', ctx);
+      return;
+    }
     if (ctx.isPrivate && startArg) {
       const route: Record<string, string> = {
         subscribe: 'cmd:subscribe_prompt',
@@ -1008,7 +1017,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     // carry the tracked name, reach the subscriber. An unknown name is stored as typed.
     let protocol = requested;
     try {
-      const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+      const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
       protocol = resolveName(Object.keys(state).filter(k => !k.startsWith('_')), requested) ?? requested;
     } catch {}
     const sub = addProtocolsToSubscription(ctx.userId, ctx.chatId, [protocol], ctx.username);
@@ -1031,11 +1040,13 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       return;
     }
     // A short form ("huma", "kamino lend") is matched to the name it was stored under, as /subscribe does.
+    const before = getSubscription(ctx.userId)?.protocols ?? [];
     let { found, remaining } = removeProtocolFromSubscription(ctx.userId, protocol);
     if (!found) {
       const stored = resolveName(getSubscription(ctx.userId)?.protocols ?? [], protocol);
       if (stored) { protocol = stored; ({ found, remaining } = removeProtocolFromSubscription(ctx.userId, stored)); }
     }
+    releaseUnfollowed(before.filter(p => !remaining.includes(p)));
     if (!found) {
       await sendMessage(`You weren't following ${escapeHtml(alertName(protocol))}.`, replyTo, replyThread);
     } else {
@@ -1051,14 +1062,16 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       await sendMessage(dmOnlyMessage('unsuball', 'Clear all subscriptions'), replyTo, replyThread);
       return;
     }
+    const before = getSubscription(ctx.userId)?.protocols ?? [];
     const ok = deleteSubscription(ctx.userId);
+    releaseUnfollowed(before);
     await sendMessage(ok ? 'All alerts stopped.' : "You weren't following anything.", replyTo, replyThread);
   } else if (cmdLower === '/mysubs') {
     const sub = getSubscription(ctx.userId);
     if (!ctx.isPrivate) {
       if (sub?.chatId && sub.chatId !== ctx.chatId) {
         await sendMessage(subscriptionText(sub), sub.chatId, undefined, subscriptionKeyboard());
-        await sendMessage('📩 Sent to your DM.', undefined, replyThread);
+        await sendMessage('📩 Sent to your DM.', replyTo, replyThread);
         return;
       }
       await sendMessage(dmOnlyMessage('mysubs', 'View your subscriptions'), replyTo, replyThread);
@@ -1120,7 +1133,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
         `<b>Track a Squads V4 multisig</b>\n\n` +
         `Send the address of any Squads V4 multisig (a shared wallet where several signers must approve changes). solgov checks it on-chain, starts watching it, and sends its alerts to you privately in this chat.\n\n` +
         `Usage: <code>/track &lt;address&gt; [optional label]</code>\n` +
-        `Currently tracked: ${listTracked().length}/${MAX_TRACKED}`,
+        `Stop watching one with <code>/untrack &lt;address&gt;</code>. You can add up to ${MAX_PER_SUBMITTER}.`,
         replyTo, replyThread,
       );
       return;
@@ -1140,7 +1153,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       await sendMessage(`❌ ${escapeHtml(verified.error)}`, replyTo, replyThread);
       return;
     }
-    const result = addTracked({ address, label, addedBy: `tg:${ctx.userId}` });
+    const result = addTracked({ address, label, addedBy: `tg:${ctx.userId}`, baseline: verified.baseline });
     if (!result.ok) {
       await sendMessage(`❌ ${escapeHtml(result.error)}`, replyTo, replyThread);
       return;
@@ -1151,9 +1164,30 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       `Address: <code>${escapeHtml(result.entry!.address)}</code>\n` +
       `Read on-chain: ${verified.threshold} of ${verified.memberCount} signers needed to approve\n` +
       `Watching starts within about a minute.\n` +
-      `Alerts for it will come to you here, privately.`,
+      `Alerts for it will come to you here, privately.\n` +
+      `To stop, send <code>/untrack ${escapeHtml(result.entry!.address)}</code>`,
       replyTo, replyThread,
     );
+  } else if (cmdLower.startsWith('/untrack')) {
+    if (!ctx.isPrivate) {
+      await sendMessage(dmOnlyMessage('track', 'Stop tracking a multisig'), replyTo, replyThread);
+      return;
+    }
+    const mine = (getSubscription(ctx.userId)?.protocols ?? []).filter(isTrackedName);
+    const arg = cmd.slice('/untrack'.length).trim();
+    if (mine.length === 0) {
+      await sendMessage("You're not tracking any multisigs.", replyTo, replyThread);
+      return;
+    }
+    // A tracked name ends with the start and end of its address.
+    const hits = arg ? mine.filter(n => n.toLowerCase() === arg.toLowerCase() || (arg.length > 30 && n.endsWith(`(${arg.slice(0, 4)}...${arg.slice(-4)})`))) : [];
+    if (hits.length === 0) {
+      await sendMessage(`${arg ? "That one isn't on your list. " : ''}Send /untrack followed by the address. You're tracking:\n${mine.map(n => `• ${escapeHtml(n.replace(/^Tracked: /, ''))}`).join('\n')}`, replyTo, replyThread);
+      return;
+    }
+    for (const n of hits) removeProtocolFromSubscription(ctx.userId, n);
+    releaseUnfollowed(hits);
+    await sendMessage(`Stopped tracking <b>${hits.map(n => escapeHtml(n.replace(/^Tracked: /, ''))).join(', ')}</b>.`, replyTo, replyThread);
   } else if (cmdLower === '/scan') {
     if (!isAdmin(ctx.userId)) {
       await sendMessage('Manual scans are admin-only because each one reads the blockchain for every tracked protocol. The dashboard at solgov.xyz and /status here both show live state already, refreshed automatically by the always-on listener.', replyTo, replyThread);

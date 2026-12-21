@@ -10,7 +10,7 @@ import {
   api, displayLabel, freshness, getModel, getTvl, liveState, resolveProtocol, tvlFor,
   UpstreamError, VERSION, type Model,
 } from './data.js';
-import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, withStaleMeaning } from './facts.js';
+import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, pendingRead, withStaleMeaning } from './facts.js';
 import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
 import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
 
@@ -61,6 +61,8 @@ function safe<A>(fn: (args: A) => Promise<ReturnType<typeof out> | ReturnType<ty
 const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
 const sameProtocol = (candidate: string, wanted: string) =>
   String(candidate).toLowerCase() === wanted.toLowerCase() || family(String(candidate)).toLowerCase() === family(wanted).toLowerCase();
+
+const PENDING_NOT_READ = 'The queued proposals of the multisig or key that controls this protocol were not read, because this scan covers Squads V4 multisigs only. An empty list here does not mean nothing is waiting.';
 
 // An optional protocol filter: former and display names become the tracked name, a name shared by several
 // protocols (e.g. "Jupiter") is searched as typed, and an unknown name is reported when nothing matches it,
@@ -181,6 +183,8 @@ export function registerTools(server: McpServer): void {
       },
       programs: (p.programs || []).map(x => ({ name: x.name, id: x.id, upgradeAuthority: x.authority })),
       upgrades: { lastUpgrade: p.lastUpgrade || null, inLast30Days: p.upgradesLast30d, verifiedBuild: p.verifiedBuild ?? null },
+      pendingChangesRead: pendingRead(p, m.live),
+      ...(pendingRead(p, m.live) ? {} : { pendingChangesNote: PENDING_NOT_READ }),
       pendingChanges: q.map(x => ({ proposal: x.proposalIndex, type: pendingKind(x), status: x.status, date: pendingDate(x), approvals: `${x.approvals} approval${x.approvals === 1 ? '' : 's'}, ${x.threshold} needed`, multisig: x.multisig, detail: x.detail, ...((x as any).staleMeaning ? { staleMeaning: (x as any).staleMeaning } : {}) })),
       circuitBreaker: { status: BREAKER_LABEL[cb.kind], summary: cb.summary, limits: cb.limits ?? [], controllers: cb.controllers ?? [], readAt: cb.readAt ?? null, fromWeeklyOnChainScan: cb.live === true },
       adminKeys: target ? {
@@ -379,13 +383,16 @@ export function registerTools(server: McpServer): void {
     const pu = st?._pendingUpgrades;
     if (!pu || !Array.isArray(pu.results)) return fail('The pending-upgrades scan output is not available right now.');
     let live = (pu.results as any[]).filter(r => typeof r.executable === 'boolean' ? r.executable : !(r.stale === true && (r.status === 'Active' || r.kind === 'ConfigChange')));
+    let note: string | undefined;
     if (protocol) {
       const f = filterName(protocol, m);
+      const known = m.live.protocols.find(p => p.name === f.name);
+      if (known && !pendingRead(known, m.live)) note = PENDING_NOT_READ;
       live = live.filter(r => sameProtocol(r.protocol, f.name));
       if (f.unknown && !live.length) return fail(f.unknown.message, { candidates: f.unknown.candidates });
     }
     live = live.map(withStaleMeaning);
-    return out({ scan: freshness(pu.scannedAt), complete: pu.complete ?? null, count: live.length, results: live });
+    return out({ scan: freshness(pu.scannedAt), complete: pu.complete ?? null, ...(note ? { note } : { coverage: 'Squads V4 multisigs only' }), count: live.length, results: live });
   }));
 
   server.registerTool('solgov_signer_independence', {

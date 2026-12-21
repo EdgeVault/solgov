@@ -17,6 +17,9 @@ import { alertName } from './utils/display-names';
 import { readJsonStrict } from './utils/json-file';
 import { checkWebhookUrl } from './utils/net-guard';
 import { getTvl } from './tvl-cache';
+import { currentRows, oldestRead } from './utils/live-rows';
+import { executableFor } from './utils/pending-reads';
+import { follows, sameProtocol } from './utils/protocol-names';
 import * as crypto from 'crypto';
 
 const HELIUS_RPC_URL = process.env.HELIUS_RPC_URL || '';
@@ -286,12 +289,10 @@ function loadScannerExtras(): ScannerExtras {
 
 // Squads proposals for this multisig that are open or approved, not executed, and can still execute
 // (the scanner checks Squads rules and every buffer, target account and authority the proposal needs).
-function queuedProposalsFor(stateKey: string, x: ScannerExtras): any[] | null {
-  if (!x.pending || !Array.isArray(x.pending.results)) return null;
-  const names = new Set([stateKey, STATE_TO_PROTOCOL_NAME[stateKey]].filter(Boolean));
-  return x.pending.results
-    .filter((r: any) => names.has(r.protocol) && r.executable === true)
-    .map((r: any) => ({
+// null means this multisig was not read, which is different from having nothing queued.
+function queuedProposalsFor(stateKey: string, address: string | null | undefined, x: ScannerExtras): any[] | null {
+  const rows = executableFor(stateKey, address, x.pending);
+  return rows && rows.map((r: any) => ({
       proposalIndex: r.proposalIndex,
       proposal: r.proposalPda,
       status: r.status === 'Approved' ? 'approved' : 'proposed',
@@ -1054,7 +1055,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/governance': {
         get: {
           summary: 'Live governance slice for every tracked protocol',
-          description: 'One row per tracked protocol with current threshold, signer count, timelock, configAuthority, pending proposals, threat alerts, last program upgrade and governance model. Refreshed within ~30 minutes. Each row also includes `lastChecked` and `stalenessHours` so freshness is self-reporting. `pendingProposals` counts Squads proposals that are open or approved, not executed, and can still execute (the scanner checks Squads rules and every deploy buffer, target account and authority a proposal needs); null when that scan is unavailable. `lastUpgradeAt` is the latest deploy across the protocol\'s programs, read from each program\'s ProgramData.',
+          description: 'One row per tracked protocol with current threshold, signer count, timelock, configAuthority, pending proposals, threat alerts, last program upgrade and governance model. Refreshed within ~30 minutes. Each row also includes `lastChecked` and `stalenessHours` so freshness is self-reporting. `pendingProposals` counts Squads proposals that are open or approved, not executed, and can still execute (the scanner checks Squads rules and every deploy buffer, target account and authority a proposal needs); null when the scan is unavailable or did not read that multisig, because it covers Squads V4 only. `lastUpgradeAt` is the latest deploy across the protocol\'s programs, read from each program\'s ProgramData.',
           parameters: [{ name: 'protocols', in: 'query', schema: { type: 'string' }, description: 'Comma-separated names to filter (case-insensitive substring match)' }],
           responses: { '200': { description: 'Map of protocol to governance slice' } },
         },
@@ -1156,12 +1157,12 @@ function buildOpenApiSpec(host: string): any {
       },
       '/api/v1/track': {
         get: {
-          summary: 'List user-tracked Squads v4 multisigs currently being monitored',
-          responses: { '200': { description: 'Array of {address, label, addedAt}, with cap and current count' } },
+          summary: 'How many Squads V4 multisigs people have asked solgov to track',
+          responses: { '200': { description: 'The current count and the cap. Addresses and labels are private and are not listed.' } },
         },
         post: {
           summary: 'Submit any Squads v4 multisig address for live monitoring',
-          description: 'Validates on-chain that the address is a Squads v4 multisig before adding. Monitoring for new addresses begins within ~60 seconds. Subscribe to alerts via the Telegram bot or POST /api/webhooks afterwards.',
+          description: 'Validates on-chain that the address is a Squads v4 multisig before adding. Watching starts within about a minute. Alerts go only to people who track the address in the Telegram bot and to webhooks whose `protocols` list holds the address.',
           requestBody: {
             required: true,
             content: { 'application/json': {
@@ -1170,7 +1171,7 @@ function buildOpenApiSpec(host: string): any {
                 required: ['address'],
                 properties: {
                   address: { type: 'string', description: 'Solana base58 pubkey of the Squads v4 multisig account' },
-                  label: { type: 'string', description: 'Optional display label, max 60 chars' },
+                  label: { type: 'string', description: 'Optional private label, max 40 characters' },
                 },
               },
             }},
@@ -1194,7 +1195,7 @@ function buildOpenApiSpec(host: string): any {
                 required: ['url'],
                 properties: {
                   url: { type: 'string', format: 'uri' },
-                  protocols: { type: 'array', items: { type: 'string' }, description: 'omit or empty for all' },
+                  protocols: { type: 'array', items: { type: 'string' }, description: 'Protocol names, or the address of a multisig submitted to /api/v1/track. Omit for every tracked protocol.' },
                   severities: { type: 'array', items: { type: 'string', enum: ['CRITICAL', 'HIGH', 'MONITOR'] } },
                   types: { type: 'array', items: { type: 'string' } },
                 },
@@ -1347,7 +1348,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         const extras = { deploys: null, pending: raw._pendingUpgrades ?? null, activity: null };
         for (const k of Object.keys(raw)) {
           if (k.startsWith('_') || !raw[k] || typeof raw[k] !== 'object') continue;
-          const q = queuedProposalsFor(k, extras);
+          const q = queuedProposalsFor(k, raw[k].address, extras);
           raw[k].pendingProposals = q ? q.length : null;
         }
       }
@@ -1371,7 +1372,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
       res.writeHead(200);
-      res.end(JSON.stringify(raw));
+      res.end(JSON.stringify(currentRows(raw)));
     } catch {
       res.writeHead(500);
       res.end(JSON.stringify({ error: 'State file not found' }));
@@ -1407,7 +1408,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     }
   } else if (url.pathname === '/api/protocols' && req.method === 'GET') {
     try {
-      const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+      const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
       const names = Object.keys(state).filter(k => !k.startsWith('_')).sort();
       const entries = names.map(name => ({ name, ...resolveCanonical(name) }));
       const canonicalCount = entries.filter(e => e.role === 'primary').length;
@@ -1428,7 +1429,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     }
   } else if ((url.pathname === '/api/governance' || url.pathname === '/api/governance/') && req.method === 'GET') {
     try {
-      const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+      const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
       const wanted = url.searchParams.get('protocols')?.split(',').map(s => s.trim()).filter(Boolean) || null;
       const all = Object.keys(state)
         .filter(k => !k.startsWith('_'))
@@ -1445,7 +1446,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
           : null;
         const tlSec = p.timeLock ?? 0;
         const tlLabel = timelockLabel(tlSec);
-        const queued = queuedProposalsFor(name, extras);
+        const queued = queuedProposalsFor(name, p.address, extras);
         const deploys = programDeploysFor(name, extras);
         const memberKeysRaw: string[] = (p.members || []).map((m: any) =>
           typeof m === 'string' ? m : (m.key || m.publicKey || '')
@@ -1482,7 +1483,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       return;
     }
     try {
-      const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+      const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
       const matches: Array<{ protocol: string; role: string; detail?: string }> = [];
       for (const [name, p] of Object.entries(state as Record<string, any>)) {
         if (name.startsWith('_')) continue;
@@ -1519,7 +1520,6 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       asOf: new Date().toISOString(),
       cap: MAX_TRACKED,
       count: listTracked().length,
-      tracked: listTracked().map(m => ({ address: m.address, label: m.label, addedAt: m.addedAt })),
     }));
   } else if (url.pathname === '/api/track' && req.method === 'POST') {
     let body: any;
@@ -1558,7 +1558,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       res.end(JSON.stringify({ error: verified.error }));
       return;
     }
-    const result = addTracked({ address, label, addedBy: clientIp(req) });
+    const result = addTracked({ address, label, addedBy: clientIp(req), baseline: verified.baseline });
     res.setHeader('Content-Type', 'application/json');
     if (!result.ok) {
       res.writeHead(409);
@@ -1569,10 +1569,8 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     res.end(JSON.stringify({
       ok: true,
       address: result.entry!.address,
-      label: result.entry!.label,
-      addedAt: result.entry!.addedAt,
       verified: { threshold: verified.threshold, memberCount: verified.memberCount },
-      note: 'Monitoring begins within ~60 seconds. Subscribe via the Telegram bot or webhook API to receive alerts.',
+      note: 'Watching starts within about a minute. To get its alerts, send /track with this address to the Telegram bot in a private chat, or POST /api/v1/webhooks with this address in "protocols".',
     }));
   } else if (url.pathname === '/api/yieldbay/incidents' && req.method === 'GET') {
     const cached = getCachedIncidents();
@@ -1630,7 +1628,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       return;
     }
     try {
-      const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
+      const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
       const candidates = Object.keys(state).filter(k => !k.startsWith('_'));
       const exactKey = candidates.find(k => k.toLowerCase() === rawName.toLowerCase());
       const matchKey = exactKey || candidates.find(k => nameMatches(k, rawName));
@@ -1657,7 +1655,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       );
       const memberKeys = Array.from(new Set(memberKeysRaw.filter(Boolean)));
       const extras = loadScannerExtras();
-      const queued = queuedProposalsFor(matchKey, extras);
+      const queued = queuedProposalsFor(matchKey, p.address, extras);
       const deploys = programDeploysFor(matchKey, extras);
       const threats = (p.threatAlerts || []).map((t: any) => ({
         severity: t.severity,
@@ -1727,7 +1725,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         filtered = filtered.filter(e => (e.timestamp || e.date || '') >= since);
       }
       if (protoParam) {
-        filtered = filtered.filter(e => e.protocol && nameMatches(e.protocol, protoParam));
+        filtered = filtered.filter(e => e.protocol && follows(e.protocol, protoParam));
       }
       if (typeParam) {
         const t = typeParam.toLowerCase();
@@ -1771,14 +1769,12 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     // cite one URL per change. Matches the base protocol name and any program-suffixed variant.
     const rawName = (safeDecode(url.pathname.slice('/api/changelog/'.length)) ?? '').slice(0, 100);
     const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
-    const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase();
-    const want = family(rawName);
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'public, s-maxage=60');
     if (!rawName) { res.writeHead(400); res.end(JSON.stringify({ error: 'Protocol name required: /api/changelog/<name>' })); return; }
     const events = readActivityLog()
-      .filter(e => e && e.type !== 'Watching' && e.protocol && family(e.protocol) === want)
+      .filter(e => e && e.type !== 'Watching' && e.protocol && sameProtocol(e.protocol, rawName))
       .sort((a, b) => String(b.timestamp || b.date || '').localeCompare(String(a.timestamp || a.date || '')))
       .slice(0, limit)
       .map(e => ({ date: e.date, timestamp: e.timestamp, protocol: e.protocol, type: e.type, detail: e.detail, ...(e.multisig ? { multisig: e.multisig } : {}) }));
@@ -1807,7 +1803,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     let message = 'not tracked';
     let state: any;
     try {
-      state = readJsonStrict<any>(STATE_FILE, {});
+      state = currentRows(readJsonStrict<any>(STATE_FILE, {}));
     } catch {
       // A failed read must not be cached at the edge as "not tracked".
       res.setHeader('Cache-Control', 'no-store');
@@ -1856,15 +1852,12 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     const now = Date.now();
     const readJson = (f: string): any => { try { return JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf-8')); } catch { return null; } };
     const stampOf = (j: any, keys: string[]): string | null => { for (const k of keys) if (j && typeof j[k] === 'string') return j[k]; return null; };
-    const maxField = (j: any, field: string): string | null => {
-      if (!j || typeof j !== 'object') return null;
-      let best: string | null = null;
-      for (const [k, v] of Object.entries(j)) { if (k.startsWith('_') || !v || typeof v !== 'object') continue; const t = (v as any)[field]; if (typeof t === 'string' && (!best || t > best)) best = t; }
-      return best;
-    };
     const state = readJson('monitor-state.json');
-    const surfaces: { name: string; file: string; expectedHours: number; stampAt: string | null }[] = [
-      { name: 'monitorState', file: 'monitor-state.json', expectedHours: 3, stampAt: maxField(state, 'lastChecked') },
+    // The row read longest ago stands for the whole file, so one that stops updating shows as stale.
+    const oldest = oldestRead(state ?? {});
+    const surfaces: { name: string; file: string; expectedHours: number; stampAt: string | null; oldestEntry?: string }[] = [
+      { name: 'monitorState', file: 'monitor-state.json', expectedHours: 3, stampAt: oldest?.at ?? null, ...(oldest ? { oldestEntry: oldest.name } : {}) },
+      { name: 'adminWatch', file: 'admin-watch.json', expectedHours: 14, stampAt: stampOf(readJson('admin-watch.json'), ['generatedAt']) },
       { name: 'integrity', file: 'monitor-state.json#_integrity', expectedHours: 36, stampAt: state?._integrity?.scannedAt || null },
       { name: 'activityLog', file: 'activity-log.jsonl', expectedHours: 48, stampAt: (() => { try { return new Date(fs.statSync(path.join(dataDir, 'activity-log.jsonl')).mtimeMs).toISOString(); } catch { return null; } })() },
       { name: 'govActivity', file: 'gov-activity.json', expectedHours: 36, stampAt: stampOf(readJson('gov-activity.json'), ['generatedAt']) },

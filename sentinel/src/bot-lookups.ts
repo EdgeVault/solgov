@@ -10,6 +10,8 @@ import { alertName } from './utils/display-names';
 import { resolveName, nameMatches } from './llm-tools';
 import { readActivityLog } from './activity-log';
 import { eventLabel } from './utils/event-labels';
+import { currentRows, oldestRead } from './utils/live-rows';
+import { executableFor } from './utils/pending-reads';
 
 export const DATA_DIR = path.join(__dirname, '..', 'data');
 
@@ -42,14 +44,13 @@ export function timelockShort(sec: number): string {
   return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}min` : `${m / 60}h`;
 }
 
+const stateRows = (dataDir: string) => currentRows(readJsonLoose<any>(path.join(dataDir, 'monitor-state.json'), null) ?? {});
+
 // Number of proposals for one tracked multisig that can still execute, per the pending-upgrades scan
-// (Squads rules plus every buffer, target account and authority checked). null when no scan exists.
+// (Squads rules plus every buffer, target account and authority checked). null when it was not read.
 export function executableProposalCount(stateKey: string, dataDir = DATA_DIR): number | null {
   const snap = readJsonLoose<any>(path.join(dataDir, 'pending-upgrades.json'), null);
-  if (!snap || !Array.isArray(snap.results)) return null;
-  const alias: Record<string, string> = { 'Pumpfun': 'Pumpfun + PumpSwap', 'Huma': 'Huma Finance' };
-  const names = new Set([stateKey, alias[stateKey]].filter(Boolean));
-  return snap.results.filter((r: any) => names.has(r.protocol) && r.executable === true).length;
+  return executableFor(stateKey, stateRows(dataDir)[stateKey]?.address, snap)?.length ?? null;
 }
 
 // Queued Squads proposals that touch program upgrades, upgrade authority or multisig config.
@@ -58,6 +59,11 @@ export function pendingText(query: string, dataDir = DATA_DIR): string {
   if (!snap || !Array.isArray(snap.results)) return 'Queued proposal data is not available yet.';
   const names = Array.from(new Set<string>(snap.results.map((r: any) => r.protocol).filter(Boolean)));
   const protocol = resolveName(names, query);
+  if (!protocol) {
+    const rows = stateRows(dataDir);
+    const row = resolveName(Object.keys(rows).filter(k => !k.startsWith('_')), query);
+    if (row && executableFor(row, rows[row].address, snap) === null) return `solgov has not read the queued proposals for <b>${escapeHtml(alertName(row))}</b> because this check covers Squads V4 multisigs only.`;
+  }
   if (!protocol) return `No queued upgrade or config proposals found for <b>${escapeHtml(query)}</b>.\n${escapeHtml(scannedLine(snap.scannedAt))}.`;
   const rows = snap.results.filter((r: any) => r.protocol === protocol);
   const lines = [`<b>Open proposals: ${escapeHtml(alertName(protocol))}</b>`, ''];
@@ -166,11 +172,8 @@ export function recentText(window: '24h' | '7d'): string {
 
 // Freshness of each data file the bot and API serve, against the cadence its producer runs on.
 const SURFACES: { name: string; file: string; stamp: (j: any) => string | null; maxHours: number }[] = [
-  { name: 'Monitor state', file: 'monitor-state.json', maxHours: 3, stamp: j => {
-    let best: string | null = null;
-    for (const [k, v] of Object.entries(j || {})) if (!k.startsWith('_') && (v as any)?.lastChecked && (!best || (v as any).lastChecked > best)) best = (v as any).lastChecked;
-    return best;
-  } },
+  { name: 'Monitor state', file: 'monitor-state.json', maxHours: 3, stamp: j => oldestRead(j || {})?.at ?? null },
+  { name: 'Admin keys', file: 'admin-watch.json', maxHours: 14, stamp: j => j?.generatedAt ?? null },
   { name: 'Pending upgrades', file: 'pending-upgrades.json', maxHours: 36, stamp: j => j?.scannedAt ?? null },
   { name: 'Verified builds', file: 'verified-builds.json', maxHours: 24 * 9, stamp: j => j?.scannedAt ?? null },
   { name: 'Independence', file: 'independence-scores.json', maxHours: 36, stamp: j => j?.computedAt ?? null },

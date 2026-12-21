@@ -68,3 +68,49 @@ test('an alert with several kinds of change reaches a subscriber to any one of t
   assert.deepEqual(ids(['ConfigChange']), []);
   assert.deepEqual(ids('AuthorityChange'), ['8']);
 });
+
+// The tracking list and webhook list are fixed files too. They are tested here, not in a file of their
+// own, because test files run at the same time and both would edit bot-subscriptions.json.
+const DATA = path.join(__dirname, '..', 'data');
+const FILES = ['user-tracked-multisigs.json', 'webhook-subscribers.json'].map(f => path.join(DATA, f));
+const saved = new Map<string, string | null>();
+const [REG, HOOKS] = FILES;
+const addresses = () => JSON.parse(fs.readFileSync(REG, 'utf-8')).multisigs.map((m: any) => m.address);
+const A = 'AEb1u8FK8EuXLcPtprCy8s4NkqBNoP5mfbuEEop2dJGf', B = '93RQfY6VHRkqXBCEhMY5u92bCGp428DTzqZUEA2Hjr9h';
+
+before(() => {
+  for (const f of FILES) saved.set(f, fs.existsSync(f) ? fs.readFileSync(f, 'utf-8') : null);
+  fs.writeFileSync(REG, '{"multisigs":[]}'); fs.writeFileSync(HOOKS, '{"subscribers":[]}');
+});
+after(() => { for (const [f, t] of saved) if (t === null) fs.rmSync(f, { force: true }); else fs.writeFileSync(f, t); });
+
+test('the bot tracks, lists and stops tracking, and always answers in the chat that asked', async () => {
+  fs.writeFileSync(FILE, '{}');
+  const { addTracked } = await import('../src/user-tracked-multisigs');
+  const { addProtocolsToSubscription } = await import('../src/subscriptions');
+  const { handleCommand, setDryRunSink } = await import('../src/solgov-bot');
+  const baseline = { address: A, threshold: 2, memberCount: 3, timeLock: 0, configAuthority: 'autonomous', memberKeys: [] };
+  const one = addTracked({ address: A, label: 'Treasury', addedBy: 'tg:5', baseline }), two = addTracked({ address: B, addedBy: 'tg:5' });
+  assert.deepEqual(one.entry!.baseline, baseline);
+  assert.equal(addTracked({ address: A }).existing, true);
+  addProtocolsToSubscription(5, 5, [one.entry!.label, two.entry!.label, 'Kamino']);
+  addProtocolsToSubscription(6, 6, [two.entry!.label]);
+
+  const sent: any[] = [];
+  setDryRunSink(m => sent.push(m));
+  const dm = { userId: 5, chatId: 5, isPrivate: true };
+  await handleCommand('/untrack', dm);
+  assert.match(sent.at(-1).text, /Treasury \(AEb1\.\.\.dJGf\)/);
+  await handleCommand(`/untrack ${A}`, dm);
+  assert.match(sent.at(-1).text, /Stopped tracking <b>Treasury/);
+  assert.deepEqual(addresses(), [B]);
+  await handleCommand('/unsuball', dm);
+  assert.deepEqual(addresses(), [B], 'someone else still follows it');
+  await handleCommand('/unsuball', { ...dm, userId: 6, chatId: 6 });
+  assert.deepEqual(addresses(), []);
+
+  await handleCommand('/help', { userId: 7, chatId: -100777, isPrivate: false, threadId: 3 });
+  assert.equal(sent.at(-1).chatId, -100777);
+  assert.equal(sent.at(-1).threadId, 3);
+  setDryRunSink(null);
+});

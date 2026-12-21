@@ -14,6 +14,7 @@ import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { isTrackedName, listTracked } from './user-tracked-multisigs';
 import { authorityText, ROLE_LABELS } from './utils/event-labels';
 import { classifyV4Change, overallSeverity, snapshotFromV4, type Severity, type MultisigSnapshot } from './detectors/multisig-config';
+import { snapshotFromOlder } from './detectors/older-multisig';
 import { readProgramData, decideProgramEvent, classifyProgramSeverity, type ProgramRole } from './detectors/program-upgrade';
 import { AdminWatcher, type AdminAlert } from './admin-watch';
 
@@ -212,15 +213,55 @@ async function handleV4Notification(name: string, address: string, conn: Connect
   }
 }
 
-async function processV4State(name: string, ms: any, address: string) {
+const permsOf = (ms: any): Record<string, string> => Object.fromEntries(ms.members.map((m: any) => {
+  const mask = m.permissions?.mask ?? m.permissions ?? 0;
+  return [m.key.toBase58(), decodePerms(typeof mask === 'number' ? mask : 0)];
+}));
+const processV4State = (name: string, ms: any, address: string) => processState(name, snapshotFromV4(ms), permsOf(ms), address);
+
+// Decodes a multisig account by the program that owns it. An older multisig has no member permissions.
+async function processAccount(name: string, address: string, info: { owner: PublicKey; data: Buffer }) {
+  const owner = info.owner.toBase58();
+  if (owner === multisig.PROGRAM_ID.toBase58()) {
+    const [ms] = multisig.accounts.Multisig.fromAccountInfo(info as any);
+    return processV4State(name, ms, address);
+  }
+  const snap = snapshotFromOlder(owner, info.data);
+  if (!snap) { console.error(`[ERROR] ${name}: account not readable as a multisig`); return; }
+  return processState(name, snap, null, address);
+}
+
+// Older multisigs change one signer per transaction, so replacing three signers arrives as six updates
+// within seconds. The latest one is compared after a short wait, which reports it as one change.
+const OLDER_SETTLE_MS = 30_000;
+const olderLatest = new Map<string, { value: any; slot: number | undefined }>();
+function noteOlderChange(name: string, address: string, value: any, slot: number | undefined) {
+  const waiting = olderLatest.get(address);
+  if (waiting && typeof slot === 'number' && typeof waiting.slot === 'number' && slot < waiting.slot) return;
+  olderLatest.set(address, { value, slot });
+  if (waiting) return;
+  setTimeout(() => {
+    const latest = olderLatest.get(address)!;
+    olderLatest.delete(address);
+    const raw = Array.isArray(latest.value?.data) ? latest.value.data[0] : null;
+    if (typeof raw !== 'string' || isStaleSlot(address, latest.slot)) return;
+    enqueue(address, () => processAccount(name, address, { owner: new PublicKey(latest.value.owner), data: Buffer.from(raw, 'base64') }));
+  }, OLDER_SETTLE_MS);
+}
+
+// perms is null for an older multisig.
+async function processState(name: string, snap: MultisigSnapshot, perms: Record<string, string> | null, address: string) {
   // User-submitted multisigs (see user-tracked-multisigs.ts) are DM-only: they never write
   // monitor-state, never post to the public channel or the risk-team threads.
   const tracked = isTrackedName(name);
   try {
-    const { threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys } = snapshotFromV4(ms);
-    const maskOf = (m: any) => { const mask = (m.permissions as any)?.mask ?? (m.permissions as any) ?? 0; return typeof mask === 'number' ? mask : 0; };
+    const { threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys } = snap;
+    // The first read of an older multisig is only a baseline here. Its row is left to the scan, which
+    // compares it with the last one stored and so reports a change made before this read.
+    const older = perms === null;
+    const writeRow = !tracked && WATCH_LIST.find(w => w.address === address)?.stateRow !== false && !(older && !prevState[name]);
 
-    if (!tracked) try {
+    if (writeRow) try {
       const state = readJsonStrict<Record<string, any>>(STATE_FILE, {});
       const dashName = name === 'Pumpfun' ? 'Pumpfun + PumpSwap'
         : name === 'Pump.fun' ? 'Pumpfun + PumpSwap'
@@ -230,10 +271,9 @@ async function processV4State(name: string, ms: any, address: string) {
         ...(state[dashName] || {}),
         threshold,
         members: memberKeys,
-        memberPerms: Object.fromEntries(ms.members.map((m: any) => [m.key.toBase58(), decodePerms(maskOf(m))])),
         timeLock,
-        configAuthority,
-        address,
+        // The API reads an address on a row as "this is Squads V4".
+        ...(older ? {} : { memberPerms: perms, configAuthority, address }),
         lastChecked: new Date().toISOString(),
       };
       writeJsonAtomic(STATE_FILE, state);
@@ -318,7 +358,7 @@ async function processV4State(name: string, ms: any, address: string) {
 }
 
 let lastReVerify = 0;
-async function reVerifyAllV4(conn: Connection, reason: string) {
+async function reVerifyAll(conn: Connection, reason: string) {
   const now = Date.now();
   if (now - lastReVerify < 120000) {
     console.log(`[RE-VERIFY] Skipped (${reason}): last run ${Math.round((now - lastReVerify) / 1000)}s ago`);
@@ -326,25 +366,25 @@ async function reVerifyAllV4(conn: Connection, reason: string) {
   }
   lastReVerify = now;
 
-  const items = [...WATCH_LIST.filter(w => w.type === 'v4'), ...trackedItems()];
-  for (let i = 0; i < items.length; i += 100) await readV4(conn, items.slice(i, i + 100), reason);
+  const items = [...MULTISIGS, ...trackedItems()];
+  for (let i = 0; i < items.length; i += 100) await readMultisigs(conn, items.slice(i, i + 100), reason);
 }
 
+const MULTISIGS = WATCH_LIST.filter(w => w.type !== 'authority');
 const trackedItems = () => listTracked().map(m => ({ name: m.label, address: m.address, type: 'v4' as const }));
 
 // Reads up to 100 multisigs in one call and compares each with its stored settings, in the same queue as
 // live notifications and skipping any read older than one already processed.
-async function readV4(conn: Connection, items: { name: string; address: string }[], reason: string) {
+async function readMultisigs(conn: Connection, items: { name: string; address: string }[], reason: string) {
   try {
     const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(items.map(w => new PublicKey(w.address)), 'confirmed');
-    console.log(`[RE-VERIFY] ${reason}: read ${items.length} V4 accounts in 1 RPC`);
+    console.log(`[RE-VERIFY] ${reason}: read ${items.length} multisigs in 1 RPC`);
     items.forEach((item, i) => {
       const info = infos[i];
       if (!info) return;
       enqueue(item.address, async () => {
         if (isStaleSlot(item.address, context.slot)) return;
-        const [ms] = multisig.accounts.Multisig.fromAccountInfo(info);
-        await processV4State(item.name, ms, item.address);
+        await processAccount(item.name, item.address, info);
       });
     });
   } catch (e: any) {
@@ -698,12 +738,12 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
         }
       }
       savePrevState();
-      if (added.length) void readV4(conn, added, 'newly tracked');
+      if (added.length) void readMultisigs(conn, added, 'newly tracked');
     };
 
     console.log(`[WS] ${allAccounts.length + programDataWatch.length + (adminWatcher?.targets.length || 0)} subscriptions sent`);
     reconnectDelayMs = 5000;
-    setTimeout(() => { void reVerifyAllV4(conn, 'ws-reconnect'); void recheckPrograms(conn, programDataWatch); void recheckAdmin(conn, 'ws-reconnect'); }, 3000);
+    setTimeout(() => { void reVerifyAll(conn, 'ws-reconnect'); void recheckPrograms(conn, programDataWatch); void recheckAdmin(conn, 'ws-reconnect'); }, 3000);
   });
 
   ws.on('message', async (data) => {
@@ -747,6 +787,7 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
           enqueue(changedItem.address, () => handleV4Notification(changedItem.name, changedItem.address, conn, notifValue, notifSlot));
         } else if (changedItem.type === 'v3' || changedItem.type === 'serum') {
           logActivity(changedItem.name, 'VaultTx', 'Account data changed', changedItem.address);
+          noteOlderChange(changedItem.name, changedItem.address, notifValue, notifSlot);
         } else if (changedItem.type === 'authority') {
           await handleAuthorityChange(changedItem.name, changedItem.address);
         } else if (changedItem.type === 'admin-state') {
@@ -815,25 +856,23 @@ async function main() {
 
   console.log('Loading initial state (batched)...');
   try {
-    const v4Items = WATCH_LIST.filter(w => w.type === 'v4');
-    const pubkeys = v4Items.map(w => new PublicKey(w.address));
+    const pubkeys = MULTISIGS.map(w => new PublicKey(w.address));
     const infos = await conn.getMultipleAccountsInfo(pubkeys, 'confirmed');
-    for (let i = 0; i < v4Items.length; i++) {
+    for (let i = 0; i < MULTISIGS.length; i++) {
       const info = infos[i];
       if (!info) {
-        console.error(`  ${v4Items[i].name}: account not found`);
+        console.error(`  ${MULTISIGS[i].name}: account not found`);
         continue;
       }
       try {
-        const [ms] = multisig.accounts.Multisig.fromAccountInfo(info);
-        await processV4State(v4Items[i].name, ms, v4Items[i].address);
+        await processAccount(MULTISIGS[i].name, MULTISIGS[i].address, info);
       } catch (e: any) {
-        console.error(`  ${v4Items[i].name}: ${e.message?.slice(0, 40)}`);
+        console.error(`  ${MULTISIGS[i].name}: ${e.message?.slice(0, 40)}`);
       }
     }
     lastReVerify = Date.now();
     const tracked = trackedItems();
-    for (let i = 0; i < tracked.length; i += 100) await readV4(conn, tracked.slice(i, i + 100), 'start-up');
+    for (let i = 0; i < tracked.length; i += 100) await readMultisigs(conn, tracked.slice(i, i + 100), 'start-up');
   } catch (e: any) {
     console.error('Initial state batch fetch failed:', e.message?.slice(0, 60));
   }
@@ -898,7 +937,7 @@ async function main() {
 
   console.log(`\nStarting WebSocket listener (${WATCH_LIST.length} accounts + ${programDataWatch.length} program data + ${adminWatcher?.targets.length || 0} admin accounts)...\n`);
   connectWebSocket(conn, programDataWatch);
-  setInterval(() => { void reVerifyAllV4(conn, 'every 6h'); void recheckAdmin(conn, 'every 6h'); }, 6 * 3600_000);
+  setInterval(() => { void reVerifyAll(conn, 'every 6h'); void recheckAdmin(conn, 'every 6h'); }, 6 * 3600_000);
 
   try {
     const { watchRegistry } = require('./user-tracked-multisigs');

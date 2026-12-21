@@ -227,7 +227,7 @@ const HISTORICAL_NAME_MAP: Record<string, string> = {
   'Huma': 'Huma Finance',
 };
 
-type GovernanceModel = 'squads-v4' | 'squads-v3' | 'serum-multisig' | 'goki-smart-wallet' | 'realms-dao' | 'wormhole-guardians' | 'single-signer' | 'unknown';
+type GovernanceModel = 'squads-v4' | 'squads-v3' | 'serum-multisig' | 'goki-smart-wallet' | 'realms-dao' | 'squads-mesh' | 'single-signer' | 'unknown';
 const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Sanctum': 'squads-v3',
   'Jupiter Agg': 'squads-v3',
@@ -240,7 +240,7 @@ const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Parcl': 'squads-v3',
   'SPL Stake Pool': 'squads-v3',
   'Marinade': 'serum-multisig',
-  'Pyth': 'wormhole-guardians',
+  'Pyth': 'squads-mesh',
   'Save (Solend)': 'single-signer',
   'Zebec': 'single-signer',
   'BisonFi': 'single-signer',
@@ -1039,7 +1039,7 @@ function buildOpenApiSpec(host: string): any {
         '- Activity feed (`/alerts/recent`): real-time, append-only as events land on-chain.\n' +
         '- Historical aggregates (`/historical`): refreshed weekly; expect up to 7 days of lag.\n\n' +
         '**Scope**\n' +
-        'Coverage is the protocols solgov actively tracks. Protocols outside that set are not represented; absence in the response does not imply absence on chain. The `governanceModel` field on each protocol indicates the underlying governance pattern: `squads-v4`, `squads-v3`, `serum-multisig`, `realms-dao`, `wormhole-guardians`, `single-signer`, etc. Protocols without a Squads multisig (e.g. single-signer, DAO-governed) return `threshold: 0, totalMembers: 0` because there is no multisig to count; consult `governanceModel` to interpret.\n\n' +
+        'Coverage is the protocols solgov actively tracks. Protocols outside that set are not represented; absence in the response does not imply absence on chain. The `governanceModel` field on each protocol indicates the underlying governance pattern: `squads-v4`, `squads-v3`, `serum-multisig`, `realms-dao`, `squads-mesh`, `single-signer`, etc. Protocols without a Squads multisig (e.g. single-signer, DAO-governed) return `threshold: 0, totalMembers: 0` because there is no multisig to count; consult `governanceModel` to interpret.\n\n' +
         '**Rate limits**\n' +
         'Reads: 60 requests / minute / IP. Writes (POST/DELETE): 10 requests / minute / IP. Limits surface as `X-RateLimit-*` headers and 429 / 503 responses with `Retry-After`.\n\n' +
         '**Corrections**\n' +

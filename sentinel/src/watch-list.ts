@@ -3,7 +3,11 @@
 
 export type WatchType = 'v4' | 'v3' | 'serum' | 'authority';
 
-export const WATCH_LIST: { name: string; address: string; type: WatchType }[] = [
+// stateRow: false marks a multisig that holds one role for a protocol. It is alerted on, but gets no row
+// of its own in monitor-state.json, which the API and the site list as protocols.
+export interface WatchItem { name: string; address: string; type: WatchType; stateRow?: false }
+
+export const WATCH_LIST: WatchItem[] = [
   { name: 'Drift', address: '7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM', type: 'v4' },
   { name: 'Drift (interim recovery)', address: 'E44y4Gm693AFdGXk4zir5D3ivHn7jns9aWkm8c5q1NDQ', type: 'v4' },
   { name: 'Pumpfun + PumpSwap', address: '2yMoQqQrtbhq3nQ3wFoQQawWS65qcqUXcwHEYha4rshW', type: 'v4' },
@@ -51,7 +55,17 @@ export const WATCH_LIST: { name: string; address: string; type: WatchType }[] = 
   { name: 'Meteora', address: 'CoEsykatDegLB7pcMJia79JSriDdi71nPnjgeSfw623k', type: 'v3' },
   { name: 'Parcl', address: '7qCHZqcbLm9VYUCLtFmFFSyDsvuZ5GHhypv7b4JRAEUE', type: 'v3' },
   { name: 'Marinade', address: 'magrsHFQxkkioAy45VWnZnFBBdKVdy2ZiRoRGYT9Wed', type: 'v3' },
+  { name: 'Pyth', address: 'FVQyHcooAtThJ83XFrNnv74BcinbRH3bRmfFamAHBfuj', type: 'v3' },
   { name: 'SPL Stake Pool', address: '3yqoHFE4nBGchuVH5rJuZMFvsmnaDTuLLdvGPDUEJcbW', type: 'v3' },
+
+  { name: 'Kamino (Liquidity)', address: 'E7994UpSGhSpbpnuSepPXHBuMy3eRvHJL36DjTs1kb2b', type: 'v4' },
+  { name: 'Kamino (Farms)', address: '5HzXCm7omo3M7sX5nC4XcAxcTXEC22UHegB1hQiRvbfk', type: 'v4' },
+  { name: 'Kamino (Scope)', address: 'DDJGaWjVREXffoMe9nyvb1c7wpajLdh7fTnAb2giD9RM', type: 'v4', stateRow: false },
+  { name: 'Kamino (Limit Order)', address: 'Fkzn1purBunp2Q4jrtp1Bso8GPj9hFqUGLH3Np4k8sVs', type: 'v4', stateRow: false },
+  { name: 'Kamino (lending market owner)', address: '7idEEVRidWrahZJhxXMqniDbV6ESj7ZjyLrigcMcEt6H', type: 'v4', stateRow: false },
+  { name: 'Kamino (lending council)', address: '9thcmURbz3xgvv362Fy2uGVGoxMnD3ADRuwRp13nuXE5', type: 'v4', stateRow: false },
+  { name: 'Save (treasury)', address: 'BRtRjAsgRgQ7vrw4riyrueiqotwH9VaKjQ1vYrNo7YLB', type: 'v3', stateRow: false },
+  { name: 'Save (LM)', address: '5Jo7THDiPxLgyBPndheb5DmyaD3c1bjzncTUTGbDReGu', type: 'v3', stateRow: false },
 
   { name: 'USD1 mint authority', address: '7RiokaeTceeKT57YtZzWXXDuHwtQG7HvWa8hpC8riYTE', type: 'authority' },
   { name: 'PYUSD freeze authority', address: '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk', type: 'authority' },

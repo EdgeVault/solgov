@@ -8,6 +8,7 @@ import * as path from 'path';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
+import { snapshotFromOlder } from './detectors/older-multisig';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -67,7 +68,13 @@ const PROTOCOLS: ProtocolDef[] = [
     programs: [{ name: 'FlexLend', id: 'FL3X2pRsQ9zHENpZSKDRREtccwJuei8yg9fwDu9UN69Q', expectedAuth: 'FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs' }] },
   { name: 'Stabble', ms: 'AFRN2ECAY1YTbfkXD7yvoc1iaxYdt5BdyyqyPRsrHaK2', type: 'v4', tier: 1, active: 3,
     programs: [{ name: 'Stable Swap', id: 'swapNyd8XiQwJ6ianp9snpu4brUqFxadzvHebnAXjJZ', expectedAuth: '9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP' }] },
-  { name: 'Hylo', ms: '2z3t2eBz7VL39Q3vEvaemd5mhT9XLoFofEH2cXvwCJvb', type: 'v4', tier: 1, active: 4 },
+  { name: 'Hylo', ms: '14Ajz35nKp4KUkHaLxucKfwCEKUeXaRCCuDYXqzK5NJm', type: 'v4', tier: 1, active: 5,
+    programs: [
+      { name: 'Exchange', id: 'HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn', expectedAuth: 'GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP' },
+      { name: 'Stability Pool', id: 'HysTabVUfmQBFcmzu1ctRd1Y1fxd66RBpboy1bmtDSQQ', expectedAuth: 'GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP' },
+      { name: 'Router', id: 'hyRouTRDAgn65xyyJ3L5c4k5SFmSdr3NxDV8Euzjy3f', expectedAuth: 'GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP' },
+    ] },
+  { name: 'Hylo (former 3/4)', ms: '2z3t2eBz7VL39Q3vEvaemd5mhT9XLoFofEH2cXvwCJvb', type: 'v4', tier: 2, active: 4 },
   { name: 'Drift (interim recovery)', ms: 'E44y4Gm693AFdGXk4zir5D3ivHn7jns9aWkm8c5q1NDQ', type: 'v4', tier: 1, active: 5 },
   { name: 'Loopscale', ms: 'C4awuufiuL8DNT5wMDP27HneKKqbgynrsbCa4XYGSuPk', type: 'v4', tier: 1, active: 7,
     programs: [
@@ -83,8 +90,18 @@ const PROTOCOLS: ProtocolDef[] = [
   { name: 'Huma Finance', ms: 'uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX', type: 'v4', tier: 2, active: 6 },
   { name: 'Solstice', ms: 'AEb1u8FK8EuXLcPtprCy8s4NkqBNoP5mfbuEEop2dJGf', type: 'v4', tier: 2, active: 5 },
   { name: 'Switchboard', ms: '93RQfY6VHRkqXBCEhMY5u92bCGp428DTzqZUEA2Hjr9h', type: 'v4', tier: 2, active: 7 },
-  { name: 'Titan', ms: 'F1WZezmt2J1dSsXrQWrS2Umn9CYzPPR2eP3sunZrMX29', type: 'v4', tier: 2, active: 6 },
-  { name: 'Solayer', ms: '5AQ3c2nC3Ua5Ms1QP4XpcfaU2Q31C8VhiUJGX3c8zFqp', type: 'v4', tier: 2, active: 6 },
+  { name: 'Titan', ms: 'F1WZezmt2J1dSsXrQWrS2Umn9CYzPPR2eP3sunZrMX29', type: 'v4', tier: 2, active: 6,
+    programs: [
+      { name: 'Swap', id: 'T1TANpTeScyeqVzzgNViGDNrkQ6qHz9KrSBS4aNXvGT', expectedAuth: 'H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB' },
+      { name: 'TitanLoz', id: 'TitanLozLMhczcwrioEguG2aAmiATAPXdYpBg3DbeKK', expectedAuth: 'H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB' },
+      { name: 'sponsorK', id: 'sponsorKDrY6B1TXJQ5GKUdvGNSbSKRsW8UxGp82Q5Q', expectedAuth: 'H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB' },
+      { name: 'ALTMANw3', id: 'ALTMANw3yee5L7ZhweJamz71p9Ps6aUbfWApEs4oyrJr', expectedAuth: 'H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB' },
+    ] },
+  { name: 'Solayer', ms: '5AQ3c2nC3Ua5Ms1QP4XpcfaU2Q31C8VhiUJGX3c8zFqp', type: 'v4', tier: 2, active: 6,
+    programs: [
+      { name: 'sSo1i', id: 'sSo1iU21jBrU9VaJ8PJib1MtorefUV4fzC9GURa2KNn', expectedAuth: 'GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm' },
+      { name: 'endoLNCK', id: 'endoLNCKTqDn8gSVnN2hDdpgACUPWHZTwoYnnMybpAT', expectedAuth: 'GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm' },
+    ] },
   { name: 'Flash Trade', ms: 'Gb33UeQNnQ4XDuobtGq9M6PVKRVfoH77p8d6JXsgqyXF', type: 'v4', tier: 2, active: 7,
     programs: [{ name: 'Perpetuals', id: 'FLASH6Lo6h3iasJKWDs2F8TkW2UKf3s15C8PMGuVfgBn', expectedAuth: 'dhfZwJfdesv7fNW3nngCSjeGbx9zWUusLtfPaWbVKvo' }] },
   { name: 'Wick', ms: '8YmCRSNu7eCjLkhFB4LgDjjjGzfa37ztMoPhXZymWcCA', type: 'v4', tier: 2, active: 5 },
@@ -117,7 +134,7 @@ const PROTOCOLS: ProtocolDef[] = [
   { name: 'BisonFi', ms: '', type: 'other', tier: 1, active: 1,
     programs: [{ name: 'AMM', id: 'BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi', expectedAuth: '6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS' }] },
   { name: 'HumidiFi', ms: '', type: 'other', tier: 1, active: 1,
-    programs: [{ name: 'AMM', id: '9H6tua7jkLhdm3w8BvgpTn5LZNU7g4ZynDmCiNN3q6Rp', expectedAuth: 'FMP7rvAsrs69YKBsaqgbB5mpnWrimNM8LNDfHLEzngLA' }] },
+    programs: [{ name: 'AMM', id: '9H6tua7jkLhdm3w8BvgpTn5LZNU7g4ZynDmCiNN3q6Rp', expectedAuth: 'BYfBnGhT3oBnDAfMojHTQMzYBjrEL9W6hcrdrWMmuY2z' }] },
   { name: 'Photon', ms: '', type: 'other', tier: 1, active: 1,
     programs: [{ name: 'Trading Bot', id: 'BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW', expectedAuth: '9Vv9LiU728TNdA9mR1w3xGPgcFaqpGA4Baeo7RGJJew6' }] },
 
@@ -132,13 +149,12 @@ const PROTOCOLS: ProtocolDef[] = [
   { name: 'Marinade', ms: 'magrsHFQxkkioAy45VWnZnFBBdKVdy2ZiRoRGYT9Wed', type: 'serum', tier: 2, active: 13 },
   { name: 'SPL Stake Pool', ms: '3yqoHFE4nBGchuVH5rJuZMFvsmnaDTuLLdvGPDUEJcbW', type: 'v3', tier: 2, active: 10 },
 
-  { name: 'LayerZero OFT', ms: '9XnbnSvCk33J5Daxc9uJ2MxySTKPuM1KKoFJNmaAk7tN', type: 'v4', tier: 1, active: 1,
-    programs: [{ name: 'OFT', id: '219m42qCuVirVvWs5GnkuX4aWFx5pX6D9RSTE1vsV5WS', expectedAuth: '6nopWptiA5bw3hDsAzDcwEcLSNcrYfbCErKmM14QZS31' }] },
+  { name: 'LayerZero', ms: 'DazbcrVYizBrecec7vHJnSrhinc6y3nMWtkPj76hudui', type: 'v3', tier: 1, active: 5 },
   { name: 'SolvBTC', ms: 'HRr5HqBE7XXMTYD7V6MwojkHxYGttwozEx6atAprp7XE', type: 'v4', tier: 2, active: 5,
     programs: [{ name: 'Solv Protocol', id: 'soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz', expectedAuth: 'BsF2mR9brTd7u7wGWrejksQzsdrGFNcddRSYeNpHZixM' }] },
   { name: 'GMSOL', ms: 'CxnEVpQQcYa628TywzHGXeJ2jdVmbU51rnERat9xunP1', type: 'v4', tier: 2, active: 7,
     programs: [{ name: 'Core', id: 'Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo', expectedAuth: '6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA' }] },
-  { name: 'Ore', ms: 'CHvPhBYPSEdjCrv5xUuzvscqwFYm5wMggWLk2Bvkjgwo', type: 'v4', tier: 1, active: 2,
+  { name: 'Ore', ms: 'Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa', type: 'v4', tier: 1, active: 4,
     programs: [{ name: 'Ore V3', id: 'oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv', expectedAuth: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV' }] },
 
 
@@ -146,9 +162,6 @@ const PROTOCOLS: ProtocolDef[] = [
   // distinct set of programs alongside the protocol's primary multisig. Monitored for config drift.
   { name: 'Kamino (Liquidity)', ms: 'E7994UpSGhSpbpnuSepPXHBuMy3eRvHJL36DjTs1kb2b', type: 'v4', tier: 2, active: 7 },
   { name: 'Kamino (Farms)', ms: '5HzXCm7omo3M7sX5nC4XcAxcTXEC22UHegB1hQiRvbfk', type: 'v4', tier: 2, active: 10 },
-  { name: 'Solstice (Aux)', ms: 'BPdkMGWnttz4izo6RD6pXpcbVgGiqD2GR3Jds7HvaXEE', type: 'v4', tier: 2, active: 3 },
-  { name: 'Helium (Omnix)', ms: '1XEcKnazz6RVxiv6dwqgW45PQxUmYNyqHJpTohPaFzz', type: 'v4', tier: 2, active: 11 },
-  { name: 'LayerZero OFT (Devtools)', ms: 'HB3boZwyCUmjCo2uPWfVS2WKYmdgGv2XVpRgUaX5CkxC', type: 'v4', tier: 2, active: 6 },
 
   { name: 'Carrot', ms: 'BVQn1waSbAD5fd6rJifaKY8yRrXSUCdd6cA9DZfwVDon', type: 'v4', tier: 1, active: 3,
     programs: [{ name: 'Carrot', id: 'CarrotwivhMpDnm27EHmRLeQ683Z1PufuqEmBZvD282s', expectedAuth: '3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM' }] },
@@ -156,15 +169,16 @@ const PROTOCOLS: ProtocolDef[] = [
     programs: [{ name: 'DefiTuna', id: 'tuna4uSQZncNeeiAMKbstuxA9CUkHH6HmC64wgmnogD', expectedAuth: 'FWFrrwQ3kd91FEBD17paLUNmWwCYwpxg9bQCXGAcq7jx' }] },
 
   { name: 'Save (Solend)', ms: '', type: 'other', tier: 1, active: 1,
-    programs: [{ name: 'Lending', id: 'So1endDq2YkqhipRh3WViPa8hFrKR6jLePEzLGFj7W5', expectedAuth: 'RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh' }] },
+    programs: [{ name: 'Lending', id: 'So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo', expectedAuth: 'RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh' }] },
   { name: 'Zebec', ms: '', type: 'other', tier: 1, active: 1,
     programs: [{ name: 'Streaming', id: 'zbcKGdAmXfthXY3rEPBzexVByT2cqRqCZb9NwWdGQ2T', expectedAuth: '5aUDpuNNbAvme6hPi4o2vBbzHMrF7h3xB4kfKNMk6V8h' }] },
 
-  { name: 'Pyth', ms: '', type: 'other', tier: 2, active: 9,
+  { name: 'Pyth', ms: 'FVQyHcooAtThJ83XFrNnv74BcinbRH3bRmfFamAHBfuj', type: 'v3', tier: 2, active: 9,
     programs: [
       { name: 'Legacy Oracle', id: 'FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH', expectedAuth: '6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT' },
       { name: 'Pull Oracle', id: 'rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ', expectedAuth: '6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT' },
       { name: 'Push Oracle', id: 'pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT', expectedAuth: '6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT' },
+      { name: 'Wormhole Receiver', id: 'HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ', expectedAuth: '6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT' },
     ] },
   { name: 'Jito', ms: '', type: 'other', tier: 2, active: 0,
     programs: [
@@ -204,7 +218,7 @@ type SubEventType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NON
 async function sendToSubscribers(event: {
   protocol: string;
   severity: Severity;
-  type?: SubEventType;
+  type?: SubEventType | SubEventType[];
   message: string;
 }) {
   if (!TG_TOKEN) return;
@@ -287,8 +301,10 @@ async function sendPublic(message: string) {
 
 import { appendActivity as logActivity } from './activity-log';
 import { scanRealmsDAOs, writeDaoRiskSnapshot } from './realms';
+import { writeOracleSnapshot } from './oracle-scan';
+import { writeComposabilitySnapshot } from './composability-scan';
 import { runTriageAndPost } from './llm-triage';
-import { threatLabel } from './utils/event-labels';
+import { threatLabel, classifyChange, upgradeKeyChanged, upgradeKeyUnexpected } from './utils/event-labels';
 
 // A corrupt state file throws (readJsonStrict) and the run aborts: treating it as empty would make every
 // protocol look new, baseline real changes silently, and overwrite the file with a partial state.
@@ -642,43 +658,18 @@ async function scanV4(conn: Connection, p: ProtocolDef, skipThreats = false): Pr
 }
 
 async function scanV3(conn: Connection, p: ProtocolDef): Promise<ProtocolState | null> {
-  const V3 = new PublicKey('SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu');
-  const SERUM = new PublicKey('msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt');
-
   try {
     const info = await conn.getAccountInfo(new PublicKey(p.ms));
     if (!info) return null;
 
-    const data = info.data;
-    let threshold: number;
-    let members: string[] = [];
-
-    if (info.owner.equals(V3)) {
-      let offset = 8;
-      threshold = data.readUInt16LE(offset); offset += 2;
-      offset += 2 + 4 + 4 + 1 + 32 + 1;
-      const numKeys = data.readUInt32LE(offset); offset += 4;
-      for (let i = 0; i < Math.min(numKeys, 20); i++) {
-        const key = new PublicKey(data.slice(offset + i * 32, offset + i * 32 + 32));
-        if (!key.equals(PublicKey.default)) members.push(key.toBase58());
-      }
-    } else if (info.owner.equals(SERUM)) {
-      let offset = 8;
-      const numOwners = data.readUInt32LE(offset); offset += 4;
-      for (let i = 0; i < numOwners; i++) {
-        const key = new PublicKey(data.slice(offset + i * 32, offset + i * 32 + 32));
-        if (!key.equals(PublicKey.default)) members.push(key.toBase58());
-      }
-      offset += numOwners * 32;
-      threshold = data.readUInt32LE(offset);
-    } else {
-      return null;
-    }
+    const snap = snapshotFromOlder(info.owner.toBase58(), info.data);
+    if (!snap) return null;
 
     return {
-      threshold: threshold!,
-      members,
+      threshold: snap.threshold,
+      members: snap.memberKeys,
       timeLock: 0,
+      ...(p.programs?.length ? { programAuthorities: await readProgramAuthorities(conn, p.programs) } : {}),
       lastChecked: new Date().toISOString(),
     };
   } catch (e: any) {
@@ -792,7 +783,7 @@ function diffState(name: string, prev: ProtocolState, curr: ProtocolState, p: Pr
       const prevAuth = prev.programAuthorities[progName];
       const currAuth = curr.programAuthorities[progName];
       if (prevAuth && currAuth && prevAuth !== currAuth) {
-        changes.push(`⚠️ ${progName}: who can upgrade it changed from ${prevAuth === 'IMMUTABLE' ? 'nobody' : `${prevAuth.slice(0, 8)}...`} to ${currAuth === 'IMMUTABLE' ? 'nobody (it can no longer be changed)' : `${currAuth.slice(0, 8)}...`}`);
+        changes.push(upgradeKeyChanged(progName, prevAuth, currAuth));
       }
     }
   }
@@ -804,7 +795,7 @@ function diffState(name: string, prev: ProtocolState, curr: ProtocolState, p: Pr
         const prevActual = prev.programAuthorities?.[prog.name];
         const alreadyReported = prevActual === actual;
         if (!alreadyReported) {
-          changes.push(`🚨 ${prog.name}: upgrade key is not the expected one (expected ${prog.expectedAuth.slice(0, 8)}..., found ${actual === 'IMMUTABLE' ? 'none' : `${actual.slice(0, 8)}...`})`);
+          changes.push(upgradeKeyUnexpected(prog.name, prog.expectedAuth, actual));
         }
       }
     }
@@ -892,6 +883,12 @@ async function main() {
         prev = undefined;
       }
 
+      // The first run that reads a protocol's multisig, after runs that only read its programs, is the
+      // baseline for its signers. Reporting nine signers added would describe a change that never happened.
+      if (prev && !prev.address && prev.threshold === 0 && prev.members.length === 0 && state.members.length > 0) {
+        prev = { ...prev, threshold: state.threshold, members: state.members };
+      }
+
       // Config and report runs skip the slow reads; carry those fields forward so the next full run does
       // not see them as new (which re-posted old upgrades and re-counted pending proposals as new).
       if (prev) {
@@ -913,24 +910,20 @@ async function main() {
           const changeTime = p.ms ? await getChangeTimestamp(conn, p.ms) : null;
           const changeBlock = `<b>${escapeHtml(alertName(p.name))}</b>\n${changes.join('\n')}` + (changeTime ? `\n📅 Latest multisig transaction: ${changeTime}` : '');
           allChanges.push(changeBlock);
-          let dominantType: SubEventType | undefined = undefined;
+          const types = new Set<SubEventType>();
           let dominantSev: Severity = 'MONITOR';
           const bump = (s: Severity) => { if (s === 'CRITICAL' || (s === 'HIGH' && dominantSev === 'MONITOR')) dominantSev = s; };
           for (const c of changes) {
-            let type: SubEventType;
-            if (/^(Threshold|Timelock|Members|Added:|Removed:)/.test(c)) { type = 'ConfigChange'; bump('HIGH'); }
-            else if (/authority (CHANGED|MISMATCH)/.test(c)) { type = 'AuthorityChange'; bump(c.includes('🚨') ? 'CRITICAL' : 'HIGH'); }
-            else if (c.startsWith('🔄')) type = 'ProgramUpgrade';
-            else if (/\] NONCE/.test(c)) { type = 'NONCE'; bump(c.includes('[CRITICAL]') ? 'CRITICAL' : 'HIGH'); }
-            else { type = 'VaultTx'; if (c.includes('🚨')) bump('CRITICAL'); else if (c.includes('⚠️')) bump('HIGH'); }
+            const { type, severity } = classifyChange(c);
+            bump(severity);
             logActivity(p.name, type, c.replace(/<[^>]+>/g, '').replace(/🚨|⚠️|🔄|📅/g, '').trim(), p.ms);
-            if (!dominantType) dominantType = type;
+            types.add(type);
           }
           const wholesale = prev.members.length > 0 && state.members.length > 0 && !state.members.some(m => prev.members.includes(m));
           changeSeverities.push(dominantSev);
           publicEligible.push(!wholesale);
           if (wholesale) allChanges[allChanges.length - 1] += '\n<i>Every previous signer differs; held for review, not published.</i>';
-          await sendToSubscribers({ protocol: p.name, severity: dominantSev, type: dominantType, message: changeBlock });
+          await sendToSubscribers({ protocol: p.name, severity: dominantSev, type: [...types], message: changeBlock });
         } else {
           console.log(`  ${p.name}: OK`);
         }
@@ -976,6 +969,23 @@ async function main() {
       }
       await writeDaoRiskSnapshot(conn);
     } catch (e: any) { console.log('  Realms scan failed:', e.message); }
+    // Oracle source topology (which price oracles each protocol reads).
+    // Snapshot only. Oracle-source change alerting is disabled: sampled transactions cannot establish
+    // that a feed is absent, so any threshold flaps (see stabilizeNetworks in oracle-scan.ts).
+    try { await writeOracleSnapshot(conn); } catch (e: any) { console.log('  Oracle scan failed:', e.message); }
+    // Composability shape (leverage collateral held inside an external DEX).
+    // Snapshot only. Alerting is disabled and live detection is limited to Fusion-style venues where a
+    // position actually custodies tokens; see composability-scan.ts for the on-chain evidence.
+    // The loop below is retained but comp.alerts is always empty.
+    try {
+      const comp = await writeComposabilitySnapshot(conn);
+      for (const a of comp.alerts) {
+        allChanges.push(`<b>${a.protocol}</b>\n${a.message}`);
+        changeSeverities.push('MONITOR');
+        publicEligible.push(false);
+        await sendToSubscribers({ protocol: a.protocol, severity: a.severity as any, type: 'Composability' as any, message: a.message });
+      }
+    } catch (e: any) { console.log('  Composability scan failed:', e.message); }
   }
 
   saveState(newState);

@@ -1593,14 +1593,14 @@ insuranceFund: {
     hasRoleSeparation: false,
     members: [
       { key: 'opsLibxVY7Vz5eYMmSfX8cLFCFVYTtH6fr6MiifMpA7', role: 'Full' },
-      { key: '3ouXHhNH6QgyxDRLmjgCddbTqYBkPSufLiLgTp2BVy2p', role: 'Full' },
       { key: '4NPkYMw1v6CNX7C3HjyuMvJeWSxYHy15yvYH1xSSBnxv', role: 'Full' },
+      { key: '5DmfBsWM7umJgKhFiLn97SGwCyGDRzr9p7GkdaCUpZNP', role: 'Full' },
       { key: '6yV7syMPK3Tyq7i6dn4VKxnHQuYPoep7BJjMrwevngeu', role: 'Full' },
-      { key: '77hQtJXZYhK6WpqauHxwVP2SNYjE5yirtTWHn7Q8tufB', role: 'Full' },
       { key: '9sfogFjG8CJKJGWvNDB7NgPusALti3hWKkHGZhKmmxD7', role: 'Full' },
       { key: 'ABrqTPc3aWGXdsu4dL188vwLSCE92FSRHqn9iYbC3bsu', role: 'Full' },
+      { key: 'AfjnbqCh6FctFdZ7v235ALnDQ5qC1BPxVFe6NgFb9Tbw', role: 'Full' },
       { key: 'BMU13MZtSmNyfEEftoCgyFKrcFdVJkmfRUpAsFru6tut', role: 'Full' },
-      { key: 'HxDfn7zEfUMoGFgoMNihr5y5cVMaY8z4FVzz6e4QiAaS', role: 'Full' },
+      { key: 'H29R8L5XaGVjDTSq1KxSvNWSF2DZSpHAUm1Y7CMN3H6B', role: 'Full' },
     ],
     sharedAuthority: true,
     programs: [
@@ -1620,9 +1620,9 @@ insuranceFund: {
       { name: 'pyt2F414', id: 'pyt2F414BA6dPttK6RddPZUdHfapoBN24GL5wbrPCou', authority: '6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT' },
     ],
     publicDocs: {
-      other: 'Pyth\'s Solana programs, including the Wormhole receiver, share one upgrade authority, 6oXTdojy..., which is a vault of Squads Mesh multisig FVQyHcoo... (6 of 9 signers, read on-chain 2026-12-16). Squads Mesh is an earlier Squads program with no timelock and no per-member roles. The vault holds upgrade authority for 14 programs. On 26 August 2026 OP-PIP-131 upgraded the receiver program (HDwcJBJX...) to move message verification off Wormhole guardian set 7 onto a 5-key guardian set controlled by Pyth, as part of the Pyth Core sunset. Pyth\'s documentation describes a Pythian Council of 8 elected members plus 1 Operations Wallet, with elections every 6 months rotating 4 of 8 members; the on-chain multisig has 9 signers. The Pyth DAO constitution lists 6oXTdojy... as the Pythian Multisig Wallet, and Pyth\'s governance code names FVQyHcoo... as its upgrade multisig and one of the nine signers, opsLibxVY7..., as its upgrade operations key. Constitutional PIPs require >67% token approval. The current constitution describes two councils, Pythian and Community. Pyth\'s audit-reports repository includes reports by Zellic, OtterSec, CertiK and Trail of Bits.',
+      other: 'Pyth\'s Solana programs, including the Wormhole receiver, share one upgrade authority, 6oXTdojy..., which is a vault of Squads Mesh multisig FVQyHcoo... (6 of 9 signers, read on-chain 2026-12-21). On 17 December 2026 three of the nine signers were replaced and the number needed to approve stayed at 6. Squads Mesh is an earlier Squads program with no timelock and no per-member roles. The vault holds upgrade authority for 14 programs. On 26 August 2026 OP-PIP-131 upgraded the receiver program (HDwcJBJX...) to move message verification off Wormhole guardian set 7 onto a 5-key guardian set controlled by Pyth, as part of the Pyth Core sunset. Pyth\'s documentation describes a Pythian Council of 8 elected members plus 1 Operations Wallet, with elections every 6 months rotating 4 of 8 members; the on-chain multisig has 9 signers. The Pyth DAO constitution lists 6oXTdojy... as the Pythian Multisig Wallet, and Pyth\'s governance code names FVQyHcoo... as its upgrade multisig and one of the nine signers, opsLibxVY7..., as its upgrade operations key. Constitutional PIPs require >67% token approval. The current constitution describes two councils, Pythian and Community. Pyth\'s audit-reports repository includes reports by Zellic, OtterSec, CertiK and Trail of Bits.',
       source: 'https://forum.pyth.network/t/passed-op-pip-131-pyth-core-deprecation-svm/2671',
-      updatedAt: '2026-12-16',
+      updatedAt: '2026-12-21',
     },
     verifiedBuild: false,
     insuranceFund: {

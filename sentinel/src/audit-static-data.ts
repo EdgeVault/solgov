@@ -27,7 +27,7 @@ import * as multisig from '@sqds/multisig';
 import bs58 from 'bs58';
 import * as crypto from 'crypto';
 import { getConnection } from './utils/connection';
-import { BPF_UPGRADEABLE_LOADER, SQUADS_V4_PROGRAM } from './utils/constants';
+import { BPF_UPGRADEABLE_LOADER, SQUADS_V3_ALT, SQUADS_V3_PROGRAM, SQUADS_V4_PROGRAM } from './utils/constants';
 import { protocolsSourcePath } from './utils/protocols-source';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
@@ -105,6 +105,20 @@ export function vaultsOf(ms: string): Set<string> {
 
 interface Finding { protocol: string; kind: string; detail: string }
 
+// Squads V3 MsAccount: 8-byte discriminator, threshold u16, authority_index u16, transaction_index u32,
+// ms_change_index u32, bump u8, create_key 32 bytes, allow_external_execute bool, then keys as a Vec<Pubkey>.
+export function decodeV3(data: Buffer): { threshold: number; keys: string[] } | null {
+  const KEYS_AT = 8 + 2 + 2 + 4 + 4 + 1 + 32 + 1;
+  if (data.length < KEYS_AT + 4) return null;
+  const n = data.readUInt32LE(KEYS_AT);
+  if (n === 0 || n > 64 || data.length < KEYS_AT + 4 + 32 * n) return null;
+  const threshold = data.readUInt16LE(8);
+  if (threshold === 0 || threshold > n) return null;
+  const keys: string[] = [];
+  for (let i = 0; i < n; i++) keys.push(bs58.encode(data.subarray(KEYS_AT + 4 + 32 * i, KEYS_AT + 36 + 32 * i)));
+  return { threshold, keys };
+}
+
 async function sendRiskTeam(html: string): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
@@ -133,7 +147,7 @@ async function main() {
   console.log('== Multisig config vs on-chain');
   for (const e of entries) {
     const checks: { label: string; addr: string; role?: Entry['roles'][number] }[] = [];
-    if (e.version === 'Squads V4' && BASE58.test(e.multisigAddress || '')) checks.push({ label: 'headline', addr: e.multisigAddress! });
+    if ((e.version === 'Squads V4' || e.version === 'Squads V3') && BASE58.test(e.multisigAddress || '')) checks.push({ label: 'headline', addr: e.multisigAddress! });
     for (const r of e.roles) if (r.address !== e.multisigAddress) checks.push({ label: `role:${r.role}`, addr: r.address, role: r });
     for (const c of checks) {
       // The account read and the decode are separate steps so an RPC error is reported as such and
@@ -143,6 +157,27 @@ async function main() {
       catch (err: any) { console.log(`  ${e.name} [${c.label}] ${c.addr}: RPC read failed (${String(err?.message || err).slice(0, 100)}); not checked`); rpcErrors++; continue; }
       await sleep(120);
       if (!info) { add(e.name, 'multisig-missing', `[${c.label}] ${c.addr}: account not found on chain`); continue; }
+      if (info.owner.equals(SQUADS_V3_PROGRAM) || info.owner.equals(SQUADS_V3_ALT)) {
+        // Squads V3 has no roles or timelock, so threshold, member count and the member list are compared.
+        const v3 = decodeV3(info.data);
+        if (!v3) { add(e.name, 'multisig-undecodable', `[${c.label}] ${c.addr}: Squads V3 account that does not decode as a multisig`); continue; }
+        const diffs: string[] = [];
+        if (c.role) {
+          if (c.role.threshold !== v3.threshold) diffs.push(`threshold ${c.role.threshold}->${v3.threshold}`);
+          if (c.role.total !== v3.keys.length) diffs.push(`members ${c.role.total}->${v3.keys.length}`);
+        } else {
+          if (e.threshold !== v3.threshold) diffs.push(`threshold ${e.threshold}->${v3.threshold}`);
+          if (e.totalMembers !== v3.keys.length) diffs.push(`members ${e.totalMembers}->${v3.keys.length}`);
+          if (e.activeVoters !== v3.keys.length) diffs.push(`voters ${e.activeVoters}->${v3.keys.length}`);
+          // Some V3 entries store no member list; the count above still covers them.
+          const gone = e.members.filter(x => !v3.keys.includes(x.key)).map(x => x.key.slice(0, 6));
+          const added = e.members.length ? v3.keys.filter(k => !e.members.some(x => x.key === k)).map(k => k.slice(0, 6)) : [];
+          if (gone.length) diffs.push(`members gone ${gone.join(',')}`);
+          if (added.length) diffs.push(`members new ${added.join(',')}`);
+        }
+        if (diffs.length) add(e.name, 'multisig-drift', `[${c.label}] ${c.addr.slice(0, 8)}: ${diffs.join('; ')}`);
+        continue;
+      }
       if (!info.owner.equals(SQUADS_V4_PROGRAM)) { add(e.name, 'role-not-v4', `[${c.label}] ${c.addr}: not a Squads V4 multisig account (owner ${info.owner.toBase58()})`); continue; }
       let m: multisig.accounts.Multisig;
       try { [m] = multisig.accounts.Multisig.fromAccountInfo(info); }

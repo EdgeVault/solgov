@@ -3,7 +3,7 @@ import { Logo } from './Logo'
 import { useEffect, useMemo, useState } from 'react'
 import type { DaoProfile } from '../hooks/useLiveData'
 import { fmtDate, fmtTime, hours } from './fmt'
-import { usd } from './model'
+import { describeEvent, usd } from './model'
 import type { ExploitView, Site } from './model'
 import { Link } from './ui'
 
@@ -51,7 +51,7 @@ function Rules({ list, exploits }: { list: DaoProfile[]; exploits: ExploitView[]
           <th scope="col">Rule</th>
           {list.map((d) => (
             <th key={d.realm} scope="col">
-              <a href={`https://app.realms.today/dao/${d.realm}`}>{d.name}</a>
+              <a href={`https://app.realms.today/dao/${d.realm}`}><Logo name={d.name} size={24} />{d.name}</a>
             </th>
           ))}
         </tr>
@@ -128,17 +128,17 @@ export default function Daos({ site }: { site: Site }) {
         </h2>
         {feed.length ? (
           <>
-            <ul className="sg-list three">
-              {feed.slice(0, limit).map((e, i) => (
+            <ul className="sg-list three votes">
+              {feed.slice(0, limit).map((e, i) => ({ e, i, said: describeEvent(e) })).map(({ e, i, said }) => (
                 <li key={`${e.timestamp || e.date}-${i}`}>
                   <span className="d">
                     {fmtDate(e.timestamp || e.date)}
                     {e.timestamp ? `, ${fmtTime(e.timestamp)} UTC` : ''}
                   </span>
-                  <span className="who">{e.protocol}</span>
+                  <span className="who"><Logo name={e.protocol} />{e.protocol}</span>
                   <span>
-                    <span className="t">{LABELS[e.type] ?? e.type}</span>
-                    {e.detail && e.detail !== e.type ? <span className="x">. {e.detail}</span> : null}
+                    <span className="t">{LABELS[e.type] ?? said.label}</span>
+                    {said.detail ? <span className="x">. {said.detail}</span> : null}
                   </span>
                 </li>
               ))}

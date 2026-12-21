@@ -141,6 +141,12 @@ const SETTINGS = /^(ConfigChange|Timelock|Threshold|Signer|Voters|ExternalAdmin|
 const clean = (s: string) => s.replace(/\s*\([+-]\d+\)\s*$/, '');
 const dur = (s: string) => { const n = parseDuration(s); return n === null ? s.trim() : n === 0 ? 'none' : formatTimelock(n); };
 
+// A DAO proposal is logged as "Name [Voting] · what it sets", with the state it had when it was read.
+const PROPOSAL_STATE: Record<string, string> = {
+  Draft: 'was still a draft', SigningOff: 'was waiting to open for voting', Voting: 'was open for voting', Succeeded: 'had passed', Executing: 'was being carried out',
+  Completed: 'had been carried out', Cancelled: 'had been cancelled', Defeated: 'had been voted down', ExecutingWithErrors: 'was being carried out with errors', Vetoed: 'had been vetoed',
+};
+
 // "Total signers: 7 → 8 (+1)" reads as "Signers went from 7 to 8".
 export function describeEvent(e: { type: string; detail?: string }): { label: string; detail: string | null } {
   const d = e.detail ?? '';
@@ -162,6 +168,10 @@ export function describeEvent(e: { type: string; detail?: string }): { label: st
   if ((m = /who can upgrade it changed from (\S+) to (.+)$/.exec(d))) return { label: 'Upgrade key moved', detail: `From ${m[1]} to ${m[2]}` };
   if ((m = /upgrade authority changed to (\S+)/.exec(d))) return { label: 'Upgrade key moved', detail: `To ${m[1].slice(0, 8)}...` };
   const label = ACTIVITY_TYPE_LABELS[e.type] || humaniseEventType(e.type);
+  if ((m = /^(.+) \[(\w+)\](?: · (.+))?$/.exec(d)) && PROPOSAL_STATE[m[2]]) {
+    const more = m[3] && !/^sets (realm|governance) config$/.test(m[3]) ? ` (${m[3].replace(/^sets governance config: /, '').replace(/hold-up time/g, 'wait after passing').replace(/vote threshold/g, 'votes needed')})` : '';
+    return { label, detail: `"${m[1]}" ${PROPOSAL_STATE[m[2]]} when it was read${more}` };
+  }
   const boilerplate = /^(Account data changed|Authority activity at .*|Multisig transaction|Proposal (approved|rejected|created|cancelled).*)$/i.test(d.trim());
   return { label, detail: d && !boilerplate && clean(d) !== label ? clean(d) : null };
 }

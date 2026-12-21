@@ -352,6 +352,7 @@ p .sg-term { text-decoration-color: var(--muted); text-decoration-style: dotted;
 .sg-logo img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .sg-list .who a:has(.sg-logo), .sg-links .n:has(.sg-logo) { display: block; position: relative; padding-left: 32px; }
 .sg-list .who .sg-logo, .sg-links .n .sg-logo { position: absolute; left: 0; top: 0; margin: 0; }
+.sg-list.votes .who { position: relative; padding-left: 32px; }
 .sg-list .who small { display: block; padding-left: 32px; font-family: var(--sans); font-size: var(--t-note); font-weight: 400; color: var(--muted); }
 .sg-logo i { border-radius: 50%; display: grid; place-items: center; width: 100%; height: 100%; background: var(--lift); font: 600 11px/1 var(--sans); color: var(--ink2); }
 .sg-pmeta { margin-top: 8px; font-size: var(--t-small); color: var(--muted); }
@@ -1367,6 +1368,8 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
   .sg-table.daos tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 0; }
   .sg-table.daos thead tr { padding: 0; border: 0; }
   .sg-table.daos thead a { display: block; padding: 11px 0; }
+  .sg-table.daos thead .sg-logo { width: 20px !important; height: 20px !important; margin-right: 6px; }
+  @media (max-width: 480px) { .sg-table.daos thead .sg-logo { display: grid; margin: 0 0 4px; } }
   .sg-table.daos thead th { width: auto !important; padding: 0; border: 0; font-size: var(--t-body); }
   .sg-table.daos thead th:first-child { display: none; }
   .sg-table.daos tbody th:first-child { grid-column: 1 / -1; }

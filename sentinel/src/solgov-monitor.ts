@@ -9,6 +9,8 @@ import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { snapshotFromOlder } from './detectors/older-multisig';
+import { mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
+import { fanoutEvent } from './webhook-registry';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -248,6 +250,19 @@ async function sendToSubscribers(event: {
   }
 }
 
+async function sendWebhook(event: { protocol: string; severity: Severity; type: string; message: string; programId?: string; authority?: string }) {
+  if (!TG_TOKEN) return;
+  try { await fanoutEvent({ ...event, timestamp: new Date().toISOString() }); } catch (e: any) { console.error('[WEBHOOK] fanout error:', e.message); }
+}
+
+// Programs the listener reports by itself.
+function listenerPrograms(): Set<string> {
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'programs', 'tracked-program-watch.json'), 'utf-8'));
+    return new Set(list.map((w: any) => w.programId));
+  } catch { return new Set(); }
+}
+
 // Digests can exceed Telegram's 4096-character limit, so every send is split on line boundaries and
 // each part is retried once (honouring retry_after on 429).
 async function postTelegram(body: Record<string, unknown>, label: string): Promise<void> {
@@ -313,18 +328,15 @@ function loadState(): MonitorState {
 }
 
 // The listener writes monitor-state.json while a scan runs (minutes). Re-read the file at save time and
-// apply only the entries this run scanned, so listener updates to other entries are kept. Fields only
-// the listener maintains (configAuthority) are carried over onto the scanned entries.
+// apply only the entries this run scanned; mergeScanned keeps settings the listener stored after the scan
+// read them, and the configAuthority field only the listener maintains.
 function saveState(scanned: MonitorState) {
   let current: MonitorState = {};
   try { current = readJsonStrict<MonitorState>(STATE_FILE, {}); } catch (e: any) {
     console.error(`[STATE] ${e.message}; writing scanned entries only`);
   }
   for (const [name, entry] of Object.entries(scanned)) {
-    const existing = current[name] as any;
-    const merged: any = { ...entry };
-    if (existing && existing.configAuthority !== undefined && merged.configAuthority === undefined) merged.configAuthority = existing.configAuthority;
-    current[name] = merged;
+    current[name] = mergeScanned(current[name], entry);
   }
   writeJsonAtomic(STATE_FILE, current);
 }
@@ -829,6 +841,9 @@ function diffState(name: string, prev: ProtocolState, curr: ProtocolState, p: Pr
   return { changes, watching };
 }
 
+// Longer than the listener's own 30-second wait on older multisigs.
+const SETTINGS_RECHECK_MS = 45_000;
+
 async function main() {
   const mode = process.argv[2] || 'full';
   const conn = new Connection(process.env.HELIUS_RPC_URL!, 'confirmed');
@@ -839,6 +854,25 @@ async function main() {
     console.error(`Fatal: ${e.message}. Aborting so the state file is not overwritten.`);
     process.exit(1);
   }
+  const watchedPrograms = listenerPrograms();
+  // The row as it is stored now, not as it was when the run began, so a change the listener reported and
+  // stored in the meantime is not reported again. undefined means there is nothing to compare with.
+  const previousRow = (name: string, state: ProtocolState): ProtocolState | undefined => {
+    try { prevState = loadState(); } catch (e: any) { console.error(`[STATE] ${e.message}; comparing with the last good read`); }
+    const prev = prevState[name];
+    // A tracked name pointing at a different multisig than last run (the entry was re-pointed after an
+    // on-chain handover) is a new baseline, not a threshold or member change on the old account.
+    if (prev && prev.address && state.address && prev.address !== state.address) {
+      console.log(`  ${name}: multisig address changed ${prev.address.slice(0, 8)} -> ${state.address.slice(0, 8)}, re-baselining without alerts`);
+      return undefined;
+    }
+    // The first run that reads a protocol's multisig, after runs that only read its programs, is the
+    // baseline for its signers. Reporting nine signers added would describe a change that never happened.
+    if (prev && !prev.address && prev.threshold === 0 && prev.members.length === 0 && state.members.length > 0) {
+      return { ...prev, threshold: state.threshold, members: state.members };
+    }
+    return prev;
+  };
   const newState: MonitorState = {};
   const allChanges: string[] = [];
   // Highest severity per change block, in the same order as allChanges; decides internal thread and
@@ -875,18 +909,18 @@ async function main() {
 
     if (state) {
       scanned++;
-      let prev: ProtocolState | undefined = prevState[p.name];
-      // A tracked name pointing at a different multisig than last run (the entry was re-pointed after an
-      // on-chain handover) is a new baseline, not a threshold or member change on the old account.
-      if (prev && prev.address && state.address && prev.address !== state.address) {
-        console.log(`  ${p.name}: multisig address changed ${prev.address.slice(0, 8)} -> ${state.address.slice(0, 8)}, re-baselining without alerts`);
-        prev = undefined;
-      }
+      let prev = previousRow(p.name, state);
 
-      // The first run that reads a protocol's multisig, after runs that only read its programs, is the
-      // baseline for its signers. Reporting nine signers added would describe a change that never happened.
-      if (prev && !prev.address && prev.threshold === 0 && prev.members.length === 0 && state.members.length > 0) {
-        prev = { ...prev, threshold: state.threshold, members: state.members };
+      // A difference can also mean the listener is about to report it, or this read came from a node that
+      // was behind. After a wait both sides are read again, and only what still differs is reported.
+      if (prev && p.type !== 'other' && settingsDiffer(prev, state)) {
+        await sleep(SETTINGS_RECHECK_MS);
+        const again = p.type === 'v4' ? await scanV4(conn, { ...p, programs: undefined }, true) : await scanV3(conn, { ...p, programs: undefined });
+        if (again) {
+          const { threshold, members, memberPerms, timeLock, lastChecked } = again;
+          state = { ...state, threshold, members, timeLock, lastChecked, ...(memberPerms ? { memberPerms } : {}) };
+        }
+        prev = previousRow(p.name, state);
       }
 
       // Config and report runs skip the slow reads; carry those fields forward so the next full run does
@@ -924,6 +958,9 @@ async function main() {
           publicEligible.push(!wholesale);
           if (wholesale) allChanges[allChanges.length - 1] += '\n<i>Every previous signer differs; held for review, not published.</i>';
           await sendToSubscribers({ protocol: p.name, severity: dominantSev, type: [...types], message: changeBlock });
+          for (const e of webhookEvents(changes, p.programs ?? [], watchedPrograms)) {
+            await sendWebhook({ protocol: p.name, severity: e.severity, type: e.type, message: `<b>${escapeHtml(alertName(p.name))}</b>\n${e.lines.join('\n')}`, programId: e.programId });
+          }
         } else {
           console.log(`  ${p.name}: OK`);
         }
@@ -960,6 +997,7 @@ async function main() {
         changeSeverities.push(a.severity as Severity);
         publicEligible.push(true);
         await sendToSubscribers({ protocol: a.dao, severity: a.severity, type: a.type as any, message: a.message });
+        await sendWebhook({ protocol: a.dao, severity: a.severity, type: a.type, message: a.message, authority: a.authority });
         // Significant governance flags auto-run the internal triage (posts to the risk-team thread).
         if (a.severity === 'HIGH' || a.severity === 'CRITICAL') {
           try {

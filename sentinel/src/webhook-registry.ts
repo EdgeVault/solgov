@@ -1,7 +1,7 @@
 // Push delivery registry for partner webhook subscribers.
 //
-// The API process creates and deletes subscriptions; the listener process delivers events and records
-// delivery counters. Both write the same file, so every write re-reads it first and changes only what
+// The API process creates and deletes subscriptions; the listener and the scan deliver events and record
+// delivery counters. All write the same file, so every write re-reads it first and changes only what
 // that caller owns (a delivery never re-adds a deleted subscription or drops a new one), and every write
 // is atomic.
 

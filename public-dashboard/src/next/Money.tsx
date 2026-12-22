@@ -101,7 +101,7 @@ function Index({ site }: { site: Site }) {
         </div>
         <div className="body">
           <Blocks
-            w={narrow ? 700 : 1102} h={narrow ? 420 : 460} hot={hot} setHot={setHot}
+            w={narrow ? 580 : 1102} h={narrow ? 420 : 460} hot={hot} setHot={setHot}
             tiles={drawn.map(({ n, t, top, worst }) => ({ key: n, logo: n, name: label(n), sub: biggestSay(site, n, t), href: isEntity(n) ? playHref(n) : undefined, usd: by === 'now' ? t.total : worst, tone: top > MOST ? 2 : top >= HALF ? 1 : 0 }))}
           />
         </div>
@@ -162,7 +162,7 @@ function Tokens({ site }: { site: Site }) {
           <span className="sg-note">{phone ? 'All there is of each token and where most of it sits' : 'Each block is all there is of a token and is split by where it sits'}</span>
         </div>
         <div className="body">
-          <Blocks tiles={drawn.map(tile)} w={narrow ? 700 : 1102} h={narrow ? 720 : 620} hot={hot} setHot={setHot} />
+          <Blocks tiles={drawn.map(tile)} w={narrow ? 580 : 1102} h={narrow ? 720 : 620} hot={hot} setHot={setHot} />
           {small.length ? <Small list={small.map((r) => ({ ...tile(r), sub: `${pct(r.by[0].usd / r.t.supplyUsd)} is in ${place(r.by[0])}` }))} hot={hot} setHot={setHot} /> : null}
         </div>
         <p className="sg-mapline" aria-live="polite">

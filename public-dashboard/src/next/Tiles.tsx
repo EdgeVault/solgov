@@ -62,7 +62,9 @@ function Cards({ tiles, className }: { tiles: Tile[]; className: string }) {
 }
 
 export function Blocks(p: { tiles: Tile[]; w: number; h: number; className?: string } & Hot) {
-  return useNarrow(PHONE) ? <Cards tiles={p.tiles} className={p.className ?? ''} /> : <Drawn {...p} />
+  const phone = useNarrow(PHONE), small = useNarrow(1150)
+  // What fits is worked out for the narrowest the drawing gets at each size of screen.
+  return phone ? <Cards tiles={p.tiles} className={p.className ?? ''} /> : <Drawn {...p} w={p.w > 1000 && small ? 800 : p.w} />
 }
 
 function Drawn({ tiles, w, h, hot, setHot, className = '' }: { tiles: Tile[]; w: number; h: number; className?: string } & Hot) {
@@ -71,7 +73,7 @@ function Drawn({ tiles, w, h, hot, setHot, className = '' }: { tiles: Tile[]; w:
     <div className={`sg-blocks ${className}`} style={{ height: h }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHot?.(null) }}>
       {tiles.map((t, i) => {
         const b = at[i], split = t.parts && b.h > HEAD + 40 && b.w > 120
-        const size = b.w >= 116 && b.h >= HEAD ? '' : b.w >= Math.max(74, t.name.length * 7 + 18) && b.h >= 78 ? 'mid' : Math.min(b.w * 0.8, b.h) >= 28 ? 'mini' : 'mini bare'
+        const size = b.w >= 116 && b.h >= HEAD && (b.w >= 150 || b.h >= HEAD + 34) ? '' : b.w >= Math.max(74, t.name.length * 7 + 18) && b.h >= 78 ? 'mid' : Math.min(b.w * 0.8, b.h) >= 28 ? 'mini' : 'mini bare'
         const body = <span className="in"><Logo name={t.logo} size={size ? 20 : 24} /><b>{t.name}</b>{t.sub ? <small>{split ? t.sub : t.whole ?? t.sub}</small> : null}<em>{t.amount ?? usd(t.usd)}</em>{split ? <Parts of={t.parts!} w={b.w} h={b.h - HEAD} /> : null}</span>
         const p = {
           className: ['tile', size, t.tone === undefined ? '' : `t${t.tone}`, hot === t.key ? 'lit' : ''].filter(Boolean).join(' '), style: { ...share(b, w, h), '--n': i } as CSSProperties,
@@ -109,7 +111,7 @@ export function Tiles({ groups, hot, setHot, label }: { groups: TileGroup[]; lab
           <h3>{g.title}</h3>
           <strong>{usd(g.usd)}</strong>
           <small>{g.note}</small>
-          <Blocks className={g.key} tiles={g.tiles} w={narrow ? 700 : 1070 * wide(g)} h={narrow ? Math.max(200, 420 * wide(g)) : 400} hot={hot} setHot={setHot} />
+          <Blocks className={g.key} tiles={g.tiles} w={narrow ? 580 : 1070 * wide(g)} h={narrow ? Math.max(200, 420 * wide(g)) : 400} hot={hot} setHot={setHot} />
           {g.small.length ? <Small list={g.small} hot={hot} setHot={setHot} /> : null}
           {g.rest ? <p className="sg-note">{g.rest}</p> : null}
         </section>

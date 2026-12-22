@@ -19,14 +19,17 @@ const yieldSource = (s?: string): string => (!s ? 'has no source so no figure is
 import { label } from './linkText'
 import { Fold } from './Fold'
 import { slugOf, usd } from './model'
+import type { Site } from './model'
+import { Blocks, PHONE } from './Tiles'
 import { useRows } from './Grow'
-import { Brief, Link, RowPlus, Scroll, usePhone } from './ui'
+import { Brief, Link, RowPlus, Scroll, useNarrow, usePhone } from './ui'
 
 interface ChainRow {
   avgTvl: number; yieldPaid1y: number; grossLoss1y: number; hackCount1y: number
   fullRecoveryCount1y: number; partialRecoveryCount1y: number; noRecoveryCount1y: number
   yieldRate: number; lossRate: number; yieldToLossRatio: number | null
   series: { date: string; yieldRate: number; lossRate: number }[]
+  breakdown?: Record<string, { avgTvl: number; yield1y: number }>
 }
 interface Venue {
   name: string; avgTvl: number; yieldPaid1y: number | null; grossLoss1y: number; yieldRate?: number | null; lossRate: number
@@ -41,66 +44,92 @@ const rate = (v: number | null | undefined) => (v == null ? 'Not available' : `$
 const monthOf = (t: number) => fmtDate(new Date(t).toISOString()).replace(/^\d+ /, '')
 const perDollar = (r: number | null) => (r == null ? 'n/a' : `$${r.toFixed(2)}`)
 
-type Pair = [number, number]
-interface Measure { k: string; tab: string; title: string; v: Pair; did: string; say: string }
-
 const NAMES = ['Solana', 'EVM chains'] as const
-const times = (x: number) => `${x >= 10 ? Math.round(x) : x.toFixed(1)} times`
+const pct = (n: number) => (n < 0.001 ? 'under 0.1%' : `${n < 0.1 ? (n * 100).toFixed(1) : Math.round(n * 100)}%`)
+const times = (x: number) => `${+x.toFixed(x >= 10 ? 0 : 1)} times`
 
-// Two circles drawn to the same scale. The measure changes and the circles grow or shrink to it.
-function Sizes({ list }: { list: Measure[] }) {
-  const [k, setK] = useState<string | null>(null)
-  const m = list.find((x) => x.k === k) ?? list[0]
-  const most = Math.max(...m.v), i = m.v[0] >= m.v[1] ? 0 : 1
+interface Piece { name: string; usd: number; sol: boolean; sub?: string; say?: string }
+interface Measure { k: string; tab: string; title: string; total: [number, number]; pieces: Piece[]; did: string; one: string; say: string }
+
+const DRAWN = 9 // EVM chains with a block of their own
+const chainName = (n: string) => (n === 'BSC' ? 'BNB Chain' : n)
+// Solana as one block and the largest EVM chains as others, with the rest of them put together.
+function byChain(sol: number, evm: number, list: { name: string; usd: number }[]): Piece[] {
+  const own = [...list].sort((a, b) => b.usd - a.usd).slice(0, DRAWN), rest = evm - own.reduce((n, c) => n + c.usd, 0)
+  return [{ name: 'Solana', usd: sol, sol: true }, ...own.map((c) => ({ name: chainName(c.name), usd: c.usd, sol: false })), ...(rest > 0 ? [{ name: 'Other EVM chains', usd: rest, sol: false }] : [])]
+}
+
+const BACK = { full: 'It was returned in full.', partial: 'Part of it was returned.', none: 'Nothing is recorded as returned.' }
+
+// Every chain, or every exploit, as a block as big as its amount. Solana is blue.
+function Market({ list }: { list: Measure[] }) {
+  const [k, setK] = useState<string | null>(null), [hot, setHot] = useState<string | null>(null)
+  const narrow = useNarrow(860), phone = useNarrow(PHONE)
+  const m = list.find((x) => x.k === k) ?? list[0], i = m.total[0] >= m.total[1] ? 0 : 1, both = m.total[0] + m.total[1]
+  const sorted = [...m.pieces].sort((a, b) => b.usd - a.usd), at = sorted.find((p) => p.name === hot), left = phone ? sorted.slice(11) : []
   return (
     <figure className="sg-fig tight sg-two" aria-labelledby="ch-si">
       <div className="top">
         <h2 className="sg-k" id="ch-si">{m.title}</h2>
-      </div>
-      <div className="sg-seg" role="group" aria-label="Amount shown">
-        {list.map((x) => (
-          <button key={x.k} type="button" aria-pressed={x.k === m.k} onClick={() => setK(x.k)}>{x.tab}</button>
-        ))}
+        <div className="sg-seg" role="group" aria-label="Amount shown">
+          {list.map((x) => (
+            <button key={x.k} type="button" aria-pressed={x.k === m.k} onClick={() => { setK(x.k); setHot(null) }}>{x.tab}</button>
+          ))}
+        </div>
       </div>
       <div className="body">
-        {NAMES.map((name, j) => (
-          <div key={name} className={j ? 'evm' : 'sol'}>
-            <span className="disc" aria-hidden="true"><i style={{ '--s': Math.sqrt(m.v[j] / most) } as CSSProperties} /></span>
-            <strong>{usd(m.v[j])}</strong>
-            <span>{name}</span>
-          </div>
-        ))}
+        <dl>
+          {NAMES.map((name, j) => (
+            <div key={name}>
+              <dt><i className={j ? 'evm' : 'sol'} aria-hidden="true" />{name}</dt>
+              <dd>{usd(m.total[j])}</dd>
+            </div>
+          ))}
+        </dl>
+        <Blocks
+          key={m.k} w={narrow ? 580 : 1102} h={narrow ? 420 : 440} hot={hot} setHot={setHot}
+          tiles={(phone ? sorted.slice(0, 11) : sorted).map((p) => ({ key: p.name, logo: p.name === 'Other EVM chains' ? '' : p.name, name: p.name.replace(/\s*\(.*\)\s*$/, ''), sub: p.sub, usd: p.usd, tone: p.sol ? 2 : undefined }))}
+        />
+        {left.length ? <p className="sg-note gap">The other {left.length} come to {usd(left.reduce((n, p) => n + p.usd, 0))} together.</p> : null}
       </div>
-      <p className="say" aria-live="polite">{NAMES[i]} {m.did} {times(m.v[i] / m.v[1 - i])} as much as {NAMES[1 - i]}. {m.say}</p>
+      <p className="sg-mapline" aria-live="polite">
+        {at ? <><strong>{at.name}</strong> {m.one} {usd(at.usd)}{at.say ? ` ${at.say}` : `, which is ${pct(at.usd / both)} of the two sides together.`}</> : `${NAMES[i]} ${m.did} ${times(m.total[i] / m.total[1 - i])} as much as ${NAMES[1 - i]}. ${m.say}`}
+      </p>
     </figure>
   )
 }
 
-// One dot for each dollar, so the two can be counted.
-function Dollars({ rate: r, kind }: { rate: number; kind: string }) {
-  const n = r * 100
+// What came of every $100: the outline is the $100 and the blocks inside are drawn to its scale.
+function Hundred({ name, paid, taken, ratio }: { name: string; paid: number; taken: number; ratio: number | null }) {
   return (
-    <span className={`dots ${kind}`} aria-hidden="true">
-      {Array.from({ length: Math.ceil(n) }, (_, i) => (
-        <i key={i} style={{ '--i': i, '--f': Math.min(1, n - i) } as CSSProperties} />
-      ))}
-    </span>
+    <div className="hund">
+      <span className="box" aria-hidden="true"><i className="paid" style={{ '--s': Math.sqrt(paid) } as CSSProperties} /><i className="taken" style={{ '--s': Math.sqrt(taken) } as CSSProperties} /></span>
+      <div>
+        <h3>{name}</h3>
+        <dl>
+          <div><dt><i className="paid" aria-hidden="true" />Paid out</dt><dd>${(paid * 100).toFixed(2)}</dd></div>
+          <div><dt><i className="taken" aria-hidden="true" />Taken in exploits</dt><dd>${(taken * 100).toFixed(2)}</dd></div>
+        </dl>
+        <p>That's {perDollar(ratio)} paid out for every $1 taken.</p>
+      </div>
+    </div>
   )
 }
 
-export default function Chains() {
+export default function Chains({ site }: { site: Site }) {
   const sol = snapshot.chains.Solana as unknown as ChainRow, evm = snapshot.chains.EVM as unknown as ChainRow
   const live = useLiveChainTvl()
   const incidents = (r: ChainRow) => `${r.hackCount1y} incidents with ${r.fullRecoveryCount1y} returned in full and ${r.partialRecoveryCount1y} in part`
+  const parts = Object.entries(evm.breakdown ?? {})
+  const by = (k: 'avgTvl' | 'yield1y') => parts.map(([name, v]) => ({ name, usd: v[k] }))
+  const from = new Date(Date.parse(snapshot.updatedAt) - snapshot.windowDays * 86400_000).toISOString().slice(0, 10)
+  const taken = site.exploits.filter((x) => /^(Solana|EVM)-/.test(x.id) && x.date >= from && x.date.slice(0, 10) <= snapshot.updatedAt)
+    .map((x): Piece => ({ name: x.name, usd: x.amountUsd, sol: x.id.startsWith('Solana-'), sub: fmtDate(x.date), say: `on ${fmtDate(x.date)}. ${x.pledged ? 'The team has pledged to repay it.' : x.recovered ? BACK[x.recovered] : ''}`.trim() }))
   const sizes: Measure[] = [
-    ...(live.solana != null && live.evm != null ? [{ k: 'now', tab: 'Held now', title: 'Held in DeFi now', v: [live.solana, live.evm] as Pair, did: 'hold', say: 'This is everything DefiLlama lists right now.' }] : []),
-    { k: 'avg', tab: 'Average', title: 'Held on average over the year', v: [sol.avgTvl, evm.avgTvl], did: 'held', say: 'This is the daily average over 12 months.' },
-    { k: 'paid', tab: 'Paid out', title: 'Paid to people supplying the money', v: [sol.yieldPaid1y, evm.yieldPaid1y], did: 'paid out', say: "This doesn't count protocol fees or token rewards." },
-    { k: 'taken', tab: 'Taken', title: 'Taken in exploits', v: [sol.grossLoss1y, evm.grossLoss1y], did: 'lost', say: `This is the amount before anything came back. Solana had ${incidents(sol)}, while EVM chains had ${incidents(evm)}.` },
-  ]
-  const each: { title: string; kind: string; v: Pair }[] = [
-    { title: 'Paid out', kind: 'paid', v: [sol.yieldRate, evm.yieldRate] },
-    { title: 'Taken in exploits', kind: 'taken', v: [sol.lossRate, evm.lossRate] },
+    ...(live.solana != null && live.evm != null ? [{ k: 'now', tab: 'Held now', title: 'Held in DeFi now', total: [live.solana, live.evm] as [number, number], pieces: byChain(live.solana, live.evm, live.chains.map((c) => ({ name: c.name, usd: c.tvl }))), did: 'hold', one: 'holds', say: 'This is everything DefiLlama lists right now.' }] : []),
+    { k: 'avg', tab: 'Average', title: 'Held on average over the year', total: [sol.avgTvl, evm.avgTvl], pieces: byChain(sol.avgTvl, evm.avgTvl, by('avgTvl')), did: 'held', one: 'held', say: 'This is the daily average over 12 months.' },
+    { k: 'paid', tab: 'Paid out', title: 'Paid to people supplying the money', total: [sol.yieldPaid1y, evm.yieldPaid1y], pieces: byChain(sol.yieldPaid1y, evm.yieldPaid1y, by('yield1y')), did: 'paid out', one: 'paid out', say: "This doesn't count protocol fees or token rewards." },
+    { k: 'taken', tab: 'Taken', title: 'Taken in exploits', total: [sol.grossLoss1y, evm.grossLoss1y], pieces: taken, did: 'lost', one: 'lost', say: `This is the amount before anything came back. Solana had ${incidents(sol)}, while EVM chains had ${incidents(evm)}.` },
   ]
   return (
     <>
@@ -110,34 +139,15 @@ export default function Chains() {
           See what DeFi held, paid out and lost on each side in the 12 months to {fmtDate(snapshot.updatedAt)}.
         </p>
       </section>
-      <div className="sg-pair first">
-        <Sizes list={sizes} />
-        <figure className="sg-fig tight sg-hund" aria-labelledby="ch-hu">
-          <div className="top">
-            <h2 className="sg-k" id="ch-hu">For every $100 held</h2>
-            <span className="sg-note">Each dot is $1</span>
-          </div>
-          <div className="body">
-            {each.map((e) => (
-              <div key={e.title}>
-                <h3>{e.title}</h3>
-                <dl>
-                  {NAMES.map((name, j) => (
-                    <div key={name} className={j ? 'evm' : 'sol'}>
-                      <dt>{name}</dt>
-                      <dd>
-                        <Dollars rate={e.v[j]} kind={e.kind} />
-                        <span className="v">${(e.v[j] * 100).toFixed(2)}</span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ))}
-          </div>
-          <p className="say">Solana paid out {perDollar(sol.yieldToLossRatio)} for every $1 taken and EVM chains paid out {perDollar(evm.yieldToLossRatio)}. <Link href="/charts">See each exploit</Link></p>
-        </figure>
-      </div>
+      <Market list={sizes} />
+      <section className="sg-sec" aria-labelledby="ch-hu">
+        <h2 className="sg-h2" id="ch-hu">For every $100 held</h2>
+        <p>Each outline is $100 and the blocks inside it are drawn to the same scale. <Link href="/charts">See each exploit</Link></p>
+        <div className="sg-hund">
+          <Hundred name="Solana" paid={sol.yieldRate} taken={sol.lossRate} ratio={sol.yieldToLossRatio} />
+          <Hundred name="EVM chains" paid={evm.yieldRate} taken={evm.lossRate} ratio={evm.yieldToLossRatio} />
+        </div>
+      </section>
 
       <section className="sg-sec" aria-labelledby="ch-ro">
         <h2 className="sg-h2" id="ch-ro">

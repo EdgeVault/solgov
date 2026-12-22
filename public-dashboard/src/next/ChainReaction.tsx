@@ -41,6 +41,7 @@ export function usePlay(name: string | null, waves: Wave[]): Play {
   }
 }
 
+const away = (n: number) => `${n} step${n === 1 ? '' : 's'} away`
 const many = (n: number) => `${n} protocol${n === 1 ? '' : 's'}`
 
 function words(name: string, w: Wave | undefined, lost: string, known: boolean, money: boolean, own: number): string {
@@ -88,7 +89,7 @@ export function ChainReaction({ site, name, play, waves, lost, lose }: { site: S
       <p>Watch an exploit at {label(name)} run through everything that relies on it.</p>
     </div>
   )
-  const own = (site.tvl[name] ?? 0) * lost
+  const own = (site.tvl[name] ?? 0) * lost, say = (v: Wave | undefined) => words(name, v, LOSSES.find(([n]) => n === lost)![2], !!x, money, own)
   return (
     <div ref={box} className="sg-react" data-running={play.running || undefined} role="group" aria-label={`Chain reaction from ${label(name)}`}>
       <div className="ctl">
@@ -109,7 +110,7 @@ export function ChainReaction({ site, name, play, waves, lost, lose }: { site: S
           return (
             <li key={i}>
               <button type="button" className={done || (on && (!v || play.landed)) ? 'hit' : undefined} aria-pressed={on} onClick={() => play.to(i)}>
-                <small>{v ? `${i} step${i === 1 ? '' : 's'} away` : 'The exploit'}</small>
+                <small>{v ? away(i) : 'The exploit'}</small>
                 <strong className={v && v.usd < 1 ? 'nil' : undefined}>{!v ? (money && own ? fmtTvl(own) : label(name)) : v.usd >= 1 ? (done || on ? usd(amount) : '$0') : 'No amount'}</strong>
                 {v || (money && own) ? <span>{v ? (on && play.landed < v.hits.length ? `${play.landed} of ${v.hits.length}` : many(v.hits.length)) : label(name)}</span> : <span className="here">Starts here</span>}
               </button>
@@ -117,18 +118,40 @@ export function ChainReaction({ site, name, play, waves, lost, lose }: { site: S
           )
         })}
       </ol>
-      <div className={money ? 'now' : 'now few'}>
-        <p className="say" aria-live="polite">{words(name, w, LOSSES.find(([v]) => v === lost)![2], !!x, money, own)}</p>
-        {w ? (
-          <ul key={play.step}>
-            {w.hits.map((h, i) => (
-              <li key={h.name} className={i < play.landed ? (h.usd >= 1 ? 'in hit' : 'in') : undefined}>
-                <Logo name={h.name} size={24} /><span>{label(h.name)}<small>{h.usd >= 1 ? (h.share ? part(h.share) : 'Share not known') : why(h, !!x)}</small></span><b>{h.usd >= 1 ? `${h.least ? 'At least ' : ''}${usd(h.usd)}` : ''}</b>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
+      <p className="say">{say(undefined)}</p>
+      <p className="vh" aria-live="polite">{w ? say(w) : ''}</p>
+      {/* Every step keeps its place, so scrolling down afterwards shows all of them in order. */}
+      <ol className="tiers">
+        {waves.map((v) => {
+          const landed = v.step < play.step ? v.hits.length : v.step === play.step ? play.landed : 0, paid = v.hits.filter((h) => h.usd >= 1), rest = v.hits.filter((h) => h.usd < 1)
+          const lit = (h: Hit) => v.hits.indexOf(h) < landed
+          return (
+            <li key={v.step} className={landed ? 'hit' : undefined}>
+              <div className="w">
+                <h3>{away(v.step)}</h3>
+                <p>{say(v)}</p>
+              </div>
+              <div>
+                {paid.length ? (
+                  <ul className="amounts">
+                    {paid.map((h) => (
+                      <li key={h.name} className={lit(h) ? 'in hit' : undefined}>
+                        <Logo name={h.name} size={24} /><span>{label(h.name)}<small>{h.share ? part(h.share) : 'Share not known'}</small></span><b>{h.least ? 'At least ' : ''}{usd(h.usd)}</b>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {[...new Set(rest.map((h) => why(h, !!x)))].map((reason) => (
+                  <div key={reason} className="none">
+                    {reason ? <small>{reason}</small> : null}
+                    <ul>{rest.filter((h) => why(h, !!x) === reason).map((h) => <li key={h.name} className={lit(h) ? 'in' : undefined}><Logo name={h.name} size={20} />{label(h.name)}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
       <p className="sg-note foot">
         This is an example and not a forecast.{x && money ? ` It uses the amounts read on ${fmtDateTime(x.scannedAt)} and spreads each loss evenly, while in practice borrowers, reserves or a pause can take some of it first. Money in two protocols at once is only added to a total once. Money further out can sit inside the step before it so the steps shouldn't be added together.` : ''}
       </p>

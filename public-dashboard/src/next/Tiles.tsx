@@ -54,7 +54,7 @@ function Cards({ tiles, className }: { tiles: Tile[]; className: string }) {
     <ul className={`sg-cards ${className}`}>
       {tiles.map((t) => {
         const made = t.whole ? null : t.parts?.slice(0, 3).map((p) => `${p.name} ${usd(p.usd)}`).join(', ')
-        const body = <><span><Logo name={t.logo} size={20} /><b>{t.name}</b></span><em>{t.amount ?? usd(t.usd)}</em>{t.whole ?? t.sub ? <small>{t.whole ?? t.sub}</small> : null}{made ? <small>{made}</small> : null}</>
+        const body = <><span>{t.logo ? <Logo name={t.logo} size={20} /> : null}<b>{t.name}</b></span><em>{t.amount ?? usd(t.usd)}</em>{t.whole ?? t.sub ? <small>{t.whole ?? t.sub}</small> : null}{made ? <small>{made}</small> : null}</>
         return <li key={t.key} className={t.tone === undefined ? undefined : `t${t.tone}`}>{t.href ? <Link href={t.href}>{body}</Link> : <div>{body}</div>}</li>
       })}
     </ul>
@@ -74,7 +74,7 @@ function Drawn({ tiles, w, h, hot, setHot, className = '' }: { tiles: Tile[]; w:
       {tiles.map((t, i) => {
         const b = at[i], split = t.parts && b.h > HEAD + 40 && b.w > 120
         const size = b.w >= 116 && b.h >= HEAD && (b.w >= 150 || b.h >= HEAD + 34) ? '' : b.w >= Math.max(74, t.name.length * 7 + 18) && b.h >= 78 ? 'mid' : Math.min(b.w * 0.8, b.h) >= 28 ? 'mini' : 'mini bare'
-        const body = <span className="in"><Logo name={t.logo} size={size ? 20 : 24} /><b>{t.name}</b>{t.sub ? <small>{split ? t.sub : t.whole ?? t.sub}</small> : null}<em>{t.amount ?? usd(t.usd)}</em>{split ? <Parts of={t.parts!} w={b.w} h={b.h - HEAD} /> : null}</span>
+        const body = <span className="in">{t.logo ? <Logo name={t.logo} size={size ? 20 : 24} /> : null}<b>{t.name}</b>{t.sub ? <small>{split ? t.sub : t.whole ?? t.sub}</small> : null}<em>{t.amount ?? usd(t.usd)}</em>{split ? <Parts of={t.parts!} w={b.w} h={b.h - HEAD} /> : null}</span>
         const p = {
           className: ['tile', size, t.tone === undefined ? '' : `t${t.tone}`, hot === t.key ? 'lit' : ''].filter(Boolean).join(' '), style: { ...share(b, w, h), '--n': i } as CSSProperties,
           onPointerEnter: () => setHot?.(t.key), onFocus: () => setHot?.(t.key), 'aria-label': [t.name, t.sub, t.amount ?? usd(t.usd)].filter(Boolean).join(', '),

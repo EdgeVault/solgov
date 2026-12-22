@@ -1,14 +1,16 @@
 // How many protocols use each governance practice: over time, and today.
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { effectiveVoters, meetsSquadsBenchmark } from '../lib/benchmark'
 import type { Protocol } from '../data/protocols'
 import metricHistory from '../data/metric-history.json'
 import tokenSnapshot from '../data/token-circuit-breakers.json'
 import { LineChart } from './Chart'
 import type { Point } from './Chart'
-import { Crowd, Practice, TokenGrid } from './Crowd'
+import { Board } from './Board'
+import { Crowd } from './Crowd'
 import type { Member } from './Crowd'
-import { fmtDate, fmtDateTime } from './fmt'
+import { fmtDate, fmtDateTime, joined } from './fmt'
 import { ENTITIES, links } from './graph'
 import { setupSay } from './linkText'
 import { slugOf } from './model'
@@ -60,7 +62,9 @@ export default function Governance({ site }: { site: Site }) {
         return { name: p.name, label: v?.shortName ?? p.name, href: `/p/${slugOf(p.name) ?? ''}`, say: setupSay(site, p.name) ?? "It isn't a multisig.", on: f(p), tvl: v?.tvl ?? 0 }
       })
       .sort((a, b) => b.tvl - a.tvl)
-  const trait = (key: string, title: string, f: (t: TokenRow) => boolean, note: string) => ({ key, title, note, has: tokens.map(f) })
+  const pick = (key: string, title: string, note: ReactNode, f: (p: Protocol) => boolean) => ({ key, title, note, on: new Set(list.filter(f).map((p) => p.name)) })
+  const nameOf = (t: TokenRow) => (t.symbol ?? t.protocol ?? 'Token').replace(/^\$/, '')
+  const trait = (key: string, title: string, says: string, f: (t: TokenRow) => boolean, note: string) => ({ key, title, note, says, on: new Set(tokens.filter(f).map(nameOf)) })
   const month = now - 30 * 86400_000
   const past = history('timelocks', integrity?.metricHistory)
   const last = past[past.length - 1]?.t ?? 0
@@ -69,12 +73,19 @@ export default function Governance({ site }: { site: Site }) {
   const meets = (p: Protocol) => p.version !== 'Appchain' && !!p.threshold && !!p.totalMembers && meetsSquadsBenchmark(p.threshold, effectiveVoters(p))
   const hubs = new Set(ENTITIES.filter((n) => slugOf(n) && links(n) >= 5))
   const traits = [
-    trait('freeze', 'Has a freeze key', (t) => !!t.freezeAuthority?.type && t.freezeAuthority.type !== 'null', 'It can stop transfers for an account to contain an incident or block a holder.'),
-    trait('fixed', 'Supply is fixed', (t) => t.mintAuthority?.type === 'null', "There's no mint key so no more can be created."),
-    trait('one', 'One of several keys can mint', (t) => t.mintAuthority?.type === 'spl-multisig' && t.mintAuthority.m === 1, 'The mint key is a token multisig that only needs one approval so any one of its signers can mint.'),
-    trait('cb', 'Minting is rate limited', (t) => !!t.circuitBreakerWrapped, "This is Helium, where a program with no private key holds the mint key and limits how fast it can mint. It's open source and was audited by Sec3."),
-    trait('t22', 'Uses Token\u20112022', (t) => !!t.isToken2022, 'This is the newer token standard and the only one that supports transfer hooks.'),
-    trait('hook', 'Has a transfer hook running', (t) => !!t.hasTransferHook, 'This is a program that runs on every transfer and it only counts when one is set.'),
+    trait('freeze', 'Has a freeze key', 'has a freeze key', (t) => !!t.freezeAuthority?.type && t.freezeAuthority.type !== 'null', 'It can stop transfers for an account to contain an incident or block a holder.'),
+    trait('fixed', 'Supply is fixed', 'has a fixed supply', (t) => t.mintAuthority?.type === 'null', "There's no mint key so no more can be created."),
+    trait('one', 'One of several keys can mint', 'can be minted by any one of several keys', (t) => t.mintAuthority?.type === 'spl-multisig' && t.mintAuthority.m === 1, 'The mint key is a token multisig that only needs one approval so any one of its signers can mint.'),
+    trait('cb', 'Minting is rate limited', 'has a limit on how fast it can be minted', (t) => !!t.circuitBreakerWrapped, "This is Helium, where a program with no private key holds the mint key and limits how fast it can mint. It's open source and was audited by Sec3."),
+    trait('t22', 'Uses Token\u20112022', 'uses Token\u20112022', (t) => !!t.isToken2022, 'This is the newer token standard and the only one that supports transfer hooks.'),
+    trait('hook', 'Has a transfer hook running', 'has a transfer hook running', (t) => !!t.hasTransferHook, 'This is a program that runs on every transfer and it only counts when one is set.'),
+  ]
+  const practices = [
+    pick('bench', 'Meet the Squads threshold', 'This means at least 4 approvals and at least two thirds of the voting signers, based on the Squads guide as published until December 2026. Only multisigs are counted.', meets),
+    pick('upgraded', 'Upgraded a program in the last 30 days', 'This shows how often code changes.', (p) => p.upgradesLast30d > 0 || Date.parse(p.lastUpgrade ?? '') >= month),
+    pick('hub', 'Linked to 5 or more others', <>These are counted from the <Link href="/map">map</Link>.</>, (p) => hubs.has(p.name)),
+    pick('one', 'Have an upgrade key held by one wallet', "No multisig or on-chain timelock was found, and how the wallet is controlled can't be seen on-chain.", (p) => p.version === 'Single Signer'),
+    pick('external', 'Have an external admin key on the multisig', "One address can change the approvals, members or timelock without a vote by the signers, which Squads' documentation says isn't recommended for most uses.", external),
   ]
   return (
     <>
@@ -128,7 +139,7 @@ export default function Governance({ site }: { site: Site }) {
                 />
               </div>
               <div className="foot who">
-                <Crowd list={who(c.now)} rest={false} onHot={(m) => setHot(m ? { key: c.key, m } : null)} />
+                <Crowd list={who(c.now)} onHot={(m) => setHot(m ? { key: c.key, m } : null)} />
                 <span>{hot?.key === c.key ? <><Named name={hot.m.label} say={hot.m.say} /> <span className="touch"><Link href={hot.m.href}>Open its page</Link></span></> : c.note}</span>
               </div>
             </figure>
@@ -140,14 +151,8 @@ export default function Governance({ site }: { site: Site }) {
         <h2 className="sg-h2" id="go-no">
           Who does what today
         </h2>
-        <p>There's one circle for each protocol solgov reads with the largest TVL first.</p>
-        <ul className="sg-prac">
-          <Practice title="meet the Squads threshold" list={who(meets)} note="This means at least 4 approvals and at least two thirds of the voting signers, based on the Squads guide as published until December 2026. Only multisigs are counted." />
-          <Practice title="upgraded a program in the last 30 days" list={who((p) => p.upgradesLast30d > 0 || Date.parse(p.lastUpgrade ?? '') >= month)} note="This shows how often code changes." />
-          <Practice title="are linked to 5 or more others" list={who((p) => hubs.has(p.name))} note={<>These are counted from the <Link href="/map">map</Link>.</>} />
-          <Practice title="have an upgrade key held by one wallet" list={who((p) => p.version === 'Single Signer')} note="No multisig or on-chain timelock was found, and how the wallet is controlled can't be seen on-chain." />
-          <Practice title="have an external admin key on the multisig" list={who(external)} note="One address can change the approvals, members or timelock without a vote by the signers, which Squads' documentation says isn't recommended for most uses." />
-        </ul>
+        <p>Pick one and the protocols it covers light up. The largest by TVL come first.</p>
+        <Board picks={practices} cells={who(() => true).map((m) => ({ key: m.name, name: m.label, href: m.href, say: <Named name={m.label} say={m.say} /> }))} label="Practices" none="None of the protocols solgov reads has one." />
       </section>
 
       <section className="sg-sec" aria-labelledby="go-to">
@@ -155,14 +160,12 @@ export default function Governance({ site }: { site: Site }) {
           Who can create or freeze the tokens
         </h2>
         <p>These are tokens used across Solana DeFi such as USDC, JitoSOL and wrapped Bitcoin, along with some of the protocols' own.</p>
-        <TokenGrid names={tokens.map((t) => (t.symbol ?? t.protocol ?? 'Token').replace(/^\$/, ''))} rows={traits} />
-        <ul className="sg-fine">
-          {traits.map((t) => (
-            <li key={t.key}>
-              <strong className="over">{t.title}</strong>{t.note}
-            </li>
-          ))}
-        </ul>
+        <Board
+          picks={traits}
+          cells={tokens.map((t) => { const n = nameOf(t), of = traits.filter((x) => x.on.has(n)); return { key: n, name: n, say: <><strong>{n}</strong> {of.length ? `${joined(of.map((x) => x.says))}.` : "doesn't match any of these."}</> } })}
+          label="Who can create or freeze tokens"
+          none="None of these tokens has one."
+        />
       </section>
 
       <p className="sg-note gap2" style={{ maxWidth: '60em' }}>

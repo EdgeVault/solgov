@@ -163,7 +163,7 @@ const termTitle = (k: string) => (k.charAt(0).toUpperCase() + k.slice(1)).replac
 // Where the facts come from and where they go.
 const WAY: FlowCol[] = [
   { title: 'Where it comes from', boxes: [
-    { id: 'chain', title: 'Solana', sub: 'Signers, timelocks, code and upgrade keys', say: 'A live listener picks up changes as they happen and everything is read again every 3 hours.' },
+    { id: 'chain', title: 'Solana', sub: 'Signers, timelocks, code and upgrade keys', say: 'A live listener picks up changes as they happen and every multisig and program is read again every 30 minutes.' },
     { id: 'docs', title: 'Protocol docs', sub: 'What each team says about its own setup', say: 'Anything from a team\u2019s own documents says so and links to them.' },
     { id: 'guides', title: 'Security guides', sub: 'Squads, STRIDE and SEAL', say: 'These are three public guides for running a multisig and they are shown beside what each protocol does.' },
     { id: 'llama', title: 'DefiLlama', sub: 'TVL and yields', say: 'This is the value held in each protocol and it comes live from DefiLlama.' },

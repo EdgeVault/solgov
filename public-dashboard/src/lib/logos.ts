@@ -188,8 +188,25 @@ const NAMED: Record<string, string> = {
   'Vectis': 'vectis',
 };
 
+// Chains and tokens, from DefiLlama's chain list, CoinGecko and Jupiter's token list.
+const CHAINS_AND_TOKENS: Record<string, string> = {
+  'Solana': 'solana',
+  'BNB Chain': 'bnb.webp',
+  'INF': 'sanctum',
+  'HUMA': 'huma',
+  'JUP': 'jupiter',
+  'DRIFT': 'velocity',
+  'ORCA': 'orca',
+  'RAY': 'raydium',
+  'PYTH': 'pyth',
+  'HNT': 'helium',
+  'OP Mainnet': 'opmainnet.webp',
+  'Robinhood Chain': 'robinhood.webp',
+  ...Object.fromEntries(['Ethereum', 'Base', 'Arbitrum', 'Monad', 'Polygon', 'Arc', 'Avalanche', 'Mantle', 'Unichain', 'Cronos', 'Linea', 'Sonic', 'Stable', 'Plasma', 'zBTC', 'zenBTC', 'xBTC', 'tBTC', 'cbBTC', 'bSOL', 'JupSOL', 'PYUSD', 'USDS', 'USDG', 'JupUSD', 'IOT', 'MOBILE', 'WIF', 'TRUMP', 'MELANIA', 'PLUME'].map((n) => [n, `${n.toLowerCase()}.webp`])),
+};
+
 export function logoSrc(name: string): string | null {
-  const f = LOGO_FILENAMES[name] ?? NAMED[name] ?? NAMED[name.replace(/\s*\(.*\)\s*$/, '')];
+  const f = LOGO_FILENAMES[name] ?? NAMED[name] ?? CHAINS_AND_TOKENS[name] ?? NAMED[name.replace(/\s*\(.*\)\s*$/, '')];
   return !f ? null : f.includes('.') ? `/logos/${f}` : `/logos/${f}.png`;
 }
 

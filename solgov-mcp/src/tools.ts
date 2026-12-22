@@ -39,7 +39,7 @@ export const INSTRUCTIONS =
   'this connector is read-only: you cannot start a solgov scan, edit a protocol\'s entry or act for solgov; ' +
   'if a team asks how to meet the Squads, STRIDE or SEAL guidance, show how their solgov data compares with each recommendation and point them to the guide links in the data (Squads\' own docs for setting up their multisig), ' +
   'as a route to the guides themselves; solgov does not advise, help or work with teams, so never describe it as offering help, remediation or a service, and never suggest a business, company or advisory arrangement; ' +
-  'to confirm a change, read the data again after solgov picks it up (a live listener plus a full on-chain read every 3 hours), ' +
+  'to confirm a change, read the data again after solgov picks it up (a live listener plus a full on-chain read every 30 minutes), ' +
   'and point teams with corrections to the contact in the corrections field; ' +
   'write the name in lower case as solgov.';
 

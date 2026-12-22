@@ -32,7 +32,7 @@ export default function Charts({ site, view }: { site: Site; view: ChartsView })
   return (
     <>
       <SubNav items={TABS} at={view === 'exploits' ? '/charts' : `/charts/${view}`} label="Charts" />
-      {view === 'exploits' ? <Exploits site={site} /> : view === 'money' ? <Money site={site} /> : view === 'governance' ? <Governance site={site} /> : <Chains />}
+      {view === 'exploits' ? <Exploits site={site} /> : view === 'money' ? <Money site={site} /> : view === 'governance' ? <Governance site={site} /> : <Chains site={site} />}
     </>
   )
 }

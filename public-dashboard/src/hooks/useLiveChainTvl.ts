@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 
-const CACHE_KEY = 'solgov:chain-tvl:v2';
+const CACHE_KEY = 'solgov:chain-tvl:v3';
 
 export interface LiveChainTvl {
   solana: number | null;
   evm: number | null;
   evmChainCount: number;
+  chains: { name: string; tvl: number }[]; // the largest EVM chains
   lastUpdated: string | null;
   loading: boolean;
 }
@@ -18,7 +19,7 @@ function readCache(): LiveChainTvl | null {
     const raw = window.localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const c = JSON.parse(raw);
-    if (typeof c?.solana !== 'number') return null;
+    if (typeof c?.solana !== 'number' || !Array.isArray(c.chains)) return null;
     return c;
   } catch { return null; }
 }
@@ -34,7 +35,7 @@ export function useLiveChainTvl(): LiveChainTvl {
   const [state, setState] = useState<LiveChainTvl>(() => {
     const cached = readCache();
     if (cached) return { ...cached, loading: false };
-    return { solana: null, evm: null, evmChainCount: 0, lastUpdated: null, loading: true };
+    return { solana: null, evm: null, evmChainCount: 0, chains: [], lastUpdated: null, loading: true };
   });
 
   useEffect(() => {
@@ -47,11 +48,13 @@ export function useLiveChainTvl(): LiveChainTvl {
         const chains = await r.json();
         let solana: number | null = null;
         let evmSum = 0, evmCount = 0;
+        const evmChains: { name: string; tvl: number }[] = [];
         for (const c of chains) {
           if (c.name === 'Solana' && typeof c.tvl === 'number') solana = c.tvl;
           if (typeof c.chainId === 'number' && typeof c.tvl === 'number' && c.tvl > 0) {
             evmSum += c.tvl;
             evmCount += 1;
+            evmChains.push({ name: c.name, tvl: c.tvl });
           }
         }
         if (cancelled) return;
@@ -59,6 +62,7 @@ export function useLiveChainTvl(): LiveChainTvl {
           solana,
           evm: evmCount > 0 ? evmSum : null,
           evmChainCount: evmCount,
+          chains: evmChains.sort((a, b) => b.tvl - a.tvl).slice(0, 12),
           lastUpdated: new Date().toISOString(),
           loading: false,
         };

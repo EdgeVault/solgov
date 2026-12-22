@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 
-const REGION = '.sg-fig, .sg-flow, .sg-wal, .sg-prac > li, .sg-chart'
+const REGION = '.sg-fig, .sg-flow, .sg-wal, .sg-chart'
 
 // For a drawing whose parts light up. "keep" leaves the finger with the drawing when it strays outside.
 export function useHold(clear: () => void, keep = false) {

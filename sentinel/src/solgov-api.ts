@@ -1049,7 +1049,7 @@ function buildOpenApiSpec(host: string): any {
       version: '1.0.0',
       description: 'Live Solana governance state across 50+ DeFi protocols.\n\n' +
         '**Data freshness**\n' +
-        '- Live multisig state (threshold, members, timelock, configAuthority): changes are picked up by a live listener, and a full on-chain read runs every 3 hours.\n' +
+        '- Live multisig state (threshold, members, timelock, configAuthority): changes are picked up by a live listener, and a full on-chain read runs every 30 minutes.\n' +
         '- Activity feed (`/alerts/recent`): real-time, append-only as events land on-chain.\n' +
         '- Historical aggregates (`/historical`): refreshed weekly; expect up to 7 days of lag.\n\n' +
         '**Scope**\n' +
@@ -1082,7 +1082,7 @@ function buildOpenApiSpec(host: string): any {
           summary: 'Single-protocol governance slice (with members)',
           description: 'Same shape as `/governance` but for one protocol. Adds the full member list, threat alert detail, program upgrade authorities and `governanceModel`, plus:\n' +
             '- `queuedProposals`: each proposal that can still execute (`status` approved or proposed, approvals/threshold, kind, programId, detail).\n' +
-            '- `lastUpgrade` `{ at, programId }` and `programs[]` `{ programId, name, lastDeployedAt, upgradeAuthority, sizeKB }`, read from ProgramData every 3 hours.\n' +
+            '- `lastUpgrade` `{ at, programId }` and `programs[]` `{ programId, name, lastDeployedAt, upgradeAuthority, sizeKB }`, read from ProgramData every 30 minutes.\n' +
             '- `activity`: counts read from the headline multisig\'s full on-chain history (refreshed daily): `created`, `totalTxs`, `configChanges`, `configDates`, members added/removed, threshold and timelock changes, `approvedProposals` (proposals executed), `rejectedProposals` (rejected and never executed), `cancelledProposals`, `proposers`/`approvers`/`executors` (distinct signers), `activeVoters90d`, `neverSignedCount`, proposal-to-execution hours and `offHoursConfigChanges` (22:00-06:00 UTC). Keyed to the multisig address it was read from.\n' +
             'Name match is case-insensitive with substring fallback. Fields whose source scan is unavailable are null.',
           parameters: [{ name: 'protocol', in: 'path', required: true, schema: { type: 'string' } }],

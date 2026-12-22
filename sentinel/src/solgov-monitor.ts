@@ -76,7 +76,13 @@ const PROTOCOLS: ProtocolDef[] = [
   { name: 'Magic Eden', ms: 'J2SasfUti5RffbeohWpBDMiGsYGCN11fgyQKTVeREKYE', type: 'v4', tier: 1, active: 5,
     programs: [{ name: 'Marketplace', id: 'M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K', expectedAuth: '9GWPeu3cBfkGSEit6HMaAFKswoirxqgMqykMh7RVH2Bb' }] },
   { name: 'Exponent', ms: '51smH7pBDKJDgmVnVks3gMWaPQFfmQ5s4Fc223yHcjuH', type: 'v4', tier: 1, active: 4,
-    programs: [{ name: 'Core', id: 'ExponentnaRg3CQbW6dqQNZKXp7gtZ9DGMp1cwC4HAS7', expectedAuth: '2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP' }] },
+    programs: [
+      { name: 'Core', id: 'ExponentnaRg3CQbW6dqQNZKXp7gtZ9DGMp1cwC4HAS7', expectedAuth: '2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP' },
+      { name: 'Strategy Vaults', id: 'sVau1tXvayVWfotzm9Ahcv2qfnnfRWttt78BCnNC6dD', expectedAuth: '62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN' },
+      { name: 'Order Book', id: 'XPBookgQTN2p8Yw1C2La35XkPMmZTCEYH77AdReVvK1', expectedAuth: '62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN' },
+      { name: 'CLMM', id: 'XPC1MM4dYACDfykNuXYZ5una2DsMDWL24CrYubCvarC', expectedAuth: '62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN' },
+      { name: 'Risk-Tranching', id: 'XPTrnchoawiUc9iYJrpfchS8vgr8Y5X2QGBdHPXukty', expectedAuth: '62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN' },
+    ] },
   { name: 'Nosana', ms: 'ktKWwDt5J8NFMi5jQNRRBDKAhimU5tnrGCcXuYJmxqE', type: 'v4', tier: 1, active: 3,
     programs: [{ name: 'Jobs', id: 'nosJhNRqr2bc9g1nfGDcXXTXvYUmxD4cVwy2pMWhrYM', expectedAuth: 'GXs53JMXbgdMDhtmjE9iNgSmC1gu8f3adZhXuCEq1Bx9' }] },
   { name: 'Lulo', ms: '8Sr4rQJL2aQT3EL97mbrk1T9VMw4pCS2mxMPp2QBzHQq', type: 'v4', tier: 1, active: 3,
@@ -239,6 +245,8 @@ const PROTOCOLS: ProtocolDef[] = [
       { name: 'Pools (CLMM)', id: 'REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2', expectedAuth: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
       { name: 'Router', id: 'REALp6iMBDTctQqpmhBo4PumwJGcybbnDpxtax3ara3', expectedAuth: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
     ] },
+  { name: 'Bulk', ms: 'FXeV6LSDEdfoGivsNfaRMLupt6WmkWH9YuZhxomVDvBu', type: 'v4', tier: 2, active: 6,
+    programs: [{ name: 'Custody', id: 'BULK2CNYn3mbgfYXEXiBBFxmmDChznpjQ4oRfce8w6R4', expectedAuth: 'CUzXE1fSqYVFMh4TnmVBE7q2y3MijrEVsw7zbanyfuAM' }] },
 ];
 
 interface ProtocolState {

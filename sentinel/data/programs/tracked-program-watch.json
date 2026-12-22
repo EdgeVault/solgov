@@ -170,6 +170,51 @@
     "role": "holds-funds"
   },
   {
+    "name": "Exponent (Strategy Vaults)",
+    "programId": "sVau1tXvayVWfotzm9Ahcv2qfnnfRWttt78BCnNC6dD",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Order Book)",
+    "programId": "XPBookgQTN2p8Yw1C2La35XkPMmZTCEYH77AdReVvK1",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (CLMM)",
+    "programId": "XPC1MM4dYACDfykNuXYZ5una2DsMDWL24CrYubCvarC",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Risk-Tranching)",
+    "programId": "XPTrnchoawiUc9iYJrpfchS8vgr8Y5X2QGBdHPXukty",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Generic Wrapper)",
+    "programId": "XP1BRLn8eCYSygrd8er5P4GKdzqKbC3DLoSsS5UYVZy",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Kamino Wrapper)",
+    "programId": "XPK1ndTK1xrgRg99ifvdPP1exrx8D1mRXTuxBkkroCx",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (marginfi Wrapper)",
+    "programId": "XPMfipyhcbq3DBvgvxkbZY7GekwmGNJLMD3wdiCkBc7",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Jito Restaking Wrapper)",
+    "programId": "XPJitopeUEhMZVF72CvswnwrS2U2akQvk5s26aEfWv2",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Perena Wrapper (deprecated))",
+    "programId": "XPerenaJPyvnjseLCn7rgzxFEum6zX1k89C13SPTyGZ",
+    "role": "holds-funds"
+  },
+  {
     "name": "Huma Finance (Permissionless)",
     "programId": "HumaXepHnjaRCpjYTokxY4UtaJcmx41prQ8cxGmFC5fn",
     "role": "holds-funds"
@@ -937,6 +982,11 @@
   {
     "name": "Adrena (Perpetuals)",
     "programId": "13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Bulk (Custody)",
+    "programId": "BULK2CNYn3mbgfYXEXiBBFxmmDChznpjQ4oRfce8w6R4",
     "role": "holds-funds"
   },
   {

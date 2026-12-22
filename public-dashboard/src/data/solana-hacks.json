@@ -175,7 +175,7 @@
       "category": "signer",
       "rootCause": "Per Drift, the attacker used durable nonce accounts to pre-sign transactions whose execution was delayed. On-chain, the executed transactions transferred the state admin and drained the vaults. The protocol rebranded to Velocity DEX in July 2026",
       "recovered": "partial",
-      "recoveryNote": "Recovery plan via future trading fees and a Tether-assisted credit facility for Drift; actual amount returned directly to users is phased and not yet fully realised",
+      "recoveryNote": "Affected users can claim one DFX token for each dollar of verified loss and swap it for a share of a recovery pool. When claims opened on 1 October 2026 the pool held about $3.1M, which came to about 1 cent for each dollar lost. Partner funding of up to $147.5M depended on exchange income and Velocity said on 14 December that it was never paid out and ends as the exchange closes. Drift Foundation says the pool stays open and that it is still working to recover funds that have been frozen",
       "affectedProtocols": ["Prime Numbers Fi", "Carrot", "Gauntlet", "Neutral Trade", "Elemental DeFi", "Reflect Money", "Vectis", "Ranger Finance", "Pyra", "Titan", "Loopscale", "PiggyBank", "Lulo", "Fuse Wallet", "Exponent", "Asgard Finance", "xPlace", "Project 0", "Perena", "DiversiFi", "Valeo", "Amp Pay"],
       "link": "https://x.com/VelocityDEX/status/2039564437795836039"
     },

@@ -81,4 +81,6 @@ export const WATCH_LIST: WatchItem[] = [
   { name: 'Streamflow', address: 'F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D', type: 'v3' },
   { name: 'Byreal', address: 'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK', type: 'v4' },
   { name: 'Byreal (pool admin)', address: '4FGqsWdoDvjUAM5szUetsiVxgpUJehEqPpAaGRkWMq6E', type: 'v4', stateRow: false },
+  { name: 'Exponent (vault and market upgrades)', address: 'HcidMCHfg7M8XQv2YGVQB2XUtXjor65DnK5gMg3eZDa1', type: 'v4', stateRow: false },
+  { name: 'Bulk', address: 'FXeV6LSDEdfoGivsNfaRMLupt6WmkWH9YuZhxomVDvBu', type: 'v4' },
 ];

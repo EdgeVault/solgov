@@ -1,4 +1,4 @@
-// Plain-English labels for activity events, shared by the classic dashboard and the new view.
+// Plain-English labels for activity events, used across the site.
 
 export const ACTIVITY_TYPE_LABELS: Record<string, string> = {
   ConfigChange: 'Multisig settings changed',
@@ -42,14 +42,6 @@ export const ACTIVITY_TYPE_LABELS: Record<string, string> = {
 // Governance-change event types where the detail string is more informative
 // than the generic label (e.g. "Signers: 8 → 7"). cleanLiveActivity surfaces
 // detail for these so the feed shows what actually changed, not just the kind.
-export const GOV_CHANGE_TYPES: Set<string> = new Set([
-  'ConfigChange',
-  'TimelockAdded', 'TimelockRemoved', 'TimelockChanged',
-  'ThresholdRaised', 'ThresholdLowered',
-  'SignersAdded', 'SignersRemoved', 'SignerRotation', 'VotersChanged',
-  'ExternalAdminKeyAdded', 'ExternalAdminKeyCleared', 'ExternalAdminKeyChanged',
-  'AdminKeyChanged', 'AdminHandoverProposed', 'AdminHandoverCleared',
-]);
 
 // Fallback for an event type with no label yet: "SomeNewEvent" or "SOME_EVENT" becomes "Some new event",
 // so a raw code name never reaches the public feed.

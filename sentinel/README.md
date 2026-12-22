@@ -1,90 +1,49 @@
-# Sentinel
+# sentinel
 
-Sentinel is the scanner backend behind solgov.xyz. Reads multisig configurations, program upgrade authorities, durable nonce status, and recent rotation patterns directly from chain. Outputs structured data and plain-English reports.
-
-Built in response to the $285M Drift exploit. Continues to run as the data layer for the public dashboard.
-
-## What It Surfaces
-
-The scanner output presents on-chain facts. Readers compare against [Squads' Advanced Security Best Practices](https://web.archive.org/web/20260815214044/https://docs.squads.so/main/additional-resources/advanced-security-best-practices) (as published until December 2026, archived copy; Squads' general setup guidance recommends 2-of-3 or 3-of-5), which solgov treats as the reference (4/6+ threshold at 67%+ ratio, role separation, timelock durations chosen by action type).
-
-### Patterns that matched Drift's exploit-time setup
-
-1. Multisig threshold at or below 40% (Drift was 2/5)
-2. Zero timelock on admin/authority actions (Drift had instant execution)
-3. Single admin key controls multiple critical functions (no role separation)
-4. No withdrawal rate limits or circuit breakers in the program
-5. Recent multisig rotation without corresponding security upgrade
-6. Active durable nonce accounts on multisig signers
-
-### Patterns anchored to Squads' published reference
-
-7. Threshold below Squads' 67% ratio reference (4/6 example)
-8. Fewer than 4 signers (below Squads' 4/6+ example)
-9. All signers have identical permissions (Squads recommends role separation: propose, vote, execute)
-
-### Other observable factors
-
-10. Program upgrade authority held by a single wallet, not a multisig
-11. Non-Squads governance (SPL Governance, Realms, Serum-fork, mean-multisig) decoded via custom classifiers
-12. No on-chain verified build
-13. Program is upgradeable (not immutable)
+The backend for [solgov.xyz](https://solgov.xyz). It reads multisig settings, upgrade keys and admin keys from Solana, keeps them in JSON files under `data/`, serves them over HTTP and sends alerts to Telegram.
 
 ## Setup
 
 ```bash
-cd sentinel
 npm install
-cp .env.example .env
-# Edit .env and add your Helius API key
+cp .env.example .env   # HELIUS_API_KEY and HELIUS_RPC_URL are required, the rest are optional
 ```
 
-## Usage
+## Processes
+
+| Command | What it does |
+|---|---|
+| `npm run listener` | Watches every tracked account over WebSocket and reports a change as it happens |
+| `npm run monitor -- config` | Reads every protocol's settings once, meant for a schedule (`tier1` and `full` read more) |
+| `npm run api` | Serves the public API |
+| `npm run bot` | Runs the Telegram bot |
+
+## Scheduled scripts
+
+| Script | What it writes |
+|---|---|
+| `src/gov-activity.ts` | Proposals, signers and settings changes for each multisig |
+| `src/program-deploys.ts` | The last upgrade of each program |
+| `src/scan-upgrade-holdings.ts` | What each upgrade multisig holds |
+| `src/oracle-scan.ts`, `src/composability-scan.ts` | Price sources and program links, run by the monitor |
+
+The API also serves a few optional files made by jobs that aren't in this repo, such as pending upgrades and verified builds, and those fields are empty when the files are missing.
+
+## Checks
 
 ```bash
-# Full scan - writes JSON + markdown to reports/
-npm run scan
-
-# Dry run - console output only, no files written
-npm run scan:dry
-
-# Safe mode - redacts protocol names in output
-npm run scan:safe
+npm run typecheck
+npm test
+npm run audit:static   # compares protocols.ts with the chain and only reads
 ```
 
-## Output
-
-- `reports/scan-YYYY-MM-DD.json` - full structured data per protocol
-- `reports/summary-YYYY-MM-DD.md` - plain-English report
-
-Output presents observable on-chain facts: threshold values, timelock seconds, signer counts, configAuthority addresses, recent rotation dates. Comparison to Squads' published reference is shown where relevant. Readers draw their own conclusions.
-
-## Architecture
+## Layout
 
 ```
-sentinel/src/
-  scanner/          - On-chain data fetchers
-    programAuthority.ts   - BPF Upgradeable Loader authority lookup
-    squadsConfig.ts       - Squads V4 multisig config + vault PDA reverse lookup
-    governanceDetector.ts - Identifies non-Squads governance programs
-    nonceDetector.ts      - Durable nonce detection with timeout
-    rotationDetector.ts   - Recent multisig config change detection
-    verifiedBuild.ts      - On-chain build verification
-    circuitBreakers.ts    - Stub (protocol-specific, needs IDLs)
-  scoring/          - Internal triage heuristics (not surfaced publicly)
-    riskScore.ts          - Internal triage with Drift pattern count
-    benchmarks.ts         - Threshold and timelock benchmarks anchored to Squads' reference
-  protocols/        - Tracked protocol registry
-    registry.ts
-  output/           - Report generation
-    reporter.ts           - Markdown summary
-    templates.ts          - Report card structure
-  utils/            - Shared helpers
-    connection.ts         - Helius RPC + retry/timeout utilities
-    constants.ts          - Program IDs, known governance programs
-  index.ts          - CLI orchestrator
+src/solgov-*.ts    the four processes above
+src/detectors/     decide whether an account change is worth reporting
+src/realms.ts      DAOs that use SPL Governance
+src/llm-*.ts       optional follow-up on critical alerts
+src/utils/         shared helpers
+data/              tracked programs and admin accounts, plus the files the scanners write
 ```
-
-## License
-
-MIT. See [LICENSE](../LICENSE) at the repo root.

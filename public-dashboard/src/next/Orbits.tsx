@@ -192,4 +192,3 @@ function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick
     </svg>
   )
 }
-

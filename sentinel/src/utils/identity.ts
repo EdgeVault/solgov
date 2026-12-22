@@ -124,13 +124,3 @@ export async function labelAddress(address: string): Promise<string> {
   const r = await resolveIdentities([address]);
   return formatAddress(address, r[address]);
 }
-
-/**
- * Convenience: resolve + format a list. Returns map of address → formatted label.
- */
-export async function labelAddresses(addresses: string[]): Promise<Record<string, string>> {
-  const r = await resolveIdentities(addresses);
-  const out: Record<string, string> = {};
-  for (const addr of addresses) out[addr] = formatAddress(addr, r[addr]);
-  return out;
-}

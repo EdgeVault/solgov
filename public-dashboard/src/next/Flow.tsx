@@ -7,7 +7,7 @@ import { useHold } from './touch'
 import { Link, usePhone } from './ui'
 
 export interface FlowItem { id: string; name: string; logo?: string; href?: string; say?: ReactNode }
-export interface FlowBox { id: string; title: ReactNode; sub?: ReactNode; logo?: string; href?: string; say?: ReactNode; items?: FlowItem[]; main?: boolean; art?: ReactNode }
+interface FlowBox { id: string; title: ReactNode; sub?: ReactNode; logo?: string; href?: string; say?: ReactNode; items?: FlowItem[]; main?: boolean; art?: ReactNode }
 export interface FlowCol { title?: string; boxes: FlowBox[] }
 export interface FlowLink { a: string; b: string }
 

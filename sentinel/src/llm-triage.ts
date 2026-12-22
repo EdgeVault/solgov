@@ -45,10 +45,7 @@ export interface TriageOutput {
   toolCallsMade: number;
 }
 
-/**
- * Run a single playbook step. Returns the model's narrative + metadata
- * needed to offer a "Scan deeper" button.
- */
+/** Runs one playbook step. */
 export async function runTriageStep(input: TriageInput): Promise<TriageOutput | null> {
   const playbookKey = playbookKeyFor(input.type);
   const playbook = getPlaybook(playbookKey);
@@ -104,12 +101,7 @@ Do NOT emit pseudo function-call markup such as <function=name>...</function>, <
   };
 }
 
-/**
- * Strip pseudo function-call markup that some LLMs emit in their narrative
- * response (especially Llama 3.x when nudged toward tool use). Keeps the
- * plain prose so the Telegram message reads cleanly. Targets every variant
- * seen in the wild rather than trying to be cute about it.
- */
+/** Removes function-call markup that some models write into their answer. */
 function sanitiseTriageText(text: string): string {
   return text
     // <function=name>...</function>
@@ -126,24 +118,15 @@ function sanitiseTriageText(text: string): string {
     .trim();
 }
 
-/**
- * Make LLM narrative safe for Telegram parse_mode HTML. None of the model's own
- * markup is kept: everything is escaped, so a stray "<" cannot make Telegram
- * reject the message and a tag cannot become live markup. The only formatting
- * is solgov's own bold on the closing "Verdict:" label.
- */
+/** Escapes the model's answer for Telegram. The only formatting is the bold on "Verdict:". */
 function formatTriageTextHtml(text: string): string {
   const plain = sanitiseTriageText(text).replace(/<\/?b>\s*Verdict:\s*<\/?b>/gi, 'Verdict:');
   return escapeHtml(plain).replace(/^(\s*)Verdict:/gim, '$1<b>Verdict:</b>');
 }
 
 /**
- * Neutralise untrusted third-party text (for example an on-chain governance
- * proposal name that ends up in an alert message) before it enters the LLM
- * prompt. Drops control characters and line/paragraph separators so it cannot
- * fake prompt structure, removes any copies of the fence markers to prevent
- * delimiter breakout, and caps the length. Uses charCode checks rather than
- * unicode-escape regex so the source stays free of literal control bytes.
+ * Cleans third-party text, such as a proposal name, before it goes into a prompt: no control characters,
+ * line breaks or copies of the fence markers, and a capped length.
  */
 export function sanitiseUntrusted(text: string): string {
   let out = '';
@@ -190,11 +173,7 @@ async function postToRiskTeam(message: string, replyMarkup?: any, threadId = TG_
   }
 }
 
-/**
- * Pending triage context, keyed by a short id. Bot callback handlers look
- * this up when the user clicks "Scan deeper" so they don't need to round-trip
- * all the raw alert data through Telegram's callback_data 64-byte limit.
- */
+/** Alert details kept by a short id, because Telegram's callback_data is limited to 64 bytes. */
 const PENDING_FILE = path.join(__dirname, '..', 'data', 'pending-triage.json');
 type PendingMap = Record<string, TriageInput>;
 
@@ -231,23 +210,15 @@ export function getTriage(id: string): TriageInput | null {
   return loadPending()?.[id] || null;
 }
 
-// De-dupe recent triage fires. 6-hour bucket per (protocol, programId, type),
-// 24-hour bucket for high-frequency single-signer protocols. A different
-// alert type bypasses the dedupe key and triages immediately.
+// The same alert is not triaged twice within 6 hours, or 24 hours for the protocols below.
 const recentTriage: Map<string, number> = new Map();
 const TRIAGE_DEDUPE_MS_DEFAULT = 6 * 60 * 60 * 1000;        // 6h
 const TRIAGE_DEDUPE_MS_HIGH_FREQ = 24 * 60 * 60 * 1000;     // 24h
 
-// Protocols where every triage of a routine ProgramUpgrade has come back
-// "routine" because the protocol's setup is publicly known to be a
-// single-signer, frequent-upgrade pattern. Triage adds no new info on each
-// run, so suppress for 24h instead of 6h. Listed by canonical name (case
-// case-insensitive substring match against the alert's protocol field).
+// Protocols that upgrade often from a single signer.
 const HIGH_FREQ_ROUTINE_PROTOCOLS = ['BisonFi', 'HumidiFi', 'Photon'];
 
 function triageKey(input: TriageInput): string {
-  // Dropped authority from the key - for routine upgrades the authority
-  // doesn't change, and including it offered no extra dedupe value.
   return `${input.protocol}|${input.programId || ''}|${input.type}`;
 }
 
@@ -270,11 +241,7 @@ function shouldSuppressTriage(input: TriageInput): boolean {
   return false;
 }
 
-/**
- * Timeout wrapper around runTriageStep. Returns null on timeout or thrown
- * error. Catches late settlement so a rejected LLM call after timeout can't
- * bubble up as an unhandled rejection.
- */
+/** runTriageStep with a time limit. Returns null on timeout or error. */
 async function runTriageWithTimeout(input: TriageInput, timeoutMs: number): Promise<TriageOutput | null> {
   return new Promise<TriageOutput | null>(resolve => {
     let settled = false;
@@ -294,11 +261,7 @@ async function runTriageWithTimeout(input: TriageInput, timeoutMs: number): Prom
   });
 }
 
-/**
- * Entry point used by the listener when CRITICAL fires. Runs step 1 and
- * posts to the Risk Team thread with a "Scan deeper" button if more steps
- * are available.
- */
+/** Called by the listener on a critical alert: runs step 1 and posts it to the internal thread. */
 export async function runTriageAndPost(input: TriageInput): Promise<void> {
   if (shouldSuppressTriage(input)) {
     const windowH = Math.round(dedupeWindowMs(input) / 3600000);
@@ -319,10 +282,7 @@ export async function runTriageAndPost(input: TriageInput): Promise<void> {
   await postToRiskTeam(body, replyMarkup);
 }
 
-/**
- * Handler called from solgov-bot on the "Scan deeper" button.
- * Runs the next step and returns the message + whether to offer another button.
- */
+/** Called by the bot on "Scan deeper": runs the next step. */
 export async function runStoredTriageStep(id: string, stepIndex: number): Promise<{ text: string; replyMarkup?: any } | null> {
   const input = getTriage(id);
   if (!input) return { text: '⚠️ Triage context expired. Re-trigger the scan from the source alert.' };
@@ -342,7 +302,7 @@ export async function runStoredTriageStep(id: string, stepIndex: number): Promis
   return { text: `${header}\n\n${output.text}`, replyMarkup };
 }
 
-// CLI usage: npx tsx src/llm-triage.ts <protocol> [alertType] [step] [programId] [authority]
+// CLI usage: npx ts-node src/llm-triage.ts <protocol> [alertType] [step] [programId] [authority]
 // Flags also accepted: --programId=... --authority=... --step=...
 if (require.main === module) {
   const argv = process.argv.slice(2);
@@ -358,8 +318,8 @@ if (require.main === module) {
   }
   const [protocol, alertType, stepArg, programIdArg, authorityArg] = positional;
   if (!protocol) {
-    console.error('Usage: npx tsx src/llm-triage.ts <protocol> [alertType=ProgramUpgrade] [step=0] [programId] [authority]');
-    console.error('       or: npx tsx src/llm-triage.ts <protocol> --programId=<addr> --authority=<addr> --step=0');
+    console.error('Usage: npx ts-node src/llm-triage.ts <protocol> [alertType=ProgramUpgrade] [step=0] [programId] [authority]');
+    console.error('       or: npx ts-node src/llm-triage.ts <protocol> --programId=<addr> --authority=<addr> --step=0');
     process.exit(1);
   }
   const stepIndex = parseInt(flags.step ?? stepArg ?? '0', 10) || 0;

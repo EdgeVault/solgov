@@ -2,12 +2,10 @@ import { StrictMode, Component, lazy, Suspense } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-// The classic dashboard and the new view are separate downloads, so neither loads the other's styles.
-const isClassic = /^\/classic(\/|$)/.test(window.location.pathname)
-const App = isClassic ? lazy(() => import('./App.tsx')) : lazy(() => import('./next/NextEntry.tsx'))
+const App = lazy(() => import('./next/NextEntry.tsx'))
 
 // Shows a short message instead of a blank page if rendering throws (for example on an unexpected
-// API response), and logs the error for debugging. Styled inline because either view may have failed.
+// API response), and logs the error for debugging. Styled inline because the stylesheet may have failed too.
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
 

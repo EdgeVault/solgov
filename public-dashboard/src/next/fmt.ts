@@ -62,6 +62,9 @@ export function dayKey(iso: string): string {
   return iso.slice(0, 10)
 }
 
+// "live from DefiLlama", or "a snapshot from DefiLlama on 17 December 2026", to follow "TVL is".
+export const tvlSay = (source: string): string => source.replace(/^Live/, 'live').replace(/^Snapshot/, 'a snapshot').replace(/, (.*)$/, (_, d: string) => ` on ${fmtDate(d)}`)
+
 export function fmtTvl(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n) || n <= 0) return 'Not reported'
   if (n >= 1e9) return `$${(n / 1e9).toFixed(n >= 1e10 ? 1 : 2).replace(/\.?0+$/, '')}B`

@@ -31,7 +31,7 @@ export type Go = (path: string, opts?: { replace?: boolean }) => void;
 const group = (r: Route) => (r.page === 'use' || r.page === 'changes' ? 'activity' : r.page === 'charts' ? 'charts' : null);
 const kindOf = (a: Route, b: Route) => (group(a) && group(a) === group(b) ? 'tab' : 'page');
 
-export function parseRoute(pathname: string): Route {
+function parseRoute(pathname: string): Route {
   const parts = pathname.split('/').filter(Boolean);
   if (parts.length === 0) return { page: 'home' };
   if (parts[0] === 'p' && parts.length === 2) {
@@ -52,18 +52,17 @@ export function parseRoute(pathname: string): Route {
   return { page: 'not-found', path: pathname };
 }
 
-// Addresses that moved. The site was first at /new, and the classic view's tabs had addresses of their own,
-// some of them after a #. Each opens the page that replaced it.
+// Addresses that moved, some of them after a #. Each opens the page that replaced it.
 const MOVED: Record<string, string> = { '/dashboard': '/', '/govwatch': '/activity', '/use': '/activity', '/blast': '/map', '/charts/risk': '/charts', '/charts/exploits': '/charts', '/guide': '/about', '/guides': '/about' };
-export function movedTo(pathname: string, hash = ''): string | null {
-  let p = pathname.replace(/^\/new(?=\/|$)/, '').replace(/\/+$/, '') || '/';
+function movedTo(pathname: string, hash = ''): string | null {
+  let p = pathname.replace(/^\/(new|classic)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
   const old = p === '/' ? /^#(dashboard|govwatch|blast|daos|charts)(?::(\w+))?$/.exec(hash) : null;
   if (old) p = `/${old[1]}${old[2] ? `/${old[2]}` : ''}`;
   p = MOVED[p] ?? p;
   return p === pathname && !old ? null : p + (old ? '' : hash);
 }
 // Pages outside this view, which are opened by the browser as usual.
-const elsewhere = (path: string) => /^\/(classic|connector|api|data)(\/|$)/.test(path) || /\.\w+$/.test(path);
+const elsewhere = (path: string) => /^\/(connector|api|data)(\/|$)/.test(path) || /\.\w+$/.test(path);
 
 // The scroll position is kept per history entry, so going back returns to the same row.
 const saveScroll = () => { try { window.history.replaceState({ ...window.history.state, y: window.scrollY }, ''); } catch { /* not available */ } };

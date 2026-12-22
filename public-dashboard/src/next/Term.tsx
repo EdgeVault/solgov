@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 
-export const TERMS = {
+const TERMS = {
   multisig: {
     title: 'Multisig',
     text: 'A shared account that needs several people to approve a change, so a "5 of 10" multisig needs five of its ten signers.',

@@ -26,12 +26,3 @@ export function parseTime(s: unknown): number | null {
 }
 
 // "just now" / "12 min ago" / "3 h ago" / "2 d ago" for a timestamp, or null when unparseable.
-export function formatAge(s: unknown, now: number = Date.now()): string | null {
-  const t = parseTime(s);
-  if (t === null) return null;
-  const ageMin = Math.max(0, Math.round((now - t) / 60000));
-  return ageMin < 1 ? 'just now'
-    : ageMin < 60 ? `${ageMin} min ago`
-    : ageMin < 1440 ? `${Math.round(ageMin / 60)} h ago`
-    : `${Math.round(ageMin / 1440)} d ago`;
-}

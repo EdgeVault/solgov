@@ -6,7 +6,6 @@
 //   VoteThreshold: 0 YesVotePercentage(u8), 1 QuorumPercentage(u8), 2 Disabled (no payload)
 //   SetRealmAuthority { action: SetRealmAuthorityAction }: 0 SetUnchecked, 1 SetChecked, 2 Remove
 
-export const IX_CREATE_PROPOSAL = 6;
 export const IX_SET_GOVERNANCE_CONFIG = 19;
 export const IX_SET_REALM_AUTHORITY = 21;
 export const IX_SET_REALM_CONFIG = 22;

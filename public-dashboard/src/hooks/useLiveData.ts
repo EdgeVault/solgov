@@ -49,7 +49,7 @@ export interface DaoProfile {
   totalProposals: number;
 }
 
-export interface OracleProfile {
+interface OracleProfile {
   protocol: string;
   program: string;
   networks: string[];
@@ -86,7 +86,7 @@ export interface PendingUpgrade {
   detail: string;
 }
 
-export interface VerifiedBuildProgram {
+interface VerifiedBuildProgram {
   programId: string;
   name: string;
   protocol: string;
@@ -100,7 +100,7 @@ export interface VerifiedBuildProgram {
   matchesDeployed: boolean | null;
 }
 
-export interface TokenTransparency {
+interface TokenTransparency {
   scannedAt: string;
   tokens: any[];
   programs: { protocol: string; programId: string; name: string; securityMetadata: { exists: boolean; mutable: boolean | null }; securityTxt: { present: boolean; contacts?: string; policy?: string; name?: string } }[];
@@ -150,7 +150,7 @@ export function sanitiseState(raw: unknown): MonitorState | null {
   return dropNotTheirs(out) as MonitorState;
 }
 
-export interface LiveProtocolState {
+interface LiveProtocolState {
   pendingProposals?: number | null; // null when the multisig was not read
   threatAlerts?: { signer: string; category: string; severity: string; detail: string; detectedAt: string; signature?: string; precedent: string }[];
   signerBalances?: Record<string, number>;
@@ -159,7 +159,7 @@ export interface LiveProtocolState {
 }
 
 // A protocol's further multisigs as last read, keyed by multisig address.
-export interface LiveMultisig { label: string; threshold: number; members: { key: string; role: string }[]; permsRead: boolean; timelockSeconds: number; lastChecked: string | null }
+interface LiveMultisig { label: string; threshold: number; members: { key: string; role: string }[]; permsRead: boolean; timelockSeconds: number; lastChecked: string | null }
 
 export interface HistoricalProtocolState {
   totalTxs?: number;
@@ -209,10 +209,10 @@ export interface GovActivityEntry {
   executionSamples: number;
   topFeePayerPct: number | null;
 }
-export interface GovActivity { generatedAt: string; entries: Record<string, GovActivityEntry> }
+interface GovActivity { generatedAt: string; entries: Record<string, GovActivityEntry> }
 
 // Latest deploy of every tracked program, read from its ProgramData (sentinel/src/program-deploys.ts).
-export interface ProgramDeploys {
+interface ProgramDeploys {
   scannedAt: string;
   programs: Record<string, { protocol: string; name: string; deployedAt: string | null; authority: string | null; sizeKB?: number }>;
   protocols: Record<string, { lastDeployAt: string; programId: string }>;
@@ -278,7 +278,7 @@ export interface LiveDataResult {
 
 // Weekly circuit-breaker scan (sentinel/src/circuit-breakers-scan.ts). Protocols that failed to read are
 // absent from `protocols` and listed in `failed`; the dashboard keeps its own dated entry for those.
-export interface LiveCircuitBreakers {
+interface LiveCircuitBreakers {
   scannedAt: string;
   complete: boolean;
   failed: { protocol: string; error: string }[];
@@ -291,7 +291,7 @@ export type AdminHolder =
   | { kind: 'multisig-vault'; address: string; multisigName: string; threshold: number; memberCount: number; timeLock: number; configAuthority: string; version?: 'v3' | 'v4' }
   | { kind: 'dao-treasury'; address: string; realmName: string; realm: string; governance: string }
   | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked' };
-export interface AdminWatchField {
+interface AdminWatchField {
   name: string; label: string; kind: 'active' | 'pending'; value: string;
   holder: AdminHolder | null; holderText: string; handoverProposed?: boolean;
   watchingSince: string; lastChange: { at: string; detail: string } | null;
@@ -573,7 +573,7 @@ export function mergeLiveState(
     } else if (live.members.length > 0) {
       updated.members = live.members.map((key: string) => ({
         key,
-        role: 'Full' as 'Full',
+        role: 'Full' as const,
       }));
       updated.activeVoters = live.members.length;
       if (updated.version === 'Squads V3' || updated.version === 'Squads Mesh' || updated.version === 'Serum Multisig') {

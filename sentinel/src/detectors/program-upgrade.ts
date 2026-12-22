@@ -8,7 +8,7 @@ import type { Severity } from './multisig-config';
 export type ProgramRole = 'holds-funds' | 'routes-funds' | 'peripheral';
 
 // Programs whose upgrade authority is a single wallet with no multisig found on-chain.
-export const NO_MULTISIG_PROGRAMS = ['BisonFi', 'HumidiFi', 'Photon', 'Save'];
+const NO_MULTISIG_PROGRAMS = ['BisonFi', 'HumidiFi', 'Photon', 'Save'];
 
 // Reads the upgrade authority and deploy slot from a ProgramData account. Returns null when the data
 // is not a ProgramData account (too short, wrong tag) so a failed read is never recorded as IMMUTABLE.

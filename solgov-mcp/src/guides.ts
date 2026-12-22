@@ -28,7 +28,7 @@ export const CORRECTIONS =
     'If a fact here is wrong or missing context the protocol team can contact solgov on X at @SolGov_ (https://x.com/SolGov_) ' +
   'and it gets checked on-chain or against a public source before the data changes.';
 
-export type Status = 'Meets' | 'Partly' | 'Below' | 'Not covered' | 'Not applicable' | 'Not assessed';
+type Status = 'Meets' | 'Partly' | 'Below' | 'Not covered' | 'Not applicable' | 'Not assessed';
 interface Cell { status: Status; asks: string | null; note?: string }
 export interface Topic { topic: string; onChain: string; squads: Cell; stride: Cell; seal: Cell }
 
@@ -238,7 +238,7 @@ export const STRONGEST =
 const esc = (s: string) => s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const sc = (c: Cell) => c.status;
 
-export function guidesTable(label: string, ts: Topic[]): string {
+function guidesTable(label: string, ts: Topic[]): string {
   return [
     `| Topic | ${esc(label)} on-chain | Squads | STRIDE | SEAL | Strongest |`,
     '|---|---|---|---|---|---|',

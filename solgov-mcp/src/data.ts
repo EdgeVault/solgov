@@ -59,12 +59,12 @@ async function cachedJson(url: string, ttl: number): Promise<unknown> {
 
 export const api = (path: string) => cachedJson(`${API_BASE}${path}`, API_TTL_MS);
 
-export interface Hack {
+interface Hack {
   date: string; protocol: string; amountUsd: number; category: string; rootCause?: string;
   recovered?: string; pledged?: boolean; recoveryNote?: string; affectedProtocols?: string[]; link?: string; chain?: string;
 }
-export interface HackList { updatedAt?: string; source?: string; hacks: Hack[] }
-export interface StaticData {
+interface HackList { updatedAt?: string; source?: string; hacks: Hack[] }
+interface StaticData {
   generatedAt: string | null;
   source: 'published' | 'bundled';
   protocols: Protocol[];
@@ -85,7 +85,7 @@ const BUNDLED: StaticData = {
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isHackList = (v: unknown): v is HackList => isObj(v) && Array.isArray(v.hacks);
 
-export async function getStatic(): Promise<StaticData> {
+async function getStatic(): Promise<StaticData> {
   try {
     const d = await cachedJson(`${SITE_BASE}/data/solgov-static.json`, STATIC_TTL_MS);
     if (isObj(d) && Array.isArray(d.protocols) && d.protocols.length > 0 && isObj(d.circuitBreakers) && isObj(d.hacks)

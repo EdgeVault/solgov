@@ -11,7 +11,7 @@ export function escapeHtml(s: unknown): string {
     .replace(/"/g, '&quot;');
 }
 
-export const TELEGRAM_MAX = 4096;
+const TELEGRAM_MAX = 4096;
 
 // Splits an HTML message into parts no longer than `max`, breaking on line boundaries and never inside
 // a tag. Tags solgov emits are line-local (<b>, <i>, <code>, <a>), so a line-boundary split keeps them

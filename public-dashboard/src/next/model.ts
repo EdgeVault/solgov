@@ -1,5 +1,5 @@
-// Everything the new view shows, worked out once from the same live data, curated entries and wording as
-// the classic dashboard and the MCP server. Components only lay out what is here.
+// Everything the pages show, worked out once from the live data and the curated entries.
+// Components only lay out what is here.
 
 import { useEffect, useMemo, useState } from 'react';
 import { PROTOCOLS, type GovernanceRole, type Protocol, type UpgradeHoldings } from '../data/protocols';
@@ -30,7 +30,7 @@ export type { DetailsView, TokenView } from './details';
 export { GLOSSARY, usd } from '../../../solgov-mcp/src/explain';
 export { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN };
 
-export type Kind = 'multisig' | 'single-key' | 'dao' | 'appchain' | 'immutable';
+type Kind = 'multisig' | 'single-key' | 'dao' | 'appchain' | 'immutable';
 export type EventGroup = 'code' | 'settings' | 'activity';
 
 export interface EventView {
@@ -47,11 +47,11 @@ export interface EventView {
 }
 
 export interface SignerView { key: string; short: string; role: string; canVote: boolean; canPropose: boolean; canExecute: boolean }
-export interface PendingView { id: number; kind: string; status: 'Approved' | 'Collecting approvals'; approvals: number; needed: number; date: string | null; multisig: string; note: string | null; account: string; detail: string; timelockSeconds: number }
-export interface ProgramView { name: string; id: string; authority: string; lastDeploy: string | null; sizeKB: number | null; verified: boolean | null; source: string | null }
+interface PendingView { id: number; kind: string; status: 'Approved' | 'Collecting approvals'; approvals: number; needed: number; date: string | null; multisig: string; note: string | null; account: string; detail: string; timelockSeconds: number }
+interface ProgramView { name: string; id: string; authority: string; lastDeploy: string | null; sizeKB: number | null; verified: boolean | null; source: string | null }
 export interface ExploitView { id: string; date: string; name: string; slug: string | null; chain: string; amountUsd: number; category: string; categoryLabel: string; pledged: boolean; recovered: 'full' | 'partial' | 'none' | null; note: string | null; summary: string | null; detail: string | null; affected: string[]; link: string | null }
-export interface ProtocolExploit extends ExploitView { role: 'exploited' | 'affected' }
-export interface AdminKeyView { label: string; holder: string; value: string; pending: boolean; handoverProposed: boolean; lastChange: string | null; account: string; accountName: string }
+interface ProtocolExploit extends ExploitView { role: 'exploited' | 'affected' }
+interface AdminKeyView { label: string; holder: string; value: string; pending: boolean; handoverProposed: boolean; lastChange: string | null; since: string; account: string; accountName: string }
 
 export interface PView {
   slug: string; key: string; name: string; shortName: string; category: string; logo: string | null;
@@ -97,6 +97,7 @@ export interface Site {
   source: 'live' | 'fallback' | 'loading';
   stale: boolean;                     // not live, or some entries are more than a day old
   tvlSource: string;
+  tvl: Record<string, number>;        // by protocol, including ones on the map that have no page
   live: LiveDataResult;               // the whole read, for the charts and the DAO page
 }
 
@@ -209,7 +210,7 @@ function toEvent(e: ActivityEvent | RawChange & { protocol: string }, i: number)
 // time. The live row is kept because it has the program address. Each program's own deploy record then
 // adds any upgrade neither of them has.
 type Row = ActivityEvent | RawChange & { protocol: string };
-export interface Deploy { id: string; name: string; protocol: string; deployedAt: string | null }
+interface Deploy { id: string; name: string; protocol: string; deployedAt: string | null }
 const SAME_UPGRADE_MS = 3 * 60_000;
 function upgradeTime(e: Row): number {
   const m = /upgraded:\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s*(BST|GMT)/i.exec(e.detail ?? '');
@@ -345,7 +346,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
     admin: target ? {
       text: adminText!.charAt(0).toUpperCase() + adminText!.slice(1),
       short: holderShort(activeKeys[0]?.holder), more: Math.max(0, activeKeys.length - 1),
-      keys: targets.flatMap(t => t.fields.map(f => ({ label: f.label, holder: f.holderText, value: f.value, pending: f.kind === 'pending', handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange?.at ?? null, account: t.account, accountName: t.name }))),
+      keys: targets.flatMap(t => t.fields.map(f => ({ label: f.label, holder: f.holderText, value: f.value, pending: f.kind === 'pending', handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange?.at ?? null, since: f.watchingSince, account: t.account, accountName: t.name }))),
       readAt: live.liveAdminWatch?.generatedAt ?? null,
     } : null,
     configAuthority: multisig ? (p.configAuthority ?? null) : null,
@@ -383,7 +384,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
   };
 }
 
-export function buildSite(live: LiveDataResult, llama: DefiLlamaData): Site {
+function buildSite(live: LiveDataResult, llama: DefiLlamaData): Site {
   const list = live.protocols.map(p => protocolView(p, live, llama));
   const byKey = new Map(list.map(p => [p.key, p]));
   return {
@@ -396,6 +397,7 @@ export function buildSite(live: LiveDataResult, llama: DefiLlamaData): Site {
     source: live.dataSource === 'static' ? 'loading' : live.isLive ? 'live' : 'fallback',
     stale: live.dataSource !== 'static' && (!live.isLive || live.staleEntries > 0),
     tvlSource: tvlSourceLabel(llama),
+    tvl: llama.tvl,
     live,
   };
 }
@@ -411,7 +413,7 @@ export function useSite(): Site {
 export interface History { loading: boolean; failed: boolean; events: EventView[]; states: HistoryState[]; since: string | null }
 
 // Events cover the whole protocol. The rebuilt settings are those of one multisig, the one being drawn.
-export function buildHistory(p: PView, ms: MultisigView | null, raw: (RawChange & { protocol: string })[]): Pick<History, 'events' | 'states' | 'since'> {
+function buildHistory(p: PView, ms: MultisigView | null, raw: (RawChange & { protocol: string })[]): Pick<History, 'events' | 'states' | 'since'> {
   const rows = dedupe(raw.filter(isChangeEvent), p.programs.map(x => ({ id: x.id, name: x.name, protocol: p.key, deployedAt: x.lastDeploy }))) as typeof raw;
   const events = groupBursts(rows);
   const s = ms?.path;

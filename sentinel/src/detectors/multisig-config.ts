@@ -20,8 +20,8 @@ export interface MultisigSnapshot {
   memberKeys: string[];
 }
 
-export const SYSTEM_PROGRAM = '11111111111111111111111111111111';
-export const PERM_VOTE = 2;
+const SYSTEM_PROGRAM = '11111111111111111111111111111111';
+const PERM_VOTE = 2;
 
 export function normaliseConfigAuthority(ca: string | null | undefined): string {
   return !ca || ca === SYSTEM_PROGRAM ? 'autonomous' : ca;

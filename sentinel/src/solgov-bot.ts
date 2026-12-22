@@ -10,7 +10,6 @@ import {
   removeProtocolFromSubscription,
   getSubscription,
   deleteSubscription,
-  loadSubscriptions,
   Severity,
   EventType,
 } from './subscriptions';
@@ -389,7 +388,6 @@ async function loadStatic(): Promise<any | null> {
   }
 }
 
-
 function shortDate(raw: string | undefined | null): string | null {
   if (!raw) return null;
   const d = new Date(String(raw).replace(' GMT', 'Z').replace(' ', 'T'));
@@ -638,13 +636,6 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     const protocolState = protocolName ? state[protocolName] : null;
 
     let activity: any[] = readActivityLog();
-    const feedPath = path.join(__dirname, '..', '..', 'public-dashboard', 'src', 'data', 'activity-feed.json');
-    if (fs.existsSync(feedPath)) {
-      try {
-        const cron = JSON.parse(fs.readFileSync(feedPath, 'utf-8'));
-        if (Array.isArray(cron)) activity = activity.concat(cron);
-      } catch {}
-    }
     if (state._activityLog && Array.isArray(state._activityLog)) {
       activity = activity.concat(state._activityLog);
     }

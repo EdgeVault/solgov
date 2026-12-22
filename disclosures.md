@@ -16,7 +16,7 @@ If a protocol team would like to add context that does not contradict on-chain s
 
 ## Privacy of off-chain engagement
 
-Conversations with protocol teams, ecosystem leaders, and integration partners that occur off chain are not surfaced in public copy. Names of individuals from those conversations are kept private. This keeps engagement separate from any implied endorsement or partnership. Receipts are available on request to judges, partners, or potential collaborators who need to verify the engagement record.
+Conversations with protocol teams, ecosystem leaders, and integration partners that occur off chain are not surfaced in public copy. Names of individuals from those conversations are kept private. This keeps engagement separate from any implied endorsement or partnership.
 
 ## Live data
 

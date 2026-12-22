@@ -576,7 +576,6 @@ async function processWebhookEvent(event: any) {
   const description = typeof event.description === 'string' ? event.description : '';
   const feePayer = event.feePayer || '';
   const timestamp = event.timestamp ? new Date(event.timestamp * 1000).toISOString() : new Date().toISOString();
-  const timeStr = timestamp.replace('T', ' ').slice(0, 19);
 
   let protocol = 'Unknown';
   const involvedAddresses = [feePayer];
@@ -1701,16 +1700,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     }
   } else if (url.pathname === '/api/alerts/recent' && req.method === 'GET') {
     try {
-      const liveLog: any[] = readActivityLog();
-      const dashboardFeed = path.join(__dirname, '..', '..', 'public-dashboard', 'src', 'data', 'activity-feed.json');
-      let mergedLog: any[] = liveLog.slice();
-      if (fs.existsSync(dashboardFeed)) {
-        try {
-          const cron = JSON.parse(fs.readFileSync(dashboardFeed, 'utf-8'));
-          if (Array.isArray(cron)) mergedLog = mergedLog.concat(cron);
-        } catch {}
-      }
-      mergedLog = mergedLog.filter(e => e.type !== 'Watching');
+      let mergedLog: any[] = readActivityLog().filter(e => e.type !== 'Watching');
       const seen = new Set<string>();
       mergedLog = mergedLog.filter(e => {
         const key = `${e.timestamp || e.date}|${e.protocol}|${e.type}|${e.detail || ''}`;
@@ -1848,10 +1838,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     res.writeHead(200);
     res.end(xml);
   } else if (url.pathname === '/api/health' && req.method === 'GET') {
-    // Freshness of every data surface the API serves, each against the cadence its producer is
-    // expected to run on. A cron that stops silently shows up here as `stale: true` instead of being
-    // discovered months later (the weekly historical scan, the integrity metricHistory and the
-    // verified-build check all failed silently in 2026 before this existed).
+    // Age of every data file the API serves, against how often it should be refreshed.
     const dataDir = path.join(__dirname, '..', 'data');
     const now = Date.now();
     const readJson = (f: string): any => { try { return JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf-8')); } catch { return null; } };

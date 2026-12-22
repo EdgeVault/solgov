@@ -1,6 +1,6 @@
 // Logo file per protocol, under public/logos. A name without an extension is a .png.
 
-export const LOGO_FILENAMES: Record<string, string> = {
+const LOGO_FILENAMES: Record<string, string> = {
   'BonkDAO': 'bonkdao.jpg',
   'MonkeDAO': 'monkedao.jpg',
   'SamoDAO': 'samodao.jpg',

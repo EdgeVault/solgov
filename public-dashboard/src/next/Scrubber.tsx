@@ -8,7 +8,7 @@ import { fmtDate } from './fmt'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export function stateText(s: HistoryState, i: number, n: number): string {
+function stateText(s: HistoryState, i: number, n: number): string {
   if (i === n - 1) return s.from ? `Unchanged since ${fmtDate(s.from)}` : 'Now'
   if (!s.from) return s.to ? `Before the first recorded change on ${fmtDate(s.to)}` : 'Before the first recorded change'
   return `${fmtDate(s.from)} to ${fmtDate(s.to)}`

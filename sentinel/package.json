@@ -2,23 +2,17 @@
   "name": "sentinel",
   "version": "0.1.0",
   "description": "Backend for solgov - continuous on-chain reads of Solana DeFi multisig, timelock, and program authority configuration",
-  "main": "dist/index.js",
   "scripts": {
-    "scan": "ts-node src/index.ts",
-    "scan:dry": "ts-node src/index.ts --dry-run",
-    "scan:safe": "ts-node src/index.ts --safe-mode",
     "listener": "ts-node src/solgov-listener.ts",
     "monitor": "ts-node src/solgov-monitor.ts",
     "api": "ts-node src/solgov-api.ts",
     "bot": "ts-node src/solgov-bot.ts",
     "triage": "ts-node src/llm-triage.ts",
-    "govscan": "ts-node src/incremental-scan.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "audit:static": "ts-node src/audit-static-data.ts",
     "scan:upgrade-holdings": "ts-node src/scan-upgrade-holdings.ts",
-    "test": "node --test --require ts-node/register/transpile-only \"test/**/*.test.ts\"",
-    "replay": "ts-node --transpile-only src/replay.ts"
+    "test": "node --test --require ts-node/register/transpile-only \"test/**/*.test.ts\""
   },
   "keywords": [
     "solana",
@@ -30,13 +24,11 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
-    "@coral-xyz/anchor": "^0.30.0",
-    "@huma-finance/permissionless-sdk": "^1.0.23",
-    "@solana/spl-token": "^0.3.11",
     "@solana/web3.js": "^1.91.0",
     "@sqds/multisig": "^2.1.0",
     "bs58": "^5.0.0",
-    "dotenv": "^16.4.0"
+    "dotenv": "^16.4.0",
+    "ws": "^7.5.16"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

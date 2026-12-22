@@ -1,6 +1,5 @@
 // The further facts on a protocol page: what the key is used for, oracles, the token and its holders,
-// published security contacts, what the team states, and how the multisig has been used. The figures and
-// the limits on them are the same as in the classic view.
+// published security contacts, what the team states, and how the multisig has been used.
 
 import type { Protocol } from '../data/protocols';
 import { GOV_PROFILES, GOV_PROFILES_AS_OF } from '../data/governance';
@@ -8,7 +7,7 @@ import custody from '../data/token-custody.json';
 import type { LiveDataResult } from '../hooks/useLiveData';
 import { joined } from './fmt';
 
-export interface HolderView { owner: string; name: string | null; tags: string[]; usd: number | null; pct: number; custody: string; linked: number | null }
+interface HolderView { owner: string; name: string | null; tags: string[]; usd: number | null; pct: number; custody: string; linked: number | null }
 export interface TokenView {
   symbol: string; mint: string; marketCapUsd: number | null; priceUsd: number | null; mintAuthority: string; freezeAuthority: string;
   topPct: number; topSplit: string; linked: number[]; holders: HolderView[]; readAt: string;
@@ -135,10 +134,10 @@ function oraclesOf(key: string, live: LiveDataResult): DetailsView['oracles'] {
   const cfg = (live.liveOracleConfig?.results as { protocol: string; networks?: string[]; oracleAccounts?: unknown[]; marketsSampled?: number; marketsTotal?: number }[] | undefined)?.find(r => Array.isArray(r.networks) && (r.protocol === key || fam(r.protocol) === key));
   const seen = live.liveOracles.find(o => o.protocol === key)?.networks ?? [];
   if (cfg?.networks?.length) {
-    const n = Array.isArray(cfg.oracleAccounts) ? cfg.oracleAccounts.length : 0;
+    const read = cfg.marketsSampled ?? (Array.isArray(cfg.oracleAccounts) ? cfg.oracleAccounts.length : 0);
     // Feeds that arrive inside a transaction never appear in a settings account, so they are added from recent use.
     const extra = seen.filter(x => !cfg.networks!.some(c => c.toLowerCase().startsWith(x.toLowerCase()) || x.toLowerCase().startsWith(c.toLowerCase())));
-    return { names: sources([...cfg.networks, ...extra]), note: `This was read from ${n} market or reserve account${n === 1 ? '' : 's'} on-chain${(cfg.marketsTotal ?? 0) > (cfg.marketsSampled ?? 0) ? ' and the sample can include markets no longer in use' : ''}.${extra.length ? ` ${joined(sources(extra))} ${extra.length === 1 ? 'was' : 'were'} seen in recent transactions but not in those accounts.` : ''}` };
+    return { names: sources([...cfg.networks, ...extra]), note: `This was read on-chain from ${(cfg.marketsTotal ?? 0) > read ? `${read.toLocaleString('en-GB')} of its ${cfg.marketsTotal!.toLocaleString('en-GB')} market or reserve accounts and the sample can include markets no longer in use` : `${read} market or reserve account${read === 1 ? '' : 's'}`}.${extra.length ? ` ${joined(sources(extra))} ${extra.length === 1 ? 'was' : 'were'} seen in recent transactions but not in those accounts.` : ''}` };
   }
   return seen.length ? { names: sources(seen), note: "This comes from recent transactions because the oracle accounts the protocol is set to use weren't read." } : null;
 }

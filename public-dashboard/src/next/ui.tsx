@@ -128,7 +128,7 @@ export function Notes({ children, kind = '' }: { children: ReactNode; kind?: str
   useLayoutEffect(() => {
     const el = ref.current
     setLong(!!el && phone && !open && el.scrollHeight > el.clientHeight + 2)
-  })
+  }, [phone, open, children])
   return (
     <>
       <div ref={ref} className={`sg-notes${kind ? ` ${kind}` : ''}${phone && !open ? ' clip' : ''}`}>

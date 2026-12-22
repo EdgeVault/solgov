@@ -159,7 +159,6 @@ const PROTOCOLS: ProtocolDef[] = [
   { name: 'Ore', ms: 'Gd31x1kmVyXgtnSaDaeZcCyq7ynWWYTfdLoLej3yE5Wa', type: 'v4', tier: 1, active: 4,
     programs: [{ name: 'Ore V3', id: 'oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv', expectedAuth: 'J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV' }] },
 
-
   // Secondary governance multisigs surfaced by the dashboard role breakdowns. Each controls a
   // distinct set of programs alongside the protocol's primary multisig. Monitored for config drift.
   { name: 'Kamino (Liquidity)', ms: 'E7994UpSGhSpbpnuSepPXHBuMy3eRvHJL36DjTs1kb2b', type: 'v4', tier: 2, active: 7 },
@@ -540,13 +539,8 @@ async function checkProgramUpgrades(conn: Connection, programs: { name: string; 
       const info = await conn.getAccountInfo(new PublicKey(prog.id));
       if (!info || !info.executable) continue;
       const pdKey = new PublicKey(info.data.slice(4, 36));
-      // Read the ProgramData account's last-deployed slot (u64 at offset 4). The BPFLoaderUpgradeable
-      // writes this field ONLY on a genuine deploy or upgrade, so it is the authoritative record of a
-      // real upgrade. The previous version took the blockTime of the most recent transaction TOUCHING
-      // the ProgramData account, which fired a phantom "upgraded" alert whenever an unrelated program
-      // merely referenced the account read-only. That broadcast a false "Bonding Curve upgraded" on the
-      // Pump.fun feed (2026-08-14): a third-party program referenced programData with no redeploy, yet
-      // an upgrade alert went out. Keying on the deploy slot means only a real redeploy can trigger it.
+      // The last deployed slot (u64 at offset 4) is written only by a deploy or an upgrade, so it proves one took
+      // place. Transactions that merely reference the account do not.
       const pdInfo = await conn.getAccountInfo(pdKey);
       if (!pdInfo || pdInfo.data.length < 12) continue;
       const deploySlot = Number(pdInfo.data.readBigUInt64LE(4));
@@ -1007,31 +1001,15 @@ async function main() {
       }
       await writeDaoRiskSnapshot(conn);
     } catch (e: any) { console.log('  Realms scan failed:', e.message); }
-    // Oracle source topology (which price oracles each protocol reads).
-    // Snapshot only. Oracle-source change alerting is disabled: sampled transactions cannot establish
-    // that a feed is absent, so any threshold flaps (see stabilizeNetworks in oracle-scan.ts).
+    // Snapshots for the dashboard. Neither raises alerts.
     try { await writeOracleSnapshot(conn); } catch (e: any) { console.log('  Oracle scan failed:', e.message); }
-    // Composability shape (leverage collateral held inside an external DEX).
-    // Snapshot only. Alerting is disabled and live detection is limited to Fusion-style venues where a
-    // position actually custodies tokens; see composability-scan.ts for the on-chain evidence.
-    // The loop below is retained but comp.alerts is always empty.
-    try {
-      const comp = await writeComposabilitySnapshot(conn);
-      for (const a of comp.alerts) {
-        allChanges.push(`<b>${a.protocol}</b>\n${a.message}`);
-        changeSeverities.push('MONITOR');
-        publicEligible.push(false);
-        await sendToSubscribers({ protocol: a.protocol, severity: a.severity as any, type: 'Composability' as any, message: a.message });
-      }
-    } catch (e: any) { console.log('  Composability scan failed:', e.message); }
+    try { await writeComposabilitySnapshot(conn); } catch (e: any) { console.log('  Composability scan failed:', e.message); }
   }
 
   saveState(newState);
 
   console.log(`\n${scanned} scanned, ${errors} errors, ${allChanges.length} changes, ${allWatching.length} watching`);
 
-  const scannedNames = toScan.filter((_, i) => i < scanned).map(p => p.name);
-  const tier1Names = toScan.filter(p => p.tier === 1).map(p => p.name);
   const threatCount = Object.values(newState).reduce((acc, s) => acc + ((s as ProtocolState).threatAlerts?.length || 0), 0);
   const criticalCount = Object.values(newState).reduce((acc, s) => acc + ((s as ProtocolState).threatAlerts?.filter(t => t.severity === 'CRITICAL').length || 0), 0);
   const timestamp = formatUKTime(new Date());

@@ -1,22 +1,15 @@
-// Admin Watch detector: changes to the admin key held inside a protocol's own state account (the key
-// that can change markets, oracles, fees or risk settings without a program upgrade).
+// Detects a change to the admin key inside a protocol's own settings account, the key that can change
+// markets, oracles, fees or limits without a program upgrade.
 //
-// Live mode reads the field straight from the state account at a fixed byte offset, which is a
-// reliable on-chain read, so active-admin changes and proposed handovers are public-eligible.
-// Replay mode rebuilds the same field from decoded setter instructions (see replay/admin.ts) and runs
-// this same classifier.
-//
-// Two field kinds:
-//   active   the key in control now (e.g. Drift State.admin, Kamino lending_market_owner)
-//   pending  a proposed successor that takes control once it claims (Kamino lending_market_owner_cached,
-//            Phoenix successor). Setting it is the earliest on-chain sign of a handover.
+//   active   the key in control now
+//   pending  a proposed successor that takes control once it claims
 
 import { PublicKey } from '@solana/web3.js';
 import type { Severity } from './multisig-config';
 import type { ProgramRole } from './program-upgrade';
 import { describeHolder, type HolderFacts } from './holder';
 
-export interface AdminField {
+interface AdminField {
   name: string;
   label: string;            // plain English, shown in alerts
   kind: 'active' | 'pending';
@@ -28,7 +21,7 @@ export interface AdminField {
   severity?: Severity;      // active fields: override the role-based severity for lower-stakes keys
 }
 
-export interface AdminSetter {
+interface AdminSetter {
   ix: string;                // Anchor instruction name, e.g. 'update_admin'
   field: string;             // field it writes
   stateAccountIndex: number; // position of the state account in the instruction's accounts

@@ -27,7 +27,7 @@ const REGISTRY_PATH = path.join(__dirname, '..', 'data', 'suspicious-funder-regi
 
 // A transfer below this size is recorded but does not whitelist its funder, so a dust transfer
 // cannot pre-clear an address ahead of a larger funding transfer from the same address.
-export const WHITELIST_MIN_LAMPORTS = 10_000_000; // 0.01 SOL
+const WHITELIST_MIN_LAMPORTS = 10_000_000; // 0.01 SOL
 const WHITELIST_MIN_SOL = WHITELIST_MIN_LAMPORTS / 1e9;
 
 // In-memory whitelist: signer address → Set of known funder addresses
@@ -189,13 +189,6 @@ export function detectNewFunders(event: any): NewFunderFinding[] {
   }
 
   return findings;
-}
-
-/**
- * Expose the registry for read-only access (e.g. dashboard surfaces).
- */
-export function getSuspiciousFunders(): Registry {
-  return loadRegistry() ?? { updatedAt: new Date().toISOString(), funders: {} };
 }
 
 /**

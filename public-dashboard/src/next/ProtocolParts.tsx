@@ -92,7 +92,7 @@ export function UseFacts({ p, m, u }: { p: PView; m: MultisigView; u: GovActivit
         <dt>Signers active</dt>
         <dd>
           {u.activeVoters90d ?? 'Not recorded'}
-          {u.activeVoters90d != null && members ? ` of ${members}` : ''}
+          {u.activeVoters90d != null && members ? ` of ${members} (${Math.round((100 * u.activeVoters90d) / members)}%)` : ''}
           <small>
             This is over the last 90 days.
             {u.neverSignedCount ? ` ${u.neverSignedCount} ${u.neverSignedCount === 1 ? 'has' : 'have'} never signed on this multisig.` : ''}
@@ -105,7 +105,7 @@ export function UseFacts({ p, m, u }: { p: PView; m: MultisigView; u: GovActivit
         <dd>
           {u.approvedProposals.toLocaleString('en-GB')} approved
           <small>
-            {u.rejectedProposals.toLocaleString('en-GB')} were rejected and {u.cancelledProposals.toLocaleString('en-GB')} were cancelled.
+            {u.rejectedProposals.toLocaleString('en-GB')} were rejected{u.rejectedProposals ? ` (${+((100 * u.rejectedProposals) / (u.approvedProposals + u.rejectedProposals)).toFixed(1)}%)` : ''} and {u.cancelledProposals.toLocaleString('en-GB')} were cancelled.
             {u.spendingLimitUses ? ` Spending limits were used ${plural(u.spendingLimitUses, 'time')}.` : ''}
           </small>
         </dd>

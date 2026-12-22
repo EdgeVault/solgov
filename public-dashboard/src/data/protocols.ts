@@ -2813,27 +2813,3 @@ insuranceFund: {
     if (r.upgradeAuthority !== null) p.authorityRole = r.usd >= h.thresholdUsd ? 'both' : 'program-upgrade';
   }
 }
-
-export const STATS = {
-  total: 0,
-  meetThreshold: 0,
-  haveTimelock: 0,
-  v4Count: 0,
-  v3Count: 0,
-  haveRoleSep: 0,
-  noInsurance: 0,
-  hasAnyInsurance: 0,
-  meetsAllSquads: 0,
-  verifiedBuilds: 0,
-};
-
-STATS.total = PROTOCOLS.length;
-STATS.meetThreshold = PROTOCOLS.filter(p => p.meetsMinThreshold).length;
-STATS.haveTimelock = PROTOCOLS.filter(p => p.hasTimelock).length;
-STATS.v4Count = PROTOCOLS.filter(p => p.version === 'Squads V4').length;
-STATS.v3Count = PROTOCOLS.filter(p => p.version === 'Squads V3' || p.version === 'Squads Mesh' || p.version === 'Serum Multisig' || p.version === 'Realms DAO' || p.version === 'Single Signer' || p.version === 'Appchain').length;
-STATS.haveRoleSep = PROTOCOLS.filter(p => p.hasRoleSeparation === true).length;
-STATS.noInsurance = PROTOCOLS.filter(p => !p.insuranceFund || p.insuranceFund.fundType === 'none').length;
-STATS.hasAnyInsurance = PROTOCOLS.filter(p => p.insuranceFund && p.insuranceFund.fundType !== 'none').length;
-STATS.meetsAllSquads = PROTOCOLS.filter(p => p.meetsMinThreshold && p.hasTimelock && p.hasRoleSeparation === true && p.verifiedBuild === true).length;
-STATS.verifiedBuilds = PROTOCOLS.filter(p => p.verifiedBuild === true || p.verifiedBuild === 'partial').length;

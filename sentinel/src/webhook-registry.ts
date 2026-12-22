@@ -15,8 +15,8 @@ import { escapeHtml } from './utils/telegram-html';
 const REGISTRY_FILE = path.join(__dirname, '..', 'data', 'webhook-subscribers.json');
 
 // Caps so the registry cannot be used to aim alert deliveries at one target in bulk.
-export const MAX_SUBSCRIPTIONS = 500;
-export const MAX_PER_HOST = 5;
+const MAX_SUBSCRIPTIONS = 500;
+const MAX_PER_HOST = 5;
 // Deliveries stop after this many consecutive failures; the partner can re-subscribe.
 const MAX_CONSECUTIVE_FAILURES = 200;
 

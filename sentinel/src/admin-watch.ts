@@ -1,16 +1,9 @@
-// Live Admin Watch: watches the admin key fields inside protocol state accounts (data/admin-watch/
-// targets.json) and reports changes, using detectors/admin-watch.ts to classify them.
+// Watches the admin keys held inside protocol settings accounts (data/admin-watch/targets.json).
 //
-// Only targets stamped `verified` by src/admin-watch-verify.ts (owner program and account
-// discriminator checked against a live read) and not marked `live: false` are watched. Every
-// notification re-checks the owner and discriminator, so a layout change after a program upgrade is
-// skipped rather than read at the wrong offset.
+// Only targets marked `verified` and not `live: false` are watched. Every notification re-checks the owner
+// and discriminator, so an account whose layout changed is skipped rather than read at the wrong offset.
 //
-// Each change names who now holds the key: a vault of a multisig solgov tracks (Squads V4 or V3) is
-// described from a live read of that multisig (threshold, signers, timelock, external admin key); an
-// SPL Governance treasury listed in a target's daoTreasuries is described once its linkage checks out
-// on-chain; anything else is stated as not being a vault of any tracked multisig. Where the previous holder was a tracked
-// multisig, the executing transaction is looked up and linked.
+// Each change names who now holds the key: a vault of a tracked multisig, a DAO treasury, or neither.
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -19,7 +12,7 @@ import * as multisig from '@sqds/multisig';
 import { readAdminFields, classifyAdminChange, NONE, type AdminTarget } from './detectors/admin-watch';
 import { snapshotFromV4, type Severity } from './detectors/multisig-config';
 import { describeHolder, type HolderFacts } from './detectors/holder';
-import { vaultPda } from './replay/squads-v4';
+import { vaultPda } from './utils/vault-pda';
 import { WATCH_LIST } from './watch-list';
 import { SQUADS_V3_PROGRAM, SQUADS_V4_PROGRAM } from './utils/constants';
 import { protocolsSourcePath } from './utils/protocols-source';
@@ -29,9 +22,9 @@ const DATA = path.join(__dirname, '..', 'data');
 const TARGETS_FILE = path.join(DATA, 'admin-watch', 'targets.json');
 const STATE_FILE = path.join(DATA, 'listener-admin-state.json');
 // Public snapshot served by solgov-api as _adminWatch (dashboard panel, bot /admin).
-export const SNAPSHOT_FILE = path.join(DATA, 'admin-watch.json');
+const SNAPSHOT_FILE = path.join(DATA, 'admin-watch.json');
 
-export interface AdminSnapshotField {
+interface AdminSnapshotField {
   name: string;
   label: string;
   kind: 'active' | 'pending';
@@ -93,7 +86,7 @@ export function protocolsMultisigs(src: string): { name: string; address: string
 
 // complete=false when protocols.ts could not be read: the registry then misses role-level multisigs,
 // so "not a vault of any multisig solgov tracks" must not be claimed.
-export function buildHolderRegistry(): { reg: Map<string, { name: string; multisig: string }>; complete: boolean } {
+function buildHolderRegistry(): { reg: Map<string, { name: string; multisig: string }>; complete: boolean } {
   const reg = new Map<string, { name: string; multisig: string }>();
   const add = (name: string, address: string) => {
     // V4 vault PDAs (index 0 and 1) and the V3 default vault (index 1). Which program actually owns the

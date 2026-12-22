@@ -21,7 +21,7 @@ export const MAX_TRACKED = 200;
 // Per-submitter cap so one account or IP cannot fill the registry.
 export const MAX_PER_SUBMITTER = 5;
 
-export const TRACKED_PREFIX = 'Tracked: ';
+const TRACKED_PREFIX = 'Tracked: ';
 
 export interface UserTrackedMultisig {
   address: string;
@@ -59,7 +59,7 @@ function readRegistryStrict(): Registry {
   return Array.isArray(r?.multisigs) ? r : { multisigs: [] };
 }
 
-export function loadRegistry(): Registry {
+function loadRegistry(): Registry {
   try {
     const r = readRegistryStrict();
     // Entries saved before namespacing carry a bare label; normalise on read.
@@ -82,7 +82,7 @@ export function listTracked(): UserTrackedMultisig[] {
   return loadRegistry().multisigs;
 }
 
-export function isAddressValidBase58(addr: string): boolean {
+function isAddressValidBase58(addr: string): boolean {
   try {
     const pk = new PublicKey(addr);
     return pk.toBase58() === addr;
@@ -179,7 +179,7 @@ export function releaseUnfollowed(labels: string[]): void {
   }
 }
 
-export function removeTracked(address: string): boolean {
+function removeTracked(address: string): boolean {
   let reg: Registry;
   try { reg = readRegistryStrict(); } catch { return false; }
   const idx = reg.multisigs.findIndex(m => m.address === address);

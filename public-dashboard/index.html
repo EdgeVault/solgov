@@ -24,17 +24,13 @@
     <meta name="twitter:image" content="https://solgov.xyz/og-3.png" />
     <meta name="twitter:image:alt" content="solgov: see how Solana protocols manage their security" />
     <script>
-      // Paints the right background before the page code loads, for both views and both themes.
+      // Paints the right background before the page code loads, in either theme.
       (function () {
-        var bg = '#08080d', scheme = 'dark'
-        if (!/^\/classic(\/|$)/.test(location.pathname)) {
-          var t = null
-          try { t = localStorage.getItem('sg-theme') } catch (e) {}
-          var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
-          bg = dark ? '#12161c' : '#eceef0'
-          scheme = dark ? 'dark' : 'light'
-        }
-        document.documentElement.style.colorScheme = scheme
+        var t = null
+        try { t = localStorage.getItem('sg-theme') } catch (e) {}
+        var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        var bg = dark ? '#12161c' : '#eceef0'
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
         document.documentElement.style.background = bg
         document.querySelector('meta[name="theme-color"]').content = bg
       })()

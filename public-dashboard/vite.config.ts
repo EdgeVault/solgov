@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 import { PROTOCOLS } from './src/data/protocols'
 import { CIRCUIT_BREAKERS } from './src/data/circuit-breakers'
 import { DISPLAY_NAMES } from './src/data/displayNames'
@@ -43,7 +42,7 @@ function logoStamp(): string {
 }
 
 // The main view's code, styles and first fonts are asked for with the page itself. Without this the browser
-// only learns of them after the first script has arrived and run. The classic page has its own files.
+// only learns of them after the first script has arrived and run.
 function earlyFiles(): Plugin {
   return {
     name: 'solgov-early-files',
@@ -68,7 +67,7 @@ function earlyFiles(): Plugin {
         return [{
           tag: 'script',
           injectTo: 'head',
-          children: `if(!/^\\/classic(\\/|$)/.test(location.pathname))${JSON.stringify(list)}.forEach(function(f){var l=document.createElement('link');l.href='/'+f[0];if(f[1]==='modulepreload')l.rel=f[1];else{l.rel='preload';l.as=f[1];if(f[1]==='font'){l.type='font/woff2'}}l.crossOrigin='';document.head.appendChild(l)})`,
+          children: `${JSON.stringify(list)}.forEach(function(f){var l=document.createElement('link');l.href='/'+f[0];if(f[1]==='modulepreload')l.rel=f[1];else{l.rel='preload';l.as=f[1];if(f[1]==='font'){l.type='font/woff2'}}l.crossOrigin='';document.head.appendChild(l)})`,
         }]
       },
     },
@@ -78,7 +77,7 @@ function earlyFiles(): Plugin {
 // Mirrors the Vercel rewrite in vercel.json so local dev hits the same
 // /api/* paths the production frontend uses.
 export default defineConfig({
-  plugins: [react(), tailwindcss(), solgovStaticData(), earlyFiles()],
+  plugins: [react(), solgovStaticData(), earlyFiles()],
   define: { __LOGOS__: JSON.stringify(logoStamp()) },
   server: {
     proxy: {

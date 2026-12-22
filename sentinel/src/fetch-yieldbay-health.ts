@@ -239,7 +239,7 @@ async function fanoutNewYieldbayEvents(events: YieldbayEvent[]): Promise<void> {
 }
 
 /** One full poll cycle. Updates the in-memory + disk cache. */
-export async function pollYieldbayOnce(): Promise<{ ok: boolean; error?: string; eventCount?: number }> {
+async function pollYieldbayOnce(): Promise<{ ok: boolean; error?: string; eventCount?: number }> {
   try {
     const [events, summary] = await Promise.all([
       fetchAllCriticalWarning(),

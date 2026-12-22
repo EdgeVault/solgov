@@ -1,8 +1,7 @@
 // Plain-English labels for event types, threat categories and program roles, used in bot replies and
-// alerts so users never see internal code names. Keep in step with ACTIVITY_TYPE_LABELS in
-// public-dashboard/src/App.tsx.
+// alerts so users never see internal code names. Keep in step with public-dashboard/src/lib/activity.ts.
 
-export const EVENT_LABELS: Record<string, string> = {
+const EVENT_LABELS: Record<string, string> = {
   ConfigChange: 'Multisig settings changed',
   VaultTx: 'Transaction sent from the multisig',
   SpendingLimit: 'Spending limit used',
@@ -42,7 +41,7 @@ export const EVENT_LABELS: Record<string, string> = {
 };
 
 // Signer risk categories recorded by the monitor.
-export const THREAT_LABELS: Record<string, string> = {
+const THREAT_LABELS: Record<string, string> = {
   NONCE: 'Pre-signed transaction activity (a transaction signed now that can be submitted later)',
   BRIDGE: 'Signer used a cross-chain bridge',
   DEPLOY: 'Signer deployed or upgraded a program',
@@ -58,7 +57,7 @@ export const ROLE_LABELS: Record<string, string> = {
 };
 
 // Anything without a label is split into words ("SomeNewEvent" -> "Some new event"), never shown raw.
-export function humanise(code: string): string {
+function humanise(code: string): string {
   const words = String(code).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim().toLowerCase();
   return words ? words[0].toUpperCase() + words.slice(1) : String(code);
 }

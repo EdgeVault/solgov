@@ -6,7 +6,7 @@ import type { Line, Ring } from './Orbits'
 import { CONNECTIONS_CHECKED } from '../data/connections'
 import { describe, disclosed, ENTITIES, isEntity, LINK_LABEL, LINK_ORDER, links, reach, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
-import { basisText, label, linkText, mapHref, mapSlug, setupOf, setupSay } from './linkText'
+import { basisText, inRange, label, linkText, mapHref, mapSlug, setupOf, setupSay } from './linkText'
 import { slugOf } from './model'
 import type { PView, Site } from './model'
 import { sentence } from './ChangePath'
@@ -16,7 +16,7 @@ import { Logo } from './Logo'
 import { ConnectionFlow } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
-import { fmtDate, fmtTvl, joined, plain } from './fmt'
+import { fmtDate, fmtTvl, joined, plain, tvlSay } from './fmt'
 import { Link, pathOf, Rest, SOME, useNarrow } from './ui'
 
 type Mode = 'reach' | 'uses'
@@ -165,9 +165,47 @@ function Caption({ name, centre, mode, site }: { name: string | null; centre: st
   return (
     <>
       <strong>{label(name)}{e ? '.' : ''}</strong> {e ? linkText(e) : `relies on ${u || 'none'} and ${b === 1 ? '1 other relies' : `${b || 'no'} others rely`} on it.`}
-      {setup ? ` ${setup}` : ''}
+      {setup ? ` ${setup}` : ''}{site.tvl[name] ? ` It has ${fmtTvl(site.tvl[name])} in TVL.` : ''}
       {name !== centre && isEntity(name) ? <span className="touch"><Link href={mapHref(name)}>Centre on {label(name)}</Link></span> : null}
     </>
+  )
+}
+
+const PART: Record<Mode, string[]> = {
+  reach: ['Itself', '1 step away', '2 steps away', 'Further away'],
+  uses: ['Itself', 'What it relies on'],
+}
+
+// The TVL of everything in range added up, with a bar for how much sits at each step.
+function Worst({ site, name, mode }: { site: Site; name: string; mode: Mode }) {
+  const r = inRange(site, name, mode)
+  if (!r.total) return null
+  const missing = r.names - r.counted
+  return (
+    <div className="sg-worst">
+      <div className="n">
+        <h2 className="sg-k">{mode === 'reach' ? 'Worst case by TVL' : 'With what it relies on'}</h2>
+        <strong>{fmtTvl(r.total)}</strong>
+      </div>
+      <div className="p">
+        <div className="bar" aria-hidden="true">
+          {r.parts.map((x) => (x.tvl ? <i key={x.step} className={`s${x.step}`} style={{ flexGrow: x.tvl }} /> : null))}
+        </div>
+        <ul>
+          {r.parts.map((x) => (
+            <li key={x.step}>
+              <i className={`s${x.step}`} aria-hidden="true" />
+              {PART[mode][x.step]}
+              {x.step ? ` (${x.names})` : ''} <b>{fmtTvl(x.tvl)}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="sg-note">
+        {mode === 'reach' ? `This adds up the full TVL of ${label(name)} and everything that relies on it.` : `This adds up the full TVL of ${label(name)} and everything it relies on.`} Only part of each one is usually tied to the others so what's really exposed would be lower.
+        {missing ? ` ${missing} of the ${r.names} ${missing === 1 ? 'has' : 'have'} no TVL figure and ${missing === 1 ? "isn't" : "aren't"} counted.` : ''} TVL is {tvlSay(site.tvlSource)}.
+      </p>
+    </div>
   )
 }
 
@@ -197,6 +235,9 @@ function Everything({ site }: { site: Site }) {
             <th scope="col" className="num">
               Directly or through others
             </th>
+            <th scope="col" className="num">
+              Worst case by TVL
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -217,6 +258,9 @@ function Everything({ site }: { site: Site }) {
               </td>
               <td className="num" data-l="Directly or through others">
                 {reach(n).length}
+              </td>
+              <td className="num" data-l="Worst case by TVL">
+                {fmtTvl(inRange(site, n).total).replace('Not reported', 'N/A')}
               </td>
             </tr>
           ))}
@@ -297,6 +341,7 @@ export default function MapPage({ site, slug, go }: { site: Site; slug: string |
         <p className="sg-mapline" aria-live="polite">
           {centre && !canReach && !canUse ? `No link with another protocol is recorded for ${label(centre)}.` : <Caption name={hot} centre={centre} mode={mode} site={site} />}
         </p>
+        {centre ? <Worst site={site} name={centre} mode={mode} /> : null}
       </figure>
       {centre ? (
         <>

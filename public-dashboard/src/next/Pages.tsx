@@ -22,7 +22,7 @@ const GROUPS: { k: Pick; label: string }[] = [
 ]
 
 function Event({ e }: { e: EventView }) {
-  const [, name, part] = e.name.match(/^(.*?)(?: \((.*)\))?$/) ?? [, e.name]
+  const [, name, part] = e.name.match(/^(.*?)(?: \((.*)\))?$/) ?? ['', e.name]
   return (
     <li>
       <span className="d">{e.at.length > 10 ? `${fmtTime(e.at)} UTC` : 'No time recorded'}</span>

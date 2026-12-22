@@ -1,35 +1,22 @@
-// Governance activity per tracked multisig, computed from its full on-chain transaction history.
+// Governance activity per tracked multisig, from its full on-chain transaction history.
 //
-// Supersedes the dated GovWatch snapshot counts (public-dashboard/src/data/governance.ts) and the
-// incremental-scan.ts overlay for every field that can be read mechanically from transactions:
-// creation date, transaction count, executed config changes and their actions, proposal outcomes,
-// who proposes / approves / executes, active signers over 90 days, proposal-to-execution times, fee
-// payer concentration and spending-limit use. Fields that needed human research (time zones, hot
-// wallets, funders, named signers) are not produced here.
+// The first run reads each multisig's whole history; later runs read only newer transactions.
 //
-// Every figure is keyed by multisig address, so a count can only ever attach to the multisig it was
-// read from. The first run reads each multisig's whole history; later runs read only newer
-// transactions (getTransactionsForAddress, 100 transactions per call, resumable at any point).
-//
-// Definitions:
 //   totalTxs            successful transactions that reference the multisig account
-//   created             date of the first successful transaction referencing it
-//   configChanges       transactions that changed the multisig's configuration: executed config
-//                       transactions (V4), or transactions in which the multisig ran config instructions
-//                       on itself (V3, Serum), one per transaction; configDates are the UTC dates
-//   approvedProposals   proposals that were executed (execution requires approval)
+//   created             date of the first one
+//   configChanges       transactions that changed the multisig's own settings, one per transaction
+//   approvedProposals   proposals that were executed
 //   rejectedProposals   proposals with at least one rejection that were never executed
 //   cancelledProposals  proposals with a cancellation
 //   proposers/approvers/executors   distinct signing members for each step
 //   rubberStampSigners  distinct signers who executed a transaction they had created
-//   activeVoters90d     current members who signed any governance step in the last 90 days
-//   neverSignedCount    current members with no governance step in the multisig's history
-//   execute times       hours from transaction creation to execution, over all executed transactions
+//   activeVoters90d     current members who signed any step in the last 90 days
+//   neverSignedCount    current members who have never signed a step
+//   execute times       hours from creation to execution
 //   offHoursConfigChanges   config changes executed between 22:00 and 06:00 UTC
 //
 //   node -r ts-node/register/transpile-only src/gov-activity.ts [--only <address>] [--max-pages N]
-//   --targets-only rewrites data/gov-activity-targets.json from protocols.ts without scanning; copy it
-//   to the VPS after a headline multisig changes and the next run reads the new multisig's history.
+//   --targets-only rewrites data/gov-activity-targets.json from protocols.ts without scanning.
 
 import * as fs from 'fs';
 import * as path from 'path';

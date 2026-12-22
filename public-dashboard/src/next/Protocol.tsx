@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CONNECTIONS_CHECKED } from '../data/connections'
-import { endedOf, links, usersOf, usesOf } from './graph'
+import { endedOf, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
 import { basisText, label, linkText, mapHref, setupOf } from './linkText'
 import { GUIDES, slugOf, usd, useHistory } from './model'
@@ -381,7 +381,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                             </a>
                           </small>
                         ))}
-                        {p.admin.readAt ? <small className="muted">These were read on {fmtDate(p.admin.readAt)}.</small> : null}
+                        {p.admin.readAt ? <small className="muted">These were read on {fmtDate(p.admin.readAt)} and solgov has watched them for changes since {fmtDate(p.admin.keys.reduce((a, k) => (k.since < a ? k.since : a), p.admin.keys[0].since))}.</small> : null}
                       </details>
                     ) : null}
                   </Notes>

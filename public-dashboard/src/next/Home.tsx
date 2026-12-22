@@ -8,7 +8,7 @@ import { Term } from './Term'
 import { Logo } from './Logo'
 import { Keys, QuickBrief, QuickView } from './Glance'
 import { mapHref } from './linkText'
-import { fmtDate, fmtDateTime, fmtTvl, isBlank } from './fmt'
+import { fmtDate, fmtDateTime, fmtTvl, isBlank, tvlSay } from './fmt'
 import { useSwipe } from './touch'
 import { KIND_LABEL, Link, Mark, memory, Named, pathOf, Rest, RowPlus, setupText, SOME, Strip, useNarrow, usePhone } from './ui'
 
@@ -29,6 +29,7 @@ function sorted(list: PView[], key: SortKey): PView[] {
 }
 
 const hasWait = (p: PView) => (p.timelockSeconds ?? 0) > 0
+const hasBuild = (p: PView) => p.verifiedBuild === true || p.verifiedBuild === 'partial'
 
 // The proposal nearest to running, in a few words: an approved one first, then the newest.
 export default function Home({ site }: { site: Site }) {
@@ -41,6 +42,7 @@ export default function Home({ site }: { site: Site }) {
   const [wait, setWait] = useState('all')
   const [breaker, setBreaker] = useState('all')
   const [insured, setInsured] = useState('all')
+  const [built, setBuilt] = useState('all')
   const [sort, setSort] = useState<SortKey>('tvl')
   const choices = useMemo(() => {
     const tally = (f: (p: PView) => string | null) => {
@@ -57,7 +59,7 @@ export default function Home({ site }: { site: Site }) {
       breakers: tally((p) => p.breaker.label),
       multisigs: site.list.filter((p) => p.kind === 'multisig').length,
       locked: site.list.filter(hasWait).length,
-      built: site.list.filter((p) => p.verifiedBuild === true || p.verifiedBuild === 'partial').length,
+      built: site.list.filter(hasBuild).length,
       uninsured: site.list.filter((p) => p.insurance.label === 'Not found').length,
     }
   }, [site.list])
@@ -69,6 +71,7 @@ export default function Home({ site }: { site: Site }) {
         (wait === 'all' || hasWait(p) === (wait === 'yes')) &&
         (breaker === 'all' || p.breaker.label === breaker) &&
         (insured === 'all' || (p.insurance.label !== 'Not found') === (insured === 'yes')) &&
+        (built === 'all' || hasBuild(p) === (built === 'yes')) &&
         (!needle ||
           p.name.toLowerCase().includes(needle) ||
           p.category.toLowerCase().includes(needle) ||
@@ -77,8 +80,8 @@ export default function Home({ site }: { site: Site }) {
           (p.authorityAddress ?? '').toLowerCase().includes(needle)),
     )
     return sorted(f, sort)
-  }, [site.list, q, setup, wait, breaker, insured, sort])
-  const filtered = [setup, wait, breaker, insured].some((v) => v !== 'all')
+  }, [site.list, q, setup, wait, breaker, insured, built, sort])
+  const filtered = [setup, wait, breaker, insured, built].some((v) => v !== 'all')
 
   useEffect(() => {
     document.title = 'solgov: see how Solana protocols manage their security'
@@ -126,7 +129,7 @@ export default function Home({ site }: { site: Site }) {
     setPick(to.slug)
   })
   const [more, setMore] = useState(false)
-  const picked = [setup, wait, breaker, insured].filter((v) => v !== 'all').length
+  const picked = [setup, wait, breaker, insured, built].filter((v) => v !== 'all').length
   const { toggle, state } = useRows(memory.open, (open) => (memory.open = open))
   const [all, setAll] = useState(memory.all)
   const some = compact && !all && !q.trim() && !filtered && rows.length > SOME
@@ -177,7 +180,7 @@ export default function Home({ site }: { site: Site }) {
       ) : null}
     </>
   )
-  const read = `${site.source === 'loading' ? 'Loading the latest read.' : `The latest on-chain read was ${fmtDateTime(site.asOf)}.`} TVL is ${site.tvlSource.replace(/^Live/, 'live').replace(/^Snapshot/, 'a snapshot').replace(/, (.*)$/, (_, d: string) => ` on ${fmtDate(d)}`)}.`
+  const read = `${site.source === 'loading' ? 'Loading the latest read.' : `The latest on-chain read was ${fmtDateTime(site.asOf)}.`} TVL is ${tvlSay(site.tvlSource)}.`
 
   return (
     <>
@@ -193,7 +196,6 @@ export default function Home({ site }: { site: Site }) {
         </div>
         {phone ? null : first}
       </section>
-
 
       <section className="sg-sec" aria-labelledby="sg-tab-t">
         <table className={compact ? 'sg-table home short' : 'sg-table home'} ref={table}>
@@ -260,6 +262,14 @@ export default function Home({ site }: { site: Site }) {
                   <option value="no">Not found ({choices.uninsured})</option>
                 </select>
               </label>
+              <label className="f">
+                Verified build
+                <select value={built} onChange={(e) => setBuilt(e.target.value)}>
+                  <option value="all">Any</option>
+                  <option value="yes">Found ({choices.built})</option>
+                  <option value="no">Not found ({site.list.length - choices.built})</option>
+                </select>
+              </label>
               <label>
                 Sort by
                 <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
@@ -282,6 +292,7 @@ export default function Home({ site }: { site: Site }) {
                     setWait('all')
                     setBreaker('all')
                     setInsured('all')
+                    setBuilt('all')
                   }}
                 >
                   Clear the filters

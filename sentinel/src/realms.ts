@@ -1,11 +1,4 @@
-// SPL Governance (Realms) reader for solgov.
-//
-// Squads DAOs are read via @sqds/multisig; Realms DAOs use a different program
-// and account model, so they are read here. Account-type discriminators below are
-// the CURRENT on-chain values, validated against BonkDAO (realm 84pGFuy..., gov
-// Uq5BRkVf...): the decoder reproduces the known config (1% vote threshold, 0
-// hold-up time, 100M BONK proposal threshold) exactly. The older scan-save-mango.ts
-// used off-by-one type values (17/19) and silently matched nothing; use these.
+// Reads DAOs that use SPL Governance (Realms).
 
 import { Connection, PublicKey } from '@solana/web3.js';
 import bs58 from 'bs58';
@@ -17,10 +10,10 @@ import { escapeHtml } from './utils/telegram-html';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export const REALMS_PROGRAM = new PublicKey('GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw');
+const REALMS_PROGRAM = new PublicKey('GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw');
 
 // Byte-0 account discriminators (spl-governance v3, on-chain-validated).
-export const ACCT = {
+const ACCT = {
   VoteRecordV2: 12,
   ProposalTransactionV2: 13,
   ProposalV2: 14,
@@ -36,8 +29,8 @@ export const ACCT = {
 const GOVERNANCE_TYPES: number[] = [ACCT.GovernanceV2, ACCT.ProgramGovernanceV2, ACCT.MintGovernanceV2, ACCT.TokenGovernanceV2];
 
 // ProposalState enum (byte offset 65 in a ProposalV2 account).
-export const PROPOSAL_STATE = ['Draft', 'SigningOff', 'Voting', 'Succeeded', 'Executing', 'Completed', 'Cancelled', 'Defeated', 'ExecutingWithErrors', 'Vetoed'] as const;
-export type ProposalState = typeof PROPOSAL_STATE[number];
+const PROPOSAL_STATE = ['Draft', 'SigningOff', 'Voting', 'Succeeded', 'Executing', 'Completed', 'Cancelled', 'Defeated', 'ExecutingWithErrors', 'Vetoed'] as const;
+type ProposalState = typeof PROPOSAL_STATE[number];
 
 const b58 = (n: number) => bs58.encode(Buffer.from([n]));
 
@@ -49,7 +42,7 @@ function voteThresholdLabel(kind: number, pct: number | null): string {
   return `kind${kind}(${pct})`;
 }
 
-export interface GovernanceConfig {
+interface GovernanceConfig {
   governance: string;
   realm: string;
   governedAccount: string;
@@ -65,7 +58,7 @@ export interface GovernanceConfig {
 
 // Decode a V1/V2 governance account. Field offsets are shared across the V2
 // governance flavours; only the type gate differs.
-export function parseGovernanceConfig(pubkey: string, data: Buffer): GovernanceConfig | null {
+function parseGovernanceConfig(pubkey: string, data: Buffer): GovernanceConfig | null {
   const t = data[0];
   if (!GOVERNANCE_TYPES.includes(t) && t !== 3 && t !== 4) return null;
   let o = 1;
@@ -97,7 +90,7 @@ export function parseGovernanceConfig(pubkey: string, data: Buffer): GovernanceC
 }
 
 // All governance (treasury) accounts under a realm.
-export async function getGovernancesForRealm(conn: Connection, realm: string): Promise<GovernanceConfig[]> {
+async function getGovernancesForRealm(conn: Connection, realm: string): Promise<GovernanceConfig[]> {
   const out: GovernanceConfig[] = [];
   for (const t of GOVERNANCE_TYPES) {
     const accs = await conn.getProgramAccounts(REALMS_PROGRAM, {
@@ -111,7 +104,7 @@ export async function getGovernancesForRealm(conn: Connection, realm: string): P
   return out;
 }
 
-export interface ProposalRef {
+interface ProposalRef {
   proposal: string;
   state: ProposalState;
   stateByte: number;
@@ -119,7 +112,7 @@ export interface ProposalRef {
 
 // Proposals under a governance, with their state (byte 65). Lightweight: pulls
 // only the first 66 bytes of each account.
-export async function getProposals(conn: Connection, governance: string): Promise<ProposalRef[]> {
+async function getProposals(conn: Connection, governance: string): Promise<ProposalRef[]> {
   const accs = await conn.getProgramAccounts(REALMS_PROGRAM, {
     dataSlice: { offset: 0, length: 66 },
     filters: [{ memcmp: { offset: 0, bytes: b58(ACCT.ProposalV2) } }, { memcmp: { offset: 1, bytes: governance } }],
@@ -131,7 +124,7 @@ export async function getProposals(conn: Connection, governance: string): Promis
   });
 }
 
-export interface VoteAnalysis {
+interface VoteAnalysis {
   proposal: string;
   yesVoters: number;
   yesTotalWeight: number;
@@ -143,7 +136,7 @@ export interface VoteAnalysis {
 // Enumerate a proposal's vote records and measure how concentrated the yes vote is.
 // One wallet holding most of the yes weight is the concentration pattern seen on
 // BonkDAO's BIP #76 (99.989% of the yes vote from one wallet). Run on live proposals.
-export async function analyzeVotes(conn: Connection, proposal: string): Promise<VoteAnalysis | null> {
+async function analyzeVotes(conn: Connection, proposal: string): Promise<VoteAnalysis | null> {
   const recs = await conn.getProgramAccounts(REALMS_PROGRAM, {
     filters: [{ memcmp: { offset: 0, bytes: b58(ACCT.VoteRecordV2) } }, { memcmp: { offset: 1, bytes: proposal } }],
   });
@@ -161,7 +154,7 @@ export async function analyzeVotes(conn: Connection, proposal: string): Promise<
   return { proposal, yesVoters, yesTotalWeight: yesTotal, topVoter, topWeight, concentration: yesTotal > 0 ? topWeight / yesTotal : 0 };
 }
 
-export interface ProposalIntent {
+interface ProposalIntent {
   movesTreasury: boolean; largeMove: boolean; summary: string; instructionCount: number;
   // A proposal that rewrites the governance's own rules. proposedHoldUpSec is SPL Governance's
   // execution delay (its timelock); lowering it or the vote threshold is the shape of the Term
@@ -193,7 +186,7 @@ function fmtUsdShort(n: number): string {
 // and size any treasury transfer against the token's total supply. A proposal moving a
 // large share (a drain, like BonkDAO's BIP #76 at ~5% of all BONK) is flagged; grants and
 // sponsorships that move a fraction of a percent are left as routine proposals.
-export async function analyzeProposalInstructions(conn: Connection, proposal: string): Promise<ProposalIntent> {
+async function analyzeProposalInstructions(conn: Connection, proposal: string): Promise<ProposalIntent> {
   const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
   const SYS = '11111111111111111111111111111111';
   const BPF = 'BPFLoaderUpgradeab1e11111111111111111111111';
@@ -294,7 +287,7 @@ export async function analyzeProposalInstructions(conn: Connection, proposal: st
   return { movesTreasury, largeMove, summary: moves.join('; '), instructionCount: count, proposesConfigChange, proposedHoldUpSec, proposedVoteThresholdPct, proposesRealmAuthorityChange, realmAuthorityAction, proposesRealmConfigChange };
 }
 
-export interface RiskAssessment {
+interface RiskAssessment {
   score: number;              // 0-10, higher = more BonkDAO-like
   labels: string[];
   quorumLabel: string;
@@ -305,7 +298,7 @@ export interface RiskAssessment {
 
 // Score a governance config against the BonkDAO failure pattern: a low vote
 // threshold plus no execution timelock is the sitting-duck combination.
-export function assessRisk(cfg: GovernanceConfig): RiskAssessment {
+function assessRisk(cfg: GovernanceConfig): RiskAssessment {
   const labels: string[] = [];
   let score = 0;
   const noTimelock = cfg.holdUpTimeSec === 0;
@@ -325,14 +318,14 @@ export function assessRisk(cfg: GovernanceConfig): RiskAssessment {
   };
 }
 
-export interface RealmScan {
+interface RealmScan {
   realm: string;
   governances: Array<{ config: GovernanceConfig; risk: RiskAssessment; proposals: number; votingNow: number }>;
   maxRiskScore: number;
 }
 
 // Full read of a realm for the DAO tab: config + risk + live proposal counts per treasury.
-export async function scanRealm(conn: Connection, realm: string): Promise<RealmScan> {
+async function scanRealm(conn: Connection, realm: string): Promise<RealmScan> {
   const govs = await getGovernancesForRealm(conn, realm);
   const governances = [] as RealmScan['governances'];
   for (const config of govs) {
@@ -347,23 +340,18 @@ export async function scanRealm(conn: Connection, realm: string): Promise<RealmS
   return { realm, governances, maxRiskScore: governances.reduce((m, g) => Math.max(m, g.risk.score), 0) };
 }
 
-// ============================================================
-// Monitor integration: track a DAO list, detect new proposals + config changes,
-// emit to the shared activity feed, and return alerts for the Telegram report.
-// ============================================================
+// Scan of the tracked DAOs: new proposals and config changes go to the activity feed and the report.
 
 const REALMS_STATE_FILE = path.join(__dirname, '..', 'data', 'realms-state.json');
 
-export interface RealmsDAO { name: string; realm: string; }
+interface RealmsDAO { name: string; realm: string; }
 
 // Realms DAOs solgov tracks. Add a realm address here to start tracking it.
-export const REALMS_DAOS: RealmsDAO[] = [
+const REALMS_DAOS: RealmsDAO[] = [
   { name: 'BonkDAO', realm: '84pGFuy1Y27ApK67ApethaPvexeDWA66zNV8gm38TVeQ' },
   { name: 'MonkeDAO', realm: 'Hcenib1A54LtG4V3TkG4MFYzcLzTqzYKFnttMxAq55c2' },
   { name: 'SamoDAO', realm: 'GC6GDrJTVEY2ZxQ9NaC7n54tvz2HKM5f29LBzP7SjJ6h' },
 ];
-
-export const REALMS_DAO_NAMES = REALMS_DAOS.map((d) => d.name);
 
 // `initialised` marks a DAO whose first (backfill) scan has completed. Keying first-scan on an empty
 // `seen` list instead would re-backfill a DAO that legitimately has no proposals yet, and treat its
@@ -386,7 +374,7 @@ const CONFIG_HASH_VERSION = 'v2';
 // a crafted name cannot inject structure into a Telegram message, the activity
 // feed, or the LLM triage prompt. Kept as literal text (no HTML entities) so the
 // React dashboard renders it correctly; HTML sinks escape separately.
-export function cleanProposalName(raw: string): string {
+function cleanProposalName(raw: string): string {
   const s = (raw || '')
     .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -395,15 +383,10 @@ export function cleanProposalName(raw: string): string {
   return s.length > 200 ? s.slice(0, 197) + '…' : s;
 }
 
-// Escape the HTML-significant characters for Telegram parse_mode HTML, which also
-// neutralises markup injection into the risk-team thread. Applied only at the
-// Telegram boundary; the stored activity feed keeps the literal cleaned name.
-// Re-exported from the shared helper so every sink escapes the same way.
-export { escapeHtml };
 
 // Proposal name + creation unix time, decoded from the CreateProposal (variant 6)
 // instruction of the proposal's creation tx. Validated against BonkDAO BIP #76.
-export async function getProposalDetail(conn: Connection, proposal: string): Promise<{ name: string; createdAt: number }> {
+async function getProposalDetail(conn: Connection, proposal: string): Promise<{ name: string; createdAt: number }> {
   let sigs = await conn.getSignaturesForAddress(new PublicKey(proposal), { limit: 1000 });
   if (!sigs.length) return { name: '(unknown)', createdAt: 0 };
   // Page back to the true oldest signature (the creation tx) for heavily-voted proposals.
@@ -590,13 +573,8 @@ export async function scanRealmsDAOs(conn: Connection, opts: { backfillLimit?: n
   return { alerts, watching };
 }
 
-// ============================================================
-// DAO risk profile ("attacker attractiveness") for the dashboard DAO tab.
-// The governance-attack blast radius is the value held DIRECTLY in
-// governance-controlled accounts (what a passed proposal can move), not the
-// total DAO treasury. Cost-to-seize is quorum% x the governing token's market
-// cap. Validated against BonkDAO (1% x $358M cap = ~$3.6M seize cost).
-// ============================================================
+// DAO figures for the dashboard. The value at stake is what governance-controlled accounts hold directly, since
+// that is what a passed proposal can move. The cost to pass one is quorum % x the token's market cap.
 
 const TOKEN_PROGRAM = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
 const WSOL = 'So11111111111111111111111111111111111111112';
@@ -662,7 +640,7 @@ export interface DaoRiskProfile {
 }
 
 // Full attacker-lens profile for one DAO.
-export async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string): Promise<DaoRiskProfile> {
+async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string): Promise<DaoRiskProfile> {
   const govs = await getGovernancesForRealm(conn, dao.realm);
   // A Disabled community threshold cannot pass a proposal by community vote, so it sorts last.
   const pctOrInf = (g: GovernanceConfig) => g.voteThresholdKind !== VOTE_THRESHOLD_DISABLED && g.voteThresholdPct !== null ? g.voteThresholdPct : Infinity;
@@ -703,9 +681,9 @@ export async function writeDaoRiskSnapshot(conn: Connection): Promise<DaoRiskPro
   return daos;
 }
 
-// CLI test: `npx tsx src/realms.ts <realmPubkey>` (defaults to BonkDAO),
-// `npx tsx src/realms.ts scan` to dry-run the DAO-list scan, or
-// `npx tsx src/realms.ts snapshot` to write the DAO-risk snapshot.
+// CLI test: `npx ts-node src/realms.ts <realmPubkey>` (defaults to BonkDAO),
+// `npx ts-node src/realms.ts scan` to dry-run the DAO-list scan, or
+// `npx ts-node src/realms.ts snapshot` to write the DAO-risk snapshot.
 if (require.main === module) {
   (async () => {
     require('dotenv').config();

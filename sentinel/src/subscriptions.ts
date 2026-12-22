@@ -36,7 +36,7 @@ function loadForWrite(): Record<string, Subscription> {
   return readJsonStrict<Record<string, Subscription>>(SUBSCRIPTIONS_PATH, {});
 }
 
-export function saveSubscriptions(subs: Record<string, Subscription>): void {
+function saveSubscriptions(subs: Record<string, Subscription>): void {
   writeJsonAtomic(SUBSCRIPTIONS_PATH, subs);
 }
 

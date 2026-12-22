@@ -13,7 +13,7 @@ import { useWidth } from './width'
 export interface WalletRow { name: string; sub?: string; keys: { key: string; votes: boolean }[] }
 
 // The signer lists behind one group, or null when any of them is not part of what solgov reads.
-export function walletRows(site: Site, g: IndependenceGroup): WalletRow[] | null {
+function walletRows(site: Site, g: IndependenceGroup): WalletRow[] | null {
   const n = namesOf(g)
   const rows: WalletRow[] = []
   for (const m of g.multisigs) {

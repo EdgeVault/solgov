@@ -1,10 +1,8 @@
-// LLM wrapper. Groq primary, Anthropic fallback. Returns null if neither key is set.
+// Groq client with tool use. Returns null when no key is set.
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_PRIMARY_MODEL = 'llama-3.3-70b-versatile';
 const GROQ_FALLBACK_MODEL = 'llama-3.1-8b-instant';
-const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
-const ANTHROPIC_MODEL = 'claude-haiku-4-5-20251001';
 
 function isRateLimitError(status: number): boolean {
   return status === 429;
@@ -39,68 +37,7 @@ async function groqChatOnce(model: string, apiKey: string, messages: any[], maxT
   }
 }
 
-async function askGroq(prompt: string, system: string | undefined, maxTokens: number): Promise<string | null> {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return null;
-  const messages: any[] = [];
-  if (system) messages.push({ role: 'system', content: system });
-  messages.push({ role: 'user', content: prompt });
-
-  let res = await groqChatOnce(GROQ_PRIMARY_MODEL, apiKey, messages, maxTokens);
-  if (!res.ok && shouldFallbackToSecondary(res.status, res.errorBody)) {
-    console.log(`[LLM-Groq] Falling back to ${GROQ_FALLBACK_MODEL} (status=${res.status})`);
-    res = await groqChatOnce(GROQ_FALLBACK_MODEL, apiKey, messages, maxTokens);
-  }
-  return res.ok ? res.text : null;
-}
-
-async function askAnthropic(prompt: string, system: string | undefined, maxTokens: number): Promise<string | null> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return null;
-  try {
-    const resp = await fetch(ANTHROPIC_URL, {
-      method: 'POST',
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: ANTHROPIC_MODEL,
-        max_tokens: maxTokens,
-        system,
-        messages: [{ role: 'user', content: prompt }],
-      }),
-    });
-    if (!resp.ok) {
-      console.error(`[LLM-Anthropic] Request failed: ${resp.status} ${await resp.text().then(t => t.slice(0, 200))}`);
-      return null;
-    }
-    const data: any = await resp.json();
-    return data?.content?.[0]?.text ?? null;
-  } catch (e: any) {
-    console.error('[LLM-Anthropic] Error:', e.message?.slice(0, 120));
-    return null;
-  }
-}
-
-export async function askClaude(prompt: string, opts?: {
-  model?: string;
-  maxTokens?: number;
-  system?: string;
-}): Promise<string | null> {
-  const maxTokens = opts?.maxTokens ?? 800;
-  // Try Groq first (free), then Anthropic (paid fallback), then null.
-  const groqResult = await askGroq(prompt, opts?.system, maxTokens);
-  if (groqResult !== null) return groqResult;
-  const anthropicResult = await askAnthropic(prompt, opts?.system, maxTokens);
-  return anthropicResult;
-}
-
-/**
- * Standard system prompt for solgov LLM output - matches the neutral-facts
- * brand and ensures no em dashes, UK English, no judgement words.
- */
+/** House style for every answer the model writes. */
 export const SOLGOV_SYSTEM_PROMPT = `You are a security analyst writing for solgov.xyz, a Solana governance transparency platform. House style:
 - Neutral, fact-stating language. Never use judgement words like "alarming" or "catastrophic".
 - UK English spelling.
@@ -108,11 +45,6 @@ export const SOLGOV_SYSTEM_PROMPT = `You are a security analyst writing for solg
 - State facts. Let readers draw their own conclusions.
 - Use HTML <b> tags for emphasis when appropriate.
 - Be concise. Skip filler sentences.`;
-
-// ---------------- Tool-use loop ----------------
-//
-// Groq (OpenAI-compatible) is the primary path. The conversation alternates:
-//   user prompt → assistant (tool_calls) → tool results → assistant (final text)
 
 interface ToolCallResult {
   id: string;
@@ -221,11 +153,7 @@ async function askGroqWithTools(
   return { text: finalRes.text, toolCalls: allCalls, iterations: maxIterations };
 }
 
-/**
- * Ask the LLM with tools available. Executes tool calls autonomously until
- * the model returns a plain-text response or iterations exhaust. Returns the
- * final text plus the full trace of tool calls (for logging/audit).
- */
+/** Asks the model a question, running the tools it calls, until it answers in text or runs out of turns. */
 export async function askClaudeWithTools(
   prompt: string,
   tools: any[],
@@ -234,7 +162,5 @@ export async function askClaudeWithTools(
 ): Promise<ToolUseResponse | null> {
   const maxTokens = opts?.maxTokens ?? 800;
   const maxIterations = opts?.maxIterations ?? 6;
-  // Currently only Groq supports the OpenAI-compatible tools API here.
-  // Anthropic tool-use uses a different schema, deferred until needed.
   return askGroqWithTools(prompt, tools, opts?.system, maxTokens, executeTool, maxIterations);
 }

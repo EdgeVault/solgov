@@ -41,7 +41,7 @@ const split = (role: string) => { const m = /^(.+?)\s*\((.+)\)$/.exec(role); ret
 const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 // "3/6 (10 total)" holds approvals, voting signers and members.
-export function parseThreshold(t: string | null): { threshold: number; voters: number; members: number } | null {
+function parseThreshold(t: string | null): { threshold: number; voters: number; members: number } | null {
   const m = /^(\d+)\/(\d+)(?:\s*\((\d+) total\))?/.exec(t ?? '');
   return m ? { threshold: +m[1], voters: +m[2], members: +(m[3] ?? m[2]) } : null;
 }

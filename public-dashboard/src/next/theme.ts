@@ -32,7 +32,7 @@ function deviceTheme(): Theme {
 }
 
 // Runs when the module loads, before React paints, so a remembered choice never flashes the other theme.
-export function applyStoredTheme() {
+function applyStoredTheme() {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   const t = read(THEME_KEY)
@@ -40,7 +40,7 @@ export function applyStoredTheme() {
 }
 
 // Keeps the browser chrome (mobile address bar) in step with the page ground.
-export function syncThemeColour() {
+function syncThemeColour() {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   const t = root.getAttribute('data-theme')

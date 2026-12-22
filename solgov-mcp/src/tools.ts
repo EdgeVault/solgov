@@ -4,7 +4,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { BREAKER_LABEL } from '../../public-dashboard/src/data/circuit-breakers';
 import { breakerFor } from '../../public-dashboard/src/data/circuit-breakers';
-import { adminKeysSummary } from '../../public-dashboard/src/components/AdminKeysPanel';
+import { adminKeysSummary } from '../../public-dashboard/src/lib/adminKeys';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
   api, displayLabel, freshness, getModel, getTvl, liveState, resolveProtocol, tvlFor,
@@ -454,4 +454,3 @@ export function registerTools(server: McpServer): void {
     annotations: { title: 'STRIDE mapping', ...READ_ONLY },
   }, safe(async () => out(await api('/api/v1/stride'))));
 }
-

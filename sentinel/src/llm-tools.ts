@@ -12,12 +12,7 @@ function readJson(p: string): any {
   try { return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf-8')) : null; } catch { return null; }
 }
 
-/**
- * Normalise protocol names for matching: lowercase, strip all non-alphanumeric.
- * So "BisonFi (AMM)" and "BisonFi AMM" and "bisonfi-amm" all collapse to
- * "bisonfiamm". Fixes the bug where listener fires alerts with parenthesised
- * program labels but stored data uses plain labels.
- */
+/** Lowercase letters and digits only, so "BisonFi (AMM)" and "bisonfi-amm" match. */
 export function normaliseName(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -84,11 +79,8 @@ export function findNonceInstruction(tx: any): string | null {
 // ---------------- Tool implementations ----------------
 
 function tool_search_forensics(args: { protocol: string }): any {
-  // Two-step lookup: try the exact normalised filename first, then fall back
-  // to scanning the forensics directory and matching any filename stem whose
-  // normalised form overlaps. This handles cases like "BisonFi (AMM)" ->
-  // bisonfi.json (where the tracked program name is richer than the forensics
-  // file stem) and "Drift (Protocol V2)" -> drift.json.
+  // The exact file name first, then any file whose name overlaps, since a program label is often longer than
+  // the file name ("BisonFi (AMM)" is in bisonfi.json).
   const normalised = normaliseName(args.protocol);
   const direct = path.join(DATA_DIR, 'forensics', `${normalised}.json`);
   let data = readJson(direct);
@@ -367,7 +359,7 @@ function tool_list_protocols(): any {
 
 // ---------------- Schema for LLM ----------------
 
-export const TOOL_SCHEMA = [
+const TOOL_SCHEMA = [
   {
     type: 'function',
     function: {
@@ -542,13 +534,8 @@ export async function executeTool(name: string, args: any): Promise<any> {
   }
 }
 
-// ---------------- Playbooks: alert-type → investigation sequence ----------------
-//
-// Each playbook is a tiny ordered list of "steps". A step = 1 LLM call with
-// a narrow toolset + a focused instruction. The bot posts the step's output
-// and an inline "Scan deeper" button that triggers the next step. If the LLM
-// concludes routine, processing stops. This mirrors how a manual investigation runs:
-// look at the most suspicious signal first, then decide whether to drill down.
+// Playbooks: the steps to investigate each alert type. Each step is one model call with a few tools and one
+// instruction. The bot posts the result with a "Scan deeper" button that runs the next step.
 
 export interface PlaybookStep {
   id: string;
@@ -562,7 +549,7 @@ export interface Playbook {
   steps: PlaybookStep[];
 }
 
-export const PLAYBOOKS: Record<string, Playbook> = {
+const PLAYBOOKS: Record<string, Playbook> = {
   GOVERNANCE: {
     alertType: 'GOVERNANCE',
     steps: [
@@ -703,10 +690,7 @@ export function getPlaybook(alertType: string): Playbook {
   return PLAYBOOKS[key] || PLAYBOOKS.GENERIC;
 }
 
-/**
- * Return the tool schema entries matching a list of names. Used to give
- * the LLM only the tools that are relevant to the current step.
- */
+/** The tool definitions for the given names. */
 export function toolsByNames(names: string[]): any[] {
   return TOOL_SCHEMA.filter(t => names.includes(t.function.name));
 }

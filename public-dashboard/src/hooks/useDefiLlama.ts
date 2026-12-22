@@ -15,7 +15,7 @@ const DEX_SLUGS: Record<string, string> = slugs.dex;
 
 // 'live' = fetched from DefiLlama in this session; 'cache' = this browser's last successful fetch;
 // 'snapshot' = bundled at build time. Only 'live' may be labelled live in the UI.
-export type TvlSource = 'live' | 'cache' | 'snapshot' | 'none';
+type TvlSource = 'live' | 'cache' | 'snapshot' | 'none';
 
 export interface DefiLlamaData {
   tvl: Record<string, number>;
@@ -36,12 +36,6 @@ export function solanaTvl(p: any): number {
   return typeof p?.tvl === 'number' ? p.tvl : 0;
 }
 
-function formatTvl(value: number): string {
-  if (value >= 1e9) return '$' + (value / 1e9).toFixed(2) + 'B';
-  if (value >= 1e6) return '$' + (value / 1e6).toFixed(0) + 'M';
-  if (value >= 1e3) return '$' + (value / 1e3).toFixed(0) + 'K';
-  return '$' + value.toFixed(0);
-}
 
 function readCache(): DefiLlamaData | null {
   try {
@@ -165,12 +159,4 @@ export function tvlSourceLabel(d: DefiLlamaData): string {
   return `Snapshot from DefiLlama${date ? `, ${date}` : ''}`;
 }
 
-export function formatTvlDisplay(tvl: number | undefined): string | null {
-  if (!tvl || tvl === 0) return null;
-  return formatTvl(tvl);
-}
 
-export function formatVolumeDisplay(vol: number | undefined): string | null {
-  if (!vol || vol === 0) return null;
-  return formatTvl(vol) + ' 24h';
-}

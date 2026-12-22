@@ -11,9 +11,7 @@ const from = {
   daos: () => import('./Daos'),
 }
 export type PartKey = keyof typeof from
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = ComponentType<any>
-
 const got: Partial<Record<PartKey, Any>> = {}
 const asked: Partial<Record<PartKey, Promise<{ default: Any }>>> = {}
 

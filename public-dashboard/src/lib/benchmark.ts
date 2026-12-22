@@ -31,7 +31,3 @@ export function ratioPct(threshold: number, signers: number): number {
 }
 
 // Parses a "4/6" style role threshold string.
-export function parseThreshold(s: unknown): { threshold: number; signers: number } | null {
-  const m = String(s ?? '').match(/(\d+)\s*\/\s*(\d+)/);
-  return m ? { threshold: +m[1], signers: +m[2] } : null;
-}

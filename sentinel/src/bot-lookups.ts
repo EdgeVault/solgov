@@ -7,13 +7,13 @@ import * as path from 'path';
 import { readJsonLoose } from './utils/json-file';
 import { escapeHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
-import { resolveName, nameMatches } from './llm-tools';
+import { resolveName } from './llm-tools';
 import { readActivityLog } from './activity-log';
 import { eventLabel } from './utils/event-labels';
 import { currentRows, oldestRead } from './utils/live-rows';
 import { executableFor } from './utils/pending-reads';
 
-export const DATA_DIR = path.join(__dirname, '..', 'data');
+const DATA_DIR = path.join(__dirname, '..', 'data');
 
 const short = (a: unknown) => { const s = String(a || ''); return s.length > 12 ? `${s.slice(0, 6)}...${s.slice(-4)}` : s; };
 
@@ -196,11 +196,4 @@ export function healthText(dataDir = DATA_DIR): string {
   }
   lines.push('', stale === 0 ? 'All surfaces fresh.' : `${stale} surface(s) stale or missing.`);
   return lines.join('\n');
-}
-
-// For /check: a one-line pointer to the other lookups when data exists for the protocol.
-export function relatedHint(protocol: string, dataDir = DATA_DIR): string {
-  const pend = readJsonLoose<any>(path.join(dataDir, 'pending-upgrades.json'), null);
-  const n = Array.isArray(pend?.results) ? pend.results.filter((r: any) => nameMatches(r.protocol || '', protocol) && (typeof r.executable === 'boolean' ? r.executable : !r.stale)).length : 0;
-  return n > 0 ? `\n${n} queued proposal(s): /pending ${escapeHtml(protocol)}` : '';
 }

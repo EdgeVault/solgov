@@ -1,7 +1,7 @@
 // Accounts the real-time listener (solgov-listener.ts) subscribes to. Shared with the replay engine so a
 // replay can say whether each account it replays is watched live today.
 
-export type WatchType = 'v4' | 'v3' | 'serum' | 'authority';
+type WatchType = 'v4' | 'v3' | 'serum' | 'authority';
 
 // stateRow: false marks a multisig that holds one role for a protocol. It is alerted on, but gets no row
 // of its own in monitor-state.json, which the API and the site list as protocols.

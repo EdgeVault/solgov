@@ -1,0 +1,8 @@
+import { PublicKey } from '@solana/web3.js';
+import * as multisig from '@sqds/multisig';
+
+// Address of a Squads V4 multisig's vault, the account that holds its funds and authorities.
+export function vaultPda(address: string, index = 0): string {
+  const [pda] = multisig.getVaultPda({ multisigPda: new PublicKey(address), index });
+  return pda.toBase58();
+}

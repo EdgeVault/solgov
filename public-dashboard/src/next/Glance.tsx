@@ -4,9 +4,10 @@ import type { ReactNode } from 'react'
 import { usd, useHistory } from './model'
 import type { History, PView, Site } from './model'
 import { endedOf, usersOf, usesOf } from './graph'
+import { inRange, mapHref } from './linkText'
 import { Term } from './Term'
-import { fmtDate, fmtDuration, isBlank, plain, plural, short } from './fmt'
-import { Brief, explorer, Mark } from './ui'
+import { fmtDate, fmtDuration, fmtTvl, isBlank, plain, plural, short } from './fmt'
+import { Brief, explorer, Link, Mark } from './ui'
 
 interface Cell { k: ReactNode; v: ReactNode; s?: ReactNode }
 
@@ -83,6 +84,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
   const hit = own[0] ?? p.exploits[0]
   const n = uses(p.key), m = usedBy(p.key)
   const approved = p.pending.filter((x) => x.status === 'Approved').length
+  const worst = m ? inRange(site, p.key).total : 0
   const groups: [string, Cell[]][] = [
     ['Control', [
       approvals(p),
@@ -108,7 +110,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
       { k: 'What the key is for', v: d.keyUse?.label ?? 'Not recorded' },
       { k: 'Programs and multisigs', v: `${plural(p.programs.length, 'program')}${p.roles.length > 1 ? ` with ${p.roles.length} multisigs and keys` : ''}`, s: d.splitAuthority === true ? 'More than one upgrade key' : undefined },
       { k: 'Held by the multisig', v: p.holdings ? usd(p.holdings.usd) : 'Not read', s: p.holdings ? `Read on ${fmtDate(p.holdings.readAt)}` : undefined },
-      { k: 'Connections', v: n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded' },
+      { k: 'Connections', v: n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded', s: worst ? <Link href={mapHref(p.key)}>Worst case by TVL is {fmtTvl(worst)}</Link> : undefined },
     ]],
   ]
   return (

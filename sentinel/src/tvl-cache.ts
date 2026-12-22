@@ -12,7 +12,7 @@ export interface TvlList {
 
 // The same rule as solanaTvl in public-dashboard/src/hooks/useDefiLlama.ts: the Solana share when DefiLlama
 // splits a protocol by chain, and the total only when it does not.
-export function solanaShare(p: any): number {
+function solanaShare(p: any): number {
   const ct = p?.chainTvls;
   if (ct && typeof ct === 'object' && Object.keys(ct).length > 0) return typeof ct.Solana === 'number' ? ct.Solana : 0;
   return typeof p?.tvl === 'number' ? p.tvl : 0;

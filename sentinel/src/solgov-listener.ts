@@ -59,8 +59,6 @@ const prevState: Record<string, PrevEntry> = {};
 
 let reconnectDelayMs = 5000;
 
-const v3LastPingMs = new Map<string, number>();
-
 function loadPrevState() {
   try {
     if (!fs.existsSync(PREV_STATE_FILE)) return;
@@ -511,9 +509,8 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const prevAuth = lastUpgradeAuthority[programId];
     lastUpgradeAuthority[programId] = authAddr;
 
-    // A ProgramData notification fires on any write, not only an upgrade; decideProgramEvent proves a
-    // redeploy from the deploy slot (see detectors/program-upgrade.ts). Without it a non-upgrade write
-    // posts a phantom "Program X upgraded" to the public feed.
+    // A notification fires on any write to the account; decideProgramEvent uses the deploy slot to tell an
+    // upgrade apart (see detectors/program-upgrade.ts).
     const deploySlot = parsed.deploySlot;
     const prevSlot = lastDeploySlot[programId];
     lastDeploySlot[programId] = deploySlot;

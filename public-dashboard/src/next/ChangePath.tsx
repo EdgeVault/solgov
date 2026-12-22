@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Term } from './Term'
 import { fmtDuration, noTimelockName, spoken, waitText } from './fmt'
 
-export type PathKind = 'multisig' | 'single-key' | 'dao' | 'appchain' | 'immutable'
+type PathKind = 'multisig' | 'single-key' | 'dao' | 'appchain' | 'immutable'
 
 export interface PathState {
   kind: PathKind
@@ -192,7 +192,7 @@ function Drawing({ s, g, animate }: { s: PathState; g: Geo; animate: boolean }) 
   )
 }
 
-export function whoText(s: PathState): string {
+function whoText(s: PathState): string {
   if (s.kind === 'dao') return 'Token holders vote on each change'
   if (s.kind === 'single-key') return 'One wallet address holds the upgrade key'
   if (s.threshold && s.voters) return `${s.threshold} of ${s.voters} voting signer${s.voters === 1 ? '' : 's'} ${s.threshold === 1 ? 'has' : 'have'} to approve a change`
@@ -221,7 +221,7 @@ export function sentence(s: PathState): string {
   return `${whoText(s)} ${waitText(s.timelockSeconds, s.timelockText, s.kind, s.version)}.`
 }
 
-export const pathLabel = sentence
+const pathLabel = sentence
 
 // Small form for table rows. It plays through once when its row is pointed at.
 export function PathGlyph({ s, style }: { s: PathState; style?: CSSProperties }) {

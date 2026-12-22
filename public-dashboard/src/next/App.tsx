@@ -175,7 +175,6 @@ export default function App({ route, go }: { route: Route; go: Go }) {
                 <a href="/api-docs.html">API</a>
                 <a href="/connector">Connector for your AI</a>
                 <a href="https://www.soladex.io/project/solgov">Reviewed by Soladex</a>
-                <a href="/classic">Classic view</a>
               </span>
               Corrections can be sent to <a href="https://x.com/SolGov_">@SolGov_</a> on X
             </p>

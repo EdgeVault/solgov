@@ -2,7 +2,17 @@
 
 [solgov.xyz](https://solgov.xyz) shows how Solana DeFi protocols manage their security, meaning who can change the code, how many people must approve and how long a change waits before it takes effect. The settings are read from the chain, and anything that isn't comes with a link to its source.
 
-![solgov home page](docs/hero.jpg)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/home-light.png">
+  <img alt="The solgov home page with the latest activity and a drawing of how a change reaches Kamino" src="docs/home-dark.png">
+</picture>
+
+The map shows who relies on who and adds up the TVL in range if a problem at one protocol reached everything that uses it. That total is the worst case, so what is really exposed would usually be lower.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/map-light.png">
+  <img alt="The map centred on Kamino with every protocol that relies on it and the worst case by TVL" src="docs/map-dark.png">
+</picture>
 
 ## Use it
 
@@ -10,7 +20,7 @@
 |---|---|
 | Website | [solgov.xyz](https://solgov.xyz) |
 | API | [solgov.xyz/api-docs.html](https://solgov.xyz/api-docs.html), free with no key |
-| AI assistants | `https://solgov.xyz/api/mcp`, an MCP server ([setup](solgov-mcp/README.md)) |
+| AI assistants | In the Claude connector directory, or add `https://solgov.xyz/api/mcp` to any app that takes MCP servers ([setup](solgov-mcp/README.md)) |
 | Telegram alerts | [t.me/SolGovActivity](https://t.me/SolGovActivity) |
 | Telegram bot | [@SolGov_bot](https://t.me/SolGov_bot) |
 | GitHub Action | [solgov-check](solgov-check/README.md) fails your build when your live setup stops matching the one you committed |

@@ -1,27 +1,14 @@
-# Transparency policy
+# How observations are handled
 
-solgov reads on-chain governance state and presents what it observes. Multisig members, thresholds, timelocks, configAuthority, program upgrade authorities, signer-funder graphs, and durable-nonce activity are all visible on the Solana blockchain to anyone with an RPC connection. solgov reads that state continuously and surfaces it in one place.
+solgov shows settings that are already public on the Solana blockchain, such as who can sign, how many approvals are needed, how long a change waits and who holds the upgrade key. Anyone with an RPC connection can read the same things.
 
-## What this means in practice
+- **Checked first.** A setting is shown once it has been verified on-chain.
+- **No waiting period.** On-chain settings aren't held back, because they are already public.
+- **No names or guesses.** Public entries don't name individual signers or speculate about intent.
+- **Private conversations stay private.** Talking to a team doesn't mean they endorse solgov or partner with it.
 
-- Configuration patterns are surfaced as soon as the maintainer can verify them against on-chain references.
-- Observations derived from on-chain data are not held back for an embargo window. The underlying state is already public.
-- Public references do not name individual signers and do not speculate about intent.
+## Corrections
 
-## Disputes and corrections
+If an entry is wrong, DM [@Trader_CSK](https://x.com/Trader_CSK) on X with the on-chain reference and it will be corrected within 24 hours of being verified. Teams are also welcome to add context such as an audit, a recovery process or the reason behind a setting.
 
-If a protocol team or signer believes a specific entry is factually wrong, contact [@Trader_CSK](https://x.com/Trader_CSK) on X with the on-chain reference. Corrections are applied within 24 hours once verified.
-
-If a protocol team would like to add context that does not contradict on-chain state (audit references, recovery procedures, intentional configuration choices), that context is welcomed and can be surfaced alongside the observation.
-
-## Privacy of off-chain engagement
-
-Conversations with protocol teams, ecosystem leaders, and integration partners that occur off chain are not surfaced in public copy. Names of individuals from those conversations are kept private. This keeps engagement separate from any implied endorsement or partnership.
-
-## Live data
-
-The dashboard at [solgov.xyz](https://solgov.xyz) and the API at [api.solgov.xyz](https://api.solgov.xyz) reflect the most recent on-chain reads. Every protocol entry traces to source files in [`public-dashboard/src/data/protocols.ts`](public-dashboard/src/data/protocols.ts) and on-chain references that any reader can re-verify with a Solana RPC.
-
-## Reporting a vulnerability in solgov itself
-
-See [`SECURITY.md`](SECURITY.md). Use GitHub Private Vulnerability Reporting, or DM [@Trader_CSK](https://x.com/Trader_CSK).
+Problems with solgov itself go through [SECURITY.md](SECURITY.md).

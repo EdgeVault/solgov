@@ -1,35 +1,47 @@
 # solgov-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that gives Claude and other AI assistants read access to [solgov.xyz](https://solgov.xyz), the on-chain governance transparency tracker for Solana DeFi.
+An [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT, Cursor and other AI apps read [solgov.xyz](https://solgov.xyz). You can ask things like "who can upgrade Kamino?" or "does Orca have a timelock?" and get an answer from what solgov read on-chain.
 
-Ask a question such as "who can upgrade Kamino?", "does Orca have a timelock?" or "which protocols have a circuit breaker?" and the assistant answers from solgov's on-chain reads, with a plain-English explanation of what each setting means. Every result states facts and comparisons with published references such as the Squads 4-of-6 benchmark. Nothing here scores protocols as safe or unsafe or gives financial advice.
+It only reads public data and needs no sign-in or key. It states facts and doesn't rate protocols or give financial advice.
 
-No sign-in. No API key. Read-only. Public data.
+## Connect
 
-## Connect in Claude
-
-Add a custom connector with this URL:
+solgov is in the Claude connector directory. For any other app that takes remote MCP servers, add this URL:
 
 ```
 https://solgov.xyz/api/mcp
 ```
 
-In Claude: Settings, Connectors, Add custom connector, paste the URL, then enable it in a chat.
+The [setup page](https://solgov.xyz/connector) has the steps for each app.
 
-Any MCP client that supports remote servers over Streamable HTTP can use the same URL.
+## Tools
+
+| Tool | What it returns |
+|---|---|
+| `solgov_protocol_summary` | Everything solgov shows for one protocol in plain English |
+| `solgov_get_governance` | The live record for one protocol with addresses and values |
+| `solgov_list_protocols` | Every protocol with its main figures |
+| `solgov_security_guides` | How a protocol compares with the Squads, STRIDE and SEAL guides |
+| `solgov_stride_mapping` | How solgov's fields line up with the STRIDE governance controls |
+| `solgov_circuit_breakers` | Outflow limits and pause switches, and who can change them |
+| `solgov_pending_upgrades` | Proposed or approved changes that haven't run yet |
+| `solgov_recent_events` | Recent changes across every protocol |
+| `solgov_changelog` | The change history of one protocol |
+| `solgov_upgrade_cadence` | How often each protocol updates its code |
+| `solgov_verified_builds` | Which programs have a verified build |
+| `solgov_signer_independence` | How many different wallets sign across a team's multisigs |
+| `solgov_exploit_history` | Recorded exploits with the amount, cause, recovery and source |
+| `solgov_explain_terms` | What the terms mean |
+| `solgov_health` | How fresh each part of the data is |
 
 ## Run it locally
 
-For desktop and IDE clients that start a local server:
-
-```
-git clone https://github.com/EdgeVault/solgov
-cd solgov/solgov-mcp
+```bash
 npm install
 npm run build
 ```
 
-Then point the client at the built file. Claude Desktop (`claude_desktop_config.json`):
+Then point your app at the built file, for example in `claude_desktop_config.json`:
 
 ```json
 {
@@ -42,43 +54,11 @@ Then point the client at the built file. Claude Desktop (`claude_desktop_config.
 }
 ```
 
-`SOLGOV_API_BASE` and `SOLGOV_SITE_BASE` change where data is read from (both default to `https://solgov.xyz`).
+## Checks
 
-## Tools
-
-| Tool | What it returns |
-|---|---|
-| `solgov_protocol_summary` | Everything solgov shows for one protocol, with a plain-English line for each point: who controls upgrades, signers and the Squads benchmark comparison, timelock, role separation, last upgrade, pending changes, circuit breaker, admin keys, insurance, recorded exploits, documentation notes and when the on-chain data was read. Accepts former names such as "marginfi" or "Solend". |
-| `solgov_list_protocols` | Every tracked protocol with its headline figures. |
-| `solgov_circuit_breakers` | Outflow limits and pause switches for one or all protocols, with the keys that can change them. |
-| `solgov_exploit_history` | Recorded exploits with amount, category, recovery and source link. Solana by default; other chains available. |
-| `solgov_explain_terms` | Definitions of the terms solgov uses. |
-| `solgov_get_governance` | The raw live governance record for one protocol: addresses and values. |
-| `solgov_recent_events` | Recent governance events across all protocols. |
-| `solgov_changelog` | Recorded change history for one protocol. |
-| `solgov_pending_upgrades` | Approved or proposed Squads changes not yet executed, visible before they land. |
-| `solgov_signer_independence` | How distinct a team's multisig signer sets are. |
-| `solgov_verified_builds` | Verified-build status per program from the OtterSec verify registry. |
-| `solgov_upgrade_cadence` | Upgrades observed per protocol. |
-| `solgov_health` | Freshness of every data surface. |
-| `solgov_stride_mapping` | How solgov fields map to the STRIDE Governance controls (G1 to G5). |
-
-Every tool is read-only.
-
-## Data provenance
-
-Live on-chain state comes from the public API at `https://solgov.xyz/api/v1/` (OpenAPI at `/api/v1/openapi.json`). The curated entries the dashboard is built from (protocol notes, insurance, circuit breakers, exploit lists) are published with each dashboard build at `https://solgov.xyz/data/solgov-static.json`. The server merges the two with the same code the dashboard uses, so figures match the solgov.xyz table. Each result says when the on-chain data was read.
-
-## Development
-
-```
-npm run typecheck   # type-check, including the shared dashboard modules
-npm run build       # bundle dist/index.cjs (local) and dist/solgov-mcp-http.cjs (remote)
-npm run selftest    # start the remote server on a spare port and call every tool
+```bash
+npm run typecheck
+npm run selftest   # starts the remote server and calls every tool
 ```
 
-The remote server is stateless: one POST per request with a JSON response, no session.
-
-## Licence
-
-MIT.
+Live settings come from the [public API](https://solgov.xyz/api-docs.html), and notes, insurance and exploit lists come from the file published with each website build. `SOLGOV_API_BASE` and `SOLGOV_SITE_BASE` change where they are read from.

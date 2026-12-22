@@ -36,7 +36,6 @@ const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const VAULTS = [0, 1, 2, 3];
 const VAULTS_V3 = [1, 2, 3, 4]; // Squads V3 numbers its vaults from 1
 const SERUM_MULTISIG = 'msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt';
-const VAULT_MS = 300; // two calls for each vault
 const THRESHOLD_USD = 100_000;
 const LIST_TOKENS_FROM_USD = 1_000;
 // Upgrade authority is a PDA of the protocol's own governance program, which the listed multisig
@@ -87,22 +86,12 @@ async function scanHoldings(conn: Connection, before: UpgradeHoldings | null): P
     protocol: e.name, name: p.name, data: PublicKey.findProgramAddressSync([new PublicKey(p.id).toBuffer()], BPF_UPGRADEABLE_LOADER)[0].toBase58(),
   })));
   const headers = await readAccounts(conn, programs.map(p => p.data), { offset: 0, length: 45 });
-  const lamports = new Map<string, number>();
-  const addresses = [...kinds.values()].flatMap(k => k.vaults.map(v => v.address));
-  for (let i = 0; i < addresses.length; i += 100) {
-    const batch = addresses.slice(i, i + 100);
-    (await conn.getMultipleAccountsInfo(batch.map(a => new PublicKey(a)))).forEach((a, k) => lamports.set(batch[k], a?.lamports ?? 0));
-  }
+  const accounts = await readAccounts(conn, [...kinds.values()].flatMap(k => k.vaults.map(v => v.address)), { offset: 0, length: 0 });
 
   const tokens = new Map<string, TokenBalance[]>();
-  // One vault at a time and no faster than the provider allows, because a call it turns away has to be made again.
   for (const { vaults } of kinds.values()) {
     try {
-      for (const v of vaults) {
-        const pause = new Promise(ok => setTimeout(ok, VAULT_MS));
-        tokens.set(v.address, await tokensHeldBy(conn, v.address));
-        await pause;
-      }
+      for (const v of vaults) tokens.set(v.address, await tokensHeldBy(conn, v.address));
     } catch { /* keeps its last figures below */ }
   }
   const mints = [...new Set([...tokens.values()].flat().map(t => t.mint))];
@@ -115,10 +104,10 @@ async function scanHoldings(conn: Connection, before: UpgradeHoldings | null): P
   for (const address of listed) {
     const kind = kinds.get(address);
     // One that could not be read keeps its last figures and the time they were read.
-    if (!kind || kind.vaults.some(v => !tokens.has(v.address))) { const last = before?.multisigs?.[address]; if (last && owners.get(address) !== null) multisigs[address] = last; continue; }
+    if (!kind || kind.vaults.some(v => !tokens.has(v.address) || !accounts.has(v.address))) { const last = before?.multisigs?.[address]; if (last && owners.get(address) !== null) multisigs[address] = last; continue; }
     let total = 0, unpriced = 0;
     const vaults = kind.vaults.map((v): VaultHoldings => {
-      const sol = lamports.get(v.address)! / 1e9;
+      const sol = (accounts.get(v.address)?.lamports ?? 0) / 1e9;
       // One line for each token, with SOL and wrapped SOL together and several accounts of one token added up.
       const amounts = new Map<string, number>([[WSOL, sol]]);
       for (const t of tokens.get(v.address)!) {

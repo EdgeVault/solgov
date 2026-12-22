@@ -1,26 +1,43 @@
 // Batched account reads. One call covers up to 100 accounts and a slice returns only the bytes needed,
 // which matters for ProgramData accounts that hold a whole program.
+//
+// Every call here waits its turn in one queue. The provider allows 10 a second for everything that uses the
+// key, so this takes 4 and leaves the rest for the listener and the API. When a call is turned away the
+// whole queue waits, because asking again straight away only gets more calls turned away.
 
 import type { Connection } from '@solana/web3.js';
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-const ATTEMPTS = 4;
+const ATTEMPTS = 6;
+const GAP_MS = 250;
+const LONGEST_WAIT_MS = 30_000;
 const BATCH = 100;
 const PAGE = 1000;
 const METHOD_NOT_FOUND = -32601;
+const TOO_MANY = new Set([-32005, 429]);
 
 export interface Slice { offset: number; length: number }
-export interface ReadAccount { owner: string; data: Buffer; space: number; executable: boolean; slot: number; readAt: string }
+export interface ReadAccount { owner: string; data: Buffer; space: number; lamports: number; executable: boolean; slot: number; readAt: string }
 export type ProgramAccountFilter = { memcmp: { offset: number; bytes: string } } | { dataSize: number };
 
-class RpcError extends Error {
+export class RpcError extends Error {
   constructor(message: string, public code?: number) { super(message); }
 }
 
+let nextAt = 0, heldUntil = 0;
+async function myTurn(): Promise<void> {
+  do {
+    const at = Math.max(Date.now(), nextAt, heldUntil);
+    nextAt = at + GAP_MS;
+    await sleep(at - Date.now());
+  } while (Date.now() < heldUntil);
+}
+
 // Retries rate limits, server errors and dropped connections. An error returned by the method is thrown.
-async function call(conn: Connection, method: string, params: unknown[]): Promise<any> {
+export async function rpcCall(conn: Connection, method: string, params: unknown[]): Promise<any> {
   for (let attempt = 1; ; attempt++) {
     let failure: Error;
+    await myTurn();
     try {
       const r = await fetch(conn.rpcEndpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -29,8 +46,8 @@ async function call(conn: Connection, method: string, params: unknown[]): Promis
       });
       if (r.status !== 429 && r.status < 500) {
         const j: any = await r.json();
-        if (j.error) throw new RpcError(`${method}: ${j.error.message}`, j.error.code);
-        return j.result;
+        if (j.error && !TOO_MANY.has(j.error.code)) throw new RpcError(`${method}: ${j.error.message}`, j.error.code);
+        if (!j.error) return j.result;
       }
       failure = new Error(`${method}: HTTP ${r.status}`);
     } catch (e: any) {
@@ -38,7 +55,7 @@ async function call(conn: Connection, method: string, params: unknown[]): Promis
       failure = e;
     }
     if (attempt >= ATTEMPTS) throw failure;
-    await sleep(500 * 2 ** (attempt - 1));
+    heldUntil = Math.max(heldUntil, Date.now() + Math.min(LONGEST_WAIT_MS, 1000 * 2 ** (attempt - 1)));
   }
 }
 
@@ -49,13 +66,13 @@ export async function readAccounts(conn: Connection, addresses: string[], dataSl
   for (let i = 0; i < unique.length; i += BATCH) {
     const batch = unique.slice(i, i + BATCH);
     try {
-      const res = await call(conn, 'getMultipleAccounts', [batch, { encoding: 'base64', commitment: 'confirmed', ...(dataSlice ? { dataSlice } : {}) }]);
+      const res = await rpcCall(conn, 'getMultipleAccounts', [batch, { encoding: 'base64', commitment: 'confirmed', ...(dataSlice ? { dataSlice } : {}) }]);
       const readAt = new Date().toISOString();
       batch.forEach((address, k) => {
         const v = res.value[k];
         if (!v) { out.set(address, null); return; }
         const data = Buffer.from(v.data[0], 'base64');
-        out.set(address, { owner: v.owner, data, space: v.space ?? data.length, executable: v.executable, slot: res.context.slot, readAt });
+        out.set(address, { owner: v.owner, data, space: v.space ?? data.length, lamports: v.lamports, executable: v.executable, slot: res.context.slot, readAt });
       });
     } catch (e: any) {
       console.error(`[RPC] batch of ${batch.length} accounts failed: ${String(e?.message).slice(0, 100)}`);
@@ -73,13 +90,13 @@ export async function readProgramAccounts(conn: Connection, programId: string, f
   let paginationKey: string | undefined;
   try {
     do {
-      const page = await call(conn, 'getProgramAccountsV2', [programId, { ...config, limit: PAGE, ...(paginationKey ? { paginationKey } : {}) }]);
+      const page = await rpcCall(conn, 'getProgramAccountsV2', [programId, { ...config, limit: PAGE, ...(paginationKey ? { paginationKey } : {}) }]);
       out.push(...decode(page.accounts));
       paginationKey = page.paginationKey || undefined;
     } while (paginationKey);
     return out;
   } catch (e: any) {
     if (e?.code !== METHOD_NOT_FOUND) throw e;
-    return decode(await call(conn, 'getProgramAccounts', [programId, config]));
+    return decode(await rpcCall(conn, 'getProgramAccounts', [programId, config]));
   }
 }

@@ -3,6 +3,7 @@ import * as assert from 'node:assert/strict';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readAccounts, readProgramAccounts } from '../src/utils/rpc-read';
+import { tokensHeldBy } from '../src/utils/token-accounts';
 import { isDue } from '../src/utils/snapshot-due';
 
 type Reply = { status?: number; result?: unknown; error?: { code: number; message: string } };
@@ -47,6 +48,26 @@ test('a rate limited call is tried again', async () => {
   await withRpc((_m, _p, n) => (n === 1 ? { status: 429 } : { result: { context: { slot: 1 }, value: [account(1)] } }), async (conn, calls) => {
     assert.equal((await readAccounts(conn, ['a1'])).get('a1')?.data[0], 1);
     assert.equal(calls.length, 2);
+  });
+});
+
+test('calls sent together go out one at a time, and all of them wait after one is turned away', async () => {
+  const at: number[] = [];
+  await withRpc((_m, _p, n) => { at.push(Date.now()); return n === 1 ? { status: 429 } : { result: { context: { slot: 1 }, value: [account(1)] } }; }, async conn => {
+    const got = await Promise.all(['a1', 'a2', 'a3'].map(a => readAccounts(conn, [a])));
+    assert.deepEqual(got.map(g => g.size), [1, 1, 1]);
+    const gaps = at.slice(1).map((t, i) => t - at[i]);
+    assert.equal(at.length, 4);
+    assert.ok(gaps[0] >= 900, `waited ${gaps[0]} ms after being turned away`);
+    assert.ok(gaps.slice(1).every(g => g >= 200), `gaps ${gaps}`);
+  });
+});
+
+test('tokensHeldBy adds both token programs and leaves out empty accounts', async () => {
+  const held = (n: number) => { const b = Buffer.alloc(72); b[0] = 1; b.writeBigUInt64LE(BigInt(n), 64); return { account: { data: [b.toString('base64'), 'base64'] } }; };
+  await withRpc((_m, _p, n) => ({ result: { value: n === 1 ? [held(5), held(0)] : [held(7)] } }), async (conn, calls) => {
+    assert.deepEqual((await tokensHeldBy(conn, 'owner')).map(t => t.raw), [5, 7]);
+    assert.deepEqual(calls, ['getTokenAccountsByOwner', 'getTokenAccountsByOwner']);
   });
 });
 

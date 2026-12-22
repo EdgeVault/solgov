@@ -47,6 +47,12 @@ function wait(p: PView): Cell {
 const queued = (p: PView, none: (text: string) => string): string =>
   p.pending.length ? plural(p.pending.length, 'proposal') : p.kind === 'single-key' ? 'N/A' : none(p.pendingRead ? 'None' : 'Not read')
 
+// The protocol's own exploits with the largest to show first, or one elsewhere that affected it.
+function exploited(p: PView) {
+  const own = p.exploits.filter((x) => x.role === 'exploited')
+  return { own, hit: own.length ? own.reduce((a, b) => (b.amountUsd > a.amountUsd ? b : a)) : p.exploits[0] }
+}
+
 // Under a table row the change log is fetched when the row opens. A protocol page already has it.
 export function QuickView({ p, site }: { p: PView; site: Site }) {
   return <Glance p={p} site={site} log={useHistory(p, null)} />
@@ -55,8 +61,7 @@ export function QuickView({ p, site }: { p: PView; site: Site }) {
 // The same view on a phone: the main facts only, short enough to see at once.
 export function QuickBrief({ p, site }: { p: PView; site: Site }) {
   const none = (text: string) => (site.source === 'loading' ? 'Loading' : text)
-  const own = p.exploits.filter((x) => x.role === 'exploited')
-  const hit = own[0] ?? p.exploits[0]
+  const { own, hit } = exploited(p)
   const n = uses(p.key), m = usedBy(p.key)
   const a = approvals(p), w = wait(p)
   return (
@@ -71,7 +76,7 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
         ['Insurance', p.insurance.label],
         ['Last code change', p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded'],
         ['Waiting to run', queued(p, none)],
-        ['Exploits on record', hit ? (own.length ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : `Affected on ${fmtDate(hit.date)}`) : 'None recorded'],
+        ['Exploits on record', hit ? (own.length > 1 ? `${own.length} with the largest ${usd(hit.amountUsd)}` : own.length ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : `Affected on ${fmtDate(hit.date)}`) : 'None recorded'],
         ['Connections', n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded'],
       ]}
     />
@@ -90,8 +95,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
   const none = (text: string) => (site.source === 'loading' ? 'Loading' : text)
   const d = p.details
   const set = log.events.find((e) => e.group === 'settings')
-  const own = p.exploits.filter((x) => x.role === 'exploited')
-  const hit = own[0] ?? p.exploits[0]
+  const { own, hit } = exploited(p)
   const n = uses(p.key), m = usedBy(p.key)
   const approved = p.pending.filter((x) => x.status === 'Approved').length
   const worst = m ? inRange(site, p.key).total : 0, now = tied(site, p.key)
@@ -114,7 +118,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
       { k: 'Last code change', v: p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded', s: p.lastUpgrade ? `${p.upgradesLast30d} in the last 30 days` : undefined },
       { k: 'Last setting change', v: set ? fmtDate(set.at) : log.loading ? 'Loading' : log.failed ? 'Could not be loaded' : 'None recorded', s: set ? `${set.label}${set.part ? ` on ${set.part}` : ''}` : undefined },
       { k: 'Waiting to run', v: queued(p, none), s: p.pending.length ? `${approved} approved` : undefined },
-      { k: 'Exploits on record', v: hit ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : 'None recorded', s: hit ? [own.length ? null : `It happened at ${hit.name} and this one is listed as affected`, p.exploits.length > 1 ? `There are ${p.exploits.length} in total` : null].filter(Boolean).join('. ') || undefined : undefined },
+      { k: 'Exploits on record', v: hit ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : 'None recorded', s: hit ? [own.length ? null : `It happened at ${hit.name} and this one is listed as affected`, own.length > 1 && own[0] !== hit ? `The latest was ${usd(own[0].amountUsd)} on ${fmtDate(own[0].date)}` : null, p.exploits.length > 1 ? `There are ${p.exploits.length} in total` : null].filter(Boolean).join('. ') || undefined : undefined },
     ]],
     ['Reach', [
       { k: 'What the key is for', v: d.keyUse?.label ?? 'Not recorded' },

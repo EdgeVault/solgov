@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-22",
   "source": "Solana-native DeFi exploits only. Curated from Rekt, public post-mortems, and protocol disclosures. Excludes cross-chain hacks where the root cause sat outside Solana. Excludes centralised exchange compromises, Telegram bot wallet-level incidents, and prevented exploits.",
   "hacks": [
     {
@@ -280,6 +280,17 @@
       "recoveryNote": "Omnipair pledged to repay all affected users, with $100,000 from its team allowance and the rest from V2 revenue, as V2 liquidity positions locked for six months. V1 was moved to reduce-only 1 hour 20 minutes after the first substantial loss. A 10% bounty was offered with a deadline of 12:00 UTC on 18 December",
       "affectedProtocols": [],
       "link": "https://x.com/omnipair/status/2133578415127064825"
+    },
+    {
+      "date": "2026-12-17",
+      "protocol": "Drift v1",
+      "amountUsd": 540096,
+      "category": "contract",
+      "rootCause": "Drift's first version closed in May 2022 but its program stayed on-chain along with money set aside for users who hadn't claimed their refund. A Circular.fi co-founder who disclosed the exploit said that claiming a refund didn't clear the balance behind it so the same balance could be moved to a new account and claimed again. On-chain the refund vault went from 540,258 USDC to 162 USDC between 00:50 and 19:30 UTC on 17 December",
+      "recovered": "none",
+      "recoveryNote": "No statement or repayment plan from Drift or Velocity had been found by 22 December",
+      "affectedProtocols": [],
+      "link": "https://x.com/bencirc/status/2133651105376796874"
     }
   ]
 }

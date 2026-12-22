@@ -57,8 +57,10 @@ export const pendingKind = (x: PendingUpgrade): string =>
 export const isChangeEvent = (e: { type?: string; detail?: string }): boolean =>
   e.type !== 'Watching' && !/authority MISMATCH:|upgrade key is not the expected one/i.test(e.detail ?? '');
 
-export function exploitsFor<H extends { protocol: string; affectedProtocols?: string[] }>(name: string, solanaHacks: H[]): H[] {
-  return solanaHacks.filter(h => h.protocol === name || h.protocol.startsWith(`${name} `) || (h.affectedProtocols || []).includes(name));
+// Newest first.
+export function exploitsFor<H extends { date: string; protocol: string; affectedProtocols?: string[] }>(name: string, solanaHacks: H[]): H[] {
+  return solanaHacks.filter(h => h.protocol === name || h.protocol.startsWith(`${name} `) || (h.affectedProtocols || []).includes(name))
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Plain-English holder of a protocol's admin keys, from the same Admin Watch read as the table cell.

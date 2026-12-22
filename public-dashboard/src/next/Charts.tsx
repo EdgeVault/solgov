@@ -300,7 +300,7 @@ function Exploits({ site }: { site: Site }) {
                                 {x.detail && x.detail !== x.summary ? (phone ? <details><summary>In technical terms</summary><p className="muted">{x.detail.replace(/\.?$/, '.')}</p></details> : <p className="muted">In technical terms: {x.detail.replace(/\.?$/, '.')}</p>) : null}
                                 {x.slug ? (
                                   <p>
-                                    <Link href={`/p/${x.slug}`} className="sg-btn solid">Open the {x.name.replace(/\s*\(.*\)\s*$/, '')} page</Link>
+                                    <Link href={`/p/${x.slug}`} className="sg-btn solid">Open the {site.bySlug(x.slug)?.shortName ?? x.name.replace(/\s*\(.*\)\s*$/, '')} page</Link>
                                   </p>
                                 ) : null}
                               </div>

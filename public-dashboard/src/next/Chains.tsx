@@ -128,7 +128,7 @@ const agrees = (s: ChainRisk, site: Site) => (['Solana', 'EVM'] as const).every(
   Math.abs(within(s, site).filter((x) => x.id.startsWith(`${c}-`)).reduce((n, x) => n + x.amountUsd, 0) - s.chains[c].grossLoss1y) < 1)
 
 export default function Chains({ site }: { site: Site }) {
-  const latest = useChainRisk(), snapshot = agrees(latest, site) ? latest : built
+  const latest = useChainRisk(), snapshot = agrees(latest, site) ? latest : built, llama = latest.defillama ?? built.defillama
   const sol = snapshot.chains.Solana as unknown as ChainRow, evm = snapshot.chains.EVM as unknown as ChainRow
   const live = useLiveChainTvl()
   const incidents = (r: ChainRow) => `${r.hackCount1y} incidents with ${r.fullRecoveryCount1y} returned in full and ${r.partialRecoveryCount1y} in part`
@@ -233,18 +233,20 @@ export default function Chains({ site }: { site: Site }) {
             TVL now covers every EVM chain DefiLlama lists. The averages and yield use the {snapshot.methodology.evmChains.length} EVM chains with fee records, which hold about 97% of EVM TVL and are{' '}
             {joined(snapshot.methodology.evmChains)}.
           </li>
-          <li>The Solana list holds incidents of any size while the EVM list mostly holds incidents of about $5M and above, so adding the smaller ones would raise the EVM figure slightly.</li>
+          <li>The Solana list holds incidents of any size while the EVM list mostly holds incidents of about $5M and above, so adding the smaller ones would raise the EVM figure.</li>
         </ul>
       </Fold>
-      <Fold id="ch-ll" title="Why the total is lower than DefiLlama's" sum="DefiLlama counts $16.5B">
+      <Fold id="ch-ll" title="Why the total is lower than DefiLlama's" sum={`DefiLlama counts ${usd(llama.total)}`}>
           <ul className="sg-fine">
-            <li>Exchange losses are left out and they make up roughly $4B to $6B of DefiLlama's total. They include Bybit at $1.44B, DMM at $304M, WazirX at $235M, BitMart and Atomic Wallet.</li>
-            <li>Wallet drainers such as Inferno and Angel are left out too, along with trading firm losses such as the $162M at Wintermute.</li>
+            <li>
+              {usd(llama.exchanges)} of DefiLlama's total was taken from exchanges such as Binance in October 2026 and Bybit in February 2025, and those are left out here because this page is about DeFi.
+            </li>
+            <li>Its total also has losses from wallets, trading firms and a mining pool which are left out for the same reason.</li>
             <li>
               Chains that are neither Solana nor EVM aren't compared on this page, but the exploits page covers some of them under all chains such as Cetus at $223M on Sui and Osmosis at $5M.
             </li>
-            <li>Incidents below $5M on other chains add up to several hundred million dollars and most of them aren't on the list.</li>
-            <li>DefiLlama's own split is about $7.7B for DeFi and $2.9B for bridges with the rest from exchanges and infrastructure, so the total here compares with the first two.</li>
+            <li>{usd(llama.defi)} of DefiLlama's total was taken from DeFi protocols on every chain, so that's the closest figure to the one here.</li>
+            <li>The EVM list here is still missing some incidents that DefiLlama has, including a few above $5M, so the EVM figure would be higher with them in.</li>
           </ul>
       </Fold>
       </div>

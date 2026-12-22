@@ -20,6 +20,8 @@ const SWAPS: [RegExp, string][] = [
   [/\bon-chain verified\b/g, 'read on-chain'],
   [/, \)/g, ')'],
   [/\bupgrade authorities\b/g, 'upgrade keys'],
+  [/\bsingle key upgrade authority\b/gi, 'One wallet holds the upgrade key'],
+  [/\b(holds?|holding|held|moved|confirms|that|20\d\d) (program )?upgrade authority\b/gi, '$1 the $2upgrade key'],
   [/\bUpgrade authority\b/g, 'Upgrade key'],
   [/\bupgrade authority\b/g, 'upgrade key'],
   [/\b(an? |the )?external configAuthority\b/g, '$1outside admin key'],
@@ -35,7 +37,7 @@ const SWAPS: [RegExp, string][] = [
   [/\btx\b/g, 'transaction'],
   [/\(s\)/g, 's'],
   [/\bsocialised\b/g, 'shared'],
-  [/\bmoved to reduce-only\b/g, 'now only let positions be closed'],
+  [/\bmoved to reduce-only\b/g, 'changed so that positions can only be closed'],
   [/\bwhitehat bounty\b/g, 'reward'],
 ]
 export const plain = (t: string): string =>

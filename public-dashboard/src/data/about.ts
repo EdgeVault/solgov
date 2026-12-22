@@ -16,7 +16,7 @@ export const ABOUT: Record<string, string> = {
   'Exponent': 'It splits a yield token into one part for the deposit and one for the yield so each can be traded. It also runs strategy vaults.',
   'Nosana': 'A computing network where people rent out graphics cards and others pay to run work on them.',
   'Stabble': 'A DEX for swapping stablecoins and other tokens.',
-  'Hylo': 'It runs a stablecoin called hyUSD and a leveraged token called xSOL. Its Earn Pool was exploited around 11 December 2026 and the protocol was paused.',
+  'Hylo': 'It runs a stablecoin called hyUSD and a leveraged token called xSOL. Its Earn Pool was exploited on 11 December 2026 and is still paused while most of its other markets have reopened.',
   'Loopscale': 'A lending protocol with fixed rates where each loan is matched between a lender and a borrower. It accepts a wide range of tokens including shares of DEX pools.',
   'Switchboard': 'An oracle network that puts prices on-chain for other protocols. It said on 18 September 2026 that it was closing with support ending on 25 September.',
   'Titan': 'A DEX aggregator that compares routes across exchanges and sends each swap through the best one it finds.',

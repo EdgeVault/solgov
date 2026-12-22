@@ -275,7 +275,7 @@
       "category": "oracle",
       "rootCause": "Eleven flash-loan transactions over about 12 seconds used a gap between the live hyloSOL stake-pool rate and the rate stored by Hylo (about 13%), after SOL was pushed into the stake pool to raise the live rate. About 9.86M hyUSD was burned from the Earn Pool; the figure shown is the attacker's net gain per Hylo's preliminary report",
       "recovered": "none",
-      "recoveryNote": "Protocol paused about 13 minutes after the first transaction; a 10% bounty was offered with a 48-hour deadline. No return or compensation plan had been announced at the time of writing",
+      "recoveryNote": "Hylo paused the protocol about 13 minutes after the first transaction. It offered a 10% bounty for 48 hours and nothing had been reported as returned by 22 December. Four of its markets have reopened since 15 December while the Earn Pool token stays paused and Hylo says it is working on a plan for its holders. TokenPost reported that on 18 December Hylo moved the fees and proceeds the exploit had generated for the protocol into a separate multisig and that it hadn't said whether they will go to those holders",
       "affectedProtocols": [],
       "link": "https://x.com/hylo_so/status/2131576253475946896"
     },
@@ -299,7 +299,7 @@
       "rootCause": "One wallet borrowed from 27 V1 pools and liquidated its own loans. Per Omnipair's post-mortem, writing off the unpaid debt changed the price at which each pool traded, and the gain from that change was larger than the collateral given up. Omnipair says the precise defect in the deployed code still needs independent verification. The figure shown is what was taken directly from the pools. Omnipair estimates a further $18,737 lost by borrowers whose loans were liquidated, $176,330 in total",
       "recovered": "full",
       "pledged": true,
-      "recoveryNote": "Omnipair pledged to repay all affected users, with $100,000 from its team allowance and the rest from V2 revenue, as V2 liquidity positions locked for six months. V1 was moved to reduce-only 1 hour 20 minutes after the first substantial loss. A 10% bounty was offered with a deadline of 12:00 UTC on 18 December",
+      "recoveryNote": "Omnipair pledged to repay all affected users, with $100,000 from its team allowance and the rest from V2 revenue, as V2 liquidity positions locked for six months. About 1 hour 20 minutes after the first substantial loss it stopped new loans and deposits on V1. A 10% bounty was offered until 12:00 UTC on 18 December and no return of the funds or start of the repayments had been found by 22 December",
       "affectedProtocols": [],
       "link": "https://x.com/omnipair/status/2133578415127064825"
     },

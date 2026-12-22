@@ -1381,7 +1381,7 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
   .sg-flow.ctl .t:has(.sg-glyph) { flex-wrap: nowrap; } .sg-flow.ctl .t:has(.sg-glyph) > span:not(.sg-logo, .sg-glyph) { flex: 1 1 0; }
   .sg-flow.ctl .t .sg-glyph { width: 124px; }
   .sg-flow:is(.ctl, .way) .col + .col .stack, .sg-flow.way .stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sg-flow.way .stack > :only-child { grid-column: 1 / -1; }
+  .sg-flow.way .stack > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   .sg-table.daos thead { position: sticky; top: var(--pin, 0px); transition: top 200ms var(--sg-ease-out); z-index: 2; display: block; width: auto; height: auto; overflow: visible; clip-path: none; background: var(--ground); border-bottom: 1px solid var(--ink); }
   .sg-table.daos tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 0; }

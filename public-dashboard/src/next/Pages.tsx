@@ -178,6 +178,52 @@ const WAY: FlowCol[] = [
 ]
 const WAYS: FlowLink[] = [...['chain', 'docs', 'guides', 'llama'].map((a) => ({ a, b: 'me' })), ...['site', 'tg', 'ai', 'api'].map((b) => ({ a: 'me', b }))]
 
+// Real cases of how a key got out, each restating the entry in the exploit lists.
+const GOT_OUT: FlowCol = { title: 'How one has got out', boxes: [
+  { id: 'server', title: 'From a server', sub: 'Lavarage, 2026', logo: 'Lavarage', say: 'Lavarage said a flaw in its deployment tooling gave the attacker access to the server that held the key it signs prices with.' },
+  { id: 'laptop', title: 'From a laptop', sub: 'Humanity Protocol, 2026', logo: 'Humanity Protocol', say: 'Keys that were reported to be backed up on one laptop were enough to approve changes on two multisigs.' },
+  { id: 'code', title: 'From stored code', sub: 'GAMEE, 2024', logo: 'GAMEE', say: 'The attacker found an old copy of the deployer key in the team\u2019s code storage.' },
+  { id: 'person', title: 'By tricking someone', sub: 'Ronin Bridge, 2022', logo: 'Ronin Bridge', say: 'Five of the nine keys that run the bridge were obtained after an engineer was tricked.' },
+] }
+const SEAL_RUNBOOKS = 'https://frameworks.securityalliance.org/incident-management/incident-response-template/runbooks/'
+
+function StolenKey({ site }: { site: Site }) {
+  const { cols, links, share, top } = useMemo(() => {
+    const with3 = site.list.filter((p) => (p.threshold ?? 0) >= 3), locks = site.list.filter((p) => p.timelockSeconds !== null)
+    const waits = locks.filter((p) => p.timelockSeconds! > 0), looked = site.list.filter((p) => p.breaker.kind !== 'not-checked'), brakes = looked.filter((p) => p.breaker.kind === 'outflow-limit' || p.breaker.kind === 'pause-only')
+    const cols: FlowCol[] = [
+      GOT_OUT,
+      { boxes: [{ id: 'key', title: 'A stolen key', sub: 'Used like the real one', main: true, say: 'The chain can\u2019t tell who is holding a key, so what happens next depends on how the protocol is set up.' }] },
+      { title: 'What can still slow it down', boxes: [
+        { id: 'more', title: 'More approvals', sub: `${with3.length} of ${site.list.length} protocols need 3 or more`, href: '/', say: 'When several signers have to approve a change one stolen key isn\u2019t enough to make it. The count is for the multisig that controls the code.' },
+        { id: 'wait', title: 'A timelock', sub: `${waits.length} of ${locks.length} protocols have one`, href: '/', say: 'An approved change has to wait before it runs, which gives people time to notice it. The count leaves out protocols where a timelock doesn\u2019t apply or isn\u2019t recorded.' },
+        { id: 'stop', title: 'A limit or a pause', sub: `${brakes.length} of ${looked.length} protocols have one`, href: '/', say: 'A withdrawal limit or a pause can stop money leaving. The rest had none switched on or none that solgov could find.' },
+      ] },
+    ]
+    const to = site.exploitsUpdated ?? '', from = to ? `${Number(to.slice(0, 4)) - 1}${to.slice(4)}` : ''
+    const year = site.exploits.filter((x) => x.id.startsWith('Solana-') && x.date > from), keys = year.filter((x) => x.category === 'signer')
+    const sum = (l: typeof year) => l.reduce((a, x) => a + x.amountUsd, 0)
+    const top = keys.reduce<(typeof keys)[number] | null>((a, x) => (!a || x.amountUsd > a.amountUsd ? x : a), null)
+    return { cols, links: [...GOT_OUT.boxes.map((b) => ({ a: b.id, b: 'key' })), ...['more', 'wait', 'stop'].map((b) => ({ a: 'key', b }))], share: sum(year) ? sum(keys) / sum(year) : null, top }
+  }, [site])
+  return (
+    <section className="sg-sec" aria-labelledby="ab-sk">
+      <h2 className="sg-h2" id="ab-sk">
+        If a key gets stolen
+      </h2>
+      <p>
+        {share !== null && top ? `${Math.round(share * 100)}% of the money taken from Solana DeFi in the last year went through a signer or admin key and the largest was ${top.name}. ` : ''}
+        Keys are often taken from places that solgov can't see such as a website or a laptop, but it can show what a stolen one would be able to reach.
+      </p>
+      <Flow className="way" cols={cols} links={links} label="How a key has got out and what can still slow it down" say="Each case comes from a public report and the counts come from the latest read." />
+      <p className="sg-note gap">
+        You can see <Link href="/charts/money">how much money sits where</Link> and <Link href="/map">who would be affected</Link>. For teams, SEAL has public step by step pages for a <a href={`${SEAL_RUNBOOKS}key-compromise`}>stolen key</a>, a{' '}
+        <a href={`${SEAL_RUNBOOKS}frontend-compromise`}>compromised website</a> and a <a href={`${SEAL_RUNBOOKS}dns-hijack`}>hijacked domain</a>.
+      </p>
+    </section>
+  )
+}
+
 export function About({ site }: { site: Site }) {
   useEffect(() => {
     document.title = 'How to read solgov'
@@ -212,6 +258,8 @@ export function About({ site }: { site: Site }) {
           </ul>
         </section>
       )}
+
+      <StolenKey site={site} />
 
       <section className="sg-sec" aria-labelledby="ab-wa">
         <h2 className="sg-h2" id="ab-wa">

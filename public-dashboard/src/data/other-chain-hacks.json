@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-22",
   "source": "DeFi exploits on chains outside the Solana + EVM scope covered by the two main datasets. Covers verifiable major incidents on Sui, Cosmos ecosystem, NEAR, Aptos, Polkadot parachains, and other non-EVM non-Solana L1s. Excludes CEX-adjacent incidents, tokens/wallets unrelated to smart-contract protocols, and unverified or anonymous reports. Intended for the combined 'all tracked DeFi' view; the chain-level Solana vs EVM comparison does not include these entries.",
   "hacks": [
     {
@@ -181,6 +181,18 @@
       "recoveryNote": "A 10% bounty was offered with a 23 November deadline; Chainflip said it was working with law enforcement",
       "affectedProtocols": [],
       "link": "https://forklog.com/en/news/chainflip-offers-hacker-10-bounty-for-return-of-stolen-12m"
+    },
+    {
+      "date": "2026-05-15",
+      "protocol": "THORChain",
+      "chain": "Thorchain (Cosmos-SDK L1)",
+      "amountUsd": 10700000,
+      "category": "contract",
+      "rootCause": "A node that joined two days earlier is thought to have used a flaw in the software nodes sign with to take the key to one of the vaults, which was emptied on Bitcoin, Ethereum, BNB Chain and Base",
+      "recovered": "none",
+      "recoveryNote": "No recovery recorded",
+      "affectedProtocols": [],
+      "link": "https://rekt.news/thorchain-rekt3"
     }
   ]
 }

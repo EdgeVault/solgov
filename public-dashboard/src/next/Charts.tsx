@@ -1,6 +1,7 @@
 // Charts: recorded exploits, how protocols are governed over time, and Solana beside EVM chains.
 import { Logo } from './Logo'
 import { Fragment, useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { LineChart, Stats } from './Chart'
 import type { Point } from './Chart'
 import Chains from './Chains'
@@ -16,7 +17,7 @@ import { label, mapHref } from './linkText'
 import { keyOf, slugOf, usd } from './model'
 import type { ExploitView, Site } from './model'
 import type { ChartsView } from './NextEntry'
-import { Link, RowPlus, Scroll, SubNav, useNarrow } from './ui'
+import { Link, Rest, RowPlus, Scroll, SOME, SubNav, useNarrow } from './ui'
 
 const TABS = [
   { href: '/charts', label: 'Exploits' },
@@ -144,6 +145,7 @@ function Spread({ list }: { list: ExploitView[] }) {
 function Exploits({ site }: { site: Site }) {
   const [chain, setChain] = useState<Chain>('Solana')
   const [added, setAdded] = useState(false)
+  const [whole, setWhole] = useState(false)
   const phone = useNarrow(860)
   const { toggle, state } = useRows()
   const all = site.exploits
@@ -154,10 +156,12 @@ function Exploits({ site }: { site: Site }) {
   const rows = chain === 'Solana' ? sol : chain === 'EVM' ? evm : all
   const keys = rows.filter((x) => x.category === 'signer')
   const largest = rows.reduce((a, b) => (b.amountUsd > a.amountUsd ? b : a), rows[0])
+  const some = !whole && rows.length > SOME * 2
   const spread = useMemo(() => sol.filter((x) => x.affected.length).sort((a, b) => a.date.localeCompare(b.date)), [sol])
   const full = rows.filter((x) => x.recovered === 'full' && !x.pledged), part = rows.filter((x) => x.recovered === 'partial' && !x.pledged), pledged = rows.filter((x) => x.pledged)
   // A circle opens its own row in the list further down.
   const pick = (id: string) => {
+    if (rows.findIndex((x) => x.id === id) >= SOME) flushSync(() => setWhole(true))
     if (state(id) !== 'open') toggle(id)
     const row = document.getElementById(`x-${id}`)
     row?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -243,7 +247,7 @@ function Exploits({ site }: { site: Site }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((x) => {
+              {(some ? rows.slice(0, SOME) : rows).map((x) => {
                 const st = state(x.id)
                 const on = st === 'open'
                 return (
@@ -315,6 +319,7 @@ function Exploits({ site }: { site: Site }) {
             </tbody>
           </table>
         </Scroll>
+        {some ? <Rest onClick={() => setWhole(true)} /> : null}
       </section>
     </>
   )

@@ -246,7 +246,7 @@ export default function Chains({ site }: { site: Site }) {
               Chains that are neither Solana nor EVM aren't compared on this page, but the exploits page covers some of them under all chains such as Cetus at $223M on Sui and Osmosis at $5M.
             </li>
             <li>{usd(llama.defi)} of DefiLlama's total was taken from DeFi protocols on every chain, so that's the closest figure to the one here.</li>
-            <li>The EVM list here is still missing some incidents that DefiLlama has, including a few above $5M, so the EVM figure would be higher with them in.</li>
+            <li>The EVM list here also leaves out exit scams and thefts from a team's own wallets, and it only has a few incidents below $5M.</li>
           </ul>
       </Fold>
       </div>

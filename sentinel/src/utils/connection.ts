@@ -1,7 +1,8 @@
 // The shared RPC connection.
 
 import 'dotenv/config';
-import { Connection } from '@solana/web3.js';
+import type { Connection } from '@solana/web3.js';
+import { openConnection } from './rpc-read';
 
 export function getConnection(): Connection {
   const rpcUrl = process.env.HELIUS_RPC_URL;
@@ -10,8 +11,5 @@ export function getConnection(): Connection {
     process.exit(1);
   }
 
-  return new Connection(rpcUrl, {
-    commitment: 'confirmed',
-    confirmTransactionInitialTimeout: 30000,
-  });
+  return openConnection(rpcUrl);
 }

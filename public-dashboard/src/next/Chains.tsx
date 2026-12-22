@@ -2,7 +2,9 @@
 import { Logo } from './Logo'
 import { Fragment, useState } from 'react'
 import type { CSSProperties } from 'react'
-import snapshot from '../data/chain-risk-snapshot.json'
+import built from '../data/chain-risk-snapshot.json'
+import { useChainRisk } from '../hooks/useChainRisk'
+import type { ChainRisk } from '../hooks/useChainRisk'
 import { useLiveChainTvl } from '../hooks/useLiveChainTvl'
 import { LineChart } from './Chart'
 import { fmtDate, joined } from './fmt'
@@ -116,15 +118,23 @@ function Hundred({ name, paid, taken, ratio }: { name: string; paid: number; tak
   )
 }
 
+// The exploits a comparison covers, from the same list as the Exploits page.
+const within = (s: ChainRisk, site: Site) => {
+  const from = new Date(Date.parse(s.updatedAt) - s.windowDays * 86400_000).toISOString().slice(0, 10)
+  return site.exploits.filter((x) => /^(Solana|EVM)-/.test(x.id) && x.date >= from && x.date.slice(0, 10) <= s.updatedAt)
+}
+// Whether its totals were added up from the list this page has. A new exploit can reach one before the other.
+const agrees = (s: ChainRisk, site: Site) => (['Solana', 'EVM'] as const).every((c) =>
+  Math.abs(within(s, site).filter((x) => x.id.startsWith(`${c}-`)).reduce((n, x) => n + x.amountUsd, 0) - s.chains[c].grossLoss1y) < 1)
+
 export default function Chains({ site }: { site: Site }) {
+  const latest = useChainRisk(), snapshot = agrees(latest, site) ? latest : built
   const sol = snapshot.chains.Solana as unknown as ChainRow, evm = snapshot.chains.EVM as unknown as ChainRow
   const live = useLiveChainTvl()
   const incidents = (r: ChainRow) => `${r.hackCount1y} incidents with ${r.fullRecoveryCount1y} returned in full and ${r.partialRecoveryCount1y} in part`
   const parts = Object.entries(evm.breakdown ?? {})
   const by = (k: 'avgTvl' | 'yield1y') => parts.map(([name, v]) => ({ name, usd: v[k] }))
-  const from = new Date(Date.parse(snapshot.updatedAt) - snapshot.windowDays * 86400_000).toISOString().slice(0, 10)
-  const taken = site.exploits.filter((x) => /^(Solana|EVM)-/.test(x.id) && x.date >= from && x.date.slice(0, 10) <= snapshot.updatedAt)
-    .map((x): Piece => ({ name: x.name, usd: x.amountUsd, sol: x.id.startsWith('Solana-'), sub: fmtDate(x.date), say: `on ${fmtDate(x.date)}. ${x.pledged ? 'The team has pledged to repay it.' : x.recovered ? BACK[x.recovered] : ''}`.trim() }))
+  const taken = within(snapshot, site).map((x): Piece => ({ name: x.name, usd: x.amountUsd, sol: x.id.startsWith('Solana-'), sub: fmtDate(x.date), say: `on ${fmtDate(x.date)}. ${x.pledged ? 'The team has pledged to repay it.' : x.recovered ? BACK[x.recovered] : ''}`.trim() }))
   const sizes: Measure[] = [
     ...(live.solana != null && live.evm != null ? [{ k: 'now', tab: 'Held now', title: 'Held in DeFi now', total: [live.solana, live.evm] as [number, number], pieces: byChain(live.solana, live.evm, live.chains.map((c) => ({ name: c.name, usd: c.tvl }))), did: 'hold', one: 'holds', say: 'This is everything DefiLlama lists right now.' }] : []),
     { k: 'avg', tab: 'Average', title: 'Held on average over the year', total: [sol.avgTvl, evm.avgTvl], pieces: byChain(sol.avgTvl, evm.avgTvl, by('avgTvl')), did: 'held', one: 'held', say: 'This is the daily average over 12 months.' },

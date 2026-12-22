@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { readAccounts, readProgramAccounts } from '../src/utils/rpc-read';
+import { openConnection, readAccounts, readProgramAccounts, rpcCall } from '../src/utils/rpc-read';
 import { tokensHeldBy } from '../src/utils/token-accounts';
 import { isDue } from '../src/utils/snapshot-due';
 
@@ -13,10 +13,10 @@ async function withRpc(reply: (method: string, params: any[], n: number) => Repl
   const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', d => (body += d)).on('end', () => {
-      const { method, params } = JSON.parse(body);
+      const { id, method, params } = JSON.parse(body);
       calls.push(method);
       const { status = 200, ...rest } = reply(method, params, calls.length);
-      res.writeHead(status).end(JSON.stringify({ jsonrpc: '2.0', id: 1, ...rest }));
+      res.writeHead(status).end(JSON.stringify({ jsonrpc: '2.0', id, ...rest }));
     });
   });
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
@@ -56,6 +56,18 @@ test('calls sent together go out one at a time, and all of them wait after one i
   await withRpc((_m, _p, n) => { at.push(Date.now()); return n === 1 ? { status: 429 } : { result: { context: { slot: 1 }, value: [account(1)] } }; }, async conn => {
     const got = await Promise.all(['a1', 'a2', 'a3'].map(a => readAccounts(conn, [a])));
     assert.deepEqual(got.map(g => g.size), [1, 1, 1]);
+    const gaps = at.slice(1).map((t, i) => t - at[i]);
+    assert.equal(at.length, 4);
+    assert.ok(gaps[0] >= 900, `waited ${gaps[0]} ms after being turned away`);
+    assert.ok(gaps.slice(1).every(g => g >= 200), `gaps ${gaps}`);
+  });
+});
+
+test('a web3.js connection waits in the same queue and is not sent again straight after being turned away', async () => {
+  const at: number[] = [];
+  await withRpc((_m, _p, n) => { at.push(Date.now()); return n === 1 ? { status: 429 } : { result: 7 }; }, async conn => {
+    const c = openConnection(conn.rpcEndpoint);
+    assert.deepEqual(await Promise.all([c.getSlot(), c.getBlockHeight(), rpcCall(conn, 'getSlot', [])]), [7, 7, 7]);
     const gaps = at.slice(1).map((t, i) => t - at[i]);
     assert.equal(at.length, 4);
     assert.ok(gaps[0] >= 900, `waited ${gaps[0]} ms after being turned away`);

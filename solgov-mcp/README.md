@@ -25,6 +25,7 @@ The [setup page](https://solgov.xyz/connector) has the steps for each app.
 | `solgov_stride_mapping` | How solgov's fields line up with the STRIDE governance controls |
 | `solgov_circuit_breakers` | Outflow limits and pause switches, and who can change them |
 | `solgov_pending_upgrades` | Proposed or approved changes that haven't run yet |
+| `solgov_money_at_risk` | What an exploit at one protocol would reach and how much money is tied to it at each step |
 | `solgov_recent_events` | Recent changes across every protocol |
 | `solgov_changelog` | The change history of one protocol |
 | `solgov_upgrade_cadence` | How often each protocol updates its code |

@@ -11,7 +11,7 @@ import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
 import { fanoutEvent } from './webhook-registry';
-import { readAccounts, type ReadAccount } from './utils/rpc-read';
+import { openConnection, readAccounts, rpcCall, type ReadAccount } from './utils/rpc-read';
 import { readProgramData } from './detectors/program-upgrade';
 import { snapshotDue } from './utils/snapshot-due';
 import { updateSpendingLimits } from './spending-limits';
@@ -637,17 +637,8 @@ async function countPendingProposals(conn: Connection, msAddress: string): Promi
       const hoursAgo = (Date.now() / 1000 - sig.blockTime) / 3600;
       if (hoursAgo > 72) break;
       try {
-        const txResp = await fetch(process.env.HELIUS_RPC_URL!, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            jsonrpc: '2.0', id: 1,
-            method: 'getTransaction',
-            params: [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }],
-          }),
-        });
-        const txData = await txResp.json() as any;
-        const logs = txData.result?.meta?.logMessages || [];
+        const tx = await rpcCall(conn, 'getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]);
+        const logs = tx?.meta?.logMessages || [];
         const logsStr = logs.join(' ');
         if (logsStr.includes('ProposalCreate') || logsStr.includes('ProposalApprove') ||
             logsStr.includes('VaultTransactionCreate') || logsStr.includes('ConfigTransactionCreate') ||
@@ -896,7 +887,7 @@ const SETTINGS_RECHECK_MS = 45_000;
 
 async function main() {
   const mode = process.argv[2] || 'full';
-  const conn = new Connection(process.env.HELIUS_RPC_URL!, 'confirmed');
+  const conn = openConnection();
   let prevState: MonitorState;
   try {
     prevState = loadState();
@@ -1164,17 +1155,8 @@ async function main() {
                 const sigHoursAgo = (Date.now() / 1000 - sig.blockTime) / 3600;
                 if (sigHoursAgo > 168) break;
                 try {
-                  const txResp = await fetch(process.env.HELIUS_RPC_URL!, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      jsonrpc: '2.0', id: 1,
-                      method: 'getTransaction',
-                      params: [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }],
-                    }),
-                  });
-                  const txData = await txResp.json() as any;
-                  const logs = txData.result?.meta?.logMessages || [];
+                  const tx = await rpcCall(conn, 'getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]);
+                  const logs = tx?.meta?.logMessages || [];
                   const logsStr = logs.join(' ');
 
                   if (logsStr.includes('ConfigTransactionExecute') || logsStr.includes('config_transaction_execute')) {

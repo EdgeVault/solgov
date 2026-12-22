@@ -14,12 +14,12 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { Connection, PublicKey } from '@solana/web3.js';
+import { PublicKey } from '@solana/web3.js';
 import * as multisig from '@sqds/multisig';
 import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { protocolsSourcePath } from './utils/protocols-source';
-import { readAccounts } from './utils/rpc-read';
+import { openConnection, readAccounts } from './utils/rpc-read';
 
 const OUT_FILE = path.join(__dirname, '..', 'data', 'program-deploys.json');
 const LOADER = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
@@ -90,7 +90,7 @@ export function latestByProtocol(programs: Record<string, ProgramDeploy>): Snaps
 async function main() {
   const rpc = process.env.HELIUS_RPC_URL;
   if (!rpc) throw new Error('HELIUS_RPC_URL is not set');
-  const conn = new Connection(rpc, 'confirmed');
+  const conn = openConnection(rpc);
   const tracked = programsFromProtocolsSource(fs.readFileSync(protocolsSourcePath(), 'utf-8'));
   if (!tracked.length) throw new Error('no programs parsed from protocols.ts; snapshot not written');
 

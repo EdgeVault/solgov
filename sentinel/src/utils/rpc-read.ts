@@ -3,13 +3,16 @@
 //
 // Every call here waits its turn in one queue. The provider allows 10 a second for everything that uses the
 // key, so this takes 4 and leaves the rest for the listener and the API. When a call is turned away the
-// whole queue waits, because asking again straight away only gets more calls turned away.
+// whole queue waits, because asking again straight away only gets more calls turned away, and it then runs at
+// half speed for a minute so that two scans at once fit under the limit together.
 
-import type { Connection } from '@solana/web3.js';
+import { Connection } from '@solana/web3.js';
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const ATTEMPTS = 6;
 const GAP_MS = 250;
+const SLOW_GAP_MS = 500;
+const SLOW_FOR_MS = 60_000;
 const LONGEST_WAIT_MS = 30_000;
 const BATCH = 100;
 const PAGE = 1000;
@@ -24,13 +27,41 @@ export class RpcError extends Error {
   constructor(message: string, public code?: number) { super(message); }
 }
 
-let nextAt = 0, heldUntil = 0;
+let nextAt = 0, heldUntil = 0, slowUntil = 0;
 async function myTurn(): Promise<void> {
   do {
     const at = Math.max(Date.now(), nextAt, heldUntil);
-    nextAt = at + GAP_MS;
+    nextAt = at + (at < slowUntil ? SLOW_GAP_MS : GAP_MS);
     await sleep(at - Date.now());
   } while (Date.now() < heldUntil);
+}
+
+// Everything waits longer after each call in a row that fails.
+const hold = (attempt: number) => {
+  heldUntil = Math.max(heldUntil, Date.now() + Math.min(LONGEST_WAIT_MS, 1000 * 2 ** (attempt - 1)));
+  slowUntil = heldUntil + SLOW_FOR_MS;
+};
+
+// fetch for a web3.js connection, so its calls wait in the same queue. It gives back the last answer when
+// every attempt was turned away, and web3.js reports that as an error.
+export const queuedFetch = async (url: any, init?: any): Promise<any> => {
+  for (let attempt = 1; ; attempt++) {
+    await myTurn();
+    try {
+      const r = await fetch(url, { ...init, signal: AbortSignal.timeout(60_000) });
+      if ((r.status !== 429 && r.status < 500) || attempt >= ATTEMPTS) return r;
+      await r.body?.cancel();
+    } catch (e) {
+      if (attempt >= ATTEMPTS) throw e;
+    }
+    hold(attempt);
+  }
+};
+
+// The connection for a scan. web3.js tries again within half a second of being turned away, so that is off.
+export function openConnection(url: string = process.env.HELIUS_RPC_URL ?? ''): Connection {
+  if (!url) throw new Error('HELIUS_RPC_URL is not set');
+  return new Connection(url, { commitment: 'confirmed', confirmTransactionInitialTimeout: 30_000, disableRetryOnRateLimit: true, fetch: queuedFetch });
 }
 
 // Retries rate limits, server errors and dropped connections. An error returned by the method is thrown.
@@ -55,7 +86,7 @@ export async function rpcCall(conn: Connection, method: string, params: unknown[
       failure = e;
     }
     if (attempt >= ATTEMPTS) throw failure;
-    heldUntil = Math.max(heldUntil, Date.now() + Math.min(LONGEST_WAIT_MS, 1000 * 2 ** (attempt - 1)));
+    hold(attempt);
   }
 }
 

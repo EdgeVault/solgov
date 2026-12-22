@@ -1411,6 +1411,18 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       res.writeHead(503);
       res.end(JSON.stringify({ error: 'TVL could not be read from DefiLlama' }));
     });
+  } else if (url.pathname === '/api/chain-risk' && req.method === 'GET') {
+    // Solana beside EVM chains over twelve months, written once a day.
+    const file = path.join(path.dirname(STATE_FILE), 'chain-risk.json');
+    res.setHeader('Content-Type', 'application/json');
+    if (!fs.existsSync(file)) {
+      res.writeHead(404);
+      res.end(JSON.stringify({ error: 'The yearly comparison has not been read yet' }));
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
+    res.writeHead(200);
+    res.end(fs.readFileSync(file, 'utf-8'));
   } else if (url.pathname === '/api/historical' && req.method === 'GET') {
     try {
       const raw = fs.existsSync(HISTORICAL_FILE)
@@ -1884,6 +1896,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'spendingLimits', file: 'spending-limits.json', expectedHours: 14, stampAt: stampOf(readJson('spending-limits.json'), ['scannedAt']) },
       { name: 'exposure', file: 'exposure.json', expectedHours: 14, stampAt: stampOf(readJson('exposure.json'), ['scannedAt']) },
       { name: 'multisigBalances', file: 'upgrade-holdings.json', expectedHours: 50, stampAt: stampOf(readJson('upgrade-holdings.json'), ['readAt']) },
+      { name: 'chainRisk', file: 'chain-risk.json', expectedHours: 50, stampAt: stampOf(readJson('chain-risk.json'), ['scannedAt']) },
       { name: 'tokenHolders', file: 'token-custody.json', expectedHours: 50, stampAt: stampOf(readJson('token-custody.json'), ['asOf']) },
       { name: 'adminPath', file: 'admin-path.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('admin-path.json'), ['scannedAt']) },
       { name: 'circuitBreakers', file: 'circuit-breakers.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('circuit-breakers.json'), ['scannedAt']) },

@@ -27,7 +27,7 @@ try {
 
   const list = await rpc('tools/list', {});
   const tools = list.json?.result?.tools || [];
-  ok(tools.length === 15,`tools/list -> ${tools.length} tools`);
+  ok(tools.length === 16,`tools/list -> ${tools.length} tools`);
   for (const t of tools) ok(t.title && t.annotations?.title && t.annotations?.readOnlyHint === true && t.name.length <= 64, `annotations on ${t.name}`);
 
   const calls = [
@@ -56,6 +56,10 @@ try {
     ['solgov_upgrade_cadence', {}],
     ['solgov_health', {}],
     ['solgov_stride_mapping', {}],
+    ['solgov_money_at_risk', {}],
+    ['solgov_money_at_risk', { protocol: 'sanctum' }],
+    ['solgov_money_at_risk', { protocol: 'USDC', lostPercent: 10 }],
+    ['solgov_money_at_risk', { protocol: 'Pyth' }],
   ];
   const results = {};
   let id = 10;
@@ -85,6 +89,10 @@ try {
   const batch = await post(Array.from({ length: 101 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' })));
   ok(batch.status === 400, `batch of 101 -> ${batch.status}`);
 
+  console.log(results['solgov_money_at_risk:{}'].slice(0, 700));
+  console.log(results['solgov_money_at_risk:{"protocol":"sanctum"}']);
+  console.log(results['solgov_money_at_risk:{"protocol":"USDC","lostPercent":10}'].slice(0, 900));
+  console.log(results['solgov_money_at_risk:{"protocol":"Pyth"}'].slice(0, 700));
   const k = JSON.parse(results['solgov_protocol_summary:{"protocol":"Kamino"}'] || '{}');
   console.log('\n--- Kamino plainEnglish ---\n' + (k.plainEnglish || []).join('\n'));
   console.log('sources:', JSON.stringify(k.sources));

@@ -6,8 +6,10 @@ import { BREAKER_LABEL } from '../../public-dashboard/src/data/circuit-breakers'
 import { breakerFor } from '../../public-dashboard/src/data/circuit-breakers';
 import { CONNECTIONS_CHECKED } from '../../public-dashboard/src/data/connections';
 import { amountText, measured, partsText, tied, tokensOf } from '../../public-dashboard/src/next/exposure';
+import { chain } from '../../public-dashboard/src/next/chain';
 import { apart, moneyOf, moneySay, multisigsOf, signerView } from '../../public-dashboard/src/next/multisigs';
-import { inRange, LINK_LABEL, reach, usersOf, usesOf, type Edge } from '../../public-dashboard/src/next/graph';
+import { mapSlug } from '../../public-dashboard/src/next/linkText';
+import { ENTITIES, inRange, LINK_LABEL, reach, usersOf, usesOf, type Edge } from '../../public-dashboard/src/next/graph';
 import { adminKeysSummary } from '../../public-dashboard/src/lib/adminKeys';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
@@ -122,6 +124,29 @@ function connectionsOf(m: Model, name: string, tvl: Record<string, number>) {
   };
 }
 
+const NO_AMOUNT = {
+  moneyless: 'Only uses its prices or swaps, which hold no money.',
+  unread: 'The amount could not be measured.',
+  none: 'None held when it was read.',
+} as const;
+
+// The chain reaction on the map: what an exploit at one protocol would reach at each step.
+function reaction(m: Model, name: string, tvl: Record<string, number>, lost: number) {
+  const site = { live: m.live, tvl }, show = (n: string) => displayLabel(n, m.stat.displayNames);
+  return chain(site, name, lost).map(w => ({
+    stepsAway: w.step,
+    protocols: w.hits.length,
+    totalUsd: w.hits.some(h => h.state === 'amount') ? Math.round(w.usd) : null,
+    ...((w.least || w.unread) && w.usd ? { isMinimum: true } : {}),
+    reached: w.hits.map(h => ({
+      name: show(h.name),
+      ...(h.state === 'amount'
+        ? { usd: Math.round(h.usd), ...(h.least ? { isMinimum: true } : {}), shareOfIt: h.share === null ? null : `${(h.share * 100).toFixed(1)}%` }
+        : { usd: null, why: NO_AMOUNT[h.state] }),
+    })),
+  }));
+}
+
 // Every tool name, for the request log (http.ts logs only names on this list).
 export const TOOL_NAMES = [
   'solgov_list_protocols',
@@ -139,6 +164,7 @@ export const TOOL_NAMES = [
   'solgov_upgrade_cadence',
   'solgov_health',
   'solgov_stride_mapping',
+  'solgov_money_at_risk',
 ] as const;
 
 export function registerTools(server: McpServer): void {
@@ -497,4 +523,48 @@ export function registerTools(server: McpServer): void {
     inputSchema: {},
     annotations: { title: 'STRIDE mapping', ...READ_ONLY },
   }, safe(async () => out(await api('/api/v1/stride'))));
+
+  server.registerTool('solgov_money_at_risk', {
+    title: 'What an exploit would reach',
+    description: 'What an exploit at one protocol or token would reach and how much money is tied to it at each step, measured from on-chain balances (the chain reaction on solgov.xyz/map). Without a protocol it lists every protocol by how much money others have tied to it. An example to explore and not a forecast.',
+    inputSchema: {
+      protocol: z.string().min(1).max(100).optional().describe('Protocol or token the others rely on, e.g. "Sanctum" or "USDC". Leave out to compare them all.'),
+      lostPercent: z.number().min(1).max(100).optional().describe('How much of its value it loses in the example, from 1 to 100. The default is 100.'),
+    },
+    annotations: { title: 'What an exploit would reach', ...READ_ONLY },
+  }, safe(async ({ protocol, lostPercent = 100 }: { protocol?: string; lostPercent?: number }) => {
+    const [m, t] = await Promise.all([getModel(), getTvl()]);
+    const x = m.live.liveExposure, show = (n: string) => displayLabel(n, m.stat.displayNames);
+    if (!x) return fail('The measured amounts are not available at the moment. solgov_protocol_summary still lists who relies on who.');
+    const names = [...new Set([...ENTITIES, ...Object.values(x.links).flatMap(l => Object.keys(l))])];
+    if (!protocol) {
+      const rows = names.flatMap(n => { const s = tied({ live: m.live }, n); return s ? [{ n, s }] : []; }).sort((a, b) => b.s.total - a.s.total);
+      return out({
+        protocols: rows.map(({ n, s }) => ({
+          name: show(n), tiedToItUsd: Math.round(s.total), ...(s.least || s.unread ? { isMinimum: true } : {}),
+          mostlyIn: { name: show(s.by[0].name), share: `${Math.round((s.by[0].usd / s.by.reduce((k, b) => k + b.usd, 0)) * 100)}%` },
+        })),
+        meaning: 'What the protocols that rely directly on each one hold of its tokens or have placed in it. The same money can count for more than one of them, so the amounts should not be added together.',
+        readAt: x.scannedAt,
+        page: 'https://solgov.xyz/charts/money',
+        sources: sources(m),
+      });
+    }
+    const wanted = protocol.trim().toLowerCase(), entity = names.find(n => n.toLowerCase() === wanted || show(n).toLowerCase() === wanted);
+    const r = entity ? null : resolveProtocol(protocol, m.live.protocols, m.stat.displayNames);
+    if (r && !r.ok) return fail(r.message, { candidates: r.candidates });
+    const name = entity ?? (r as { protocol: { name: string } }).protocol.name;
+    const steps = reaction(m, name, t.tvl, lostPercent / 100);
+    return out({
+      protocol: show(name),
+      example: { lostPercent, lostUsd: t.tvl[name] ? Math.round(t.tvl[name] * lostPercent / 100) : null, basis: t.tvl[name] ? 'TVL on Solana (DefiLlama)' : 'It has no TVL figure so only what others hold is shown.' },
+      steps,
+      ...(steps.length ? {} : { note: 'No tracked protocol is known to rely on it.' }),
+      meaning: 'This is an example and not a forecast. It uses the amounts at the last read and spreads each loss evenly, while in practice borrowers, reserves or a pause can take some of it first. Money further out can sit inside the step before it, so the steps should not be added together.',
+      readAt: x.scannedAt,
+      linksCheckedOn: CONNECTIONS_CHECKED,
+      page: ENTITIES.includes(name) ? `https://solgov.xyz/map/${mapSlug(name)}?play` : 'https://solgov.xyz/charts/money',
+      sources: sources(m),
+    });
+  }));
 }

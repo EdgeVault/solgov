@@ -1,6 +1,7 @@
 // Reads DAOs that use SPL Governance (Realms).
 
-import { Connection, PublicKey } from '@solana/web3.js';
+import { PublicKey, type Connection } from '@solana/web3.js';
+import { openConnection } from './utils/rpc-read';
 import bs58 from 'bs58';
 import * as path from 'path';
 import { decodeSetGovernanceConfig, decodeSetRealmAuthorityAction, isSetRealmConfig, readVoteThreshold, VOTE_THRESHOLD_DISABLED } from './utils/spl-governance-ix';
@@ -686,7 +687,7 @@ export async function writeDaoRiskSnapshot(conn: Connection, reads?: DaoReads): 
 if (require.main === module) {
   (async () => {
     require('dotenv').config();
-    const conn = new Connection(process.env.HELIUS_RPC_URL!, 'confirmed');
+    const conn = openConnection();
     if (process.argv[2] === 'scan') {
       const { alerts, watching } = await scanRealmsDAOs(conn, { dryRun: true });
       console.log(`\nalerts: ${alerts.length}`);

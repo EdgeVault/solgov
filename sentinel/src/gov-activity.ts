@@ -23,6 +23,7 @@ import * as path from 'path';
 import * as crypto from 'crypto';
 import bs58 from 'bs58';
 import { Connection, PublicKey } from '@solana/web3.js';
+import { openConnection } from './utils/rpc-read';
 import * as multisig from '@sqds/multisig';
 import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
@@ -480,7 +481,7 @@ async function main() {
   const store = readJsonStrict<Record<string, MsStore>>(STORE_FILE, {});
   const save = () => writeJsonAtomic(STORE_FILE, store);
 
-  const conn = new Connection(rpc, 'confirmed');
+  const conn = openConnection(rpc);
   let pages = 0;
   let singleCalls = 0;
   for (const t of targets) {

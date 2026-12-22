@@ -5,6 +5,7 @@ import { LineChart, Stats } from './Chart'
 import type { Point } from './Chart'
 import Chains from './Chains'
 import Governance from './Governance'
+import Money from './Money'
 import { Flow } from './Flow'
 import type { FlowItem } from './Flow'
 import { useRows } from './Grow'
@@ -19,18 +20,19 @@ import { Link, RowPlus, Scroll, SubNav, useNarrow } from './ui'
 
 const TABS = [
   { href: '/charts', label: 'Exploits' },
+  { href: '/charts/money', label: 'Money' },
   { href: '/charts/governance', label: 'Governance' },
   { href: '/charts/chains', label: 'Solana and EVM' },
 ]
 
 export default function Charts({ site, view }: { site: Site; view: ChartsView }) {
   useEffect(() => {
-    document.title = `${view === 'exploits' ? 'Recorded exploits' : view === 'governance' ? 'Governance over time' : 'Solana and EVM'} | solgov`
+    document.title = `${view === 'exploits' ? 'Recorded exploits' : view === 'money' ? 'Where the money sits' : view === 'governance' ? 'Governance over time' : 'Solana and EVM'} | solgov`
   }, [view])
   return (
     <>
       <SubNav items={TABS} at={view === 'exploits' ? '/charts' : `/charts/${view}`} label="Charts" />
-      {view === 'exploits' ? <Exploits site={site} /> : view === 'governance' ? <Governance site={site} /> : <Chains />}
+      {view === 'exploits' ? <Exploits site={site} /> : view === 'money' ? <Money site={site} /> : view === 'governance' ? <Governance site={site} /> : <Chains />}
     </>
   )
 }

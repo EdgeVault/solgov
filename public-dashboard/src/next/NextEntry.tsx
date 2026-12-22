@@ -2,7 +2,7 @@
 // in App.tsx.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import '@fontsource-variable/newsreader/opsz.css';
+import './fonts/newsreader.css';
 import '@fontsource-variable/ibm-plex-sans/index.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
@@ -23,7 +23,7 @@ export type Route =
   | { page: 'about' }
   | { page: 'not-found'; path: string };
 
-export type ChartsView = 'exploits' | 'governance' | 'chains';
+export type ChartsView = 'exploits' | 'money' | 'governance' | 'chains';
 
 export type Go = (path: string, opts?: { replace?: boolean }) => void;
 
@@ -42,7 +42,7 @@ function parseRoute(pathname: string): Route {
   }
   if (parts[0] === 'charts' && parts.length <= 2) {
     const view = parts[1] ?? 'exploits';
-    if (view === 'exploits' || view === 'governance' || view === 'chains') return { page: 'charts', view };
+    if (view === 'exploits' || view === 'money' || view === 'governance' || view === 'chains') return { page: 'charts', view };
   }
   // The exploits list began at its own address, which keeps working.
   if (parts.length === 1 && parts[0] === 'exploits') return { page: 'charts', view: 'exploits' };

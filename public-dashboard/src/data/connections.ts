@@ -3,7 +3,8 @@
 //   live   the protocol's own public data (lending markets, vaults, route lists)
 //   docs   the team's documents, where the chain does not show it
 //   news   a public statement or report
-// Amounts and shares are left out on purpose, because they go out of date within days.
+// Amounts are left out on purpose, because they go out of date within days. The live ones come from
+// sentinel/src/exposure-scan.ts, which also found the links added on 22 December 2026.
 
 export const CONNECTIONS_CHECKED = '2026-12-17';
 
@@ -40,6 +41,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Orca', kind: 'deposits', what: 'Most of its liquidity vaults put money into Orca pools', basis: 'live' },
     { on: 'Raydium', kind: 'deposits', what: 'Some of its liquidity vaults put money into Raydium pools', basis: 'live' },
     { on: 'Meteora', kind: 'deposits', what: 'Some of its liquidity vaults put money into Meteora pools', basis: 'live' },
+    { on: 'Wick', kind: 'collateral', what: 'Its lending accounts hold lanternSOL, the Wick staked SOL token', basis: 'chain' },
+    { on: 'USDT', kind: 'collateral', what: 'Its lending accounts hold USDT', basis: 'chain' },
   ],
   'Jupiter Lend': [
     { on: 'Chainlink', kind: 'prices', what: 'Prices for most of its vaults', basis: 'live' },
@@ -50,6 +53,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Jito', kind: 'collateral', what: 'People can borrow against JitoSOL', basis: 'live' },
     { on: 'Marinade', kind: 'collateral', what: 'People can borrow against mSOL', basis: 'live' },
     { on: 'SPL Stake Pool', kind: 'collateral', what: 'JitoSOL, which it accepts, runs on this program', basis: 'live' },
+    { on: 'USDC', kind: 'collateral', what: 'Its main vault holds USDC that people have lent', basis: 'chain' },
+    { on: 'USDT', kind: 'collateral', what: 'Its main vault holds USDT that people have lent', basis: 'chain' },
   ],
   'Project 0': [
     { on: 'Pyth', kind: 'prices', what: 'Prices for most of what it lists', basis: 'live' },
@@ -63,6 +68,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Hylo', kind: 'collateral', what: 'People can borrow against hyloSOL, the Hylo staked SOL token', basis: 'live' },
     { on: 'Bulk', kind: 'collateral', what: 'People can borrow against BulkSOL, the Bulk staked SOL token', basis: 'live' },
     { on: 'USDC', kind: 'collateral', what: 'People can lend, borrow and borrow against USDC', basis: 'live' },
+    { on: 'USDT', kind: 'collateral', what: 'Its lending accounts hold USDT', basis: 'chain' },
+    { on: 'Perena', kind: 'collateral', what: 'Its lending accounts hold USD*, the Perena token', basis: 'chain' },
   ],
   'Save (Solend)': [
     { on: 'Pyth', kind: 'prices', what: 'Main source of prices', basis: 'chain' },
@@ -72,6 +79,9 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'SPL Stake Pool', kind: 'collateral', what: 'bSOL, JitoSOL and JSOL, which it accepts, run on this program', basis: 'live' },
     { on: 'Sanctum', kind: 'collateral', what: 'People can borrow against JupSOL and other staked SOL tokens that run on Sanctum', basis: 'live' },
     { on: 'USDC', kind: 'collateral', what: 'People can lend, borrow and borrow against USDC', basis: 'live' },
+    { on: 'USDT', kind: 'collateral', what: 'Its lending accounts hold USDT', basis: 'chain' },
+    { on: 'Solayer', kind: 'collateral', what: 'Its lending accounts hold sSOL, the Solayer staked SOL token', basis: 'chain' },
+    { on: 'Jupiter Perps', kind: 'collateral', what: 'Its lending accounts hold JLP, the token for the pool behind Jupiter Perps', basis: 'chain' },
   ],
   'Loopscale': [
     { on: 'Pyth', kind: 'prices', what: 'Main source of prices', basis: 'chain' },
@@ -79,16 +89,19 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Chainlink', kind: 'prices', what: 'Named in its documents as a source of prices', basis: 'docs' },
     { on: 'Switchboard', kind: 'prices', what: 'Named in its documents as a source of prices', basis: 'docs', note: `Not seen in a sample of 64 transactions. ${SWITCHBOARD_END}` },
     { on: 'Project 0', kind: 'deposits', what: 'Puts some money into Project 0 and takes it out as loans change', basis: 'chain' },
-    { on: 'Onre Finance', kind: 'collateral', what: 'People can borrow against ONyc, the Onre token', basis: 'docs' },
-    { on: 'Huma Finance', kind: 'collateral', what: 'People can borrow against PST, the Huma token', basis: 'docs' },
-    { on: 'Solstice', kind: 'collateral', what: 'People can borrow against USX and eUSX, the Solstice tokens', basis: 'docs' },
+    { on: 'Onre Finance', kind: 'collateral', what: 'People can borrow against ONyc, the Onre token', basis: 'chain' },
+    { on: 'Hastra PRIME', kind: 'collateral', what: 'People can borrow against PRIME, the Hastra token', basis: 'chain' },
+    { on: 'Huma Finance', kind: 'collateral', what: 'People can borrow against PST, the Huma token', basis: 'chain' },
+    { on: 'Solstice', kind: 'collateral', what: 'People can borrow against USX and eUSX, the Solstice tokens', basis: 'chain' },
     { on: 'Exponent', kind: 'collateral', what: 'People can borrow against Exponent tokens', basis: 'chain' },
     { on: 'Sanctum', kind: 'collateral', what: 'People can borrow against staked SOL tokens that run on Sanctum, priced from their pools', basis: 'chain' },
-    { on: 'Jito', kind: 'collateral', what: 'People can borrow against JitoSOL', basis: 'docs' },
-    { on: 'Marinade', kind: 'collateral', what: 'People can borrow against mSOL', basis: 'docs' },
-    { on: 'Jupiter Perps', kind: 'collateral', what: 'People can borrow against JLP, the token for the pool behind Jupiter Perps', basis: 'docs' },
+    { on: 'Jito', kind: 'collateral', what: 'People can borrow against JitoSOL', basis: 'chain' },
+    { on: 'SPL Stake Pool', kind: 'collateral', what: 'stkeSOL, JitoSOL and other staked SOL tokens held for its loans run on this program', basis: 'chain' },
+    { on: 'Marinade', kind: 'collateral', what: 'People can borrow against mSOL', basis: 'chain' },
+    { on: 'Bulk', kind: 'collateral', what: 'People can borrow against BulkSOL, the Bulk staked SOL token', basis: 'chain' },
+    { on: 'Jupiter Perps', kind: 'collateral', what: 'People can borrow against JLP, the token for the pool behind Jupiter Perps', basis: 'chain' },
     { on: 'Perena', kind: 'collateral', what: 'People can borrow against USD*, the Perena token', basis: 'docs' },
-    { on: 'Hylo', kind: 'collateral', what: 'Its documents list hyUSD, xSOL and hyloSOL, the Hylo tokens', basis: 'docs', note: 'Its Hylo vaults were halted after the Hylo exploit of 11 December 2026.' },
+    { on: 'Hylo', kind: 'collateral', what: 'Some loans hold hyloSOL, hyUSD and xSOL, the Hylo tokens', basis: 'chain', note: 'Its Hylo vaults were halted after the Hylo exploit of 11 December 2026.' },
     { on: 'Orca', kind: 'collateral', what: 'People can borrow against a share of an Orca pool', basis: 'chain' },
     { on: 'Raydium', kind: 'collateral', what: 'People can borrow against a share of a Raydium pool', basis: 'docs' },
     { on: 'Meteora', kind: 'collateral', what: 'People can borrow against a share of a Meteora pool', basis: 'docs' },
@@ -99,6 +112,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Chainlink', kind: 'prices', what: 'Checks the main price, and stands in if it is late or too far out', basis: 'docs' },
     { on: 'Pyth', kind: 'prices', what: 'Checks the main price, and stands in if it is late or too far out', basis: 'docs' },
     { on: 'USDC', kind: 'collateral', what: 'Part of the pool that traders trade against', basis: 'live' },
+    { on: 'USDT', kind: 'collateral', what: 'A small part of the pool that traders trade against', basis: 'chain' },
   ],
   'Drift': [
     { on: 'Pyth', kind: 'prices', what: 'Prices for some of its markets', basis: 'chain' },
@@ -106,7 +120,9 @@ export const CONNECTIONS: Record<string, Connection[]> = {
   ],
   'Hylo': [
     { on: 'Pyth', kind: 'prices', what: 'Prices for SOL, BTC and the other assets behind its tokens', basis: 'chain' },
-    { on: 'Jito', kind: 'collateral', what: 'JitoSOL is one of the two staked SOL tokens behind hyUSD', basis: 'docs' },
+    { on: 'Jito', kind: 'collateral', what: 'JitoSOL is one of the two staked SOL tokens behind hyUSD', basis: 'chain' },
+    { on: 'SPL Stake Pool', kind: 'collateral', what: 'JitoSOL, which it holds, runs on this program', basis: 'chain' },
+    { on: 'Onre Finance', kind: 'collateral', what: 'ONyc, the Onre token, is one of the assets it holds behind its own tokens', basis: 'chain' },
     { on: 'Sanctum', kind: 'built-on', what: 'hyloSOL, its own staked SOL token, runs on Sanctum', basis: 'live' },
   ],
   'Solstice': [
@@ -121,6 +137,9 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Orca', kind: 'deposits', what: 'Strategy vaults can be set up to use Orca pools', basis: 'docs' },
     { on: 'Onre Finance', kind: 'collateral', what: 'Its largest market is for ONyc, the Onre token', basis: 'live' },
     { on: 'Hylo', kind: 'collateral', what: 'It has markets for Hylo tokens, such as xSOL and hyUSD', basis: 'live' },
+    { on: 'Solstice', kind: 'collateral', what: 'It holds USX and eUSX, the Solstice tokens, for its markets', basis: 'chain' },
+    { on: 'Bulk', kind: 'collateral', what: 'It holds BulkSOL, the Bulk staked SOL token, for its markets', basis: 'chain' },
+    { on: 'Sanctum', kind: 'collateral', what: 'hyloSOL and BulkSOL, which it holds for its markets, run on Sanctum', basis: 'chain' },
   ],
   'Huma Finance': [
     { on: 'USDC', kind: 'collateral', what: 'People deposit USDC, which is lent to payment companies', basis: 'docs' },
@@ -173,6 +192,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Orca', kind: 'deposits', what: 'Runs positions in Orca pools for its users', basis: 'docs' },
   ],
   'Perena': [
+    { on: 'Pyth', kind: 'prices', what: 'Its documents say its vaults use Pyth prices', basis: 'docs' },
     { on: 'Kamino', kind: 'deposits', what: 'Named in its documents as a place it lends', basis: 'docs' },
     { on: 'Project 0', kind: 'deposits', what: 'Named in its documents, under its old name marginfi, as a place it lends', basis: 'docs' },
   ],
@@ -213,6 +233,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Huma Finance', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
     { on: 'Voltr', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
     { on: 'Jupiter Perps', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'Manifest', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'Byreal', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
   ],
   'Titan': [
     { on: 'Meteora', kind: 'swaps', what: 'Sends swaps through Meteora pools', basis: 'chain' },

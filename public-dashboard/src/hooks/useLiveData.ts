@@ -1,7 +1,7 @@
 // Live state and historical aggregate hook backed by the solgov public API, with a bundled snapshot as fallback.
 
 import { useState, useEffect, useMemo } from 'react';
-import type { Protocol } from '../data/protocols';
+import { withHoldings, type HoldingsRead, type Protocol } from '../data/protocols';
 import snapshot from '../data/live-snapshot.json';
 import deploysSnapshot from '../data/program-deploys.json';
 import { decodeRole, canVote } from '../lib/roles';
@@ -217,6 +217,14 @@ export interface SpendingLimit {
   amount: number | null; remaining: number | null; period: string; wallets: string[]; destinations: string[]; text: string;
 }
 
+// What each multisig holds in its own vaults (sentinel/src/scan-upgrade-holdings.ts), by address.
+export interface MultisigMoney { usd: number; unpricedTokens: number; vaults: { index: number; address: string; sol: number; usd: number; tokens: { symbol: string | null; usd: number }[] }[]; readAt: string }
+
+// How much money ties one protocol to another (sentinel/src/exposure-scan.ts).
+export interface ExposureLink { usd: number; kind: 'held' | 'placed' | 'behind'; parts: { label: string; usd: number }[]; overlap?: number; least?: boolean; reported?: boolean; readAt: string }
+export interface TokenPlaces { symbol: string; source: string; supplyUsd: number; places: { name: string; kind: 'protocol' | 'bridge'; usd: number }[]; readAt: string }
+export interface LiveExposure { scannedAt: string; links: Record<string, Record<string, ExposureLink>>; holds: Record<string, number>; tokens: TokenPlaces[]; read: string[] }
+
 // Latest deploy of every tracked program, read from its ProgramData (sentinel/src/program-deploys.ts).
 interface ProgramDeploys {
   scannedAt: string;
@@ -281,6 +289,9 @@ export interface LiveDataResult {
   liveProgramDeploys: ProgramDeploys | null;
   liveAdminWatch: AdminWatch | null;
   liveCircuitBreakers: LiveCircuitBreakers | null;
+  liveExposure: LiveExposure | null;
+  liveMultisigMoney: Record<string, MultisigMoney> | null;
+  liveTokenHolders: Record<string, unknown> | null; // by protocol, in the shape of data/token-custody.json
 }
 
 // Weekly circuit-breaker scan (sentinel/src/circuit-breakers-scan.ts). Protocols that failed to read are
@@ -380,7 +391,7 @@ export function mergeLiveState(
   now: number,
 ): LiveDataResult {
   if (!loaded) {
-    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveSpendingLimits: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null };
+    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveSpendingLimits: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null, liveExposure: null, liveMultisigMoney: null, liveTokenHolders: null };
   }
 
   const liveState = loaded.data;
@@ -496,7 +507,9 @@ export function mergeLiveState(
     // static value, which would otherwise stay frozen at whatever it was when protocols.ts was last
     // edited and contradict a live-corrected lastUpgrade.
     const liveLatestUpgrade = latestUpgradeByProtocol[p.name];
-    let baseUpdated = { ...p, upgradesLast30d: upgradeKeysByProtocol[p.name]?.size ?? 0 };
+    // A protocol added since the last deploy scan keeps the static value until the scan has read it.
+    const scanned = !!programDeploys?.protocols?.[p.name];
+    let baseUpdated = { ...p, upgradesLast30d: upgradeKeysByProtocol[p.name]?.size ?? (scanned || !p.programs?.length ? 0 : p.upgradesLast30d) };
     // The deploy slot in each program's ProgramData is the authoritative last-upgrade date. The activity
     // log only covers recent events, so it is used only when the deploy scan is unavailable.
     const deployed = programDeploys?.protocols?.[p.name]?.lastDeployAt;
@@ -669,10 +682,15 @@ export function mergeLiveState(
   const liveGovActivity = isObj(ls._govActivity) && isObj(ls._govActivity.entries) && typeof ls._govActivity.generatedAt === 'string' ? ls._govActivity as GovActivity : null;
   const liveCircuitBreakers = isObj(ls._circuitBreakers) && typeof ls._circuitBreakers.scannedAt === 'string' && isObj(ls._circuitBreakers.protocols) ? ls._circuitBreakers as LiveCircuitBreakers : null;
   const liveAdminWatch = isObj(ls._adminWatch) && Array.isArray(ls._adminWatch.targets) && ls._adminWatch.targets.length > 0 ? ls._adminWatch as AdminWatch : null;
+  const liveExposure = isObj(ls._exposure) && isObj(ls._exposure.links) && isObj(ls._exposure.holds) && Array.isArray(ls._exposure.tokens) && Array.isArray(ls._exposure.read) ? ls._exposure as LiveExposure : null;
+  const liveTokenHolders = isObj(ls._tokenHolders) && isObj(ls._tokenHolders.snapshots) ? ls._tokenHolders.snapshots : null;
+  const holdings = isObj(ls._upgradeHoldings) && isObj(ls._upgradeHoldings.protocols) ? ls._upgradeHoldings as HoldingsRead : null;
+
+  const liveMultisigMoney = isObj(ls._upgradeHoldings) && isObj(ls._upgradeHoldings.multisigs) ? ls._upgradeHoldings.multisigs as Record<string, MultisigMoney> : null;
 
   return {
-    protocols: merged, lastScan, newestScan, staleEntries, trackedEntries,
+    protocols: holdings ? merged.map(p => withHoldings(p, holdings)) : merged, lastScan, newestScan, staleEntries, trackedEntries,
     isLive, dataSource: loaded.source, liveGovernanceNames,
-    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveSpendingLimits, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers,
+    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveSpendingLimits, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers, liveExposure, liveMultisigMoney, liveTokenHolders,
   };
 }

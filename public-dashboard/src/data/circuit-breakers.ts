@@ -167,6 +167,26 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   'Tensor': { kind: 'not-found', summary: 'No protocol-wide limit or pause found. Pool owners can freeze their own pools.', readAt: READ },
   'Pyth': { kind: 'not-found', summary: 'No limit on user funds found. The staking program has a freeze setting.', readAt: READ },
   'MetaDAO': { kind: 'not-found', summary: 'No limit on user funds found. DAOs have a treasury spending limit, which governs the DAO treasury rather than user deposits.', readAt: READ },
+  'Perena': {
+    kind: 'available-off',
+    summary: 'The vault program supports rolling withdrawal limits and they were off on all 9 vaults when read. A single wallet can halt a vault and only the multisig can restart it.',
+    controllers: [
+      { role: 'Vault curators, who set the limits and can restart a halted vault', holder: 'Two vaults of the Perena Squads V4 multisig, 4 of 7 voting members (10 in total), no timelock', address: '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY' },
+      { role: 'Halt trigger', holder: 'Single wallet key that can stop a vault and has no other power', address: '14Jyj4NeBmgibDQDLaKN37mSAqrh1b4tGAn4kUASmYj7' },
+    ],
+    readAt: '2026-12-22',
+  },
+  'Byreal': {
+    kind: 'pause-only',
+    summary: 'Each pool can be paused. No outflow limit found.',
+    controllers: [
+      { role: 'Pause key', holder: 'A vault of the Byreal Squads V4 multisig, 3 of 5 voting members (6 in total), no timelock', address: '5tCWNtcZzD2ZtS3SeAG1CtYN3aZhJuM2LbxpLm3rHpNL' },
+    ],
+    readAt: '2026-12-22',
+  },
+  'Manifest': { kind: 'not-found', summary: 'No withdrawal limit, pause or admin instruction found in its published source.', readAt: '2026-12-22' },
+  'Streamflow': { kind: 'not-found', summary: 'No protocol-wide limit or pause found. Individual streams can be paused and airdrops have a limit on claims.', readAt: '2026-12-22' },
+  'Neutral Trade': { kind: 'not-checked', summary: 'No published program interface, so not read on-chain. Its documentation describes an emergency function that halts deposits and withdrawals.' },
   'Hylo': { kind: 'not-checked', summary: 'Program interface not read. The protocol was reported paused after the December 2026 Earn Pool incident.' },
   'Jupiter Lend': { kind: 'not-checked', summary: 'No published program interface, so not read on-chain. Jupiter documentation describes automated borrow limits.' },
   'Drift': { kind: 'winding-down', summary: 'Velocity, the relaunched exchange, is winding down (offline from 31 December 2026). Not assessed.' },

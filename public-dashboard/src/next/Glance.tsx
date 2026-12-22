@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import { usd, useHistory } from './model'
 import type { History, PView, Site } from './model'
 import { endedOf, usersOf, usesOf } from './graph'
-import { inRange, mapHref } from './linkText'
+import { tied } from './exposure'
+import { inRange } from './graph'
+import { mapHref } from './linkText'
 import { Term } from './Term'
 import { fmtDate, fmtDuration, fmtTvl, isBlank, plain, plural, short } from './fmt'
 import { Brief, explorer, Link, Mark } from './ui'
@@ -76,6 +78,14 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
   )
 }
 
+// What the team's multisigs hold between them, and which one most of it is in.
+function heldBy(p: PView): { k: string; v: string; s?: string } {
+  const read = p.multisigs.filter((m) => m.money).sort((a, b) => b.money!.usd - a.money!.usd)
+  if (read.length < 2) return { k: 'Held by the multisig', v: p.holdings ? usd(p.holdings.usd) : 'Not read', s: p.holdings ? `Read on ${fmtDate(p.holdings.readAt)}` : undefined }
+  const [a, b] = read, total = read.reduce((n, m) => n + m.money!.usd, 0)
+  return { k: 'Held by its multisigs', v: usd(total), s: total < 1 ? undefined : read.length === 2 ? `${a.name} has ${usd(a.money!.usd)} and ${b.name} has ${b.money!.usd < 1 ? 'nothing' : usd(b.money!.usd)}` : `Most of it is in ${a.name} and ${read.length} were read` }
+}
+
 export function Glance({ p, site, log }: { p: PView; site: Site; log: History }) {
   const none = (text: string) => (site.source === 'loading' ? 'Loading' : text)
   const d = p.details
@@ -84,7 +94,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
   const hit = own[0] ?? p.exploits[0]
   const n = uses(p.key), m = usedBy(p.key)
   const approved = p.pending.filter((x) => x.status === 'Approved').length
-  const worst = m ? inRange(site, p.key).total : 0
+  const worst = m ? inRange(site, p.key).total : 0, now = tied(site, p.key)
   const groups: [string, Cell[]][] = [
     ['Control', [
       approvals(p),
@@ -109,8 +119,8 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
     ['Reach', [
       { k: 'What the key is for', v: d.keyUse?.label ?? 'Not recorded' },
       { k: 'Programs and multisigs', v: `${plural(p.programs.length, 'program')}${p.roles.length > 1 ? ` with ${p.roles.length} multisigs and keys` : ''}`, s: d.splitAuthority === true ? 'More than one upgrade key' : undefined },
-      { k: 'Held by the multisig', v: p.holdings ? usd(p.holdings.usd) : 'Not read', s: p.holdings ? `Read on ${fmtDate(p.holdings.readAt)}` : undefined },
-      { k: 'Connections', v: n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded', s: worst ? <Link href={mapHref(p.key)}>Worst case by TVL is {fmtTvl(worst)}</Link> : undefined },
+      heldBy(p),
+      { k: 'Connections', v: n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded', s: worst ? <Link href={mapHref(p.key)}>{now ? `${now.least ? 'At least ' : ''}${usd(now.total)} is tied to it now and the worst` : 'Worst'} case by TVL is {fmtTvl(worst)}</Link> : undefined },
     ]],
   ]
   return (

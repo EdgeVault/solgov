@@ -8,7 +8,10 @@ import type { AdminWatch, LiveDataResult, PendingUpgrade, SpendingLimit } from '
 const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
 
 // Whether a multisig's label is the protocol itself or one of its parts. A retired multisig keeps its own label.
-const belongsTo = (label: string, name: string) => label === name || (!/\((former|historical)\b/i.test(label) && family(label) === name);
+// Names in SHARED are run by the same multisig, so whatever is read for one of them is true of the others.
+const SHARED = ['Voltr', 'Neutral Trade'];
+const belongsTo = (label: string, name: string) => label === name || (SHARED.includes(label) && SHARED.includes(name))
+  || (!/\((former|historical)\b/i.test(label) && family(label) === name);
 
 // Proposals Squads would still let execute, grouped under the dashboard protocol name, with the same
 // rules as the table's dot: executable flag from the scanner, retired multisigs kept under their own label.

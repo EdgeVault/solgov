@@ -72,4 +72,13 @@ export const WATCH_LIST: WatchItem[] = [
 
   { name: 'deBridge', address: 'FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap', type: 'v4' },
   { name: 'Phoenix Eternal', address: 'Eq2cke33VYoMpunvbMdeCi44PLX7RLzttgFibvvUjvpc', type: 'v4' },
+
+  { name: 'Perena', address: '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY', type: 'v4' },
+  { name: 'Perena (Numeraire)', address: 'ExUAEwuQ4pmUWc1DLft2suQpFf8f3ShNrSPGkDwjJ2ne', type: 'v4', stateRow: false },
+  // The main Neutral Trade multisig is the Voltr one above, so only its second multisig is listed here.
+  { name: 'Neutral Trade (second bundle program)', address: 'CnZSXK6gtWVBnLtzyF6Fem4zrfPGAwwfdf28nvw3Au2o', type: 'v4', stateRow: false },
+  { name: 'Manifest', address: '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg', type: 'v4' },
+  { name: 'Streamflow', address: 'F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D', type: 'v3' },
+  { name: 'Byreal', address: 'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK', type: 'v4' },
+  { name: 'Byreal (pool admin)', address: '4FGqsWdoDvjUAM5szUetsiVxgpUJehEqPpAaGRkWMq6E', type: 'v4', stateRow: false },
 ];

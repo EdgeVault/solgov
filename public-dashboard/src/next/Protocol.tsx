@@ -78,7 +78,7 @@ function Connections({ p, site }: { p: PView; site: Site }) {
   return (
     <Fold id="sg-co" title="Every connection in words" sum={`Relies on ${uses(p.key)} and used by ${usedBy(p.key)}`}>
       <p>
-        This is what {p.shortName} uses and who uses it, with who can change each one underneath. It was checked on {fmtDate(CONNECTIONS_CHECKED)} and you can also <Link href={mapHref(p.key)}>see it on the map</Link>.
+        This is what {p.shortName} uses and who uses it, with who can change each one underneath. It was checked on {fmtDate(CONNECTIONS_CHECKED)} and you can also <Link href={mapHref(p.key)}>see it on the map</Link>{by.length ? <> or <Link href={`${mapHref(p.key)}?play`}>play out what an exploit here would touch</Link></> : null}.
       </p>
       <div className="sg-links">
         <div className="l">
@@ -203,7 +203,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
         </div>
         {many ? <MultisigSwitch list={p.multisigs} shown={ms} onPick={pick} /> : null}
         <div className="body">
-          {many ? <MultisigLine m={ms} /> : null}
+          {many ? <MultisigLine m={ms} all={p.multisigs} /> : null}
           <ChangePath
             s={s}
             past={past || said}

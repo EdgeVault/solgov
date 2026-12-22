@@ -8,7 +8,9 @@ import type { PView, Site } from './model'
 export const groupsOf = (site: Site): IndependenceGroup[] => (site.live.liveIndependence?.groups ?? []).filter((g) => g.context === 'live' && g.multisigs.length > 1)
 
 export function groupFor(site: Site, p: PView): IndependenceGroup | null {
-  return groupsOf(site).find((g) => g.multisigs.some((m) => m.label === p.key || (!!m.address && m.address === p.multisigAddress))) ?? null
+  // A multisig shared by two protocols is grouped under the one it is labelled with.
+  const taken = new Set(site.list.map((x) => x.key))
+  return groupsOf(site).find((g) => g.multisigs.some((m) => m.label === p.key || (!taken.has(m.label) && !!m.address && m.address === p.multisigAddress))) ?? null
 }
 
 // "Drift (interim recovery)" beside the team name Drift reads as "interim recovery"; the plain entry is the main one.

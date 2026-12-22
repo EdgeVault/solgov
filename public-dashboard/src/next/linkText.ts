@@ -2,7 +2,6 @@
 import { displayName } from '../data/displayNames'
 import { sentence, shortText } from './ChangePath'
 import { plain } from './fmt'
-import { reach, usesOf } from './graph'
 import type { Edge } from './graph'
 import { slugify, slugOf } from './model'
 import type { Site } from './model'
@@ -22,22 +21,6 @@ export function setupOf(site: Site, name: string): string | null {
   const s = slugOf(name)
   const p = s ? site.bySlug(s) : null
   return p ? shortText(pathOf(p)) : null
-}
-
-export interface InRange { total: number; counted: number; names: number; parts: { step: number; names: number; tvl: number }[] }
-
-// The TVL of a protocol added to the TVL of everything that relies on it, or of everything it relies on.
-// It is the most that could be in range, not an estimate of a loss.
-export function inRange(site: Site, name: string, mode: 'reach' | 'uses' = 'reach'): InRange {
-  const at = new Map<string, number>([[name, 0]])
-  if (mode === 'reach') for (const x of reach(name)) at.set(x.name, Math.min(x.step, 3))
-  else for (const e of usesOf(name)) at.set(e.source, 1)
-  const all = [...at], sum = (l: [string, number][]) => l.reduce((n, [k]) => n + (site.tvl[k] ?? 0), 0)
-  const steps = [...new Set(all.map(([, s]) => s))].sort()
-  return {
-    total: sum(all), counted: all.filter(([k]) => site.tvl[k] > 0).length, names: all.length,
-    parts: steps.map((step) => { const l = all.filter(([, s]) => s === step); return { step, names: l.length, tvl: sum(l) } }),
-  }
 }
 
 // The same in a full sentence.

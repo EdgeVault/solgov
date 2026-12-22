@@ -2,12 +2,16 @@
 // one protocol and the same discs move to show who relies on it, step by step, or what it relies on.
 import { useEffect, useMemo, useState } from 'react'
 import { Orbits } from './Orbits'
-import type { Line, Ring } from './Orbits'
+import type { Line, Reaction, Ring } from './Orbits'
+import { ChainReaction, reactionOf, usePlay } from './ChainReaction'
+import { chain } from './chain'
 import { CONNECTIONS_CHECKED } from '../data/connections'
-import { describe, disclosed, ENTITIES, isEntity, LINK_LABEL, LINK_ORDER, links, reach, usersOf, usesOf } from './graph'
+import { describe, disclosed, ENTITIES, isEntity, LINK_LABEL, inRange, LINK_ORDER, links, reach, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
-import { basisText, inRange, label, linkText, mapHref, mapSlug, setupOf, setupSay } from './linkText'
-import { slugOf } from './model'
+import { amountText, byAmount, measured, noAmount, partsText, tied, tokensOf } from './exposure'
+import type { Tied } from './exposure'
+import { basisText, label, linkText, mapHref, mapSlug, setupOf, setupSay } from './linkText'
+import { slugOf, usd } from './model'
 import type { PView, Site } from './model'
 import { sentence } from './ChangePath'
 import { Ended } from './Ended'
@@ -16,7 +20,7 @@ import { Logo } from './Logo'
 import { ConnectionFlow } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
-import { fmtDate, fmtTvl, joined, plain, tvlSay } from './fmt'
+import { fmtDate, fmtDateTime, fmtTvl, joined, plain, tvlSay } from './fmt'
 import { Link, pathOf, Rest, SOME, useNarrow } from './ui'
 
 type Mode = 'reach' | 'uses'
@@ -105,7 +109,7 @@ function UsesList({ site, name }: { site: Site; name: string }) {
 }
 
 function EdgeRow({ e, name, site, lead }: { e: Edge; name: string; site: Site; lead?: string }) {
-  const setup = setupOf(site, name)
+  const setup = setupOf(site, name), m = measured(site, e), amount = amountText(m), parts = partsText(m)
   return (
     <li>
       <span className="who">
@@ -116,10 +120,12 @@ function EdgeRow({ e, name, site, lead }: { e: Edge; name: string; site: Site; l
         {lead ? `${lead} ` : ''}
         {linkText(e)}
         <span className="psub">
+          {parts ? `${parts} ` : ''}
           {setup ? `${setup}. ` : ''}
           {basisText(e)}
         </span>
       </span>
+      <span className={m.state === 'amount' ? 'amt' : 'amt mut'}>{amount}</span>
     </li>
   )
 }
@@ -131,7 +137,7 @@ function ReachList({ site, name }: { site: Site; name: string }) {
     <Fold id="mp-re" title={`Who relies on ${label(name)}`} sum={r.length ? `${r.filter((x) => x.step === 1).length} directly and ${r.length} in all` : 'Nobody found'}>
       <p>{r.length === 0 ? 'solgov found no protocol that relies on it.' : 'The ones that use it directly come first and then the ones that use those.'}</p>
       {Array.from({ length: top }, (_, i) => i + 1).map((s) => {
-        const l = r.filter((x) => x.step === s)
+        const l = r.filter((x) => x.step === s).sort((a, b) => byAmount(site, b.from[0]) - byAmount(site, a.from[0]))
         const body = (
           <ul className="sg-list two">
             {l.map((x) => (
@@ -158,14 +164,14 @@ function ReachList({ site, name }: { site: Site; name: string }) {
 }
 
 function Caption({ name, centre, mode, site }: { name: string | null; centre: string | null; mode: Mode; site: Site }) {
-  if (!name) return <>{centre ? (mode === 'reach' ? 'Each line runs from a protocol to one that relies on it and you can pick another to move there.' : 'The rings group what it relies on by kind and you can pick one to move there.') : 'Pick a protocol to see how far a change there could travel.'}</>
+  if (!name) return <>{centre ? (mode === 'reach' ? 'Each line runs from a protocol to one that relies on it and you can pick another to move there.' : 'The rings group what it relies on by kind and you can pick one to move there.') : 'Pick a protocol to see how far a problem there could travel and play it out one step at a time.'}</>
   const u = usesOf(name).length, b = usersOf(name).length
   const e = centre ? (mode === 'uses' ? usesOf(centre).find((x) => x.source === name) : reach(centre).find((x) => x.name === name)?.from[0]) : null
-  const setup = setupSay(site, name)
+  const setup = setupSay(site, name), m = e ? measured(site, e) : null
   return (
     <>
       <strong>{label(name)}{e ? '.' : ''}</strong> {e ? linkText(e) : `relies on ${u || 'none'} and ${b === 1 ? '1 other relies' : `${b || 'no'} others rely`} on it.`}
-      {setup ? ` ${setup}` : ''}{site.tvl[name] ? ` It has ${fmtTvl(site.tvl[name])} in TVL.` : ''}
+      {m?.state === 'amount' ? ` That's ${amountText(m)!.replace(/^At/, 'at')}.` : ''}{setup ? ` ${setup}` : ''}{site.tvl[name] ? ` It has ${fmtTvl(site.tvl[name])} in TVL.` : ''}
       {name !== centre && isEntity(name) ? <span className="touch"><Link href={mapHref(name)}>Centre on {label(name)}</Link></span> : null}
     </>
   )
@@ -176,41 +182,100 @@ const PART: Record<Mode, string[]> = {
   uses: ['Itself', 'What it relies on'],
 }
 
-// The TVL of everything in range added up, with a bar for how much sits at each step.
-function Worst({ site, name, mode }: { site: Site; name: string; mode: Mode }) {
-  const r = inRange(site, name, mode)
-  if (!r.total) return null
-  const missing = r.names - r.counted
+// How the measured amounts are described, by what kinds of link they came from.
+const MADE_OF = (name: string, mode: Mode, t: Tied): string => {
+  const n = label(name)
+  const words = mode === 'reach'
+    ? { held: `${n} tokens that other protocols hold`, placed: `the money they've put into ${n}`, behind: `what's built on it` }
+    : { held: `the tokens from others that ${n} holds`, placed: `the money it has put into them`, behind: 'everything it has built on them' }
+  return joined((['held', 'placed', 'behind'] as const).filter((k) => t.kinds.has(k)).map((k) => words[k]))
+}
+const NAMED = 5
+
+// What is really tied to it next to the worst case, with what each is made of.
+function Money({ site, name, mode }: { site: Site; name: string; mode: Mode }) {
+  const t = tied(site, name, mode), r = inRange(site, name, mode)
+  if (!t && !r.total) return null
+  const missing = r.names - r.counted, rest = t?.by.slice(NAMED) ?? []
   return (
-    <div className="sg-worst">
-      <div className="n">
-        <h2 className="sg-k">{mode === 'reach' ? 'Worst case by TVL' : 'With what it relies on'}</h2>
-        <strong>{fmtTvl(r.total)}</strong>
-      </div>
-      <div className="p">
-        <div className="bar" aria-hidden="true">
-          {r.parts.map((x) => (x.tvl ? <i key={x.step} className={`s${x.step}`} style={{ flexGrow: x.tvl }} /> : null))}
+    <div className={t ? 'sg-worth' : 'sg-worth one'}>
+      {t ? (
+        <div className="now">
+          <h2 className="sg-k">Measured now</h2>
+          <strong>{t.least ? 'At least ' : ''}{usd(t.total)}</strong>
+          <ul>
+            {t.by.slice(0, NAMED).map((x) => <li key={x.name}><Logo name={x.name} size={20} />{label(x.name)} <b>{usd(x.all)}</b></li>)}
+            {rest.length ? <li><span className="gapx" />{rest.length} more <b>{usd(rest.reduce((n, x) => n + x.all, 0))}</b></li> : null}
+          </ul>
+          <p className="sg-note">
+            This is {MADE_OF(name, mode, t)} and it was read on {fmtDateTime(t.readAt)}.{t.unread ? ` ${t.unread} more ${t.unread === 1 ? "link couldn't" : "links couldn't"} be measured so the real figure can be higher.` : ''}{t.twice ? ' Some of it counts towards two of them and the total only adds it once.' : ''} Prices and swaps hold no money so they aren't counted.
+          </p>
         </div>
-        <ul>
-          {r.parts.map((x) => (
-            <li key={x.step}>
-              <i className={`s${x.step}`} aria-hidden="true" />
-              {PART[mode][x.step]}
-              {x.step ? ` (${x.names})` : ''} <b>{fmtTvl(x.tvl)}</b>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="sg-note">
-        {mode === 'reach' ? `This adds up the full TVL of ${label(name)} and everything that relies on it.` : `This adds up the full TVL of ${label(name)} and everything it relies on.`} Only part of each one is usually tied to the others so what's really exposed would be lower.
-        {missing ? ` ${missing} of the ${r.names} ${missing === 1 ? 'has' : 'have'} no TVL figure and ${missing === 1 ? "isn't" : "aren't"} counted.` : ''} TVL is {tvlSay(site.tvlSource)}.
-      </p>
+      ) : null}
+      {r.total ? (
+        <div className="most">
+          <h2 className="sg-k">{mode === 'reach' ? 'Worst case by TVL' : 'With what it relies on'}</h2>
+          <strong>{fmtTvl(r.total)}</strong>
+          <ul>
+            {r.parts.map((x) => <li key={x.step}>{PART[mode][x.step]}{x.step ? ` (${x.names})` : ''} <b>{fmtTvl(x.tvl)}</b></li>)}
+          </ul>
+          <p className="sg-note">
+            {mode === 'reach' ? `This adds up the full TVL of ${label(name)} and everything that relies on it.` : `This adds up the full TVL of ${label(name)} and everything it relies on.`} Only part of each one is usually tied to the others so what's really exposed would be lower.
+            {missing ? ` ${missing} of the ${r.names} ${missing === 1 ? 'has' : 'have'} no TVL figure and ${missing === 1 ? "isn't" : "aren't"} counted.` : ''} TVL is {tvlSay(site.tvlSource)}.
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }
 
+// Where a protocol's own token sits, with whatever could not be placed left as one line.
+function Tokens({ site, name }: { site: Site; name: string }) {
+  const list = tokensOf(site, name)
+  if (!list.length) return null
+  const total = list.reduce((n, t) => n + t.supplyUsd, 0)
+  return (
+    <Fold id="mp-to" title={`Where ${joined(list.map((t) => t.symbol))} ${list.length === 1 ? 'is' : 'are'} held`} sum={`${usd(total)} in all`}>
+      {list.map((t) => {
+        const rows = t.places.filter((p) => p.usd >= t.supplyUsd / 1000), named = rows.reduce((n, p) => n + p.usd, 0), rest = Math.max(0, t.supplyUsd - named)
+        return (
+          <table key={t.symbol} className="sg-table places">
+            <caption>
+              <h3 className="sg-h3">{usd(t.supplyUsd)} of {t.symbol}</h3>
+            </caption>
+            <thead>
+              <tr><th scope="col">Where</th><th scope="col" className="num">Amount</th><th scope="col" className="num">Share</th></tr>
+            </thead>
+            <tbody>
+              {[...rows, ...(rest ? [{ name: '', kind: 'other' as const, usd: rest }] : [])].map((p) => (
+                <tr key={p.name || 'rest'}>
+                  <th scope="row">
+                    <span className="who">{p.kind === 'protocol' ? <><Logo name={p.name} /><Name name={p.name} /></> : p.kind === 'bridge' ? p.name : 'Wallets and places solgov has not named'}</span>
+                    {p.kind === 'bridge' ? <span className="psub">Locked here while a copy is used on another chain</span> : null}
+                  </th>
+                  <td className="num">{usd(p.usd)}</td>
+                  <td className="num share"><i aria-hidden="true" style={{ width: `${Math.min(100, (p.usd / t.supplyUsd) * 100)}%` }} />{((p.usd / t.supplyUsd) * 100).toFixed(1)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )
+      })}
+      <p className="sg-note">The lending protocols are read in full. Pools and bridges come from the 20 largest accounts of each token so smaller ones fall into the last line.</p>
+    </Fold>
+  )
+}
+
+type Order = 'links' | 'now' | 'worst'
+const ORDERS: [Order, string][] = [['links', 'Links'], ['now', 'Measured now'], ['worst', 'Worst case']]
+
 function Everything({ site }: { site: Site }) {
-  const rows = [...ENTITIES].sort(byLinks)
+  const [order, setOrder] = useState<Order>('links')
+  const now = useMemo(() => new Map(ENTITIES.map((n) => [n, tied(site, n)])), [site])
+  const worst = useMemo(() => new Map(ENTITIES.map((n) => [n, inRange(site, n).total])), [site])
+  const by = (n: string) => (order === 'now' ? now.get(n)?.total ?? 0 : worst.get(n) ?? 0)
+  const rows = [...ENTITIES].sort((a, b) => (order === 'links' ? 0 : by(b) - by(a)) || byLinks(a, b))
+  const amounts = [...now.values()].some(Boolean)
   const compact = useNarrow(1179)
   const [all, setAll] = useState(false)
   const some = compact && !all
@@ -221,6 +286,11 @@ function Everything({ site }: { site: Site }) {
           <h2 className="sg-h2" id="mp-al">
             The same map as a list
           </h2>
+          <div className="sg-seg" role="group" aria-label="Order by">
+            {ORDERS.filter(([k]) => k !== 'now' || amounts).map(([k, t]) => (
+              <button key={k} type="button" aria-pressed={order === k} onClick={() => setOrder(k)}>{t}</button>
+            ))}
+          </div>
         </caption>
         <thead>
           <tr>
@@ -235,6 +305,7 @@ function Everything({ site }: { site: Site }) {
             <th scope="col" className="num">
               Directly or through others
             </th>
+            {amounts ? <th scope="col" className="num">Measured now</th> : null}
             <th scope="col" className="num">
               Worst case by TVL
             </th>
@@ -259,8 +330,9 @@ function Everything({ site }: { site: Site }) {
               <td className="num" data-l="Directly or through others">
                 {reach(n).length}
               </td>
+              {amounts ? <td className="num" data-l="Measured now">{now.get(n) ? usd(now.get(n)!.total) : noAmount(site, n)}</td> : null}
               <td className="num" data-l="Worst case by TVL">
-                {fmtTvl(inRange(site, n).total).replace('Not reported', 'N/A')}
+                {fmtTvl(worst.get(n) ?? 0).replace('Not reported', 'N/A')}
               </td>
             </tr>
           ))}
@@ -288,6 +360,10 @@ export default function MapPage({ site, slug, go }: { site: Site; slug: string |
   }
   const text = centre ? describe(centre) : null
   const group = p ? groupFor(site, p) : null
+  const [lost, setLost] = useState(1)
+  const waves = useMemo(() => (centre && mode === 'reach' && canReach ? chain(site, centre, lost) : []), [site, centre, mode, canReach, lost])
+  const play = usePlay(centre && waves.length ? centre : null, waves)
+  const reaction = useMemo<Reaction | null>(() => (centre && play.on ? reactionOf(centre, play, waves, lost) : null), [centre, play, waves, lost])
   const rings = useMemo(() => (centre ? ringsFor(centre, mode) : OVERVIEW), [centre, mode])
   return (
     <>
@@ -330,7 +406,8 @@ export default function MapPage({ site, slug, go }: { site: Site; slug: string |
           rings={rings}
           rest={OVERVIEW}
           centre={centre}
-          lines={edgesFor(centre, mode, hot)}
+          lines={edgesFor(centre, mode, reaction ? null : hot)}
+          reaction={reaction}
           hot={hot}
           setHot={setHot}
           nameOf={label}
@@ -338,10 +415,11 @@ export default function MapPage({ site, slug, go }: { site: Site; slug: string |
           canPick={isEntity}
           view={`${centre}-${mode}`}
         />
-        <p className="sg-mapline" aria-live="polite">
+        {centre && mode === 'reach' && canReach ? <ChainReaction site={site} name={centre} play={play} waves={waves} lost={lost} lose={setLost} /> : null}
+        {play.on ? null : <p className="sg-mapline" aria-live="polite">
           {centre && !canReach && !canUse ? `No link with another protocol is recorded for ${label(centre)}.` : <Caption name={hot} centre={centre} mode={mode} site={site} />}
-        </p>
-        {centre ? <Worst site={site} name={centre} mode={mode} /> : null}
+        </p>}
+        {centre && !play.on ? <Money site={site} name={centre} mode={mode} /> : null}
       </figure>
       {centre ? (
         <>
@@ -380,14 +458,15 @@ export default function MapPage({ site, slug, go }: { site: Site; slug: string |
           <div className="sg-folds">
             <ReachList site={site} name={centre} />
             <UsesList site={site} name={centre} />
+            <Tokens site={site} name={centre} />
           </div>
         </>
       ) : (
         <Everything site={site} />
       )}
       <p className="sg-note gap2" style={{ maxWidth: '60em' }}>
-        These were checked on {fmtDate(CONNECTIONS_CHECKED)} against transactions, each protocol's live data or its documents and there can be links solgov hasn't found.{' '}
-        <Link href="/drift-2026">See how the Drift exploit of 1 April 2026 spread</Link>.
+        The links were last checked in full on {fmtDate(CONNECTIONS_CHECKED)} against transactions, each protocol's live data or its documents and there can be some solgov hasn't found.{' '}
+        <Link href="/charts/money">See where the money sits</Link> or <Link href="/drift-2026">see how the Drift exploit of 1 April 2026 spread</Link>.
       </p>
     </>
   )

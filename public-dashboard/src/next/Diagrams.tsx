@@ -12,6 +12,7 @@ import { joined } from './fmt'
 import { basisText, label, linkText, mapHref, setupSay } from './linkText'
 import { isEntity } from './graph'
 import { Named } from './ui'
+import { moneyOf, usd } from './model'
 import type { PView, Site } from './model'
 
 // "Council can replace the code of Lend." where the note begins with a verb, and the name above the note where it doesn't.
@@ -25,8 +26,9 @@ function holderSay(h: Holder): ReactNode {
 export function ControlFlow({ p, site }: { p: PView; site: Site }) {
   const { cols, links, n } = useMemo(() => {
     const list = holdersOf(p, site), held = powersHeld(list)
+    const heldSub = (sub: string, id: string) => { const m = moneyOf(site.live, id); return m && m.usd >= 1 ? `${sub} and holds ${usd(m.usd)}` : sub }
     const cols: FlowCol[] = [
-      { title: 'Who', boxes: list.map((h) => ({ id: h.id, title: h.name, sub: h.sub, art: h.path ? <PathGlyph s={h.path} /> : undefined, say: holderSay(h) })) },
+      { title: 'Who', boxes: list.map((h) => ({ id: h.id, title: h.name, sub: heldSub(h.sub, h.id), art: h.path ? <PathGlyph s={h.path} /> : undefined, say: holderSay(h) })) },
       {
         title: 'What they can do',
         boxes: held.map((x) => {

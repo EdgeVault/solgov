@@ -2,7 +2,7 @@
 // the token and its holders, and what the team publishes.
 import { useState } from 'react'
 import type { GovActivityEntry } from '../hooks/useLiveData'
-import { BASIS, usd } from './model'
+import { apart, BASIS, moneySay, usd } from './model'
 import type { DetailsView, MultisigView, PView, Site, TokenView } from './model'
 import { groupFor } from './shared'
 import { sentence } from './ChangePath'
@@ -41,7 +41,7 @@ export function MultisigSwitch({ list, shown, onPick }: { list: MultisigView[]; 
   )
 }
 
-export function MultisigLine({ m }: { m: MultisigView }) {
+export function MultisigLine({ m, all }: { m: MultisigView; all: MultisigView[] }) {
   return (
     <div className="sg-msline" aria-live="polite">
       <p className="sg-sentence">
@@ -65,6 +65,11 @@ export function MultisigLine({ m }: { m: MultisigView }) {
           </>
         ) : null}
       </p>
+      {m.money ? (
+        <p className="sg-note">
+          {moneySay(m.money)} {apart(m, all)} The balance was read on {fmtDate(m.money.readAt)}.
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -279,6 +284,7 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
   const [roles, rest] = useShortList(p.roles)
   if (p.roles.length === 0) return null
   const group = groupFor(site, p)
+  const money = p.multisigs.some((m) => m.money)
   const viewOf = (address: string | null, role: string) => p.multisigs.find((m) => (address ? m.address === address : m.address === null && plain(role).startsWith(m.name)))
   return (
     <Fold id="sg-om" title={p.roles.length > 1 ? 'Every multisig and key it lists' : 'What the multisig controls'} sum={p.roles.length > 1 ? `${p.roles.length} listed` : undefined}>
@@ -303,6 +309,7 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
               <th scope="col">Approvals</th>
               <th scope="col">Timelock</th>
               <th scope="col">Roles split</th>
+              {money ? <th scope="col">Holds</th> : null}
               <th scope="col">Basis</th>
             </tr>
           </thead>
@@ -335,6 +342,7 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
                   <td className="mono" data-l="Approvals">{v?.path.kind === 'dao' ? 'Token vote' : r.threshold ?? 'Not recorded'}</td>
                   <td className="mono" data-l="Timelock">{r.timelock?.startsWith('N/A') ? 'No setting' : r.timelock ?? 'Not recorded'}</td>
                   <td data-l="Roles split">{r.roleSeparation === true ? 'Yes' : r.roleSeparation === false ? 'No' : 'Not recorded'}</td>
+                  {money ? <td className="mono" data-l="Holds">{v?.money ? (v.money.usd < 1 ? (v.money.unpricedTokens ? 'No price' : 'Empty') : usd(v.money.usd)) : 'Not read'}</td> : null}
                   <td data-l="Basis">
                     {v ? BASIS[v.basis] : r.status === 'verified' ? 'Read on-chain' : r.status === 'disclosed' ? 'Team disclosure' : 'Announced by the team'}
                     {r.address ? (
@@ -365,9 +373,9 @@ export function Token({ p, t }: { p: PView; t: TokenView }) {
   const [open, setOpen] = useState(false)
   const rows = open ? t.holders : t.holders.slice(0, 3)
   return (
-    <Fold id="sg-to" title={`The ${t.symbol} token`} sum={`Ten largest holders had ${t.topPct.toFixed(0)}%`}>
+    <Fold id="sg-to" title={`The ${t.symbol} token`} sum={`${t.listFrom ? 'Ten large' : 'Ten largest'} holders ${t.daily ? 'have' : 'had'} ${t.topPct.toFixed(0)}%`}>
       <p>
-        This shows who can create or freeze it and its ten largest holders. It's a saved read from {fmtDate(t.readAt)} so prices and balances have moved since.
+        This shows who can create or freeze it and its ten largest holders. {t.daily ? `solgov reads it every day and this is from ${fmtDate(t.readAt)}.` : `It's a saved read from ${fmtDate(t.readAt)} so prices and balances have moved since.`}{t.listFrom ? ` It has too many holders to list again each day so these are the ten from ${fmtDate(t.listFrom)} with their latest balances.` : ''}
       </p>
       <dl className="sg-facts">
         <div>
@@ -382,7 +390,7 @@ export function Token({ p, t }: { p: PView; t: TokenView }) {
           <dt>Market value</dt>
           <dd>
             {t.marketCapUsd ? usd(t.marketCapUsd) : 'Not recorded'}
-            <small>{t.priceUsd ? `This is at ${price(t.priceUsd)} a token with prices from Jupiter.` : 'Prices come from Jupiter.'}</small>
+            <small>{t.priceUsd ? `This is at ${price(t.priceUsd)} a token with prices from ${t.daily ? 'DefiLlama' : 'Jupiter'}.` : `Prices come from ${t.daily ? 'DefiLlama' : 'Jupiter'}.`}</small>
           </dd>
         </div>
         <div>
@@ -403,7 +411,7 @@ export function Token({ p, t }: { p: PView; t: TokenView }) {
       <Scroll label={`Largest ${t.symbol} holders`}>
         <table className="sg-table holders">
           <caption>
-            <h3 className="sg-h3 gap2">The ten largest holders had {t.topPct.toFixed(1)}% of supply</h3>
+            <h3 className="sg-h3 gap2">{t.listFrom ? 'These ten' : 'The ten largest'} holders {t.daily ? 'have' : 'had'} {t.topPct.toFixed(1)}% of supply</h3>
             <p className="sg-note">
               {t.topSplit}.{' '}
               {t.linked.length

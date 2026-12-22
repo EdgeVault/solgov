@@ -15,8 +15,17 @@ import { readAccounts, type ReadAccount } from './utils/rpc-read';
 import { readProgramData } from './detectors/program-upgrade';
 import { snapshotDue } from './utils/snapshot-due';
 import { updateSpendingLimits } from './spending-limits';
+import { writeExposureSnapshot } from './exposure-scan';
+import { writeUpgradeHoldings } from './scan-upgrade-holdings';
+import { writeTokenHolders } from './refresh-token-holders';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const SLOW_SNAPSHOTS: { file: string; hours: number; write: (conn: Connection) => Promise<unknown> }[] = [
+  { file: 'exposure.json', hours: 6, write: writeExposureSnapshot },
+  { file: 'upgrade-holdings.json', hours: 24, write: writeUpgradeHoldings },
+  { file: 'token-custody.json', hours: 24, write: writeTokenHolders },
+];
 
 function formatUKTime(d: Date): string {
   const parts = d.toLocaleString('en-GB', { timeZone: 'Europe/London', hour12: false }).split(', ');
@@ -198,6 +207,38 @@ const PROTOCOLS: ProtocolDef[] = [
     programs: [{ name: 'Phoenix Perpetuals', id: 'EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih', expectedAuth: 'GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm' }] },
   { name: 'Adrena', ms: '', type: 'other', tier: 2, active: 0,
     programs: [{ name: 'Perpetuals', id: '13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet', expectedAuth: '7VzEXYvGmLg3tdVuFuGFQdr7GP5tutTUt8EcTGHvG8Ev' }] },
+  { name: 'Perena', ms: '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY', type: 'v4', tier: 2, active: 7,
+    programs: [
+      { name: 'Vaults', id: 'save8RQVPMWNTzU18t3GBvBkN9hT7jsGjiCQ28FpD9H', expectedAuth: '7Tn58JpSvBHeB5Mk1JEby3kCPMKTZaN9pUdhTFpKE5sh' },
+      { name: 'Numeraire', id: 'NUMERUNsFCP3kuNmWZuXtm1AaQCPj9uw6Guv2Ekoi5P', expectedAuth: 'CPJo7euWKrEETLmGJsctRnrXxbikFsb6KLN59moNN88K' },
+    ] },
+  // Same multisig as Voltr, which became part of Neutral Trade in September 2026.
+  { name: 'Neutral Trade', ms: '7szuzpoZzah95BsAu2LQm3bpor5ofiAV4HuinyfFEdse', type: 'v4', tier: 2, active: 4,
+    programs: [
+      { name: 'Bundle Vaults', id: 'BUNDDh4P5XviMm1f3gCvnq2qKx6TGosAGnoUK12e7cXU', expectedAuth: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs' },
+      { name: 'Bundle Vaults (second program)', id: 'BUNDeH5A4c47bcEoAjBhN3sCjLgYnRsmt9ibMztqVkC9', expectedAuth: 'Eb6Xa2a2VgFhPqJ62WJo45WVfF355LTAdGKWqJL5J5ji' },
+    ] },
+  { name: 'Manifest', ms: '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg', type: 'v4', tier: 2, active: 5,
+    programs: [
+      { name: 'Core', id: 'MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms', expectedAuth: 'CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf' },
+      { name: 'Reference Wrapper', id: 'wMNFSTkir3HgyZTsB7uqu3i7FA73grFCptPXgrZjksL', expectedAuth: 'B6dmr2UAn2wgjdm3T4N1Vjd8oPYRRTguByW7AEngkeL6' },
+    ] },
+  { name: 'Streamflow', ms: 'F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D', type: 'v3', tier: 2, active: 5,
+    programs: [
+      { name: 'Vesting', id: 'strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Price-based Unlocks', id: 'aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Airdrops', id: 'MErKy6nZVoVAkryxAejJz2juifQ4ArgLgHmaJCQkU7N', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Price-based Airdrops', id: 'aMERKpFAWoChCi5oZwPvgsSCoGpZKBiU7fi76bdZjt2', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Staking', id: 'STAKEvGqQTtzJZH6BWDcbpzXXn2BBerPAgQ3EGLN2GH', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Rewards', id: 'RWRDdfRbi3339VgKxTAXg4cjyniF7cbhNbMxZWiSKmj', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Dynamic Rewards', id: 'RWRDyfZa6Rk9UYi85yjYYfGmoUqffLqjo6vZdFawEez', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Fees', id: 'FEELzfBhsWXTNJX53zZcDVfRNoFYZQ6cZA3jLiGVL16V', expectedAuth: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+    ] },
+  { name: 'Byreal', ms: 'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK', type: 'v4', tier: 2, active: 5,
+    programs: [
+      { name: 'Pools (CLMM)', id: 'REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2', expectedAuth: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
+      { name: 'Router', id: 'REALp6iMBDTctQqpmhBo4PumwJGcybbnDpxtax3ara3', expectedAuth: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
+    ] },
 ];
 
 interface ProtocolState {
@@ -1219,6 +1260,11 @@ async function main() {
   } else {
     console.log('\nClean scan, nothing to watch - Telegram suppressed.');
   }
+
+  // After the alerts are out, because these can take a minute. Only the first one due runs and the next
+  // waits for the next scan. None of them raises alerts.
+  const slow = SLOW_SNAPSHOTS.find(s => snapshotDue(s.file, s.hours));
+  if (slow) try { await slow.write(conn); } catch (e: any) { console.log(`  ${slow.file} not refreshed:`, e.message); }
 }
 
 main().catch((e) => {

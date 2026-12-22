@@ -7,7 +7,7 @@
   <img alt="The solgov home page with the latest activity and a drawing of how a change reaches Kamino" src="docs/home-dark.png">
 </picture>
 
-The map shows who relies on who and adds up the TVL in range if a problem at one protocol reached everything that uses it. That total is the worst case, so what is really exposed would usually be lower.
+The map shows who relies on who and adds up the TVL in range if a problem at one protocol reached everything that uses it. That total is the worst case, so what is really exposed would usually be lower. Where the money can be read on-chain it shows the amount too, and a play button runs through what an exploit at one protocol would reach. The [money page](https://solgov.xyz/charts/money) shows how much of each protocol sits inside another and what the team multisigs hold.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/map-light.png">

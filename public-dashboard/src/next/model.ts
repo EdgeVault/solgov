@@ -25,7 +25,7 @@ import { multisigsOf, signerView, type MultisigView } from './multisigs';
 import { detailsOf, type DetailsView } from './details';
 
 export type { HistoryState } from './history';
-export { BASIS, type MultisigView } from './multisigs';
+export { apart, BASIS, moneyOf, moneySay, tokensIn, type MultisigView } from './multisigs';
 export type { DetailsView, TokenView } from './details';
 export { GLOSSARY, usd } from '../../../solgov-mcp/src/explain';
 export { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN };

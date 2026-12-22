@@ -10,7 +10,8 @@ import { joined } from './fmt';
 interface HolderView { owner: string; name: string | null; tags: string[]; usd: number | null; pct: number; custody: string; linked: number | null }
 export interface TokenView {
   symbol: string; mint: string; marketCapUsd: number | null; priceUsd: number | null; mintAuthority: string; freezeAuthority: string;
-  topPct: number; topSplit: string; linked: number[]; holders: HolderView[]; readAt: string;
+  topPct: number; topSplit: string; linked: number[]; holders: HolderView[]; readAt: string; daily: boolean;
+  listFrom: string | null; // set when only the balances were read again, with the day the list was last read in full
   program: string | null; powers: string[] | null;
 }
 export interface DetailsView {
@@ -73,7 +74,7 @@ const TYPE: Record<string, string> = {
 const typeName = (t: string) => TYPE[t] ?? t;
 
 interface Snapshot {
-  mint: string; symbol: string; fetchedAt: string; mintAuthority: string | null; mintAuthorityCustody: string | null; freezeAuthority: string | null; freezeAuthorityCustody: string | null;
+  mint: string; symbol: string; fetchedAt: string; listFrom?: string; mintAuthority: string | null; mintAuthorityCustody: string | null; freezeAuthority: string | null; freezeAuthorityCustody: string | null;
   priceUsd: number | null; marketCapUsd: number | null; summary: { topNPct: number };
   topHolders: { owner: string; pctOfSupply: number; ownerCustody: string; usdValue?: number; identityName?: string; identityTags?: string[] }[];
   fundingClusters?: { funder: string; count: number; holderOwners: string[] }[];
@@ -97,7 +98,8 @@ function powers(e: Record<string, unknown>): string[] {
 
 function tokenOf(p: Protocol, live: LiveDataResult): TokenView | null {
   const tok = (live.liveTokenTransparency?.tokens as { protocol: string; program: string; extensions?: Record<string, unknown>; mint?: string; symbol?: string }[] | undefined)?.find(x => x.protocol === p.name || family(x.protocol) === p.name);
-  const s = p.tokenMint ? SNAPSHOTS[p.name] : undefined;
+  const fresh = p.tokenMint ? (live.liveTokenHolders?.[p.name] as Snapshot | undefined) : undefined;
+  const s = fresh ?? (p.tokenMint ? SNAPSHOTS[p.name] : undefined);
   if (!s) return null;
   const linkOf = new Map<string, number>();
   (s.fundingClusters ?? []).forEach((c, i) => c.holderOwners.forEach(o => linkOf.set(o, i + 1)));
@@ -115,7 +117,7 @@ function tokenOf(p: Protocol, live: LiveDataResult): TokenView | null {
     freezeAuthority: s.freezeAuthority === null ? 'None' : typeName(holderType(s.freezeAuthorityCustody ?? 'unknown')),
     topPct: s.summary.topNPct, topSplit: split.filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}`).join(', '),
     linked: (s.fundingClusters ?? []).map(c => c.count),
-    holders: holders.map(({ type, ...h }) => ({ ...h, custody: typeName(type) })), readAt: s.fetchedAt,
+    holders: holders.map(({ type, ...h }) => ({ ...h, custody: typeName(type) })), readAt: s.fetchedAt, daily: !!fresh, listFrom: s.listFrom ?? null,
     program: tok ? (tok.program === 'token-2022' ? 'Token-2022' : 'SPL Token') : null,
     powers: tok?.program === 'token-2022' ? powers(tok.extensions ?? {}) : null,
   };

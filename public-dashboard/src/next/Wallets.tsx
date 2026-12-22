@@ -5,12 +5,13 @@ import { useState } from 'react'
 import type { IndependenceGroup } from '../hooks/useLiveData'
 import { fmtDate, fmtDuration, joined, plain } from './fmt'
 import { namesOf, sharedText } from './shared'
+import { moneyOf, usd } from './model'
 import type { Site } from './model'
 import { explorer } from './ui'
 import { useHold } from './touch'
 import { useWidth } from './width'
 
-export interface WalletRow { name: string; sub?: string; keys: { key: string; votes: boolean }[] }
+export interface WalletRow { name: string; sub?: string; held?: string; keys: { key: string; votes: boolean }[] }
 
 // The signer lists behind one group, or null when any of them is not part of what solgov reads.
 function walletRows(site: Site, g: IndependenceGroup): WalletRow[] | null {
@@ -18,11 +19,12 @@ function walletRows(site: Site, g: IndependenceGroup): WalletRow[] | null {
   const rows: WalletRow[] = []
   for (const m of g.multisigs) {
     const p = site.list.find((v) => v.key === m.label)
-    const other = Object.entries(site.live.liveMultisigs).find(([a, x]) => a === m.address || x.label === m.label)?.[1]
+    const [at, other] = Object.entries(site.live.liveMultisigs).find(([a, x]) => a === m.address || x.label === m.label) ?? []
     const keys = p?.signers?.map((s) => ({ key: s.key, votes: s.canVote })) ?? other?.members.map((x) => ({ key: x.key, votes: /Full|Vote/.test(x.role) }))
     if (!keys?.length) return null
     const t = p ? p.threshold : other!.threshold, w = p ? p.timelockSeconds : other!.timelockSeconds
-    rows.push({ name: plain(n.get(m.label) ?? m.label).replace(/^./, (c) => c.toUpperCase()), sub: `${t}/${keys.filter((k) => k.votes).length} with ${w ? `${fmtDuration(w)} wait` : 'no wait'}`, keys })
+    const held = moneyOf(site.live, m.address ?? p?.multisigAddress ?? at)
+    rows.push({ name: plain(n.get(m.label) ?? m.label).replace(/^./, (c) => c.toUpperCase()), sub: `${t}/${keys.filter((k) => k.votes).length} with ${w ? `${fmtDuration(w)} wait` : 'no wait'}`, held: held ? (held.usd >= 1 ? `Holds ${usd(held.usd)}` : 'Holds nothing') : undefined, keys })
   }
   return rows
 }
@@ -35,7 +37,7 @@ export function WalletGrid({ rows, named = true }: { rows: WalletRow[]; named?: 
     .map((key) => ({ key, at: on(key) }))
     .sort((a, b) => b.at.filter(Boolean).length - a.at.filter(Boolean).length || b.at.map(Number).join('').localeCompare(a.at.map(Number).join('')))
   const [ref, w] = useWidth()
-  const n = cols.length, H = w < 360 ? 62 : 46, W = w / n, R = Math.min(8, W * 0.36)
+  const n = cols.length, H = rows.some((r) => r.held) ? 68 : w < 360 ? 62 : 46, W = w / n, R = Math.min(8, W * 0.36)
   const shared = cols.filter((c) => c.at.filter(Boolean).length > 1).length
   const c = cols.find((x) => x.key === hot)
   return (
@@ -45,7 +47,7 @@ export function WalletGrid({ rows, named = true }: { rows: WalletRow[]; named?: 
           {rows.map((r) => (
             <li key={r.name}>
               <strong>{r.name}</strong>
-              {r.sub ? <small>{r.sub}</small> : null}
+              {r.sub ? <small>{r.sub}</small> : null} {r.held ? <small>{r.held}</small> : null}
             </li>
           ))}
         </ul>

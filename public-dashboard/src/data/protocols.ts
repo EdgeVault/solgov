@@ -2789,27 +2789,294 @@ insuranceFund: {
       sourceUrl: 'https://docs.bullet.xyz/exchange/trading/insurance-fund-and-adl',
     },
   },
+  {
+    name: 'Perena',
+    tvl: '$20.6M',
+    category: 'Yield',
+    version: 'Squads V4',
+    threshold: 4,
+    totalMembers: 10,
+    activeVoters: 7,
+    timelockSeconds: 0,
+    timelockLabel: 'None',
+    canAddTimelock: true,
+    meetsMinThreshold: false,
+    hasTimelock: false,
+    multisigAddress: '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY',
+    authorityAddress: '7Tn58JpSvBHeB5Mk1JEby3kCPMKTZaN9pUdhTFpKE5sh',
+    lastUpgrade: '2026-12-01',
+    upgradesLast30d: 2,
+    hasRoleSeparation: true,
+    members: [
+      { key: '3gPV85GpF7PeSUzsAZPL84FwMcyNCEzTPTFjhvCk9JD8', role: 'Full' },
+      { key: '44rXdRMvE56nT7uJP5r7MeJPMJftHwtPzB6ewYhz5Tt4', role: 'Full' },
+      { key: '5QadF5saPJmpzTL4Gmy1qjpQn1ScwbCLXvXXRyaghWke', role: 'Full' },
+      { key: 'DtF3XsVPwM1azzqBQtPqepXWUz9UMF14xr7zQ6q27YoW', role: 'Propose + Vote' },
+      { key: 'E9grHTqf53hRgweNUpftLhfH31uKrM7DjvVNcbwnwt4h', role: 'Propose + Vote' },
+      { key: 'B4oNKWj3DTV2dVX3ZfErpdk65GeijZz4xNeLbFGw5dqQ', role: 'Vote' },
+      { key: 'ETDcxbgLWjGWhvncnXysdUqMjnogfLRcZVCA469y5qmy', role: 'Vote' },
+      { key: '2zJ1d7A6SZbueXwaEyzggL4NMw2vRdNsNzk6RJq855AG', role: 'Propose' },
+      { key: '3sg9t6dH6mzq42phcUroZyLL37vji6kTd1M2TXH3xUFk', role: 'Propose' },
+      { key: 'FMePFFkfD3v1jpfrGvWVSck4JyF7mB2waRXx89B1hivh', role: 'Propose' },
+    ],
+    governanceRolesNote: 'The vault program and the older Numeraire exchange are held by two different multisigs. Both were read on-chain on 22 December 2026.',
+    governanceRoles: [
+      { role: 'Vault program upgrades', scope: 'Upgrade authority for the vault program', threshold: '4/7', timelock: 'None', address: '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY', status: 'verified', roleSeparation: true },
+      { role: 'Numeraire upgrades', scope: 'Upgrade authority for the older Numeraire exchange', threshold: '4/5', timelock: 'None', address: 'ExUAEwuQ4pmUWc1DLft2suQpFf8f3ShNrSPGkDwjJ2ne', status: 'verified', roleSeparation: true },
+    ],
+    sharedAuthority: false,
+    programs: [
+      { name: 'Vaults', id: 'save8RQVPMWNTzU18t3GBvBkN9hT7jsGjiCQ28FpD9H', authority: '7Tn58JpSvBHeB5Mk1JEby3kCPMKTZaN9pUdhTFpKE5sh' },
+      { name: 'Numeraire', id: 'NUMERUNsFCP3kuNmWZuXtm1AaQCPj9uw6Guv2Ekoi5P', authority: 'CPJo7euWKrEETLmGJsctRnrXxbikFsb6KLN59moNN88K' },
+    ],
+    verifiedBuild: false,
+    configAuthority: 'autonomous',
+    authorityRole: 'program-upgrade',
+    publicDocs: {
+      other: 'Stablecoins that earn yield through vaults, plus an older exchange called Numeraire. Its security page says prices come from Pyth with a maximum age of 90 seconds and that changes to who holds a vault role wait 24 hours. The page says the programs have been audited and solgov found no audit firm named in its text. Cantina lists a bug bounty of up to $25,000 that started on 6 April 2026.',
+      source: 'https://perena.gitbook.io/perena/security',
+      updatedAt: '2026-12-22',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'No insurance fund found in public documentation.',
+      historicalReimbursement: null,
+      sourceUrl: null,
+    },
+  },
+  {
+    name: 'Neutral Trade',
+    tvl: '$16.6M',
+    category: 'Yield',
+    version: 'Squads V4',
+    threshold: 3,
+    totalMembers: 6,
+    activeVoters: 4,
+    timelockSeconds: 43200,
+    timelockLabel: '12h',
+    canAddTimelock: true,
+    meetsMinThreshold: false,
+    hasTimelock: true,
+    multisigAddress: '7szuzpoZzah95BsAu2LQm3bpor5ofiAV4HuinyfFEdse',
+    authorityAddress: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs',
+    lastUpgrade: '2026-11-17',
+    upgradesLast30d: 0,
+    hasRoleSeparation: true,
+    members: [
+      { key: 'kMTMpo28DPAZAEGzFJUAufMeiRavxkEupnC5sBb2e2g', role: 'Full' },
+      { key: '23wKQvXcZdQfdbGmvBdmAFFnn3BEkv6jXxYYZ3p4Bh8r', role: 'Full' },
+      { key: '6zg9CoEA7qEXSA42bA74fHPHNwRvfdAfWxErBWH4oxSx', role: 'Full' },
+      { key: 'ADKdu5qWwJfhFMGLtFcM85CdMbhvnthYfdWFbK1cKc1s', role: 'Full' },
+      { key: 'EcPAkcSeWfPde77okfBnHSfbfkgsyJWsKAxPUArECLaf', role: 'Propose' },
+      { key: 'GCHrNVzMqa32y2vVoCDJn1pzWxiMarzPbyhUpVwtEKW3', role: 'Propose' },
+    ],
+    governanceRolesNote: 'The main multisig also holds the upgrade authority for Voltr, which became part of Neutral Trade in September 2026. A second bundle program sits under a different multisig and was used by 1 of the 29 bundle vaults in the Neutral Trade registry when read on 22 December 2026.',
+    governanceRoles: [
+      { role: 'Bundle vault upgrades', scope: 'Upgrade authority for the main bundle program and for the Voltr vault programs', threshold: '3/4', timelock: '12h', address: '7szuzpoZzah95BsAu2LQm3bpor5ofiAV4HuinyfFEdse', status: 'verified', roleSeparation: true },
+      { role: 'Second bundle program upgrades', scope: 'Upgrade authority for a second bundle program', threshold: '4/6', timelock: 'None', address: 'CnZSXK6gtWVBnLtzyF6Fem4zrfPGAwwfdf28nvw3Au2o', status: 'verified' },
+    ],
+    sharedAuthority: false,
+    programs: [
+      { name: 'Bundle Vaults', id: 'BUNDDh4P5XviMm1f3gCvnq2qKx6TGosAGnoUK12e7cXU', authority: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs' },
+      { name: 'Bundle Vaults (second program)', id: 'BUNDeH5A4c47bcEoAjBhN3sCjLgYnRsmt9ibMztqVkC9', authority: 'Eb6Xa2a2VgFhPqJ62WJo45WVfF355LTAdGKWqJL5J5ji' },
+    ],
+    verifiedBuild: false,
+    configAuthority: 'autonomous',
+    authorityRole: 'program-upgrade',
+    publicDocs: {
+      other: 'Yield strategies run by trading firms and offered through vaults. Its security page lists vault audits by Halborn (21 January 2025), Quantstamp (25 June 2025), Offside Labs (11 December 2025) and Adevar Labs (3 October 2026). Its documentation describes a 12-hour timelock on every material change, which matches the timelock read on the main multisig.',
+      source: 'https://docs.neutral.trade/neutral-strategy-vaults/security',
+      updatedAt: '2026-12-22',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'No insurance fund found in public documentation.',
+      historicalReimbursement: null,
+      sourceUrl: null,
+    },
+  },
+  {
+    name: 'Manifest',
+    tvl: '$8.0M',
+    category: 'DEX',
+    version: 'Squads V4',
+    threshold: 4,
+    totalMembers: 5,
+    activeVoters: 5,
+    timelockSeconds: 0,
+    timelockLabel: 'None',
+    canAddTimelock: true,
+    meetsMinThreshold: true,
+    hasTimelock: false,
+    multisigAddress: '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg',
+    authorityAddress: 'CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf',
+    lastUpgrade: '2026-12-09',
+    upgradesLast30d: 1,
+    hasRoleSeparation: false,
+    members: [
+      { key: 'Nr1mkhH23YeqiZb6ud6Q3g5v5WUijkC3gCyFEziSomz', role: 'Full' },
+      { key: '5Fd2yK9tarLDq2jvquBvUjMyUZ4MCugusHpkzS1QQYzf', role: 'Full' },
+      { key: '8826ndfVMWxwjBePaj5uaiE1T6g361HET8KUQsTMGH1f', role: 'Full' },
+      { key: '8gRhNWo5gnabZhwamJEfkond1Y19953S6ccKwwD1NAAq', role: 'Full' },
+      { key: 'Ftn7WmSpshPX4zQiUSbqCJQRNECN8t8G8QkV4vYkcKdF', role: 'Full' },
+    ],
+    sharedAuthority: false,
+    programs: [
+      { name: 'Core', id: 'MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms', authority: 'CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf' },
+      { name: 'Reference Wrapper', id: 'wMNFSTkir3HgyZTsB7uqu3i7FA73grFCptPXgrZjksL', authority: 'B6dmr2UAn2wgjdm3T4N1Vjd8oPYRRTguByW7AEngkeL6' },
+    ],
+    verifiedBuild: 'partial',
+    verifiedBuildNote: 'The core program matches its published source. The wrapper has no verified build.',
+    configAuthority: 'autonomous',
+    authorityRole: 'program-upgrade',
+    authorityRoleNote: 'The multisig holds the upgrade authority for the core program, which holds the order books and deposits. The reference wrapper, an optional helper program, is upgraded by a single wallet (B6dmr2UA...). Read on-chain 2026-12-22.',
+    publicDocs: {
+      other: 'Open source order book exchange. Its repository says the core program is held by a 4 of 5 Squads multisig, which matches the chain. It also lists a Certora formal verification report (November 2024), machine-checked proofs by Harmonic and a STRIDE review completed in August 2026.',
+      source: 'https://github.com/Bonasa-Tech/manifest',
+      updatedAt: '2026-12-22',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'No insurance fund found in public documentation.',
+      historicalReimbursement: null,
+      sourceUrl: null,
+    },
+  },
+  {
+    name: 'Streamflow',
+    tvl: '$8.4M',
+    category: 'PayFi',
+    version: 'Squads V3',
+    threshold: 3,
+    totalMembers: 5,
+    activeVoters: 5,
+    timelockSeconds: -1,
+    timelockLabel: 'N/A (V3)',
+    canAddTimelock: false,
+    meetsMinThreshold: false,
+    hasTimelock: false,
+    multisigAddress: 'F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D',
+    authorityAddress: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7',
+    lastUpgrade: '2026-09-21',
+    upgradesLast30d: 0,
+    hasRoleSeparation: null,
+    members: null,
+    sharedAuthority: true,
+    programs: [
+      { name: 'Vesting', id: 'strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Price-based Unlocks', id: 'aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Airdrops', id: 'MErKy6nZVoVAkryxAejJz2juifQ4ArgLgHmaJCQkU7N', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Price-based Airdrops', id: 'aMERKpFAWoChCi5oZwPvgsSCoGpZKBiU7fi76bdZjt2', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Staking', id: 'STAKEvGqQTtzJZH6BWDcbpzXXn2BBerPAgQ3EGLN2GH', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Rewards', id: 'RWRDdfRbi3339VgKxTAXg4cjyniF7cbhNbMxZWiSKmj', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Dynamic Rewards', id: 'RWRDyfZa6Rk9UYi85yjYYfGmoUqffLqjo6vZdFawEez', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+      { name: 'Fees', id: 'FEELzfBhsWXTNJX53zZcDVfRNoFYZQ6cZA3jLiGVL16V', authority: '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7' },
+    ],
+    verifiedBuild: false,
+    authorityRole: 'program-upgrade',
+    publicDocs: {
+      other: 'Token vesting, payments, airdrops and staking tools. Its help centre says its programs were audited by OPCODES and FYEO and gives no dates.',
+      source: 'https://docs.streamflow.finance/en/articles/9338573-has-streamflow-been-audited',
+      updatedAt: '2026-12-22',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'No insurance fund found in public documentation.',
+      historicalReimbursement: null,
+      sourceUrl: null,
+    },
+  },
+  {
+    name: 'Byreal',
+    tvl: '$6.6M',
+    category: 'DEX',
+    version: 'Squads V4',
+    threshold: 3,
+    totalMembers: 6,
+    activeVoters: 5,
+    timelockSeconds: 0,
+    timelockLabel: 'None',
+    canAddTimelock: true,
+    meetsMinThreshold: false,
+    hasTimelock: false,
+    multisigAddress: 'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK',
+    authorityAddress: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs',
+    lastUpgrade: '2026-11-24',
+    upgradesLast30d: 1,
+    hasRoleSeparation: true,
+    members: [
+      { key: 'g94kNB3Unbgr2tJ1CzoXL6MPwifRp6hQnaRCMrVekBs', role: 'Full' },
+      { key: '41SyYBUEWbjwrkHD3FZxQXKBjHhAbP1zg23JKnX254mk', role: 'Full' },
+      { key: '6m8SrCrkNr8cZxeS4cHSBHiTYJJenUaWxwBfkzyA6oJY', role: 'Full' },
+      { key: '7FoMm9R6TNHSrRbN5vB1EQjVfDb9hXv6RgK6jXXjcFXZ', role: 'Full' },
+      { key: 'CqaQVPfE92JeZNJLgKgP6U92zVstfvdCP1dvKc8goj6V', role: 'Full' },
+      { key: '77a9PjLyLovCVXD8mwRGMwcWSAH2pm3d8WeSSSKQd9Wq', role: 'Propose + Execute' },
+    ],
+    governanceRolesNote: 'The two multisigs have the same six members and the same threshold. Both were read on-chain on 22 December 2026.',
+    governanceRoles: [
+      { role: 'Program upgrades', scope: 'Upgrade authority for the pool program and the router. Another vault of the same multisig can pause a pool.', threshold: '3/5', timelock: 'None', address: 'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK', status: 'verified', roleSeparation: true },
+      { role: 'Pool admin', scope: 'Admin of the pool program, which controls its settings', threshold: '3/5', timelock: 'None', address: '4FGqsWdoDvjUAM5szUetsiVxgpUJehEqPpAaGRkWMq6E', status: 'verified', roleSeparation: true },
+    ],
+    sharedAuthority: true,
+    programs: [
+      { name: 'Pools (CLMM)', id: 'REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2', authority: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
+      { name: 'Router', id: 'REALp6iMBDTctQqpmhBo4PumwJGcybbnDpxtax3ara3', authority: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
+    ],
+    verifiedBuild: false,
+    configAuthority: 'autonomous',
+    authorityRole: 'program-upgrade',
+    publicDocs: {
+      other: 'Exchange that describes itself as incubated by Bybit. Its documentation sends security reports through the Bybit programme on HackerOne and gives no reward amount. No audit report was found in its documentation.',
+      source: 'https://docs.byreal.io',
+      updatedAt: '2026-12-22',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'No insurance fund found in public documentation.',
+      historicalReimbursement: null,
+      sourceUrl: null,
+    },
+  },
 ];
 
 // Upgrades kept apart from treasury: for a Squads V4 multisig whose vaults hold upgrade authority
 // for a listed program, the label follows what those vaults hold. $100k is the bottom of SEAL's
 // Medium impact tier. A holdings read for a different multisig address than the one listed is
-// stale and ignored.
-{
-  const h = UPGRADE_HOLDINGS as {
-    readAt: string; thresholdUsd: number; thresholdSource: string;
-    protocols: Record<string, { multisig: string; upgradeAuthority: string | null; usd: number; unpricedTokens: number; vaults: { address: string; usd: number }[] }>;
-  };
-  for (const p of PROTOCOLS) {
-    const r = h.protocols[p.name];
-    if (!r || p.version !== 'Squads V4' || r.multisig !== p.multisigAddress) continue;
-    const keys = new Set([p.authorityAddress, ...(p.programs ?? []).map(x => x.authority)]);
-    const keyVaults = r.vaults.filter(v => keys.has(v.address));
-    p.upgradeHoldings = {
-      usd: r.usd, unpricedTokens: r.unpricedTokens, readAt: h.readAt.slice(0, 10),
+// stale and ignored. The saved read is applied here and the daily one replaces it in useLiveData.
+export interface HoldingsRead {
+  readAt: string; thresholdUsd: number; thresholdSource: string;
+  protocols: Record<string, { multisig: string; upgradeAuthority: string | null; usd: number; unpricedTokens: number; vaults: { address: string; usd: number }[]; readAt?: string }>;
+}
+
+export function withHoldings(p: Protocol, h: HoldingsRead): Protocol {
+  const r = h.protocols[p.name];
+  if (!r || p.version !== 'Squads V4' || r.multisig !== p.multisigAddress) return p;
+  const keys = new Set([p.authorityAddress, ...(p.programs ?? []).map(x => x.authority)]);
+  const keyVaults = r.vaults.filter(v => keys.has(v.address));
+  return {
+    ...p,
+    upgradeHoldings: {
+      usd: r.usd, unpricedTokens: r.unpricedTokens, readAt: (r.readAt ?? h.readAt).slice(0, 10),
       upgradeKeyVaultUsd: keyVaults.length ? keyVaults.reduce((s, v) => s + v.usd, 0) : null,
       upgradeLinked: r.upgradeAuthority !== null, thresholdUsd: h.thresholdUsd, thresholdSource: h.thresholdSource,
-    };
-    if (r.upgradeAuthority !== null) p.authorityRole = r.usd >= h.thresholdUsd ? 'both' : 'program-upgrade';
-  }
+    },
+    authorityRole: r.upgradeAuthority === null ? p.authorityRole : r.usd >= h.thresholdUsd ? 'both' : 'program-upgrade',
+  };
 }
+
+PROTOCOLS.forEach((p, i) => { PROTOCOLS[i] = withHoldings(p, UPGRADE_HOLDINGS as HoldingsRead); });

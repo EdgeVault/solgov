@@ -101,6 +101,9 @@ function layout(rings: Ring[], g: Geo, centre: string | null) {
 }
 
 export interface Line { key: string; a: string; b: string; hot: boolean; step: number }
+// A chain reaction part way through: who has been hit and whether money went with it, who is next and how long
+// the loss takes to reach it, with an amount and a share for each disc.
+export interface Reaction { hit: Map<string, boolean>; last: string | null; firing: string | null; gap: number; notes: Record<string, string>; shares: Record<string, number> }
 
 export interface OrbitsProps {
   rings: Ring[]
@@ -112,6 +115,7 @@ export interface OrbitsProps {
   onPick?: (n: string) => void
   canPick?: (n: string) => boolean
   rest?: Ring[]          // where the discs sit when they are not in use, so they can glide back in
+  reaction?: Reaction | null
   view: string           // changes when the drawing shows something else
 }
 
@@ -128,7 +132,16 @@ export function Orbits(p: OrbitsProps) {
   )
 }
 
-function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick, rest, view }: OrbitsProps & { g: Geo }) {
+function Latest({ name, note }: { name: string; note?: string }) {
+  return (
+    <g className="latest">
+      <text className="name" x="4" y="16">{name}</text>
+      {note ? <text className="note" x="4" y="36">{note}</text> : null}
+    </g>
+  )
+}
+
+function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick, rest, reaction, view }: OrbitsProps & { g: Geo }) {
   const hold = useHold(() => setHot(null))
   const { pos, orbits } = useMemo(() => layout(rings, g, centre), [rings, g, centre])
   const home = useMemo(() => layout(rest ?? [], g, null).pos, [rest, g])
@@ -137,7 +150,7 @@ function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick
   const near = new Set(lines.filter((e) => e.hot).flatMap((e) => [e.a, e.b]))
   const names = g.names || (!!centre && pos.size <= 9)
   return (
-    <svg className={hot ? 'sg-map hot' : 'sg-map'} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" {...hold}>
+    <svg className={reaction ? 'sg-map hot react' : hot ? 'sg-map hot' : 'sg-map'} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false" {...hold}>
       {orbits.map((o, i) => (
         <ellipse key={`${view}-${i}`} className="orbit" cx={g.cx} cy={g.cy} rx={o.rx} ry={o.ry} style={{ '--i': i } as CSSProperties} />
       ))}
@@ -149,7 +162,8 @@ function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick
         const [x1, y1] = at(a, b, 1), [x2, y2] = at(b, a, 1)
         return (
           <g key={`${view}-${e.key}`}>
-            <line className={e.hot ? 'link on' : 'link'} x1={x1} y1={y1} x2={x2} y2={y2} style={{ '--i': e.step } as CSSProperties} />
+            <line className={reaction?.hit.has(e.b) ? 'link burnt' : e.hot ? 'link on' : 'link'} x1={x1} y1={y1} x2={x2} y2={y2} style={{ '--i': e.step } as CSSProperties} />
+            {reaction?.firing === e.b ? <line className="fire" pathLength="1" x1={x1} y1={y1} x2={x2} y2={y2} style={{ '--gap': `${reaction.gap}ms` } as CSSProperties} /> : null}
             {/* From the one relied on to the one that relies on it. */}
             {e.hot ? <line className={e.key.startsWith(`${e.a}>`) ? 'go back' : 'go'} x1={x1} y1={y1} x2={x2} y2={y2} /> : null}
           </g>
@@ -165,7 +179,7 @@ function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick
         if (!p) return null
         const on = pos.has(n)
         const src = roundSrc(n)
-        const cls = ['node', on ? '' : 'off', n === centre ? 'mid' : '', n === hot || near.has(n) ? 'lit' : ''].filter(Boolean).join(' ')
+        const cls = ['node', on ? '' : 'off', n === centre ? 'mid' : '', n === hot || near.has(n) ? 'lit' : '', reaction ? (n === centre || reaction.hit.get(n) ? 'burn' : reaction.hit.has(n) ? 'reached' : '') : ''].filter(Boolean).join(' ')
         const open = !!onPick && (canPick?.(n) ?? true)
         return (
           <g
@@ -179,16 +193,21 @@ function Drawing({ g, rings, centre, lines, hot, setHot, nameOf, onPick, canPick
             <g style={{ transform: `scale(${p.r / 20})` }} className="disc">
               <circle r="20" className={src ? 'plate' : 'plate none'} />
               {src ? <image href={src} x="-20" y="-20" width="40" height="40" preserveAspectRatio="xMidYMid slice" /> : <text className="ini" textAnchor="middle" y="6">{nameOf(n).charAt(0)}</text>}
+              {reaction && (n === centre || reaction.hit.get(n)) ? <><circle r="20" className="heat" /><circle r="20" className="burst" /></> : null}
               <circle r="20" className="rim" vectorEffect="non-scaling-stroke" />
+              {reaction?.shares[n] && (n === centre || reaction.hit.has(n)) ? <circle r={20 + 90 / p.r} className="lost" pathLength="100" strokeWidth={80 / p.r} strokeDasharray={reaction.shares[n] >= 0.995 ? 'none' : `${Math.max(1.5, reaction.shares[n] * 100)} 100`} transform="rotate(-90)" /> : null}
             </g>
             {names ? (
-              <text className="name" textAnchor="middle" y={p.r + 15}>
+              <text className="name" textAnchor="middle" y={p.r + (reaction ? 19 : 15)}>
                 {nameOf(n)}
               </text>
             ) : null}
+            {names && reaction?.notes[n] ? <text className="note" textAnchor="middle" y={p.r + 34}>{reaction.notes[n]}</text> : null}
           </g>
         )
       })}
+      {/* With no room for every name, the corner says who was just reached. */}
+      {!names && reaction?.last ? <Latest key={reaction.last} name={nameOf(reaction.last)} note={reaction.notes[reaction.last]} /> : null}
     </svg>
   )
 }

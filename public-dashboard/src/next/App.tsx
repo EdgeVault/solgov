@@ -63,7 +63,7 @@ function usePin() {
         if (y > el.offsetTop + el.offsetHeight + 20) { pinned = true; head.style.height = `${head.offsetHeight}px`; el.classList.add('pin') }
       } else if (y <= 56) free()
       else if (Math.abs(by) < 6) return
-      else el.classList.toggle('up', by < 0)
+      else el.classList.toggle('up', by < 0 && !document.querySelector('[data-running]')) // not over a drawing that is playing
       last = y
     }
     window.addEventListener('scroll', look, { passive: true })

@@ -2,135 +2,181 @@
 // from treasury" check.
 //
 // For every Squads V4 entry in protocols.ts it reads SOL and token balances (SPL Token and
-// Token-2022) in vaults 0 to 3 of the listed multisig, prices them with coins.llama.fi and writes
-// the totals to public-dashboard/src/data/upgrade-holdings.json. protocols.ts derives the
-// authorityRole label from that file: a multisig whose vaults hold upgrade authority for a listed
-// program and hold $100k or more is labelled upgrades and treasury; below $100k, upgrades only.
+// Token-2022) in vaults 0 to 3 of the listed multisig and prices them with coins.llama.fi. The dashboard
+// derives the authorityRole label from the result: a multisig whose vaults hold upgrade authority for a
+// listed program and hold $100k or more is labelled upgrades and treasury; below $100k, upgrades only.
 // The $100k line is the bottom of SEAL's Medium impact tier (Low is under $100k):
 // https://frameworks.securityalliance.org/multisig-for-protocols/planning-and-classification
 //
 // Not counted: native stake accounts, positions held inside other programs, and tokens with no
 // price or a low-confidence price on coins.llama.fi (their count is recorded per protocol).
 //
-// Run from sentinel/: npm run scan:upgrade-holdings
+// It also reads every other multisig on the watch list and in the entries, such as a separate treasury,
+// so the money each one holds can be shown beside who controls it.
+//
+// The monitor runs this once a day and the API serves it. From sentinel/, `npm run scan:upgrade-holdings`
+// also refreshes the copy built into the dashboard.
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { PublicKey } from '@solana/web3.js';
-import * as multisig from '@sqds/multisig';
-import { getConnection } from './utils/connection';
-import { BPF_UPGRADEABLE_LOADER } from './utils/constants';
+import { PublicKey, type Connection } from '@solana/web3.js';
 import { parseEntries } from './audit-static-data';
+import { BPF_UPGRADEABLE_LOADER, SQUADS_V3_ALT, SQUADS_V3_PROGRAM, SQUADS_V4_PROGRAM } from './utils/constants';
+import { readJsonLoose, writeJsonAtomic } from './utils/json-file';
+import { protocolsSourcePath } from './utils/protocols-source';
+import { readAccounts } from './utils/rpc-read';
+import { tokensHeldBy, type TokenBalance } from './utils/token-accounts';
+import { tokenPrices, WSOL } from './utils/token-prices';
+import { vaultPda, vaultPdaV3 } from './utils/vault-pda';
+import { WATCH_LIST } from './watch-list';
 
-const DATA = path.join(__dirname, '..', '..', 'public-dashboard', 'src', 'data');
-const PROTOCOLS_TS = path.join(DATA, 'protocols.ts');
-const OUT = path.join(DATA, 'upgrade-holdings.json');
+export const HOLDINGS_FILE = path.join(__dirname, '..', 'data', 'upgrade-holdings.json');
+const DASHBOARD_COPY = path.join(__dirname, '..', '..', 'public-dashboard', 'src', 'data', 'upgrade-holdings.json');
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const TOKEN = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
-const TOKEN_2022 = new PublicKey('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb');
-const WSOL = 'So11111111111111111111111111111111111111112';
+const VAULTS = [0, 1, 2, 3];
+const VAULTS_V3 = [1, 2, 3, 4]; // Squads V3 numbers its vaults from 1
+const SERUM_MULTISIG = 'msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt';
+const VAULT_MS = 300; // two calls for each vault
 const THRESHOLD_USD = 100_000;
-const MIN_PRICE_CONFIDENCE = 0.9;
 const LIST_TOKENS_FROM_USD = 1_000;
 // Upgrade authority is a PDA of the protocol's own governance program, which the listed multisig
 // controls, so no listed program derives directly from a vault (see the deBridge authorityRoleNote).
 const UPGRADE_VIA_GOVERNANCE_PROGRAM = new Set(['deBridge']);
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-interface Balance { mint: string; amount: number }
+interface VaultHoldings { index: number; address: string; sol: number; usd: number; tokens: { mint: string; symbol: string | null; amount: number; usd: number }[] }
+interface ProtocolHoldings {
+  multisig: string;
+  upgradeAuthority: 'vault' | 'governance-program' | null; // null: no listed program derives from this multisig
+  programsUpgraded: string[];
+  usd: number;
+  unpricedTokens: number;
+  vaults: VaultHoldings[];
+  readAt: string;
+}
+// One multisig on its own, whatever it is for. Every vault of a multisig answers to the same signers.
+export interface MultisigMoney { version: 'V4' | 'V3' | 'Serum'; usd: number; unpricedTokens: number; vaults: VaultHoldings[]; readAt: string }
+export interface UpgradeHoldings {
+  scannedAt: string; readAt: string; priceSource: string; solUsd: number; thresholdUsd: number; thresholdSource: string; thresholdNote: string; counted: string;
+  protocols: Record<string, ProtocolHoldings>;
+  multisigs: Record<string, MultisigMoney>;
+}
 
-async function main() {
-  const conn = getConnection();
-  const entries = parseEntries(fs.readFileSync(PROTOCOLS_TS, 'utf-8'))
-    .filter(e => e.version === 'Squads V4' && BASE58.test(e.multisigAddress || ''));
+// The program that owns the account says what kind of multisig it is. Anything else is left out.
+export function vaultsFor(address: string, owner: string | undefined): { version: 'V4' | 'V3' | 'Serum'; vaults: { index: number; address: string }[] } | null {
+  if (owner === SQUADS_V4_PROGRAM.toBase58()) return { version: 'V4', vaults: VAULTS.map(index => ({ index, address: vaultPda(address, index) })) };
+  if (owner === SQUADS_V3_PROGRAM.toBase58() || owner === SQUADS_V3_ALT.toBase58()) return { version: 'V3', vaults: VAULTS_V3.map(index => ({ index, address: vaultPdaV3(address, index, new PublicKey(owner)) })) };
+  // A Serum multisig has one vault.
+  if (owner === SERUM_MULTISIG) return { version: 'Serum', vaults: [{ index: 0, address: PublicKey.findProgramAddressSync([new PublicKey(address).toBuffer()], new PublicKey(owner))[0].toBase58() }] };
+  return null;
+}
+
+async function scanHoldings(conn: Connection, before: UpgradeHoldings | null): Promise<UpgradeHoldings> {
+  const readAt = new Date().toISOString();
+  const all = parseEntries(fs.readFileSync(protocolsSourcePath(), 'utf-8'));
+  const entries = all.filter(e => e.version === 'Squads V4' && BASE58.test(e.multisigAddress || ''));
+
+  const listed = [...new Set([
+    ...entries.map(e => e.multisigAddress!), ...all.flatMap(e => e.roles.map(r => r.address)),
+    ...WATCH_LIST.filter(w => w.type === 'v4' || w.type === 'v3').map(w => w.address),
+  ])];
+  const owners = await readAccounts(conn, listed, { offset: 0, length: 0 });
+  const kinds = new Map(listed.flatMap(a => { const k = vaultsFor(a, owners.get(a)?.owner); return k ? [[a, k] as const] : []; }));
 
   // Upgrade authority of every listed program, from the 45-byte ProgramData header.
-  const progs = entries.flatMap(e => e.programs.filter(p => BASE58.test(p.id)).map(p => ({ e, p })));
-  const pdas = progs.map(a => PublicKey.findProgramAddressSync([new PublicKey(a.p.id).toBuffer()], BPF_UPGRADEABLE_LOADER)[0]);
-  const auth: (string | null)[] = [];
-  for (let i = 0; i < pdas.length; i += 100) {
-    const infos = await conn.getMultipleAccountsInfo(pdas.slice(i, i + 100), { dataSlice: { offset: 0, length: 45 } });
-    for (const info of infos) auth.push(info && info.data.length >= 45 && info.data[12] === 1 ? new PublicKey(info.data.subarray(13, 45)).toBase58() : null);
-    await sleep(300);
+  const programs = entries.flatMap(e => e.programs.filter(p => BASE58.test(p.id)).map(p => ({
+    protocol: e.name, name: p.name, data: PublicKey.findProgramAddressSync([new PublicKey(p.id).toBuffer()], BPF_UPGRADEABLE_LOADER)[0].toBase58(),
+  })));
+  const headers = await readAccounts(conn, programs.map(p => p.data), { offset: 0, length: 45 });
+  const lamports = new Map<string, number>();
+  const addresses = [...kinds.values()].flatMap(k => k.vaults.map(v => v.address));
+  for (let i = 0; i < addresses.length; i += 100) {
+    const batch = addresses.slice(i, i + 100);
+    (await conn.getMultipleAccountsInfo(batch.map(a => new PublicKey(a)))).forEach((a, k) => lamports.set(batch[k], a?.lamports ?? 0));
   }
 
-  const mints = new Set<string>([WSOL]);
-  const rows: { name: string; ms: string; linked: string[]; via: string | null; vaults: { index: number; address: string; sol: number; tokens: Balance[] }[] }[] = [];
-  for (const e of entries) {
-    const msPk = new PublicKey(e.multisigAddress!);
-    const vaults = [0, 1, 2, 3].map(i => multisig.getVaultPda({ multisigPda: msPk, index: i })[0].toBase58());
-    const linked = progs.map((a, i) => ({ a, au: auth[i] })).filter(x => x.a.e === e && x.au && vaults.includes(x.au)).map(x => x.a.p.name);
-    const via = linked.length ? 'vault' : UPGRADE_VIA_GOVERNANCE_PROGRAM.has(e.name) ? 'governance-program' : null;
-    const vrows = [];
-    for (let i = 0; i < 4; i++) {
-      const pk = new PublicKey(vaults[i]);
-      const sol = (await conn.getBalance(pk)) / 1e9;
-      const tokens: Balance[] = [];
-      for (const programId of [TOKEN, TOKEN_2022]) {
-        const r = await conn.getParsedTokenAccountsByOwner(pk, { programId });
-        for (const t of r.value) {
-          const info = t.account.data.parsed.info;
-          const amount = Number(info.tokenAmount.uiAmountString);
-          if (amount > 0) { tokens.push({ mint: info.mint, amount }); mints.add(info.mint); }
-        }
+  const tokens = new Map<string, TokenBalance[]>();
+  // One vault at a time and no faster than the provider allows, because a call it turns away has to be made again.
+  for (const { vaults } of kinds.values()) {
+    try {
+      for (const v of vaults) {
+        const pause = new Promise(ok => setTimeout(ok, VAULT_MS));
+        tokens.set(v.address, await tokensHeldBy(conn, v.address));
+        await pause;
       }
-      vrows.push({ index: i, address: vaults[i], sol, tokens });
-      await sleep(120);
-    }
-    rows.push({ name: e.name, ms: e.multisigAddress!, linked, via, vaults: vrows });
+    } catch { /* keeps its last figures below */ }
   }
-
-  const prices: Record<string, { price: number; symbol?: string; confidence?: number }> = {};
-  const ids = [...mints];
-  for (let i = 0; i < ids.length; i += 60) {
-    const r = await fetch('https://coins.llama.fi/prices/current/' + ids.slice(i, i + 60).map(m => 'solana:' + m).join(','));
-    if (!r.ok) throw new Error(`coins.llama.fi ${r.status}`);
-    const j: any = await r.json();
-    for (const [k, v] of Object.entries<any>(j.coins)) prices[k.slice('solana:'.length)] = v;
-  }
-  const solUsd = prices[WSOL]?.price;
+  const mints = [...new Set([...tokens.values()].flat().map(t => t.mint))];
+  const decimals = await readAccounts(conn, mints, { offset: 44, length: 1 });
+  const prices = await tokenPrices([WSOL, ...mints]);
+  const solUsd = prices.get(WSOL)?.price;
   if (!solUsd) throw new Error('no SOL price; nothing written');
-  const priced = (m: string) => { const p = prices[m]; return p && p.price > 0 && (p.confidence ?? 1) >= MIN_PRICE_CONFIDENCE ? p : null; };
 
-  const protocols: Record<string, unknown> = {};
-  for (const r of rows) {
+  const multisigs: UpgradeHoldings['multisigs'] = {};
+  for (const address of listed) {
+    const kind = kinds.get(address);
+    // One that could not be read keeps its last figures and the time they were read.
+    if (!kind || kind.vaults.some(v => !tokens.has(v.address))) { const last = before?.multisigs?.[address]; if (last && owners.get(address) !== null) multisigs[address] = last; continue; }
     let total = 0, unpriced = 0;
-    const vaults = r.vaults.map(v => {
-      let usd = v.sol * solUsd;
-      const listed: { mint: string; symbol: string | null; amount: number; usd: number }[] = [];
-      for (const t of v.tokens) {
-        const p = priced(t.mint);
-        if (!p) { unpriced++; continue; }
-        const tUsd = t.amount * p.price;
-        usd += tUsd;
-        if (tUsd >= LIST_TOKENS_FROM_USD) listed.push({ mint: t.mint, symbol: p.symbol ?? null, amount: t.amount, usd: Math.round(tUsd) });
+    const vaults = kind.vaults.map((v): VaultHoldings => {
+      const sol = lamports.get(v.address)! / 1e9;
+      // One line for each token, with SOL and wrapped SOL together and several accounts of one token added up.
+      const amounts = new Map<string, number>([[WSOL, sol]]);
+      for (const t of tokens.get(v.address)!) {
+        const d = decimals.get(t.mint)?.data[0];
+        if (!prices.get(t.mint) || d === undefined) { unpriced++; continue; }
+        amounts.set(t.mint, (amounts.get(t.mint) ?? 0) + t.raw / 10 ** d);
       }
+      const held = [...amounts].map(([mint, amount]) => ({ mint, symbol: mint === WSOL ? 'SOL' : prices.get(mint)!.symbol, amount, usd: Math.round(amount * prices.get(mint)!.price) }));
+      const usd = held.reduce((n, t) => n + t.amount * prices.get(t.mint)!.price, 0), named = held.filter(t => t.usd >= LIST_TOKENS_FROM_USD);
       total += usd;
-      return { index: v.index, address: v.address, sol: Math.round(v.sol * 1000) / 1000, usd: Math.round(usd), tokens: listed.sort((a, b) => b.usd - a.usd) };
+      return { index: v.index, address: v.address, sol: Math.round(sol * 1000) / 1000, usd: Math.round(usd), tokens: named.sort((a, b) => b.usd - a.usd) };
     });
-    protocols[r.name] = {
-      multisig: r.ms,
-      upgradeAuthority: r.via,          // 'vault' | 'governance-program' | null (no listed program derives from this multisig)
-      programsUpgraded: r.linked,
-      usd: Math.round(total),
-      unpricedTokens: unpriced,
-      vaults,
-    };
-    console.log(r.name.padEnd(22), (r.via ?? 'not linked').padEnd(18), `$${Math.round(total).toLocaleString('en-GB').padStart(12)}`, unpriced ? `(${unpriced} unpriced)` : '');
+    multisigs[address] = { version: kind.version, usd: Math.round(total), unpricedTokens: unpriced, vaults, readAt };
   }
 
-  const out = {
-    readAt: new Date().toISOString(),
+  const protocols: UpgradeHoldings['protocols'] = {};
+  for (const e of entries) {
+    const money = multisigs[e.multisigAddress!], last = before?.protocols[e.name];
+    if (!money || programs.some(p => p.protocol === e.name && !headers.has(p.data))) { if (last && last.multisig === e.multisigAddress) protocols[e.name] = { ...last, readAt: last.readAt ?? before!.readAt }; continue; }
+    const mine = money.vaults.map(v => v.address);
+    const linked = programs.filter(p => {
+      const d = headers.get(p.data)?.data;
+      return p.protocol === e.name && d && d.length >= 45 && d[12] === 1 && mine.includes(new PublicKey(d.subarray(13, 45)).toBase58());
+    }).map(p => p.name);
+    protocols[e.name] = {
+      multisig: e.multisigAddress!,
+      upgradeAuthority: linked.length ? 'vault' : UPGRADE_VIA_GOVERNANCE_PROGRAM.has(e.name) ? 'governance-program' : null,
+      programsUpgraded: linked, usd: money.usd, unpricedTokens: money.unpricedTokens, vaults: money.vaults, readAt: money.readAt,
+    };
+  }
+  return {
+    scannedAt: readAt,
+    readAt,
     priceSource: 'coins.llama.fi',
     solUsd: Math.round(solUsd * 100) / 100,
     thresholdUsd: THRESHOLD_USD,
     thresholdSource: 'https://frameworks.securityalliance.org/multisig-for-protocols/planning-and-classification',
     thresholdNote: 'SEAL impact tiers: Low under $100k, Medium $100k to $1M.',
-    counted: 'SOL and SPL/Token-2022 balances in Squads vaults 0 to 3. Stake accounts, positions in other programs and unpriced tokens are not counted.',
+    counted: 'SOL and SPL/Token-2022 balances in the first four vaults. Stake accounts, positions in other programs and unpriced tokens are not counted.',
     protocols,
+    // Empty vaults are left out here, so the copy the site downloads stays small.
+    multisigs: Object.fromEntries(Object.entries(multisigs).map(([a, m]) => [a, { ...m, vaults: m.vaults.filter(v => v.usd >= 1) }])),
   };
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
-  console.log(`\nSOL $${out.solUsd}. Wrote ${Object.keys(protocols).length} protocols to ${OUT}`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+export async function writeUpgradeHoldings(conn: Connection): Promise<UpgradeHoldings> {
+  const out = await scanHoldings(conn, readJsonLoose<UpgradeHoldings | null>(HOLDINGS_FILE, null));
+  writeJsonAtomic(HOLDINGS_FILE, out, false);
+  console.log(`  Multisig balances: ${Object.keys(out.protocols).length} protocols and ${Object.keys(out.multisigs).length} multisigs read`);
+  return out;
+}
+
+if (require.main === module) {
+  const { getConnection } = require('./utils/connection') as typeof import('./utils/connection');
+  writeUpgradeHoldings(getConnection()).then(out => {
+    for (const [name, r] of Object.entries(out.protocols)) console.log(name.padEnd(22), (r.upgradeAuthority ?? 'not linked').padEnd(18), `$${r.usd.toLocaleString('en-GB').padStart(12)}`, r.unpricedTokens ? `(${r.unpricedTokens} unpriced)` : '');
+    const named = new Map(WATCH_LIST.map(w => [w.address, w.name]));
+    for (const [address, m] of Object.entries(out.multisigs)) if (m.usd >= 1000) console.log((named.get(address) ?? address).padEnd(42), m.version, `$${m.usd.toLocaleString('en-GB').padStart(12)}`, m.vaults.filter(v => v.usd >= 1000).map(v => `vault ${v.index} $${v.usd.toLocaleString('en-GB')}`).join(', '));
+    if (fs.existsSync(path.dirname(DASHBOARD_COPY))) fs.writeFileSync(DASHBOARD_COPY, JSON.stringify(out, null, 1) + '\n');
+  }).catch(e => { console.error(String(e?.message)); process.exit(1); });
+}

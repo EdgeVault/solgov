@@ -4,6 +4,10 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { BREAKER_LABEL } from '../../public-dashboard/src/data/circuit-breakers';
 import { breakerFor } from '../../public-dashboard/src/data/circuit-breakers';
+import { CONNECTIONS_CHECKED } from '../../public-dashboard/src/data/connections';
+import { amountText, measured, partsText, tied, tokensOf } from '../../public-dashboard/src/next/exposure';
+import { apart, moneyOf, moneySay, multisigsOf, signerView } from '../../public-dashboard/src/next/multisigs';
+import { inRange, LINK_LABEL, reach, usersOf, usesOf, type Edge } from '../../public-dashboard/src/next/graph';
 import { adminKeysSummary } from '../../public-dashboard/src/lib/adminKeys';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
@@ -88,6 +92,36 @@ function sources(m: Model) {
   };
 }
 
+// Who a protocol relies on and who relies on it, with what each link holds now, exactly as the map shows it.
+function connectionsOf(m: Model, name: string, tvl: Record<string, number>) {
+  const site = { live: m.live }, show = (n: string) => displayLabel(n, m.stat.displayNames);
+  const row = (e: Edge, other: string) => {
+    const x = measured(site, e);
+    return {
+      name: show(other), kind: LINK_LABEL[e.type], what: e.detail, checked: e.basis, ...(e.caveat ? { note: e.caveat } : {}),
+      ...(m.live.liveExposure && x.state !== 'moneyless' ? { measuredNow: amountText(x), ...(partsText(x) ? { madeOf: partsText(x) } : {}), ...(x.state === 'amount' ? { readAt: x.link.readAt } : {}) } : {}),
+    };
+  };
+  const now = tied(site, name), range = inRange({ tvl }, name), users = usersOf(name);
+  return {
+    reliesOn: usesOf(name).map(e => row(e, e.source)),
+    reliedOnBy: users.map(e => row(e, e.user)),
+    reachedThroughOthers: reach(name).filter(x => x.step > 1).map(x => ({ name: show(x.name), steps: x.step })),
+    measuredNow: now ? {
+      totalUsd: Math.round(now.total), isMinimum: now.least || now.unread > 0, linksNotMeasured: now.unread, readAt: now.readAt,
+      by: now.by.map(b => ({ name: show(b.name), usd: Math.round(b.usd) })),
+      meaning: `What the protocols that rely directly on ${show(name)} hold of its tokens or have placed in it, read from their accounts. Prices and swaps hold no money so they are not counted.`,
+    } : null,
+    worstCaseByTvl: users.length && range.total ? {
+      totalUsd: Math.round(range.total), protocolsCounted: range.counted, protocolsInRange: range.names,
+      meaning: 'The full TVL of this protocol and everything that relies on it added up. Only part of each is usually tied to the others so what is really exposed would be lower.',
+    } : null,
+    whereItsTokensAre: tokensOf(site, name).map(t => ({ token: t.symbol, supplyUsd: Math.round(t.supplyUsd), places: t.places.map(p => ({ name: p.kind === 'protocol' ? show(p.name) : p.name, kind: p.kind, usd: Math.round(p.usd) })), readAt: t.readAt })),
+    linksCheckedOn: CONNECTIONS_CHECKED,
+    map: 'https://solgov.xyz/map',
+  };
+}
+
 // Every tool name, for the request log (http.ts logs only names on this list).
 export const TOOL_NAMES = [
   'solgov_list_protocols',
@@ -139,7 +173,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_protocol_summary', {
     title: 'Protocol governance summary',
-    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, timelock, role separation, last upgrade, pending changes (proposals not yet executed, approved or still collecting approvals), circuit breaker, admin keys, insurance, recorded exploits, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
+    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, what each multisig or separate treasury holds, timelock, role separation, last upgrade, pending changes (proposals not yet executed, approved or still collecting approvals), circuit breaker, admin keys, insurance, recorded exploits, which protocols it relies on and which rely on it with the dollar amounts measured on-chain beside a worst case by TVL, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
     inputSchema: { protocol: z.string().min(1).max(100).describe('Protocol name, e.g. "Kamino", "Jupiter Perps", "marginfi"') },
     annotations: { title: 'Protocol governance summary', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol: string }) => {
@@ -155,6 +189,13 @@ export function registerTools(server: McpServer): void {
     const exploits = exploitsFor(p.name, m.stat.hacks.solana.hacks);
     const liveState = m.live.liveStates[p.name];
     const b = benchmark(p);
+    // What a multisig holds in its own vaults, and how many of its signers also vote on the team's other ones.
+    const mains = m.live.liveMultisigs[p.multisigAddress];
+    const views = multisigsOf(p, { path: { kind: 'multisig', threshold: p.threshold, voters: null, members: p.totalMembers, timelockSeconds: null, timelockText: null, version: null }, signers: (mains?.members ?? p.members ?? []).map(signerView), readAt: null, address: p.multisigAddress }, m.live);
+    const held = (address: string | null | undefined) => {
+      const money = moneyOf(m.live, address), view = views.find(v => v.address === address);
+      return money ? { holdsUsd: money.usd, holds: moneySay(money), ...(view && apart(view, views) ? { signersShared: apart(view, views) } : {}), balanceReadAt: money.readAt } : {};
+    };
     return out({
       protocol: label,
       lookupName: p.name,
@@ -179,7 +220,8 @@ export function registerTools(server: McpServer): void {
         configAuthority: p.configAuthority ?? null,
         multisigAddress: p.multisigAddress,
         upgradeAuthority: p.authorityAddress,
-        additionalRoles: (p.governanceRoles || []).map(g => ({ role: g.role, scope: g.scope, threshold: g.threshold, timelock: g.timelock, address: g.address, status: g.status })),
+        additionalRoles: (p.governanceRoles || []).map(g => ({ role: g.role, scope: g.scope, threshold: g.threshold, timelock: g.timelock, address: g.address, status: g.status, ...held(g.address) })),
+        ...(p.governanceRoles?.some(g => g.address === p.multisigAddress) ? {} : held(p.multisigAddress)),
       },
       programs: (p.programs || []).map(x => ({ name: x.name, id: x.id, upgradeAuthority: x.authority })),
       upgrades: { lastUpgrade: p.lastUpgrade || null, inLast30Days: p.upgradesLast30d, verifiedBuild: p.verifiedBuild ?? null },
@@ -196,6 +238,7 @@ export function registerTools(server: McpServer): void {
       } : null,
       insurance: { label: insuranceLabel(p), policy: p.insuranceFund?.reimbursementPolicy ?? null, source: p.insuranceFund?.sourceUrl ?? null },
       exploits: exploits.map(h => ({ date: h.date, protocol: h.protocol, amountUsd: h.amountUsd, category: h.category, recovered: h.pledged ? 'pledged by the team, not confirmed as paid' : h.recovered ?? null, summary: h.rootCause ?? null, link: h.link ?? null })),
+      connections: connectionsOf(m, p.name, t.tvl),
       notes: p.publicDocs?.other ? { text: p.publicDocs.other, source: p.publicDocs.source ?? null, updatedAt: p.publicDocs.updatedAt ?? null } : null,
       onChainRead: freshness(liveState?.lastChecked),
       openThreatAlerts: liveState?.threatAlerts?.length ?? 0,

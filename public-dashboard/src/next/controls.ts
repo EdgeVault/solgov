@@ -93,7 +93,7 @@ export function holdersOf(p: PView, site: Site): Holder[] {
   }
 
   for (const c of p.breaker.controllers) {
-    const powers: Power[] = p.breaker.kind === 'pause-only' || /council|^pause/i.test(c.role) ? ['pause'] : /pause/i.test(c.role) ? ['limits', 'pause'] : ['limits']
+    const powers: Power[] = p.breaker.kind === 'pause-only' || /council|^pause|^halt/i.test(c.role) ? ['pause'] : /pause/i.test(c.role) ? ['limits', 'pause'] : ['limits']
     const say = stop(c.role)
     const was = find(c.address)
     if (was) { powers.forEach((x) => give(was, x, say)); continue }

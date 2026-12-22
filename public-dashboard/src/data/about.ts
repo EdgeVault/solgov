@@ -61,6 +61,9 @@ export const ABOUT: Record<string, string> = {
   'Bullet': "A perpetuals exchange that followed on from Zeta Markets. It runs on its own chain beside Solana and solgov hasn't verified a Bullet program on Solana itself yet.",
   'Bulk': 'A perpetuals exchange that trades on its own validator network and holds deposits in a Solana program. Its team has said a 4 of 7 multisig with time locks is being set up.',
   'DefiTuna': 'People borrow here to take larger positions in Orca pools and in its own.',
+  'Manifest': 'An open source exchange where orders sit in an order book on Solana.',
+  'Streamflow': 'Teams use it to release tokens over time and to run airdrops and staking.',
+  'Byreal': 'An exchange incubated by Bybit where people swap tokens and add money to pools.',
 };
 
 // What a team has said about its own links, in its words or close to them.

@@ -293,7 +293,7 @@ async function tool_check_nonce_activity(args: { address: string }): Promise<any
   const recent = inWindow.slice(0, 5);
   let inspected = 0;
   for (const sig of recent) {
-    const tx = await rpcCall('getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
+    const tx = await rpcCall('getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]);
     if (!tx || tx.error) continue;
     inspected++;
     const nonceIx = findNonceInstruction(tx);

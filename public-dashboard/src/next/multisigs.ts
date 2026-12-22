@@ -3,10 +3,11 @@
 // disclosure and is marked as such.
 
 import type { GovernanceRole, Protocol } from '../data/protocols';
-import type { GovActivityEntry, LiveDataResult } from '../hooks/useLiveData';
+import type { GovActivityEntry, LiveDataResult, MultisigMoney } from '../hooks/useLiveData';
 import { canVote } from '../lib/roles';
 import { formatTimelock } from '../lib/time';
-import { plain } from './fmt';
+import { joined, plain } from './fmt';
+import { usd } from '../../../solgov-mcp/src/explain';
 import { parseDuration } from './history';
 import type { PathState } from './ChangePath';
 import type { SignerView } from './model';
@@ -22,6 +23,7 @@ export interface MultisigView {
   signers: SignerView[] | null;
   readAt: string | null;
   use: GovActivityEntry | null;
+  money: MultisigMoney | null; // what its own vaults hold
 }
 
 export const BASIS: Record<MultisigView['basis'], string> = {
@@ -48,6 +50,39 @@ function parseThreshold(t: string | null): { threshold: number; voters: number; 
 
 const VERSION = { V4: 'Squads V4', V3: 'Squads V3' } as const;
 
+export const moneyOf = (live: LiveDataResult, address: string | null | undefined): MultisigMoney | null => (address ? live.liveMultisigMoney?.[address] ?? null : null);
+
+const WRITTEN: Record<string, string> = { onyc: 'ONyc', jitosol: 'JitoSOL', hyusd: 'hyUSD', msol: 'mSOL' };
+// What it holds by token, the most first. The price source writes some symbols in lower case, such as usdc.
+export function tokensIn(m: MultisigMoney): [string, number][] {
+  const by = new Map<string, number>();
+  for (const v of m.vaults) for (const t of v.tokens) {
+    if (!t.symbol) continue;
+    const s = WRITTEN[t.symbol.toLowerCase()] ?? (t.symbol === t.symbol.toLowerCase() ? t.symbol.toUpperCase() : t.symbol);
+    by.set(s, (by.get(s) ?? 0) + t.usd);
+  }
+  return [...by].sort((a, b) => b[1] - a[1]);
+}
+
+// "It holds $2.1M and most of it is USDC ($1.5M)." for the note under a multisig.
+export function moneySay(m: MultisigMoney): string {
+  if (m.usd < 1) return m.unpricedTokens ? 'The tokens in its vaults have no reliable price.' : 'Its vaults are empty.';
+  const top = tokensIn(m).filter(([, x]) => x >= m.usd / 20).slice(0, 3);
+  const spread = m.vaults.filter((v) => v.usd >= m.usd / 100).length;
+  return `It holds ${usd(m.usd)}${top.length ? `, mostly ${joined(top.map(([s, x]) => (top.length === 1 ? s : `${s} (${usd(x)})`)))}` : ''}.${spread > 1 ? ` That's in ${spread} vaults and the same signers control each one.` : ''}`;
+}
+
+// How far a multisig stands apart from the team's others: the signers with a vote on it who also vote on another one.
+export function apart(m: MultisigView, all: MultisigView[]): string | null {
+  const mine = m.signers?.filter((s) => s.canVote);
+  const rest = all.filter((x) => x !== m && x.signers?.length);
+  if (!mine?.length || !rest.length) return null;
+  const others = new Set(rest.flatMap((x) => x.signers!.filter((s) => s.canVote).map((s) => s.key)));
+  const n = mine.filter((s) => others.has(s.key)).length;
+  const where = rest.length === 1 ? `on the ${rest[0].name} multisig` : `on another of the ${rest.length + 1} multisigs solgov has signer lists for`;
+  return n === 0 ? `None of its voting signers can vote ${where}.` : `${n === mine.length ? `All ${n} of its` : `${n} of its ${mine.length}`} voting signers can also vote ${where}.`;
+}
+
 function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null {
   const read = r.address ? live.liveProgramDeploys?.multisigs?.[r.address] : undefined;
   const state = r.address ? live.liveMultisigs[r.address] : undefined;
@@ -72,6 +107,7 @@ function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null 
     signers: state?.members.length ? state.members.map(signerView) : null,
     readAt: read ? live.liveProgramDeploys?.scannedAt ?? null : null,
     use: r.address && live.liveGovActivity?.entries[r.address]?.complete ? live.liveGovActivity.entries[r.address] : null,
+    money: moneyOf(live, r.address),
   };
 }
 
@@ -85,7 +121,7 @@ export function multisigsOf(p: Protocol, main: Pick<MultisigView, 'path' | 'sign
   const head: MultisigView = {
     ...main, id: name ? id(name.name) : 'main', name: name?.name ?? (main.path.kind === 'multisig' ? 'Main multisig' : 'Main setup'),
     scope: own ? [name!.rest && !own.scope.includes(name!.rest) ? name!.rest : null, own.scope].filter(Boolean).join('. ') : null,
-    basis: 'read', main: true, use: entry?.complete ? entry : null,
+    basis: 'read', main: true, use: entry?.complete ? entry : null, money: moneyOf(live, main.address),
   };
   if (main.path.kind === 'dao') {
     const i = rest.findIndex(v => v.path.kind === 'dao');

@@ -175,6 +175,7 @@ const NAMED: Record<string, string> = {
   'Cosmos EVM chains': 'cosmos.webp',
   'Slope Wallet': 'slope.webp',
   'Texture': 'texture.webp',
+  'Synthetify': 'synthetify.webp',
   'Prime Numbers Fi': 'primenumbers.webp',
   'Elemental DeFi': 'elemental.webp',
   'Reflect Money': 'reflect.webp',

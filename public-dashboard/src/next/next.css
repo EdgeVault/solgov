@@ -1128,6 +1128,7 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
 @media (min-width: 1200px) {
   .sg-table.home { table-layout: fixed; }
   .sg-table.home tbody tr.row > * { vertical-align: middle; height: 76px; padding-block: 8px; }
+  .sg-table.home tbody tr.row > td:is(.num, .mono) { padding-top: 10px; }
   .sg-table.home .pname .sg-logo { top: 50%; translate: 0 -50%; }
   .sg-table.home tr.row > th { padding-right: 0; white-space: nowrap; }
   .sg-table.home thead th:nth-child(1) { width: 286px; }
@@ -1191,6 +1192,7 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
 .sg-table .story .muted { color: var(--muted); }
 @media (min-width: 861px) {
   .sg-table.exploits tbody tr.row > * { vertical-align: middle; height: 60px; padding-block: 8px; }
+  .sg-table.exploits tbody tr.row > td:is(.num, .mono) { padding-top: 10px; }
   .sg-table.exploits tr > :first-child:not([colspan]) { padding-left: 20px; }
   .sg-table.exploits tr > :last-child:not([colspan]) { padding-right: 20px; }
   .sg-table.exploits tr.row td:nth-child(4) { padding-left: 24px; }

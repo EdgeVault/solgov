@@ -61,7 +61,7 @@ function byChain(sol: number, evm: number, list: { name: string; usd: number }[]
   return [{ name: 'Solana', usd: sol, sol: true }, ...own.map((c) => ({ name: chainName(c.name), usd: c.usd, sol: false })), ...(rest > 0 ? [{ name: 'Other EVM chains', usd: rest, sol: false }] : [])]
 }
 
-const BACK = { full: 'It was returned in full.', partial: 'Part of it was returned.', none: 'Nothing is recorded as returned.' }
+const BACK = { full: 'It was returned or repaid in full.', partial: 'Part of it was returned or repaid.', none: 'Nothing is recorded as returned or repaid.' }
 
 // Every chain, or every exploit, as a block as big as its amount. Solana is blue.
 function Market({ list }: { list: Measure[] }) {

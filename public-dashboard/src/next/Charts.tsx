@@ -98,8 +98,8 @@ const returned = (x: ExploitView) =>
   x.pledged ? 'Pledged by the team' : x.recovered === 'full' ? 'In full' : x.recovered === 'partial' ? 'In part' : x.recovered === 'none' ? 'None recorded' : 'Not recorded'
 
 const CAME_BACK: Record<string, string> = {
-  'Pledged by the team': 'The team has pledged to repay it.', 'In full': 'It was returned in full.', 'In part': 'Part of it was returned.',
-  'None recorded': 'Nothing is recorded as returned.', 'Not recorded': "Whether anything was returned isn't recorded.",
+  'Pledged by the team': 'The team has pledged to repay it.', 'In full': 'It was returned or repaid in full.', 'In part': 'Part of it was returned or repaid.',
+  'None recorded': 'Nothing is recorded as returned or repaid.', 'Not recorded': "Whether anything was returned or repaid isn't recorded.",
 }
 
 const ALIAS: Record<string, string> = { Vectis: 'Vectis Finance' }
@@ -208,7 +208,7 @@ function Exploits({ site }: { site: Site }) {
         items={[
           ['Recorded in total', usd(sum(rows)), several(rows.length)],
           ['Largest', usd(largest.amountUsd), largest.name],
-          ['Returned in full', usd(sum(full)), `${several(full.length)}${pledged.length ? ` with a further ${usd(sum(pledged))} pledged` : ''}`],
+          ['Returned or repaid in full', usd(sum(full)), `${several(full.length)}${pledged.length ? ` with a further ${usd(sum(pledged))} pledged` : ''}`],
           ['Returned in part', usd(sum(part)), `${several(part.length)} shown at the full amount taken`],
         ]}
       />

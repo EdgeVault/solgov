@@ -113,6 +113,17 @@
       "link": "https://www.halborn.com/blog/post/explained-the-cypher-protocol-hack-august-2023"
     },
     {
+      "date": "2023-10-17",
+      "protocol": "Synthetify",
+      "amountUsd": 230000,
+      "category": "vote",
+      "rootCause": "Synthetify's DAO controlled its program and a yes vote from about 1% of the tokens was enough to pass a proposal. Neodyme reported that the attacker put up empty proposals over three months to see whether anyone else would vote and then passed one that changed the program's code. On-chain 106,510 USDC, 4,252 mSOL and 814 stSOL left the protocol in three transactions between 09:19 and 09:23 UTC",
+      "recovered": "none",
+      "recoveryNote": "No funds were reported as recovered. Blockworks reported that they had been sent to Tornado Cash by the time other members noticed",
+      "affectedProtocols": [],
+      "link": "https://x.com/Neodyme/status/1715149044794655145"
+    },
+    {
       "date": "2024-05-16",
       "protocol": "Pump.fun",
       "amountUsd": 1900000,
@@ -247,6 +258,17 @@
       "link": "https://x.com/Loopscale/status/2118502123705159769"
     },
     {
+      "date": "2026-11-27",
+      "protocol": "DiversiFi",
+      "amountUsd": 353000,
+      "category": "oracle",
+      "rootCause": "DiversiFi says the attacker got in through an image upload feature that used an outdated library and reached the services that submit prices for its vaults. They sent in manipulated prices and withdrew far more than their shares were worth from 15 of its 211 vaults from 03:41 UTC until it froze the protocol at 07:46 UTC",
+      "recovered": "partial",
+      "recoveryNote": "DiversiFi said on 2 December that it had refilled 14 of the 15 vaults from its own treasury. The last one, MUSK4, was retired and its holders are repaid through claims with payments due to start on 8 January 2027. Nothing had been reported as returned by the attacker",
+      "affectedProtocols": [],
+      "link": "https://x.com/useDiversiFi/status/2127979384078209347"
+    },
+    {
       "date": "2026-12-11",
       "protocol": "Hylo",
       "amountUsd": 5190000,
@@ -265,7 +287,7 @@
       "rootCause": "Per Lavarage's post-mortem, a vulnerability in its internal deployment tooling gave the attacker access to the server holding the key that signs its prices. Forged prices signed with that key made collateral look worth far more than it was, and loans against it drew about 3,352 SOL and 72,403 USDC of idle liquidity from the lending portion of the SOL and USDC pools. Lavarage puts the total at roughly $260,000 at the time and says the signed price was not checked against an independent market source before it was accepted. It says the flaw was not in its lending, risk or liquidation logic",
       "recovered": "full",
       "pledged": true,
-      "recoveryNote": "Lavarage said it will make affected stakers whole and that its recovery plans will follow in a separate announcement. It says its team held about 53% of the SOL pool and 72% of the USDC pool. New positions are paused while repaying and selling stay open. The funds were bridged to Ethereum and 183 ETH was moved into Tornado Cash. A 10% bounty was offered and its deadline passed at 02:00 UTC on 17 December",
+      "recoveryNote": "Lavarage said on 22 December that every outside staker affected will be able to withdraw their full balance from before the incident once the pools reopen. Its team and close partners are holding back their own withdrawals so the others can go first and no reopening date was given. Lavarage says its team held about 53% of the SOL pool and 72% of the USDC pool. New positions are paused while repaying and selling stay open. The funds were bridged to Ethereum and 183 ETH was moved into Tornado Cash. A 10% bounty was offered and its deadline passed at 02:00 UTC on 17 December",
       "affectedProtocols": [],
       "link": "https://x.com/Lavaragexyz/status/2134236742337306706"
     },

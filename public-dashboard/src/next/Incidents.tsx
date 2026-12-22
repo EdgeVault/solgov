@@ -161,7 +161,7 @@ export function Incidents({ list, onPick }: { list: ExploitView[]; onPick: (id: 
       <p className="sg-say">
         {told ? (
           <span>
-            <strong>{told.name}</strong> had {usd(told.amountUsd)} taken on {fmtDate(told.date)}{THROUGH[told.category] ?? ''}{told.pledged ? ' and the team has pledged to repay it' : told.recovered === 'full' ? ' and it was returned in full' : told.recovered === 'partial' ? ' and part of it was returned' : ''}.
+            <strong>{told.name}</strong> had {usd(told.amountUsd)} taken on {fmtDate(told.date)}{THROUGH[told.category] ?? ''}{told.pledged ? ' and the team has pledged to repay it' : told.recovered === 'full' ? ' and it was returned or repaid in full' : told.recovered === 'partial' ? ' and part of it was returned or repaid' : ''}.
             {finger ? <> <button type="button" className="sg-clear" onClick={() => onPick(told.id)}>Read more</button></> : null}
           </span>
         ) : (

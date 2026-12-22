@@ -1,11 +1,14 @@
 // Facts about one protocol, worked out from the live state. Shared by the MCP server and the website so
 // both always give the same answer. No network access and no server imports here.
 
-import type { AdminWatch, LiveDataResult, PendingUpgrade } from '../../public-dashboard/src/hooks/useLiveData';
+import type { AdminWatch, LiveDataResult, PendingUpgrade, SpendingLimit } from '../../public-dashboard/src/hooks/useLiveData';
 
 // ---- Pending proposals ----------------------------------------------------------------------------
 
 const family = (n: string) => n.replace(/\s*\(.*\)\s*$/, '').trim();
+
+// Whether a multisig's label is the protocol itself or one of its parts. A retired multisig keeps its own label.
+const belongsTo = (label: string, name: string) => label === name || (!/\((former|historical)\b/i.test(label) && family(label) === name);
 
 // Proposals Squads would still let execute, grouped under the dashboard protocol name, with the same
 // rules as the table's dot: executable flag from the scanner, retired multisigs kept under their own label.
@@ -15,11 +18,15 @@ export function pendingFor(name: string, live: Pick<LiveDataResult, 'livePending
     if (typeof r0.executable === 'boolean') { if (!r0.executable) continue; }
     else if (r0.stale === true && (r0.status === 'Active' || r0.kind === 'ConfigChange')) continue;
     const r = withStaleMeaning(r0);
-    if (/\((former|historical)\b/i.test(r.protocol)) { if (r.protocol === name) out.push(r); continue; }
-    if (r.protocol === name || family(r.protocol) === name) out.push(r);
+    if (belongsTo(r.protocol, name)) out.push(r);
   }
   return out;
 }
+
+// Limits that let named wallets send from the protocol's multisigs without the usual approvals. Null when
+// the scan has not read them.
+export const spendingLimitsFor = (name: string, live: Pick<LiveDataResult, 'liveSpendingLimits'>): SpendingLimit[] | null =>
+  live.liveSpendingLimits?.limits.filter(l => belongsTo(l.multisigName, name)) ?? null;
 
 // Whether the scan read this protocol's own multisig. It covers Squads V4 only, so for anything else an
 // empty list says nothing about what is queued.

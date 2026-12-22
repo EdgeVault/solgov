@@ -842,6 +842,9 @@ function peerIp(req: http.IncomingMessage): string {
   return req.socket.remoteAddress || 'unknown';
 }
 
+// Enough to count one submitter's entries without keeping their address.
+const submitterId = (ip: string) => 'web:' + crypto.createHmac('sha256', WEBHOOK_SECRET || TG_TOKEN).update(ip).digest('hex').slice(0, 16);
+
 // A request from a process on this box: loopback peer and no forwarding headers, so it did not come
 // through Vercel or Cloudflare.
 function isLocalCall(req: http.IncomingMessage): boolean {
@@ -1101,7 +1104,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/state': {
         get: {
           summary: 'Full monitor state (heavy)',
-          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
+          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _spendingLimits, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_spendingLimits.limits` lists the Squads V4 spending limits on tracked multisigs, read every 6 hours; `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
           responses: { '200': { description: 'Complete state object' } },
         },
       },
@@ -1344,6 +1347,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       attach('_adminWatch', 'admin-watch.json');
       attach('_circuitBreakers', 'circuit-breakers.json');
       if (raw._circuitBreakers) delete raw._circuitBreakers.changes; // change log is internal
+      attach('_spendingLimits', 'spending-limits.json');
       attach('_govActivity', 'gov-activity.json');
       // pendingProposals in monitor-state is a recent-activity heuristic; serve the count of proposals
       // that can actually still execute, from the pending-upgrades scan, or null when it is unavailable.
@@ -1561,7 +1565,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       res.end(JSON.stringify({ error: verified.error }));
       return;
     }
-    const result = addTracked({ address, label, addedBy: clientIp(req), baseline: verified.baseline });
+    const result = addTracked({ address, label, addedBy: submitterId(clientIp(req)), baseline: verified.baseline });
     res.setHeader('Content-Type', 'application/json');
     if (!result.ok) {
       res.writeHead(409);
@@ -1861,6 +1865,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'oracleConfig', file: 'oracle-config.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('oracle-config.json'), ['scannedAt']) },
       { name: 'daoRisk', file: 'dao-risk.json', expectedHours: 36, stampAt: stampOf(readJson('dao-risk.json'), ['scannedAt', 'computedAt', 'updatedAt']) },
       { name: 'composability', file: 'composability.json', expectedHours: 36, stampAt: stampOf(readJson('composability.json'), ['scannedAt']) },
+      { name: 'spendingLimits', file: 'spending-limits.json', expectedHours: 14, stampAt: stampOf(readJson('spending-limits.json'), ['scannedAt']) },
       { name: 'adminPath', file: 'admin-path.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('admin-path.json'), ['scannedAt']) },
       { name: 'circuitBreakers', file: 'circuit-breakers.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('circuit-breakers.json'), ['scannedAt']) },
       { name: 'publicFixWatch', file: 'public-fix-watch.json', expectedHours: 48, stampAt: stampOf(readJson('public-fix-watch.json'), ['scannedAt']) },

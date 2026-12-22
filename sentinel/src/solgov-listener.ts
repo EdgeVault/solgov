@@ -253,7 +253,7 @@ async function processState(name: string, snap: MultisigSnapshot, perms: Record<
   // monitor-state, never post to the public channel or the risk-team threads.
   const tracked = isTrackedName(name);
   try {
-    const { threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys } = snap;
+    const { threshold, memberCount, voterCount, voterKeys, timeLock, configAuthority, memberKeys } = snap;
     // The first read of an older multisig is only a baseline here. Its row is left to the scan, which
     // compares it with the last one stored and so reports a change made before this read.
     const older = perms === null;
@@ -291,13 +291,13 @@ async function processState(name: string, snap: MultisigSnapshot, perms: Record<
     // change made before the first notification is still reported.
     if (!prev && tracked) prev = listTracked().find(m => m.address === address)?.baseline;
     if (!prev) {
-      prevState[name] = { address, threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys };
+      prevState[name] = { address, threshold, memberCount, voterCount, voterKeys, timeLock, configAuthority, memberKeys };
       savePrevState();
       console.log(`[INIT] ${name}: ${threshold}/${memberCount}, timelock=${timeLock}s, configAuth=${configAuthority === 'autonomous' ? 'autonomous' : configAuthority.slice(0, 12) + '...'}`);
       return;
     }
 
-    const now: PrevEntry = { threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys };
+    const now: PrevEntry = { threshold, memberCount, voterCount, voterKeys, timeLock, configAuthority, memberKeys };
     const typedChanges = classifyV4Change(prev, now);
     const severity = overallSeverity(typedChanges);
     const changes = typedChanges.map(c => c.detail);
@@ -348,7 +348,7 @@ async function processState(name: string, snap: MultisigSnapshot, perms: Record<
       });
     }
 
-    prevState[name] = { address, threshold, memberCount, voterCount, timeLock, configAuthority, memberKeys };
+    prevState[name] = { address, threshold, memberCount, voterCount, voterKeys, timeLock, configAuthority, memberKeys };
     savePrevState();
   } catch (e: any) {
     console.error(`[ERROR] ${name}:`, e.message?.slice(0, 60));
@@ -470,20 +470,23 @@ function saveProgramStateSoon() {
   }, 2000);
 }
 
-// Notifications sent while the socket was down are lost, so compare every watched program with its
-// stored deploy slot and upgrade key after each connect. Reads 45 bytes per account, 100 per call.
+// Notifications can be lost, so every watched program is compared with its stored deploy slot and
+// upgrade key after each connect and every 6 hours. Reads 45 bytes per account, 100 per call.
 async function recheckPrograms(conn: Connection, watched: { name: string; address: string }[]) {
   for (let i = 0; i < watched.length; i += 100) {
     const batch = watched.slice(i, i + 100);
     try {
-      const infos = await conn.getMultipleAccountsInfo(batch.map(w => new PublicKey(w.address)), { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER });
+      const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(batch.map(w => new PublicKey(w.address)), { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER });
       for (let k = 0; k < batch.length; k++) {
         const parsed = infos[k] ? readProgramData(infos[k]!.data) : null;
         const prog = PROGRAM_DATA_WATCH.find(p => p.name === batch[k].name);
         if (!parsed || !prog || lastDeploySlot[prog.programId] === undefined) continue;
         if (parsed.deploySlot > lastDeploySlot[prog.programId] || parsed.authority !== lastUpgradeAuthority[prog.programId]) {
-          console.log(`[RECHECK] ${prog.name}: changed while the socket was down`);
-          enqueue(batch[k].address, () => handleProgramUpgrade(prog.name, conn, prog.programId));
+          console.log(`[RECHECK] ${prog.name}: changed without a notification`);
+          const header = infos[k]!.data;
+          enqueue(batch[k].address, async () => {
+            if (!isStaleSlot(batch[k].address, context.slot)) await handleProgramUpgrade(prog.name, conn, prog.programId, header);
+          });
         }
       }
     } catch (e: any) {
@@ -492,14 +495,19 @@ async function recheckPrograms(conn: Connection, watched: { name: string; addres
   }
 }
 
-async function handleProgramUpgrade(name: string, conn: Connection, programId: string) {
+// `programData` is the start of the ProgramData account when the caller already has it. Reading it again
+// could reach a node that has not seen the change yet, and the upgrade would then be missed.
+async function handleProgramUpgrade(name: string, conn: Connection, programId: string, programData?: Buffer) {
   try {
-    const info = await conn.getAccountInfo(new PublicKey(programId));
-    if (!info || !info.executable) return;
-    const pdKey = new PublicKey(info.data.slice(4, 36));
-    const pdInfo = await conn.getAccountInfo(pdKey, { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER });
-    if (!pdInfo) return;
-    const parsed = readProgramData(pdInfo.data);
+    if (!programData) {
+      const info = await conn.getAccountInfo(new PublicKey(programId));
+      if (!info || !info.executable) return;
+      const pdKey = new PublicKey(info.data.slice(4, 36));
+      const pdInfo = await conn.getAccountInfo(pdKey, { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER });
+      if (!pdInfo) return;
+      programData = pdInfo.data;
+    }
+    const parsed = readProgramData(programData);
     if (!parsed) {
       console.log(`[SKIP] ${name}: ProgramData for ${programId.slice(0, 12)} did not parse`);
       return;
@@ -802,7 +810,10 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
           const progName = changedItem.name.replace(' (upgrade)', '');
           const prog = PROGRAM_DATA_WATCH.find(p => p.name === progName);
           if (prog && !isStaleSlot(changedItem.address, notifSlot)) {
-            enqueue(changedItem.address, async () => { await sleep(1000); await handleProgramUpgrade(progName, conn, prog.programId); });
+            const raw = Array.isArray(notifValue?.data) ? notifValue.data[0] : null;
+            const header = typeof raw === 'string' ? Buffer.from(raw, 'base64') : undefined;
+            // The wait gives the time of the upgrade's block a moment to become available.
+            enqueue(changedItem.address, async () => { await sleep(1000); await handleProgramUpgrade(progName, conn, prog.programId, header); });
           }
         }
       }
@@ -943,7 +954,7 @@ async function main() {
 
   console.log(`\nStarting WebSocket listener (${WATCH_LIST.length} accounts + ${programDataWatch.length} program data + ${adminWatcher?.targets.length || 0} admin accounts)...\n`);
   connectWebSocket(conn, programDataWatch);
-  setInterval(() => { void reVerifyAll(conn, 'every 6h'); void recheckAdmin(conn, 'every 6h'); }, 6 * 3600_000);
+  setInterval(() => { void reVerifyAll(conn, 'every 6h'); void recheckPrograms(conn, programDataWatch); void recheckAdmin(conn, 'every 6h'); }, 6 * 3600_000);
 
   try {
     const { watchRegistry } = require('./user-tracked-multisigs');

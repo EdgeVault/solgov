@@ -3,6 +3,7 @@
 import * as fs from 'fs';
 import { writeJsonAtomic } from './utils/json-file';
 import * as path from 'path';
+import { withoutRepeatedUpgrades } from './utils/upgrade-events';
 
 const LOG_FILE = path.join(__dirname, '..', 'data', 'activity-log.jsonl');
 const STATE_FILE = path.join(__dirname, '..', 'data', 'monitor-state.json');
@@ -62,7 +63,7 @@ const isChange = (e: ActivityEvent): boolean => !/authority MISMATCH:|upgrade ke
 // Earlier rows recorded an upgrade key change as an ordinary transaction.
 const withType = (e: ActivityEvent): ActivityEvent =>
   e?.type === 'VaultTx' && /: who can upgrade it changed from /.test(e.detail ?? '') ? { ...e, type: 'AuthorityChange' } : e;
-const forReaders = (events: ActivityEvent[]): ActivityEvent[] => events.filter(isChange).map(withType);
+const forReaders = (events: ActivityEvent[]): ActivityEvent[] => withoutRepeatedUpgrades(events.filter(isChange).map(withType));
 
 export function readActivityLog(): ActivityEvent[] {
   migrateOnce();

@@ -14,6 +14,7 @@ import { fanoutEvent } from './webhook-registry';
 import { readAccounts, type ReadAccount } from './utils/rpc-read';
 import { readProgramData } from './detectors/program-upgrade';
 import { snapshotDue } from './utils/snapshot-due';
+import { updateSpendingLimits } from './spending-limits';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -1022,6 +1023,16 @@ async function main() {
       }
       await writeDaoRiskSnapshot(conn, realms.reads);
     } catch (e: any) { console.log('  Realms scan failed:', e.message); }
+    if (snapshotDue('spending-limits.json', 6)) try {
+      for (const c of await updateSpendingLimits(conn)) {
+        logActivity(c.protocol, c.type, c.detail, c.multisig);
+        allChanges.push(`<b>${escapeHtml(alertName(c.protocol))}</b>\n${escapeHtml(c.detail)}`);
+        changeSeverities.push(c.severity);
+        publicEligible.push(true);
+        await sendToSubscribers({ protocol: c.protocol, severity: c.severity, type: 'ConfigChange', message: c.detail });
+        await sendWebhook({ protocol: c.protocol, severity: c.severity, type: c.type, message: c.detail });
+      }
+    } catch (e: any) { console.log('  Spending limit scan failed:', e.message); }
     // Slower snapshots for the dashboard. Neither raises alerts.
     if (snapshotDue('oracle-sources.json', 6)) try { await writeOracleSnapshot(conn); } catch (e: any) { console.log('  Oracle scan failed:', e.message); }
     if (snapshotDue('composability.json', 24)) try { await writeComposabilitySnapshot(conn); } catch (e: any) { console.log('  Composability scan failed:', e.message); }

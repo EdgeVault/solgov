@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cadenceFromKeys, dedupeUpgradesByFamily, protocolFamily, upgradeHourKey } from '../src/utils/upgrade-events';
+import { cadenceFromKeys, dedupeUpgradesByFamily, protocolFamily, upgradeHourKey, withoutRepeatedUpgrades } from '../src/utils/upgrade-events';
 
 test('protocolFamily strips nested parentheticals', () => {
   assert.equal(protocolFamily('Raydium (LaunchLab)'), 'Raydium');
@@ -54,4 +54,16 @@ test('a single observation has no interval', () => {
   assert.equal(row.observed, 1);
   assert.equal(row.meanIntervalDays, null);
   assert.equal(row.last30d, 1);
+});
+
+test('each upgrade is listed once, and a scan row with no listener row stays', () => {
+  const up = (protocol: string, detail: string, timestamp: string) => ({ type: 'ProgramUpgrade', protocol, detail, timestamp });
+  const live = [
+    up('Marginfi (Lending V2)', 'Program code updated at 10:00 UTC (program MFv2...)', '2026-10-21T10:08:51.000Z'),
+    up('Helium (Data Credits)', 'Program code updated at 19:00 UTC (program cred...)', '2026-12-10T19:06:35.000Z'),
+  ];
+  const repeated = up('Project 0', 'Lending V2 upgraded: 2026-10-21 11:08 BST', '2026-10-22T06:00:00.000Z');
+  const onlyInScan = up('Helium', 'Entity Manager upgraded: 2026-12-10 19:06 GMT', '2026-12-11T06:03:53.458Z');
+  const other = { type: 'ThresholdLowered', protocol: 'Helium', detail: 'Threshold: 4 → 3', timestamp: '2026-12-11T06:03:53.458Z' };
+  assert.deepEqual(withoutRepeatedUpgrades([...live, repeated, onlyInScan, { ...onlyInScan, timestamp: '2026-12-12T06:00:00.000Z' }, other]), [...live, onlyInScan, other]);
 });

@@ -1,6 +1,7 @@
 // Pure helpers for reasoning about program-upgrade events in the activity log. Kept free of I/O
 // so they can be unit-tested and shared by the API (cadence endpoint) and any scanner.
 
+import { normaliseName } from '../llm-tools';
 import { protocolOf } from './protocol-names';
 
 export interface UpgradeEventLike { protocol?: string; type?: string; detail?: string; timestamp?: string; date?: string }
@@ -10,20 +11,46 @@ export function protocolFamily(name: string): string {
   return name.replace(/\s*\(.*\)\s*$/, '').trim();
 }
 
+// The program and UTC minute named in a monitor digest row, or null for any other row.
+function digestUpgrade(e: UpgradeEventLike): { program: string; minute: string } | null {
+  const m = /^(.*?)\s*upgraded:\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})\s*(BST|GMT)/i.exec(e.detail || '');
+  if (!m) return null;
+  const utcMs = Date.parse(`${m[2]}T${m[3]}:${m[4]}:00Z`) - (m[5].toUpperCase() === 'BST' ? 3600000 : 0);
+  return { program: m[1].replace(/^[^\p{L}\p{N}]+/u, ''), minute: new Date(utcMs).toISOString().slice(0, 16) };
+}
+
 // One upgrade is reported twice: in real time by the listener ("Program 6EF8... upgraded at 10:00
 // UTC", whose event timestamp is the upgrade time) and later by the monitor digest ("Bonding Curve
 // upgraded: 2026-09-15 11:34 BST", which carries the upgrade time in its text and can repeat across
 // runs). Both collapse onto the UTC hour the upgrade happened.
 export function upgradeHourKey(e: UpgradeEventLike): string | null {
-  const m = /upgraded:\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})\s*(BST|GMT)/i.exec(e.detail || '');
-  if (m) {
-    const utcMs = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`) - (m[4].toUpperCase() === 'BST' ? 3600000 : 0);
-    return new Date(utcMs).toISOString().slice(0, 13);
-  }
+  const digest = digestUpgrade(e);
+  if (digest) return digest.minute.slice(0, 13);
   const ts = e.timestamp || e.date;
   if (!ts) return null;
   const t = Date.parse(ts);
   return Number.isNaN(t) ? null : new Date(t).toISOString().slice(0, 13);
+}
+
+// Leaves one row per upgrade: a digest row goes when the listener recorded the same program at the same
+// minute, or when an earlier digest row already said it. A digest row with no match is the only record
+// of that upgrade and stays.
+export function withoutRepeatedUpgrades<T extends UpgradeEventLike>(events: T[]): T[] {
+  const id = (protocol: string, program: string, minute: string) => [normaliseName(protocolOf(protocol)), normaliseName(program), minute].join('|');
+  const seen = new Set<string>();
+  for (const e of events) {
+    if (e?.type !== 'ProgramUpgrade' || !e.protocol || !e.timestamp || digestUpgrade(e)) continue;
+    const part = /\((.*)\)\s*$/.exec(e.protocol)?.[1];
+    if (part) seen.add(id(e.protocol, part, e.timestamp.slice(0, 16)));
+  }
+  return events.filter(e => {
+    const digest = e?.type === 'ProgramUpgrade' && e.protocol ? digestUpgrade(e) : null;
+    if (!digest) return true;
+    const key = id(e.protocol!, digest.program, digest.minute);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 // Distinct upgrade hours per protocol family, ignoring events the monitor could not attribute.

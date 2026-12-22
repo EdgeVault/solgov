@@ -15,6 +15,7 @@ export interface MultisigSnapshot {
   threshold: number;
   memberCount: number;
   voterCount?: number;
+  voterKeys?: string[];
   timeLock: number;
   configAuthority: string; // 'autonomous' when unset or the System Program
   memberKeys: string[];
@@ -31,11 +32,13 @@ export function normaliseConfigAuthority(ca: string | null | undefined): string 
 export function snapshotFromV4(ms: any, address?: string): MultisigSnapshot {
   const maskOf = (m: any) => { const mask = (m.permissions as any)?.mask ?? (m.permissions as any) ?? 0; return typeof mask === 'number' ? mask : 0; };
   const ca = (ms as any).configAuthority;
+  const voters = ms.members.filter((m: any) => maskOf(m) & PERM_VOTE);
   return {
     ...(address ? { address } : {}),
     threshold: ms.threshold,
     memberCount: ms.members.length,
-    voterCount: ms.members.filter((m: any) => maskOf(m) & PERM_VOTE).length,
+    voterCount: voters.length,
+    voterKeys: voters.map((m: any) => m.key.toBase58()),
     timeLock: ms.timeLock,
     configAuthority: normaliseConfigAuthority(ca ? ca.toBase58() : null),
     memberKeys: ms.members.map((m: any) => m.key.toBase58()),
@@ -87,6 +90,12 @@ export function classifyV4Change(prev: MultisigSnapshot, now: MultisigSnapshot):
   if (typeof prev.voterCount === 'number' && typeof now.voterCount === 'number' && prev.voterCount !== now.voterCount) {
     const sev: Severity = now.voterCount < prev.voterCount ? 'HIGH' : 'MONITOR';
     events.push({ type: 'VotersChanged', detail: `Members who can vote on proposals: ${prev.voterCount} → ${now.voterCount}`, severity: sev });
+  } else if (prev.voterKeys && now.voterKeys) {
+    // The same number can vote, but an existing member gained or lost the right to.
+    const moved = now.memberKeys.filter(k => prev.memberKeys.includes(k) && prev.voterKeys!.includes(k) !== now.voterKeys!.includes(k));
+    if (moved.length > 0) {
+      events.push({ type: 'VotersChanged', detail: `Voting rights changed for ${moved.length} existing signer${moved.length === 1 ? '' : 's'} (${now.voterKeys.length} can vote, as before)`, severity: 'HIGH' });
+    }
   }
 
   if (prev.configAuthority !== now.configAuthority) {

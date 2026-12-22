@@ -542,6 +542,23 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
             </Fold>
           )}
 
+          {p.spendingLimits.length > 0 && (
+            <Fold id="sg-sl" title="Spending limits" sum={`${p.spendingLimits.length} set up`}>
+              <p>A spending limit lets named wallets send up to a set amount from the multisig without the usual approvals.</p>
+              <ul className="sg-list" style={{ marginTop: 12 }}>
+                {p.spendingLimits.map((l) => (
+                  <li key={l.account}>
+                    <span className="d">{l.amount}</span>
+                    <span>
+                      {l.text.charAt(0).toUpperCase() + l.text.slice(1)}
+                      {l.multisig ? ` from ${l.multisig}` : ''}. <a href={explorer(l.account)}>View it</a>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Fold>
+          )}
+
       <AllMultisigs p={p} site={site} shown={ms.id} onPick={pick} />
 
           {p.programs.length > 0 && (

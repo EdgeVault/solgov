@@ -1,0 +1,6 @@
+Contact: https://github.com/EdgeVault/solgov/security/advisories/new
+Contact: https://x.com/Trader_CSK
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://solgov.xyz/.well-known/security.txt
+Policy: https://github.com/EdgeVault/solgov/blob/main/SECURITY.md

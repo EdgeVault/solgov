@@ -37,5 +37,5 @@ export function snapshotFromOlder(owner: string, data: Buffer): MultisigSnapshot
     return null;
   }
   if (!threshold || threshold > memberKeys.length) return null;
-  return { threshold, memberCount: memberKeys.length, voterCount: memberKeys.length, timeLock: 0, configAuthority: 'autonomous', memberKeys };
+  return { threshold, memberCount: memberKeys.length, voterCount: memberKeys.length, voterKeys: memberKeys, timeLock: 0, configAuthority: 'autonomous', memberKeys };
 }

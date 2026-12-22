@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "test": "node --test \"test/**/*.test.mjs\"",
     "preview": "vite preview",
-    "postbuild": "node -e \"const fs=require('fs');fs.copyFileSync('vercel.json','dist/vercel.json');if(fs.existsSync('.vercel/project.json')){fs.mkdirSync('dist/.vercel',{recursive:true});fs.copyFileSync('.vercel/project.json','dist/.vercel/project.json')}\""
+    "postbuild": "node -e \"const fs=require('fs');fs.copyFileSync('vercel.json','dist/vercel.json');if(fs.existsSync('.vercel/project.json')){fs.mkdirSync('dist/.vercel',{recursive:true});fs.copyFileSync('.vercel/project.json','dist/.vercel/project.json')}\" && node scripts/security-headers.mjs"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",

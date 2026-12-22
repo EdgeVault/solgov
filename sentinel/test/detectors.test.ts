@@ -24,6 +24,16 @@ test('removing three or more signers is CRITICAL', () => {
   assert.equal(r.find(c => c.type === 'SignersRemoved')?.severity, 'CRITICAL');
 });
 
+test('voting rights moving between existing signers is reported when the number of voters stays the same', () => {
+  const before = { ...base, voterCount: 3, voterKeys: ['a', 'b', 'c'] };
+  assert.deepEqual(classifyV4Change(before, { ...before, voterKeys: ['a', 'b', 'd'] }).map(c => [c.type, c.severity]), [['VotersChanged', 'HIGH']]);
+  // Replacing a voter with a new voter is only a rotation, and a snapshot saved before voters were recorded says nothing.
+  assert.deepEqual(types(before, { ...before, memberKeys: ['a', 'b', 'x', 'd', 'e'], voterKeys: ['a', 'b', 'x'] }), ['SignerRotation']);
+  assert.deepEqual(types({ ...base, voterCount: 3 }, { ...before, voterKeys: ['a', 'b', 'd'] }), []);
+  // A changed count is still one event.
+  assert.deepEqual(types(before, { ...before, voterCount: 2, voterKeys: ['a', 'b'] }), ['VotersChanged']);
+});
+
 test('timelock removed is CRITICAL, added is HIGH', () => {
   const withTl = { ...base, timeLock: 3600 };
   assert.deepEqual(classifyV4Change(withTl, base).map(c => [c.type, c.severity]), [['TimelockRemoved', 'CRITICAL']]);

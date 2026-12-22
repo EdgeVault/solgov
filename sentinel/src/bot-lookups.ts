@@ -152,7 +152,7 @@ export function adminText(query: string, dataDir = DATA_DIR): string {
 }
 
 // Governance changes across every tracked protocol in a window, newest first.
-const CHANGE_TYPES = /^(Threshold|Signers|SignerRotation|Timelock|ExternalAdminKey|VotersChanged|ConfigChange|AuthorityChange|ProgramUpgrade|GovernanceConfigProposal|RealmAuthority|NONCE)/;
+const CHANGE_TYPES = /^(Threshold|Signers|SignerRotation|Timelock|ExternalAdminKey|VotersChanged|SpendingLimit(?:Added|Removed)|ConfigChange|AuthorityChange|ProgramUpgrade|GovernanceConfigProposal|RealmAuthority|NONCE)/;
 
 export function recentText(window: '24h' | '7d'): string {
   const cutoff = Date.now() - (window === '24h' ? 86400000 : 7 * 86400000);

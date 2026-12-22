@@ -211,6 +211,12 @@ export interface GovActivityEntry {
 }
 interface GovActivity { generatedAt: string; entries: Record<string, GovActivityEntry> }
 
+// A Squads V4 spending limit on a tracked multisig (sentinel/src/spending-limits.ts).
+export interface SpendingLimit {
+  address: string; multisigName: string; multisig: string; symbol: string | null; mint: string;
+  amount: number | null; remaining: number | null; period: string; wallets: string[]; destinations: string[]; text: string;
+}
+
 // Latest deploy of every tracked program, read from its ProgramData (sentinel/src/program-deploys.ts).
 interface ProgramDeploys {
   scannedAt: string;
@@ -266,6 +272,7 @@ export interface LiveDataResult {
   liveOracles: OracleProfile[];
   liveIndependence: { computedAt: string; groups: IndependenceGroup[] } | null;
   livePendingUpgrades: { scannedAt: string; results: PendingUpgrade[]; multisigsRead?: { name: string; address: string }[] } | null;
+  liveSpendingLimits: { scannedAt: string; limits: SpendingLimit[] } | null;
   liveVerifiedBuilds: { scannedAt: string; programs: VerifiedBuildProgram[]; protocols: Record<string, { anyVerified: boolean; verifiedCount: number; totalPrograms: number }> } | null;
   liveTokenTransparency: TokenTransparency | null;
   liveMeta: { generatedAt: string; stateFileWrittenAt: string } | null;
@@ -373,7 +380,7 @@ export function mergeLiveState(
   now: number,
 ): LiveDataResult {
   if (!loaded) {
-    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null };
+    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveSpendingLimits: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null };
   }
 
   const liveState = loaded.data;
@@ -655,6 +662,7 @@ export function mergeLiveState(
   const liveOracles: OracleProfile[] = Array.isArray(ls._oracles) ? ls._oracles : [];
   const liveIndependence = isObj(ls._independence) && Array.isArray(ls._independence.groups) ? ls._independence : null;
   const livePendingUpgrades = isObj(ls._pendingUpgrades) && Array.isArray(ls._pendingUpgrades.results) ? ls._pendingUpgrades : null;
+  const liveSpendingLimits = isObj(ls._spendingLimits) && Array.isArray(ls._spendingLimits.limits) ? ls._spendingLimits : null;
   const liveTokenTransparency = isObj(ls._tokenTransparency) && Array.isArray(ls._tokenTransparency.programs) ? ls._tokenTransparency : null;
   const liveMeta = isObj(ls._meta) && typeof ls._meta.generatedAt === 'string' ? ls._meta : null;
   const liveOracleConfig = isObj(ls._oracleConfig) && Array.isArray(ls._oracleConfig.results) ? ls._oracleConfig : null;
@@ -665,6 +673,6 @@ export function mergeLiveState(
   return {
     protocols: merged, lastScan, newestScan, staleEntries, trackedEntries,
     isLive, dataSource: loaded.source, liveGovernanceNames,
-    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers,
+    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveSpendingLimits, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers,
   };
 }

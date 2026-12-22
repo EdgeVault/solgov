@@ -10,7 +10,7 @@ import {
   api, displayLabel, freshness, getModel, getTvl, liveState, resolveProtocol, tvlFor,
   UpstreamError, VERSION, type Model,
 } from './data.js';
-import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, pendingRead, withStaleMeaning } from './facts.js';
+import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, pendingRead, spendingLimitsFor, withStaleMeaning } from './facts.js';
 import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
 import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
 
@@ -186,6 +186,7 @@ export function registerTools(server: McpServer): void {
       pendingChangesRead: pendingRead(p, m.live),
       ...(pendingRead(p, m.live) ? {} : { pendingChangesNote: PENDING_NOT_READ }),
       pendingChanges: q.map(x => ({ proposal: x.proposalIndex, type: pendingKind(x), status: x.status, date: pendingDate(x), approvals: `${x.approvals} approval${x.approvals === 1 ? '' : 's'}, ${x.threshold} needed`, multisig: x.multisig, detail: x.detail, ...((x as any).staleMeaning ? { staleMeaning: (x as any).staleMeaning } : {}) })),
+      spendingLimits: spendingLimitsFor(p.name, m.live)?.map(l => ({ multisig: l.multisigName, limit: l.text, account: l.address })) ?? null,
       circuitBreaker: { status: BREAKER_LABEL[cb.kind], summary: cb.summary, limits: cb.limits ?? [], controllers: cb.controllers ?? [], readAt: cb.readAt ?? null, fromWeeklyOnChainScan: cb.live === true },
       adminKeys: target ? {
         summary: adminKeys!.label,

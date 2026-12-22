@@ -4,6 +4,8 @@ export const ACTIVITY_TYPE_LABELS: Record<string, string> = {
   ConfigChange: 'Multisig settings changed',
   VaultTx: 'Transaction sent from the multisig',
   SpendingLimit: 'Spending limit used',
+  SpendingLimitAdded: 'Spending limit added',
+  SpendingLimitRemoved: 'Spending limit removed',
   ProgramUpgrade: 'Program code updated',
   Approval: 'Proposal approved',
   Rejection: 'Proposal rejected',

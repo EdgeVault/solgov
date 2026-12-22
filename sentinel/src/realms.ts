@@ -7,6 +7,7 @@ import { decodeSetGovernanceConfig, decodeSetRealmAuthorityAction, isSetRealmCon
 import { appendActivity } from './activity-log';
 import { writeJsonAtomic, readJsonStrict } from './utils/json-file';
 import { escapeHtml } from './utils/telegram-html';
+import { readProgramAccounts } from './utils/rpc-read';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -93,11 +94,9 @@ function parseGovernanceConfig(pubkey: string, data: Buffer): GovernanceConfig |
 async function getGovernancesForRealm(conn: Connection, realm: string): Promise<GovernanceConfig[]> {
   const out: GovernanceConfig[] = [];
   for (const t of GOVERNANCE_TYPES) {
-    const accs = await conn.getProgramAccounts(REALMS_PROGRAM, {
-      filters: [{ memcmp: { offset: 0, bytes: b58(t) } }, { memcmp: { offset: 1, bytes: realm } }],
-    });
+    const accs = await readProgramAccounts(conn, REALMS_PROGRAM.toBase58(), [{ memcmp: { offset: 0, bytes: b58(t) } }, { memcmp: { offset: 1, bytes: realm } }]);
     for (const a of accs) {
-      const cfg = parseGovernanceConfig(a.pubkey.toBase58(), a.account.data as Buffer);
+      const cfg = parseGovernanceConfig(a.pubkey, a.data);
       if (cfg) out.push(cfg);
     }
   }
@@ -113,14 +112,12 @@ interface ProposalRef {
 // Proposals under a governance, with their state (byte 65). Lightweight: pulls
 // only the first 66 bytes of each account.
 async function getProposals(conn: Connection, governance: string): Promise<ProposalRef[]> {
-  const accs = await conn.getProgramAccounts(REALMS_PROGRAM, {
-    dataSlice: { offset: 0, length: 66 },
-    filters: [{ memcmp: { offset: 0, bytes: b58(ACCT.ProposalV2) } }, { memcmp: { offset: 1, bytes: governance } }],
-  });
+  const accs = await readProgramAccounts(conn, REALMS_PROGRAM.toBase58(),
+    [{ memcmp: { offset: 0, bytes: b58(ACCT.ProposalV2) } }, { memcmp: { offset: 1, bytes: governance } }], { offset: 0, length: 66 });
   return accs.map(a => {
-    const d = a.account.data as Buffer;
+    const d = a.data;
     const stateByte = d.length > 65 ? d[65] : -1;
-    return { proposal: a.pubkey.toBase58(), stateByte, state: (PROPOSAL_STATE[stateByte] ?? 'Draft') as ProposalState };
+    return { proposal: a.pubkey, stateByte, state: (PROPOSAL_STATE[stateByte] ?? 'Draft') as ProposalState };
   });
 }
 
@@ -137,13 +134,11 @@ interface VoteAnalysis {
 // One wallet holding most of the yes weight is the concentration pattern seen on
 // BonkDAO's BIP #76 (99.989% of the yes vote from one wallet). Run on live proposals.
 async function analyzeVotes(conn: Connection, proposal: string): Promise<VoteAnalysis | null> {
-  const recs = await conn.getProgramAccounts(REALMS_PROGRAM, {
-    filters: [{ memcmp: { offset: 0, bytes: b58(ACCT.VoteRecordV2) } }, { memcmp: { offset: 1, bytes: proposal } }],
-  });
+  const recs = await readProgramAccounts(conn, REALMS_PROGRAM.toBase58(), [{ memcmp: { offset: 0, bytes: b58(ACCT.VoteRecordV2) } }, { memcmp: { offset: 1, bytes: proposal } }]);
   if (!recs.length) return null;
   let yesTotal = 0, topWeight = 0, topVoter = '', yesVoters = 0;
   for (const r of recs) {
-    const d = r.account.data as Buffer;
+    const d = r.data;
     if (d.length < 75) continue;
     const weight = Number(d.readBigUInt64LE(66));
     if (d[74] !== 0) continue; // Vote enum: 0 = Approve (yes)
@@ -191,9 +186,7 @@ async function analyzeProposalInstructions(conn: Connection, proposal: string): 
   const SYS = '11111111111111111111111111111111';
   const BPF = 'BPFLoaderUpgradeab1e11111111111111111111111';
   const WSOL_MINT = 'So11111111111111111111111111111111111111112';
-  const accs = await conn.getProgramAccounts(REALMS_PROGRAM, {
-    filters: [{ memcmp: { offset: 0, bytes: b58(ACCT.ProposalTransactionV2) } }, { memcmp: { offset: 1, bytes: proposal } }],
-  });
+  const accs = await readProgramAccounts(conn, REALMS_PROGRAM.toBase58(), [{ memcmp: { offset: 0, bytes: b58(ACCT.ProposalTransactionV2) } }, { memcmp: { offset: 1, bytes: proposal } }]);
   let count = 0; let movesTreasury = false; let largeMove = false;
   const moves: string[] = [];
   let proposesConfigChange = false; let proposedHoldUpSec: number | null = null; let proposedVoteThresholdPct: number | null = null;
@@ -215,7 +208,7 @@ async function analyzeProposalInstructions(conn: Connection, proposal: string): 
     return supplyCache[mint];
   };
   for (const a of accs) {
-    const d = a.account.data as Buffer;
+    const d = a.data;
     if (d.length < 44) continue;
     let o = 40;
     const nIx = d.readUInt32LE(o); o += 4;
@@ -409,19 +402,23 @@ async function getProposalDetail(conn: Connection, proposal: string): Promise<{ 
   return { name: '(unnamed)', createdAt };
 }
 
+export type DaoReads = Map<string, { governances: GovernanceConfig[]; proposals: { state: string }[] }>;
+
 export interface RealmsAlert { dao: string; type: string; severity: 'CRITICAL' | 'HIGH' | 'MONITOR'; message: string; authority?: string; }
 
 // Scan every tracked Realms DAO. New proposals and config changes are appended to the
 // activity feed; a DAO's first scan backfills up to `backfillLimit` recent proposals so
 // the feed isn't empty. Returns alerts + watching lines for the monitor's report.
-export async function scanRealmsDAOs(conn: Connection, opts: { backfillLimit?: number; dryRun?: boolean } = {}): Promise<{ alerts: RealmsAlert[]; watching: string[] }> {
+// `reads` holds what was read for each DAO, so the risk snapshot of the same run does not read it again.
+export async function scanRealmsDAOs(conn: Connection, opts: { backfillLimit?: number; dryRun?: boolean } = {}): Promise<{ alerts: RealmsAlert[]; watching: string[]; reads: DaoReads }> {
+  const reads: DaoReads = new Map();
   const backfillLimit = opts.backfillLimit ?? 40;
   const dry = opts.dryRun ?? false;
   let state: RealmsState;
   try { state = loadRealmsState(); }
   catch (e: any) {
     console.error(`[REALMS] ${e?.message}. Skipping the DAO scan this run so the state file is not overwritten.`);
-    return { alerts: [], watching: [] };
+    return { alerts: [], watching: [], reads };
   }
   const alerts: RealmsAlert[] = [];
   const watching: string[] = [];
@@ -447,6 +444,7 @@ export async function scanRealmsDAOs(conn: Connection, opts: { backfillLimit?: n
 
     const all: Array<{ proposal: string; state: string; governance: string }> = [];
     for (const g of govs) { for (const p of await getProposals(conn, g.governance)) all.push({ proposal: p.proposal, state: p.state, governance: g.governance }); }
+    reads.set(dao.realm, { governances: govs, proposals: all });
     // State files written before the `initialised` flag existed count as initialised once they hold proposals.
     const firstScan = !st.initialised && st.seen.length === 0;
 
@@ -570,7 +568,7 @@ export async function scanRealmsDAOs(conn: Connection, opts: { backfillLimit?: n
     if (!dry) saveRealmsState(state);
   }
 
-  return { alerts, watching };
+  return { alerts, watching, reads };
 }
 
 // DAO figures for the dashboard. The value at stake is what governance-controlled accounts hold directly, since
@@ -640,8 +638,8 @@ export interface DaoRiskProfile {
 }
 
 // Full attacker-lens profile for one DAO.
-async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string): Promise<DaoRiskProfile> {
-  const govs = await getGovernancesForRealm(conn, dao.realm);
+async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string, read?: { governances: GovernanceConfig[]; proposals: { state: string }[] }): Promise<DaoRiskProfile> {
+  const govs = read?.governances ?? await getGovernancesForRealm(conn, dao.realm);
   // A Disabled community threshold cannot pass a proposal by community vote, so it sorts last.
   const pctOrInf = (g: GovernanceConfig) => g.voteThresholdKind !== VOTE_THRESHOLD_DISABLED && g.voteThresholdPct !== null ? g.voteThresholdPct : Infinity;
   const worst = govs.slice().sort((a, b) => pctOrInf(a) - pctOrInf(b))[0];
@@ -653,8 +651,9 @@ async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string): Pro
   const mcap = supply * price;
   const held = await governanceHeldValue(conn, govs);
   const plugin = await hasVoterWeightPlugin(conn, dao.realm);
-  let total = 0, live = 0;
-  for (const g of govs) { const ps = await getProposals(conn, g.governance); total += ps.length; live += ps.filter(p => p.state === 'Voting' || p.state === 'SigningOff').length; }
+  const proposals: { state: string }[] = read?.proposals ?? [];
+  if (!read) for (const g of govs) proposals.push(...await getProposals(conn, g.governance));
+  const live = proposals.filter(p => p.state === 'Voting' || p.state === 'SigningOff').length;
   const quorumFrac = worst && worst.voteThresholdKind !== VOTE_THRESHOLD_DISABLED && worst.voteThresholdPct !== null ? worst.voteThresholdPct / 100 : 1;
   return {
     name: dao.name, realm: dao.realm, updatedAt: ts,
@@ -666,17 +665,17 @@ async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string): Pro
     tokenMcapUsd: mcap, costToSeizeUsd: mcap * quorumFrac,
     governanceHeldSol: held.sol, governanceHeldUsd: held.totalUsd, holdsTokens: held.holdsTokens, holdsUnpricedTokens: held.holdsUnpricedTokens,
     voterWeightPlugin: plugin,
-    liveProposals: live, totalProposals: total,
+    liveProposals: live, totalProposals: proposals.length,
   };
 }
 
 const DAO_SNAPSHOT_FILE = path.join(__dirname, '..', 'data', 'dao-risk.json');
 
 // Generate risk profiles for the tracked DAOs and write the snapshot the API serves.
-export async function writeDaoRiskSnapshot(conn: Connection): Promise<DaoRiskProfile[]> {
+export async function writeDaoRiskSnapshot(conn: Connection, reads?: DaoReads): Promise<DaoRiskProfile[]> {
   const ts = new Date().toISOString();
   const daos: DaoRiskProfile[] = [];
-  for (const dao of REALMS_DAOS) daos.push(await daoRiskProfile(conn, dao, ts));
+  for (const dao of REALMS_DAOS) daos.push(await daoRiskProfile(conn, dao, ts, reads?.get(dao.realm)));
   try { writeJsonAtomic(DAO_SNAPSHOT_FILE, { updatedAt: ts, daos }); } catch (e: any) { console.error(`[REALMS] DAO risk snapshot write failed: ${e?.message}`); }
   return daos;
 }

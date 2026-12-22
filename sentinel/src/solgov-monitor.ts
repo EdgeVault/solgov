@@ -11,6 +11,9 @@ import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
 import { fanoutEvent } from './webhook-registry';
+import { readAccounts, type ReadAccount } from './utils/rpc-read';
+import { readProgramData } from './detectors/program-upgrade';
+import { snapshotDue } from './utils/snapshot-due';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -531,20 +534,37 @@ async function runThreatScan(conn: Connection, members: string[]): Promise<Threa
   return allAlerts;
 }
 
-async function checkProgramUpgrades(conn: Connection, programs: { name: string; id: string; expectedAuth: string }[]): Promise<Record<string, string>> {
+const LOADER = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
+const PROGRAM_DATA_HEADER = { offset: 0, length: 45 };
+// More slots than a day can hold, so an older deploy needs no block time lookup.
+const DAY_SLOTS_CEILING = 1_000_000;
+
+const programDataAddress = (programId: string) => PublicKey.findProgramAddressSync([new PublicKey(programId).toBuffer()], LOADER)[0].toBase58();
+
+interface AccountReads { multisigs: Map<string, ReadAccount | null>; programData: Map<string, ReadAccount | null> }
+
+async function readProtocols(conn: Connection, protocols: ProtocolDef[]): Promise<AccountReads> {
+  const programs = protocols.flatMap(p => p.programs ?? []);
+  return {
+    multisigs: await readAccounts(conn, protocols.filter(p => p.ms).map(p => p.ms)),
+    programData: await readAccounts(conn, programs.map(p => programDataAddress(p.id)), PROGRAM_DATA_HEADER),
+  };
+}
+
+const wasRead = (reads: AccountReads, p: ProtocolDef) =>
+  (!p.ms || reads.multisigs.has(p.ms)) && (p.programs ?? []).every(prog => reads.programData.has(programDataAddress(prog.id)));
+
+async function checkProgramUpgrades(conn: Connection, reads: AccountReads, programs: { name: string; id: string; expectedAuth: string }[]): Promise<Record<string, string>> {
   const upgrades: Record<string, string> = {};
   const oneDayAgo = Date.now() / 1000 - 86400;
   for (const prog of programs) {
     try {
-      const info = await conn.getAccountInfo(new PublicKey(prog.id));
-      if (!info || !info.executable) continue;
-      const pdKey = new PublicKey(info.data.slice(4, 36));
-      // The last deployed slot (u64 at offset 4) is written only by a deploy or an upgrade, so it proves one took
-      // place. Transactions that merely reference the account do not.
-      const pdInfo = await conn.getAccountInfo(pdKey);
-      if (!pdInfo || pdInfo.data.length < 12) continue;
-      const deploySlot = Number(pdInfo.data.readBigUInt64LE(4));
-      const slotTime = await conn.getBlockTime(deploySlot).catch(() => null);
+      // The last deployed slot is written only by a deploy or an upgrade, so it proves one took place.
+      // Transactions that merely reference the account do not.
+      const account = reads.programData.get(programDataAddress(prog.id));
+      const parsed = account ? readProgramData(account.data) : null;
+      if (!account || !parsed || parsed.deploySlot < account.slot - DAY_SLOTS_CEILING) continue;
+      const slotTime = await conn.getBlockTime(parsed.deploySlot).catch(() => null);
       if (slotTime && slotTime > oneDayAgo) {
         upgrades[prog.name] = formatUKTime(new Date(slotTime * 1000));
       }
@@ -612,9 +632,11 @@ function decodePerms(mask: number): string {
   return parts.length === 3 ? 'Full' : parts.join('+') || 'None';
 }
 
-async function scanV4(conn: Connection, p: ProtocolDef, skipThreats = false): Promise<ProtocolState | null> {
+async function scanV4(conn: Connection, reads: AccountReads, p: ProtocolDef, skipThreats = false): Promise<ProtocolState | null> {
   try {
-    const ms = await multisig.accounts.Multisig.fromAccountAddress(conn, new PublicKey(p.ms));
+    const account = reads.multisigs.get(p.ms);
+    if (!account) throw new Error(`Unable to read Multisig account at ${p.ms}`);
+    const [ms] = multisig.accounts.Multisig.deserialize(account.data);
     const members = ms.members.map((m) => m.key.toBase58());
     const memberPerms: Record<string, string> = {};
     for (const m of ms.members) {
@@ -627,7 +649,7 @@ async function scanV4(conn: Connection, p: ProtocolDef, skipThreats = false): Pr
       members,
       memberPerms,
       timeLock: ms.timeLock,
-      lastChecked: new Date().toISOString(),
+      lastChecked: account.readAt,
     };
 
     if (p.tier === 1 && !skipThreats) {
@@ -638,10 +660,10 @@ async function scanV4(conn: Connection, p: ProtocolDef, skipThreats = false): Pr
     }
 
     if (p.programs) {
-      state.programAuthorities = await readProgramAuthorities(conn, p.programs);
+      state.programAuthorities = programAuthorities(reads, p.programs);
 
       if (!skipThreats) {
-        const upgrades = await checkProgramUpgrades(conn, p.programs);
+        const upgrades = await checkProgramUpgrades(conn, reads, p.programs);
         if (Object.keys(upgrades).length > 0) {
           state.programUpgrades = upgrades;
         }
@@ -663,20 +685,20 @@ async function scanV4(conn: Connection, p: ProtocolDef, skipThreats = false): Pr
   }
 }
 
-async function scanV3(conn: Connection, p: ProtocolDef): Promise<ProtocolState | null> {
+function scanV3(reads: AccountReads, p: ProtocolDef): ProtocolState | null {
   try {
-    const info = await conn.getAccountInfo(new PublicKey(p.ms));
+    const info = reads.multisigs.get(p.ms);
     if (!info) return null;
 
-    const snap = snapshotFromOlder(info.owner.toBase58(), info.data);
+    const snap = snapshotFromOlder(info.owner, info.data);
     if (!snap) return null;
 
     return {
       threshold: snap.threshold,
       members: snap.memberKeys,
       timeLock: 0,
-      ...(p.programs?.length ? { programAuthorities: await readProgramAuthorities(conn, p.programs) } : {}),
-      lastChecked: new Date().toISOString(),
+      ...(p.programs?.length ? { programAuthorities: programAuthorities(reads, p.programs) } : {}),
+      lastChecked: info.readAt,
     };
   } catch (e: any) {
     console.error(`  [${p.name}] V3/Serum scan error: ${e.message.slice(0, 60)}`);
@@ -684,40 +706,32 @@ async function scanV3(conn: Connection, p: ProtocolDef): Promise<ProtocolState |
   }
 }
 
-async function scanOther(conn: Connection, p: ProtocolDef): Promise<ProtocolState | null> {
+function scanOther(reads: AccountReads, p: ProtocolDef): ProtocolState | null {
   if (!p.programs || p.programs.length === 0) return null;
+  const readAt = p.programs.map(prog => reads.programData.get(programDataAddress(prog.id))?.readAt).find(Boolean);
+  if (!readAt) return null;
 
   const state: ProtocolState = {
     threshold: 0,
     members: [],
     timeLock: 0,
-    programAuthorities: await readProgramAuthorities(conn, p.programs),
-    lastChecked: new Date().toISOString(),
+    programAuthorities: programAuthorities(reads, p.programs),
+    lastChecked: readAt,
   };
 
   return state;
 }
 
-// Reads each program's upgrade authority. A program whose read fails is left out of the result (the
+// Each program's upgrade authority. A program whose read fails is left out of the result (the
 // caller carries the previous value forward), and 'IMMUTABLE' is recorded only when the ProgramData
 // account was read and its authority option byte is 0.
-async function readProgramAuthorities(conn: Connection, programs: { name: string; id: string }[]): Promise<Record<string, string>> {
+function programAuthorities(reads: AccountReads, programs: { name: string; id: string }[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const prog of programs) {
-    try {
-      const info = await conn.getAccountInfo(new PublicKey(prog.id));
-      if (info && info.executable && info.data.length >= 36) {
-        const pdInfo = await conn.getAccountInfo(new PublicKey(info.data.slice(4, 36)));
-        if (pdInfo && pdInfo.data.length >= 45 && pdInfo.data.readUInt32LE(0) === 3) {
-          out[prog.name] = pdInfo.data[12] === 1 ? new PublicKey(pdInfo.data.slice(13, 45)).toBase58() : 'IMMUTABLE';
-        } else {
-          console.log(`  [${prog.name}] ProgramData not readable this run; keeping previous value`);
-        }
-      }
-    } catch (e: any) {
-      console.log(`  [${prog.name}] authority read failed: ${e.message?.slice(0, 60)}`);
-    }
-    await sleep(300);
+    const account = reads.programData.get(programDataAddress(prog.id));
+    const parsed = account ? readProgramData(account.data) : null;
+    if (parsed) out[prog.name] = parsed.authority;
+    else console.log(`  [${prog.name}] ProgramData not readable this run; keeping previous value`);
   }
   return out;
 }
@@ -890,15 +904,20 @@ async function main() {
   console.log(`${new Date().toISOString()}`);
   console.log(`Scanning ${toScan.length} protocols...\n`);
 
+  // A config scan reads every account up front. A deep scan spends minutes on signers, so it reads each
+  // protocol when it gets there, as does any protocol whose batch failed.
+  const allReads = skipThreats ? await readProtocols(conn, toScan) : null;
+
   for (const p of toScan) {
+    const reads = allReads && wasRead(allReads, p) ? allReads : await readProtocols(conn, [p]);
     let state: ProtocolState | null = null;
 
     if (p.type === 'v4') {
-      state = await scanV4(conn, p, skipThreats);
+      state = await scanV4(conn, reads, p, skipThreats);
     } else if (p.type === 'v3' || p.type === 'serum') {
-      state = await scanV3(conn, p);
+      state = scanV3(reads, p);
     } else if (p.type === 'other') {
-      state = await scanOther(conn, p);
+      state = scanOther(reads, p);
     }
 
     if (state) {
@@ -909,7 +928,9 @@ async function main() {
       // was behind. After a wait both sides are read again, and only what still differs is reported.
       if (prev && p.type !== 'other' && settingsDiffer(prev, state)) {
         await sleep(SETTINGS_RECHECK_MS);
-        const again = p.type === 'v4' ? await scanV4(conn, { ...p, programs: undefined }, true) : await scanV3(conn, { ...p, programs: undefined });
+        const settingsOnly = { ...p, programs: undefined };
+        const fresh = await readProtocols(conn, [settingsOnly]);
+        const again = p.type === 'v4' ? await scanV4(conn, fresh, settingsOnly, true) : scanV3(fresh, settingsOnly);
         if (again) {
           const { threshold, members, memberPerms, timeLock, lastChecked } = again;
           state = { ...state, threshold, members, timeLock, lastChecked, ...(memberPerms ? { memberPerms } : {}) };
@@ -977,7 +998,7 @@ async function main() {
       console.log(`  ${p.name}: FAILED`);
     }
 
-    await sleep(300);
+    if (!skipThreats) await sleep(300);
   }
 
   // Realms DAOs (SPL Governance) use a different account model from Squads and are
@@ -999,11 +1020,11 @@ async function main() {
           } catch (e: any) { console.log('  Realms triage failed:', e.message); }
         }
       }
-      await writeDaoRiskSnapshot(conn);
+      await writeDaoRiskSnapshot(conn, realms.reads);
     } catch (e: any) { console.log('  Realms scan failed:', e.message); }
-    // Snapshots for the dashboard. Neither raises alerts.
-    try { await writeOracleSnapshot(conn); } catch (e: any) { console.log('  Oracle scan failed:', e.message); }
-    try { await writeComposabilitySnapshot(conn); } catch (e: any) { console.log('  Composability scan failed:', e.message); }
+    // Slower snapshots for the dashboard. Neither raises alerts.
+    if (snapshotDue('oracle-sources.json', 6)) try { await writeOracleSnapshot(conn); } catch (e: any) { console.log('  Oracle scan failed:', e.message); }
+    if (snapshotDue('composability.json', 24)) try { await writeComposabilitySnapshot(conn); } catch (e: any) { console.log('  Composability scan failed:', e.message); }
   }
 
   saveState(newState);

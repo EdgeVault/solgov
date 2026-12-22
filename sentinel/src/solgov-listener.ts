@@ -368,6 +368,9 @@ async function reVerifyAll(conn: Connection, reason: string) {
   for (let i = 0; i < items.length; i += 100) await readMultisigs(conn, items.slice(i, i + 100), reason);
 }
 
+// The part of a ProgramData account that holds the deploy slot and the upgrade key.
+const PROGRAM_DATA_HEADER = { offset: 0, length: 45 };
+
 const MULTISIGS = WATCH_LIST.filter(w => w.type !== 'authority');
 const trackedItems = () => listTracked().map(m => ({ name: m.label, address: m.address, type: 'v4' as const }));
 
@@ -473,7 +476,7 @@ async function recheckPrograms(conn: Connection, watched: { name: string; addres
   for (let i = 0; i < watched.length; i += 100) {
     const batch = watched.slice(i, i + 100);
     try {
-      const infos = await conn.getMultipleAccountsInfo(batch.map(w => new PublicKey(w.address)), { commitment: 'confirmed', dataSlice: { offset: 0, length: 45 } });
+      const infos = await conn.getMultipleAccountsInfo(batch.map(w => new PublicKey(w.address)), { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER });
       for (let k = 0; k < batch.length; k++) {
         const parsed = infos[k] ? readProgramData(infos[k]!.data) : null;
         const prog = PROGRAM_DATA_WATCH.find(p => p.name === batch[k].name);
@@ -494,7 +497,7 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const info = await conn.getAccountInfo(new PublicKey(programId));
     if (!info || !info.executable) return;
     const pdKey = new PublicKey(info.data.slice(4, 36));
-    const pdInfo = await conn.getAccountInfo(pdKey);
+    const pdInfo = await conn.getAccountInfo(pdKey, { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER });
     if (!pdInfo) return;
     const parsed = readProgramData(pdInfo.data);
     if (!parsed) {
@@ -660,6 +663,12 @@ async function recheckAdmin(conn: Connection, reason: string) {
   }
 }
 
+// Subscriptions are charged by the data they deliver, and a ProgramData account holds the whole program.
+function subscribeParams(address: string, type: string) {
+  const slice = type === 'program-upgrade' ? { dataSlice: PROGRAM_DATA_HEADER } : {};
+  return [address, { encoding: 'base64', commitment: 'confirmed', ...slice }];
+}
+
 // Set while a socket is open: starts and stops watching tracked multisigs without reconnecting.
 let syncTracked: (() => void) | null = null;
 
@@ -704,7 +713,7 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
         jsonrpc: '2.0',
         id: subId,
         method: 'accountSubscribe',
-        params: [pd.address, { encoding: 'base64', commitment: 'confirmed' }],
+        params: subscribeParams(pd.address, 'program-upgrade'),
       }));
     }
 
@@ -764,7 +773,7 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
           if (ws.readyState !== WebSocket.OPEN) return;
           subId++;
           pendingByReqId.set(subId, item);
-          ws.send(JSON.stringify({ jsonrpc: '2.0', id: subId, method: 'accountSubscribe', params: [item.address, { encoding: 'base64', commitment: 'confirmed' }] }));
+          ws.send(JSON.stringify({ jsonrpc: '2.0', id: subId, method: 'accountSubscribe', params: subscribeParams(item.address, item.type) }));
         }, 5000);
         return;
       }
@@ -889,7 +898,7 @@ async function main() {
         progInfos = await conn.getMultipleAccountsInfo(batch.map(p => new PublicKey(p.programId)));
         const pdKeys = progInfos.map(info => info && info.executable && info.data.length >= 36 ? new PublicKey(info.data.slice(4, 36)) : null);
         const present = pdKeys.filter((k): k is PublicKey => !!k);
-        const fetched = present.length ? await conn.getMultipleAccountsInfo(present) : [];
+        const fetched = present.length ? await conn.getMultipleAccountsInfo(present, { commitment: 'confirmed', dataSlice: PROGRAM_DATA_HEADER }) : [];
         let j = 0;
         pdInfos = pdKeys.map(k => (k ? { key: k, info: fetched[j++] } : null));
         break;

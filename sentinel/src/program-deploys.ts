@@ -19,6 +19,7 @@ import * as multisig from '@sqds/multisig';
 import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { protocolsSourcePath } from './utils/protocols-source';
+import { readAccounts } from './utils/rpc-read';
 
 const OUT_FILE = path.join(__dirname, '..', 'data', 'program-deploys.json');
 const LOADER = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
@@ -101,13 +102,15 @@ async function main() {
   const programs: Record<string, ProgramDeploy> = {};
   let complete = true;
   for (let i = 0; i < pdas.length; i += 100) {
-    let infos;
-    try { infos = await conn.getMultipleAccountsInfo(pdas.slice(i, i + 100)); } catch (e: any) {
+    const batch = pdas.slice(i, i + 100).map(k => k.toBase58());
+    const infos = await readAccounts(conn, batch, { offset: 0, length: 45 });
+    if (batch.some(a => !infos.has(a))) {
       complete = false;
-      tracked.slice(i, i + 100).forEach(t => { programs[t.id] = { protocol: t.protocol, name: t.name, deploySlot: null, deployedAt: null, authority: null, readError: String(e?.message || e).slice(0, 120) }; });
+      tracked.slice(i, i + 100).forEach(t => { programs[t.id] = { protocol: t.protocol, name: t.name, deploySlot: null, deployedAt: null, authority: null, readError: 'batch read failed' }; });
       continue;
     }
-    infos.forEach((info, j) => {
+    batch.forEach((address, j) => {
+      const info = infos.get(address);
       const t = tracked[i + j];
       if (!info || info.data.length < 45 || info.data.readUInt32LE(0) !== 3) {
         // Not an upgradeable program (or closed): no deploy slot to report.
@@ -116,7 +119,7 @@ async function main() {
       }
       const deploySlot = Number(info.data.readBigUInt64LE(4));
       const authority = info.data[12] === 1 ? new PublicKey(info.data.subarray(13, 45)).toBase58() : 'IMMUTABLE';
-      programs[t.id] = { protocol: t.protocol, name: t.name, deploySlot, deployedAt: null, authority, sizeKB: Math.round((info.data.length - 45) / 1024) };
+      programs[t.id] = { protocol: t.protocol, name: t.name, deploySlot, deployedAt: null, authority, sizeKB: Math.round((info.space - 45) / 1024) };
     });
   }
 

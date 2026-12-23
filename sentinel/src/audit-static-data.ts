@@ -32,6 +32,7 @@ import { BPF_UPGRADEABLE_LOADER, SQUADS_V3_ALT, SQUADS_V3_PROGRAM, SQUADS_V4_PRO
 import { protocolsSourcePath } from './utils/protocols-source';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
+import { count } from './utils/count';
 
 const OUT_FILE = path.join(__dirname, '..', 'data', 'static-drift.json');
 const RISK_TEAM_THREAD = 75;
@@ -296,7 +297,7 @@ async function main() {
     if (!e.programs.length && !NO_PROGRAM_MODELS.has(e.version || '')) add(e.name, 'no-programs', 'no programs listed, so its upgrade key and deploys are not checked');
   }
 
-  console.log(`\n${found.length} finding(s) to review.${rpcErrors ? ` ${rpcErrors} multisig read(s) failed and were not checked; re-run before relying on this result.` : ''}`);
+  console.log(`\n${count(found.length, 'finding')} to review.${rpcErrors ? ` ${rpcErrors} multisig read(s) failed and were not checked; re-run before relying on this result.` : ''}`);
   if (!telegram) return;
   // A run with failed reads is incomplete: do not overwrite the last full result or alert on it.
   if (rpcErrors) { console.log('Not written: some reads failed.'); return; }
@@ -306,7 +307,7 @@ async function main() {
   writeJsonAtomic(OUT_FILE, { checkedAt: new Date().toISOString(), fingerprint, count: found.length, findings: found });
   if (found.length && fingerprint !== previous.fingerprint) {
     const lines = found.slice(0, 60).map(f => `• <b>${escapeHtml(f.protocol)}</b> ${escapeHtml(f.kind)}: ${escapeHtml(f.detail.slice(0, 200))}`);
-    await sendRiskTeam(`<b>Static data vs chain</b>: ${found.length} item(s) to review\n${lines.join('\n')}${found.length > 60 ? `\n…and ${found.length - 60} more in data/static-drift.json` : ''}`);
+    await sendRiskTeam(`<b>Static data vs chain</b>: ${count(found.length, 'item')} to review\n${lines.join('\n')}${found.length > 60 ? `\n…and ${found.length - 60} more in data/static-drift.json` : ''}`);
   }
 }
 

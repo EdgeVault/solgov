@@ -161,7 +161,7 @@ export const FACTS: Record<string, Facts> = {
     prices: { names: ['Pyth'], say: "Bullet's docs say its prices come from Pyth.", src: 'https://docs.bullet.xyz/about-bullet/architecture/oracle' },
   },
   'Perena': {
-    audits: { by: ['Ackee'], say: "This is for Smart Borrow. The docs say the other programs were audited and don't name a firm." },
+    audits: { by: ['Ackee', 'Centora'], say: "The docs name Ackee for Smart Borrow and Centora for the older Numeraire exchange. They say the vault program was audited and don't name a firm." },
     bounty: { label: 'Case by case', say: 'The docs say there is no formal bug bounty, while Cantina listed one of up to $25,000 when it was read on 22 December 2026.' },
   },
   'Neutral Trade': {

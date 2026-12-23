@@ -3058,7 +3058,7 @@ insuranceFund: {
     configAuthority: 'autonomous',
     authorityRole: 'program-upgrade',
     publicDocs: {
-      other: 'Stablecoins that earn yield through vaults, plus an older exchange called Numeraire. Its security page says prices come from Pyth with a maximum age of 90 seconds and that changes to who holds a vault role wait 24 hours. The page says the programs have been audited without naming a firm, while the page for its Smart Borrow product names Ackee Blockchain. The security page says there is no formal bug bounty with fixed rewards and that rewards are decided case by case. When solgov read it on 22 December 2026, Cantina listed a Perena bounty of up to $25,000 that started on 6 April 2026.',
+      other: 'Stablecoins that earn yield through vaults, plus an older exchange called Numeraire. Its security page says prices come from Pyth with a maximum age of 90 seconds and that changes to who holds a vault role wait 24 hours. The page says the programs have been audited without naming a firm, while other pages name Ackee Blockchain for Smart Borrow and Centora for Numeraire. The security page says there is no formal bug bounty with fixed rewards and that rewards are decided case by case. When solgov read it on 22 December 2026, Cantina listed a Perena bounty of up to $25,000 that started on 6 April 2026.',
       source: 'https://perena.gitbook.io/perena/security',
       updatedAt: '2026-12-23',
     },

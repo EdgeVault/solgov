@@ -375,6 +375,7 @@ import { writeOracleSnapshot } from './oracle-scan';
 import { writeComposabilitySnapshot } from './composability-scan';
 import { runTriageAndPost } from './llm-triage';
 import { threatLabel, classifyChange, upgradeKeyChanged, upgradeKeyUnexpected } from './utils/event-labels';
+import { count } from './utils/count';
 
 // A corrupt state file throws (readJsonStrict) and the run aborts: treating it as empty would make every
 // protocol look new, baseline real changes silently, and overwrite the file with a partial state.
@@ -887,7 +888,7 @@ function diffState(name: string, prev: ProtocolState, curr: ProtocolState, p: Pr
   const currPending = curr.pendingProposals || 0;
   if (currPending > prevPending) {
     const added = currPending - prevPending;
-    watching.push(`${added} new proposal(s) submitted (${currPending} now awaiting execution)`);
+    watching.push(`${count(added, 'new proposal')} submitted (${currPending} now awaiting execution)`);
   }
 
   return { changes, watching };
@@ -1083,7 +1084,7 @@ async function main() {
 
   saveState(newState);
 
-  console.log(`\n${scanned} scanned, ${errors} errors, ${allChanges.length} changes, ${allWatching.length} watching`);
+  console.log(`\n${scanned} scanned, ${count(errors, 'error')}, ${count(allChanges.length, 'change')}, ${allWatching.length} watching`);
 
   const threatCount = Object.values(newState).reduce((acc, s) => acc + ((s as ProtocolState).threatAlerts?.length || 0), 0);
   const criticalCount = Object.values(newState).reduce((acc, s) => acc + ((s as ProtocolState).threatAlerts?.filter(t => t.severity === 'CRITICAL').length || 0), 0);

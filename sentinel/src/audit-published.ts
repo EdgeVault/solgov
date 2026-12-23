@@ -20,6 +20,7 @@ import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { protocolsSourcePath } from './utils/protocols-source';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
+import { count } from './utils/count';
 
 const DATA = path.join(__dirname, '..', 'data');
 const STATE_FILE = process.env.AUDIT_STATE_FILE || path.join(DATA, 'monitor-state.json');
@@ -157,12 +158,12 @@ async function main() {
 
   const byKind: Record<string, number> = {};
   for (const f of findings) byKind[f.kind] = (byKind[f.kind] || 0) + 1;
-  console.log(`${entries.length} protocols, ${findings.length} finding(s)`, byKind);
+  console.log(`${entries.length} protocols, ${count(findings.length, 'finding')}`, byKind);
   for (const f of findings) console.log(`  ${f.protocol.padEnd(22)} ${f.kind.padEnd(15)} ${f.detail.slice(0, 160)}`);
 
   if (!args.includes('--no-telegram') && findings.length && fingerprint !== previous.fingerprint) {
     const lines = findings.slice(0, 60).map(f => `• <b>${escapeHtml(f.protocol)}</b> ${escapeHtml(f.kind)}: ${escapeHtml(f.detail.slice(0, 180))}`);
-    await sendRiskTeam(`<b>Published data audit</b>: ${findings.length} item(s) to review\n${lines.join('\n')}${findings.length > 60 ? `\n…and ${findings.length - 60} more in data/published-audit.json` : ''}`);
+    await sendRiskTeam(`<b>Published data audit</b>: ${count(findings.length, 'item')} to review\n${lines.join('\n')}${findings.length > 60 ? `\n…and ${findings.length - 60} more in data/published-audit.json` : ''}`);
   }
 }
 

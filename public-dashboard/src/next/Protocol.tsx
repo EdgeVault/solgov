@@ -4,7 +4,7 @@ import { endedOf, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
 import { basisText, label, linkText, mapHref, setupOf } from './linkText'
 import { GUIDES, slugOf, usd, useHistory } from './model'
-import type { EventView, PView, Site } from './model'
+import type { PView, Site } from './model'
 import { ChangePath, sentence } from './ChangePath'
 import type { PathState } from './ChangePath'
 import { Scrubber } from './Scrubber'
@@ -12,39 +12,15 @@ import { Term } from './Term'
 import { Logo } from './Logo'
 import { Ended } from './Ended'
 import { Fold } from './Fold'
-import { Grow } from './Grow'
+import { ProtocolActivity } from './ProtocolActivity'
 import { Glance, usedBy, uses } from './Glance'
 import { ConnectionFlow, ControlFlow, hasControl } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
-import { fmtDate, fmtDateTime, fmtTime, fmtTvl, joined, noTimelockName, plain, short, spoken } from './fmt'
-import { Corrections, EventText, explorer, Link, Mark, memory, pathOf, Scroll, Notes, setupText, useShortList } from './ui'
+import { fmtDate, fmtDateTime, fmtTvl, joined, noTimelockName, plain, short, spoken } from './fmt'
+import { Corrections, explorer, Link, Mark, memory, pathOf, Scroll, Notes, setupText, useShortList } from './ui'
 import { yieldbayCovers, YieldbayOpen } from './Yieldbay'
 import { AllMultisigs, MultisigLine, MultisigSwitch, Published, Signers, Token, Use } from './ProtocolParts'
-
-function EventRow({ e }: { e: EventView }) {
-  return (
-    <li>
-      <span className="d">{fmtDate(e.at)}</span>
-      <span>
-        <EventText e={e} part={e.part} />
-        {e.parts && e.parts.length > 1 ? (
-          <details>
-            <summary className="sg-note">See the {e.parts.length} recorded steps</summary>
-            <ul>
-              {e.parts.map((x) => (
-                <li key={x.id} className="x">
-                  {fmtTime(x.at)} {x.label}
-                  {x.detail ? `, ${x.detail}` : ''}
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-      </span>
-    </li>
-  )
-}
 
 function ConnList({ items, of, site }: { items: Edge[]; of: 'source' | 'user'; site: Site }) {
   const [shown, more] = useShortList(items)
@@ -149,7 +125,6 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
   const index = at && at.slug === drawn && at.i < n ? at.i : n - 1
   const past = n > 1 && index < n - 1
   const now = useMemo(() => Date.parse(site.asOf ?? '') || Date.now(), [site.asOf])
-  const [more, setMore] = useState(false)
   const [progs, progMore] = useShortList(p.programs)
   const [others, othersMore] = useShortList(p.otherPrograms)
   const [asks, setAsks] = useState(false)
@@ -172,7 +147,6 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
   const group = groupFor(site, p)
   const none = (text: string) => (site.source === 'loading' ? 'Loading' : text)
   const outside = p.configAuthority && p.configAuthority !== 'autonomous' ? p.configAuthority : null
-  const events = more ? h.events : h.events.slice(0, 8)
   const cols = [GUIDES.squads.name, GUIDES.stride.name, GUIDES.seal.name]
   return (
     <>
@@ -244,6 +218,8 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
           <ControlFlow p={p} site={site} />
         </section>
       ) : null}
+
+      <ProtocolActivity key={`act-${p.slug}`} p={p} site={site} log={h} />
 
       {group ? (
         <section className="sg-sec" aria-labelledby="sg-sw">
@@ -346,7 +322,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                       <details>
                         <summary className="sg-note">Who can change it</summary>
                         {p.breaker.controllers.map((c) => (
-                          <small key={c.role}>
+                          <small key={`${c.role}-${c.address}`}>
                             <strong>{c.role}</strong>: {c.holder}
                             {c.address ? (
                               <>
@@ -516,32 +492,6 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
 
       <Signers p={p} m={ms} many={many} />
       <Use p={p} m={ms} many={many} loading={site.source === 'loading'} />
-
-          <Fold id="sg-hi" title="Recorded changes" sum={h.loading ? 'Loading' : h.failed ? "Couldn't be loaded" : h.events.length ? `${h.events.length} with the last on ${fmtDate(h.events[0].at)}` : 'None recorded'}>
-            <p>
-              {h.loading
-                ? 'Loading.'
-                : h.failed
-                  ? "The change log couldn't be loaded."
-                  : h.events.length === 0
-                    ? "There's no change on record for this protocol."
-                    : 'These were read on-chain and the newest is first.'}
-            </p>
-            {events.length > 0 && (
-              <Grow on={more}>
-                <ul className="sg-list">
-                  {events.map((e) => (
-                    <EventRow key={e.id} e={e} />
-                  ))}
-                </ul>
-              </Grow>
-            )}
-            {!more && h.events.length > events.length && (
-              <button type="button" className="sg-btn" style={{ marginTop: 16 }} onClick={() => setMore(true)}>
-                Show all {h.events.length}
-              </button>
-            )}
-          </Fold>
 
           {p.pending.length > 0 && (
             <Fold id="sg-pe" title="Proposals waiting" sum={`${p.pending.length} that ${p.pending.length === 1 ? "hasn't" : "haven't"} run yet`}>

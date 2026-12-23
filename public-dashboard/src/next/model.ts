@@ -41,6 +41,7 @@ export interface EventView {
   slug: string | null;
   name: string;              // "Orca", or "Kamino (Liquidity)" when the change hit a secondary multisig
   part: string | null;       // "Liquidity" in that example
+  on: string | null;         // the same, kept even where the row leaves it out because it repeats something else in it
   type: string;              // raw event type
   label: string;             // plain English
   detail: string | null;     // anything the label leaves out, e.g. the program id
@@ -203,11 +204,13 @@ function toEvent(e: ActivityEvent | RawChange & { protocol: string }, i: number)
   const base = key ? displayName(key).replace(/\s*\(formerly [^)]*\)\s*$/, '') : e.protocol;
   // "Mobile Fanout (mfan)" drops its short code, and a part that only repeats the start of the program
   // address already shown in the row is left out.
-  const named = inner?.replace(/\s+\([^()]*\)$/, '') ?? null;
-  const part = named && named !== base && !detail?.startsWith(`Program ${named}`) ? named : null;
+  const named = inner?.replace(/\s+\([^()\s]*\)$/, '') ?? null;
+  // A program with no name is logged under the first four characters of its address.
+  const on = named && !(named.length === 4 && detail?.startsWith(`Program ${named}`)) ? named : null;
+  const part = on && on !== base && !detail?.startsWith(`Program ${on}`) ? on : null;
   return {
     id: `${at}|${e.protocol}|${e.type}|${i}`, at, slug: key ? slugOf(key) : null,
-    name: key ? (part ? `${base} (${part})` : displayName(key)) : e.protocol, part,
+    name: key ? (part ? `${base} (${part})` : displayName(key)) : e.protocol, part, on,
     type: e.type, label, detail, group: label === 'Upgrade key moved' ? 'settings' : groupOf(e.type),
   };
 }
@@ -216,20 +219,21 @@ function toEvent(e: ActivityEvent | RawChange & { protocol: string }, i: number)
 // time. The live row is kept because it has the program address. Each program's own deploy record then
 // adds any upgrade neither of them has.
 type Row = ActivityEvent | RawChange & { protocol: string };
-interface Deploy { id: string; name: string; protocol: string; deployedAt: string | null }
+interface Deploy { id: string; name: string | null; protocol: string; deployedAt: string | null }
 const SAME_UPGRADE_MS = 3 * 60_000;
 function upgradeTime(e: Row): number {
   const m = /upgraded:\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s*(BST|GMT)/i.exec(e.detail ?? '');
   return m ? Date.parse(`${m[1]}T${m[2]}:00Z`) - (m[3].toUpperCase() === 'BST' ? 3600_000 : 0) : Date.parse(e.timestamp || e.date);
 }
-function dedupe(rows: Row[], deploys: Deploy[] = []) {
+// `all` keeps deploys from before the log began, for a page that shows one protocol's whole record.
+function dedupe(rows: Row[], deploys: Deploy[] = [], all = false) {
   const daily = (e: Row) => e.type === 'ProgramUpgrade' && / upgraded:\s*\d{4}-/.test(e.detail ?? '');
   const live = rows.filter(e => e.type === 'ProgramUpgrade' && !daily(e));
   const oldest = rows.reduce((t, e) => Math.min(t, Date.parse(e.timestamp || e.date) || t), Infinity);
   const added: Row[] = deploys.filter(d => {
     const t = Date.parse(d.deployedAt ?? '');
-    return t >= oldest && !live.some(e => e.detail?.includes(`program ${d.id.slice(0, 8)}`) && Math.abs(upgradeTime(e) - t) <= 3600_000);
-  }).map(d => ({ type: 'ProgramUpgrade', protocol: `${d.protocol} (${d.name})`, timestamp: d.deployedAt!, date: d.deployedAt!.slice(0, 10), detail: `Program code updated (program ${d.id})` }));
+    return (all ? t > 0 : t >= oldest) && !live.some(e => e.detail?.includes(`program ${d.id.slice(0, 8)}`) && Math.abs(upgradeTime(e) - t) <= 3600_000);
+  }).map(d => ({ type: 'ProgramUpgrade', protocol: d.name ? `${d.protocol} (${d.name})` : d.protocol, timestamp: d.deployedAt!, date: d.deployedAt!.slice(0, 10), detail: `Program code updated (program ${d.id})` }));
   const known = [...live, ...added].map(e => ({ f: family(e.protocol), t: upgradeTime(e) }));
   const events = [...rows.filter(e => !daily(e) || !known.some(k => k.f === family(e.protocol) && Math.abs(k.t - upgradeTime(e)) <= SAME_UPGRADE_MS)), ...added].map(e => {
     if (!daily(e)) return e;
@@ -403,13 +407,17 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
   };
 }
 
+// Programs found under a key that no other protocol uses, so each one can only belong here.
+const foundDeploys = (p: PView): Deploy[] => p.otherPrograms.filter(x => !x.sharedWith.length).map(x => ({ id: x.id, name: x.name, protocol: p.key, deployedAt: x.lastDeploy }));
+
 function buildSite(live: LiveDataResult, llama: DefiLlamaData): Site {
   const list = live.protocols.map(p => protocolView(p, live, llama));
   const byKey = new Map(list.map(p => [p.key, p]));
   return {
     list,
     bySlug: slug => { const key = KEY_OF_SLUG.get(slug.toLowerCase()); return key ? byKey.get(key) ?? null : null; },
-    events: groupBursts(dedupe(live.liveActivity.filter(e => e.protocol && e.protocol !== 'Unknown' && isChangeEvent(e)), Object.entries(live.liveProgramDeploys?.programs ?? {}).map(([id, d]) => ({ id, ...d })))),
+    events: groupBursts(dedupe(live.liveActivity.filter(e => e.protocol && e.protocol !== 'Unknown' && isChangeEvent(e)), Object.entries(live.liveProgramDeploys?.programs ?? {})
+      .map(([id, d]): Deploy => ({ id, ...d })).concat(list.flatMap(foundDeploys)))),
     exploits: ALL_EXPLOITS,
     exploitsUpdated: (solanaHacks as { updatedAt?: string }).updatedAt ?? null,
     asOf: live.newestScan, oldestRead: live.lastScan,
@@ -433,7 +441,13 @@ export interface History { loading: boolean; failed: boolean; events: EventView[
 
 // Events cover the whole protocol. The rebuilt settings are those of one multisig, the one being drawn.
 function buildHistory(p: PView, ms: MultisigView | null, raw: (RawChange & { protocol: string })[]): Pick<History, 'events' | 'states' | 'since'> {
-  const rows = dedupe(raw.filter(isChangeEvent), p.programs.map(x => ({ id: x.id, name: x.name, protocol: p.key, deployedAt: x.lastDeploy }))) as typeof raw;
+  const deploys: Deploy[] = [...p.programs.map(x => ({ id: x.id, name: x.name, protocol: p.key, deployedAt: x.lastDeploy })), ...foundDeploys(p)];
+  // The log names some parts by a short code, so each row takes the name this page uses for its multisig or program.
+  const nameOf = (e: RawChange) => {
+    const id = e.type === 'ProgramUpgrade' ? /program ([1-9A-HJ-NP-Za-km-z]{8,})/.exec(e.detail ?? '')?.[1] : null;
+    return id ? deploys.find(d => d.id.startsWith(id))?.name : e.multisig && p.multisigs.length > 1 ? p.multisigs.find(m => m.address === e.multisig)?.name : null;
+  };
+  const rows = dedupe(raw.filter(isChangeEvent), deploys, true).map(e => { const n = nameOf(e); return n ? { ...e, protocol: `${p.key} (${n})` } : e; }) as typeof raw;
   const events = groupBursts(rows);
   const s = ms?.path;
   if (!s || s.kind !== 'multisig' || ms.basis !== 'read' || !ms.address || s.threshold === null || s.voters === null || s.members === null) return { events, states: [], since: null };

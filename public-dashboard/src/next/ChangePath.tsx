@@ -17,6 +17,7 @@ export interface PathState {
   timelockSeconds: number | null
   timelockText?: string | null
   version?: string | null
+  council?: { threshold: number; seats: number } | null // a DAO whose council can also approve a change
 }
 
 const DAY = 86400
@@ -193,7 +194,7 @@ function Drawing({ s, g, animate }: { s: PathState; g: Geo; animate: boolean }) 
 }
 
 function whoText(s: PathState): string {
-  if (s.kind === 'dao') return 'Token holders vote on each change'
+  if (s.kind === 'dao') return s.council ? `Either a vote of token holders or ${s.council.threshold} of the ${s.council.seats} council seats can approve a change` : 'Token holders vote on each change'
   if (s.kind === 'single-key') return 'One wallet address holds the upgrade key'
   if (s.threshold && s.voters) return `${s.threshold} of ${s.voters} voting signer${s.voters === 1 ? '' : 's'} ${s.threshold === 1 ? 'has' : 'have'} to approve a change`
   if (s.threshold && s.members) return `${s.threshold} of its ${s.members} signers ${s.threshold === 1 ? 'has' : 'have'} to approve a change`
@@ -202,7 +203,7 @@ function whoText(s: PathState): string {
 
 // The same facts in a few words, for table rows.
 export function shortText(s: PathState): string {
-  if (s.kind === 'dao') return 'Token holder vote'
+  if (s.kind === 'dao') return s.council ? `Token vote or ${s.council.threshold}/${s.council.seats} council` : 'Token holder vote'
   if (s.kind === 'appchain') return 'Own chain'
   if (s.kind === 'immutable') return 'No upgrade key'
   const who = s.kind === 'single-key' ? '1 wallet' : s.threshold && s.voters ? `${s.threshold}/${s.voters}` : 'Not recorded'
@@ -263,6 +264,10 @@ export function ChangePath({ s, style, past, note, end = 'Then the code changes'
               </>
             ) : s.kind === 'immutable' ? (
               <>The program is recorded as immutable so there are no signers to show.</>
+            ) : s.kind === 'dao' && s.council ? (
+              <>
+                A change goes through a <Term k="dao">DAO vote</Term> here and the DAO's council can also approve one without that vote when {s.council.threshold} of its {s.council.seats} seats agree.
+              </>
             ) : s.kind === 'dao' ? (
               <>
                 Changes go through a <Term k="dao">DAO vote</Term> here so there's no fixed list of signers to show.

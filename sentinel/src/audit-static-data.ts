@@ -20,6 +20,7 @@
 // Run from sentinel/: npm run audit:static. With --telegram (the daily VPS cron) it also writes
 // data/static-drift.json and posts new or changed findings to the internal risk-team thread.
 
+import { decodeCouncil } from './utils/council';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PublicKey } from '@solana/web3.js';
@@ -47,6 +48,7 @@ export interface Entry {
   threshold: number; totalMembers: number; activeVoters: number; timelockSeconds: number; configAuthority?: string;
   members: { key: string; role: string }[];
   roles: { role: string; threshold: number; total: number; timelock: string; address: string }[];
+  daoRoles: { role: string; address: string; threshold: number; seats: number }[];
   programs: { name: string; id: string; authority: string | null }[];
 }
 
@@ -74,13 +76,15 @@ export function parseEntries(src: string): Entry[] {
     const members = [...membersBlock.matchAll(/key:\s*'([^']+)',\s*role:\s*'([^']+)'/g)].map(m => ({ key: m[1], role: m[2] }));
     const roles = [...e.matchAll(/\{\s*role:\s*'([^']+)'[^}]*?threshold:\s*'(\d+)\/(\d+)'[^}]*?timelock:\s*'([^']+)'[^}]*?address:\s*'([1-9A-HJ-NP-Za-km-z]{32,44})'[^}]*?status:\s*'verified'/g)]
       .map(m => ({ role: m[1], threshold: +m[2], total: +m[3], timelock: m[4], address: m[5] }));
+    const daoRoles = [...e.matchAll(/\{\s*role:\s*'([^']+)'[^}]*?threshold:\s*null[^}]*?address:\s*'([1-9A-HJ-NP-Za-km-z]{32,44})'[^}]*?council:\s*'(\d+)\/(\d+)'/g)]
+      .map(m => ({ role: m[1], address: m[2], threshold: +m[3], seats: +m[4] }));
     const programsBlock = /^\s{4}programs:\s*\[([\s\S]*?)^\s{4}\]/m.exec(e)?.[1] || '';
     const programs = [...programsBlock.matchAll(/\{\s*name:\s*'([^']+)',\s*id:\s*'([^']+)'(?:,\s*authority:\s*'([^']+)')?/g)]
       .map(m => ({ name: m[1], id: m[2], authority: m[3] || null }));
     out.push({
       name, version: str('version'), multisigAddress: str('multisigAddress'), authorityAddress: str('authorityAddress'),
       threshold: num('threshold'), totalMembers: num('totalMembers'), activeVoters: num('activeVoters'), timelockSeconds: num('timelockSeconds'),
-      configAuthority: str('configAuthority'), members, roles, programs,
+      configAuthority: str('configAuthority'), members, roles, daoRoles, programs,
     });
   }
   return out;
@@ -102,6 +106,17 @@ export function vaultsOf(ms: string): Set<string> {
   for (let i = 0; i < 4; i++) out.add(multisig.getVaultPda({ multisigPda: pk, index: i })[0].toBase58());
   return out;
 }
+
+// A council inside a DAO has no multisig account. Its rules sit on the governance account whose treasury holds
+// the program, and its seats are the supply of the council token.
+export const COUNCILS: Record<string, { governance: string; seats: string }> = {
+  '4ivLcnNLhe4cKdpV9b4jyEmxgbYWFgktHcTyyBvYavsD': { governance: 'EA4eoKGvoHK7ouJ2HnFbZPm18LuhUsoYVJEmETCVduvs', seats: 'CscwCYoM9JoHaJrszmcEx4oGbnSahTF9DHqKWpw3GdLN' },
+  // Roles where a vote of token holders is enough as well.
+  '5eosrve6LktMZgVNszYzebgmmC7BjLK8NoWyRQtcmGTF': { governance: '8cEhMTswovtkzQKWZx7h66bL2ZKF8fBADyzfL6MPt4PK', seats: 'CscwCYoM9JoHaJrszmcEx4oGbnSahTF9DHqKWpw3GdLN' },
+  '899YG3yk4F66ZgbNWLHriZHTXSKk9e1kvsKEquW7L6Mo': { governance: '6egAu2HDLcSgeUYmiBvNLgp7Bd4nPk16gX9MvWuJpeX2', seats: '6MGwpuJ5YE1c8jJaF8FKurQdDJeYRf1adX76dovkXxRs' },
+  '6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm': { governance: '7iUtTuZAh2Len8LiC1u68gUMPMsKh9kce9bcbdGwtBZY', seats: '6MGwpuJ5YE1c8jJaF8FKurQdDJeYRf1adX76dovkXxRs' },
+  'AjGjLWx7vbzgPNxPSQUPjLNjeavQCHVS9VoJNWpnyP6n': { governance: 'AnLvKtpy8Z3GWKgpZsCHuo2kykGKj1VoZBLVfthqfZx3', seats: 'Am9svf9wapN84GUqiQGhQYTcbnvcNGUSW1HMBXWj85d' },
+};
 
 interface Finding { protocol: string; kind: string; detail: string }
 
@@ -143,8 +158,26 @@ async function main() {
     if (!KNOWN.has(`${protocol}|${kind}`)) found.push({ protocol, kind, detail });
   };
   let rpcErrors = 0; // reads that failed; those items were not checked and are not findings
+  const councilNow = async (c: { governance: string; seats: string }) => {
+    const g = await conn.getAccountInfo(new PublicKey(c.governance));
+    const seats = Number((await conn.getTokenSupply(new PublicKey(c.seats))).value.amount);
+    const on = g ? decodeCouncil(g.data, seats) : null;
+    return on && { ...on, seats };
+  };
 
   console.log('== Multisig config vs on-chain');
+  // DAO roles where the council can act as well as token holders.
+  for (const e of entries) for (const r of e.daoRoles) {
+    if (!COUNCILS[r.address]) { add(e.name, 'multisig-undecodable', `[role:${r.role}] ${r.address}: no council account on record to check against`); continue; }
+    try {
+      const on = await councilNow(COUNCILS[r.address]);
+      if (!on) { add(e.name, 'multisig-undecodable', `[role:${r.role}] ${r.address}: council rules not readable`); continue; }
+      const diffs: string[] = [];
+      if (r.threshold !== on.threshold || r.seats !== on.seats) diffs.push(`council ${r.threshold}/${r.seats}->${on.threshold}/${on.seats}`);
+      if (!on.communityVote) diffs.push('token holders can no longer vote');
+      if (diffs.length) add(e.name, 'multisig-drift', `[role:${r.role}] ${r.address.slice(0, 8)}: ${diffs.join('; ')}`);
+    } catch (err: any) { console.log(`  ${e.name} [role:${r.role}]: RPC read failed (${String(err?.message || err).slice(0, 100)}); not checked`); rpcErrors++; }
+  }
   for (const e of entries) {
     const checks: { label: string; addr: string; role?: Entry['roles'][number] }[] = [];
     if ((e.version === 'Squads V4' || e.version === 'Squads V3') && BASE58.test(e.multisigAddress || '')) checks.push({ label: 'headline', addr: e.multisigAddress! });
@@ -156,6 +189,20 @@ async function main() {
       try { info = await conn.getAccountInfo(new PublicKey(c.addr)); }
       catch (err: any) { console.log(`  ${e.name} [${c.label}] ${c.addr}: RPC read failed (${String(err?.message || err).slice(0, 100)}); not checked`); rpcErrors++; continue; }
       await sleep(120);
+      const council = COUNCILS[c.addr];
+      if (council && c.role) {
+        try {
+          const on = await councilNow(council);
+          if (!on) { add(e.name, 'multisig-undecodable', `[${c.label}] ${council.governance}: council rules not readable`); continue; }
+          const diffs: string[] = [];
+          if (c.role.threshold !== on.threshold) diffs.push(`threshold ${c.role.threshold}->${on.threshold}`);
+          if (c.role.total !== on.seats) diffs.push(`seats ${c.role.total}->${on.seats}`);
+          if (c.role.timelock !== timelockLabel(on.holdSeconds)) diffs.push(`hold time ${c.role.timelock}->${timelockLabel(on.holdSeconds)}`);
+          if (on.communityVote) diffs.push('token holders can now vote too');
+          if (diffs.length) add(e.name, 'multisig-drift', `[${c.label}] ${c.addr.slice(0, 8)}: ${diffs.join('; ')}`);
+        } catch (err: any) { console.log(`  ${e.name} [${c.label}]: RPC read failed (${String(err?.message || err).slice(0, 100)}); not checked`); rpcErrors++; }
+        continue;
+      }
       if (!info) { add(e.name, 'multisig-missing', `[${c.label}] ${c.addr}: account not found on chain`); continue; }
       if (info.owner.equals(SQUADS_V3_PROGRAM) || info.owner.equals(SQUADS_V3_ALT)) {
         // Squads V3 has no roles or timelock, so threshold, member count and the member list are compared.

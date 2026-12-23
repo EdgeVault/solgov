@@ -4,6 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Connection, PublicKey } from '@solana/web3.js';
+import { readTransaction } from './utils/rpc-read';
 
 const NETWORK_ORACLES: Record<string, string> = {
   'rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ': 'Pyth (Pull)',
@@ -80,7 +81,7 @@ async function scanProtocolOracles(conn: Connection, p: { name: string; program:
 
   const acct = new Map<string, boolean>(); // pubkey -> writable
   for (const sig of sigs) {
-    const tx = await conn.getParsedTransaction(sig, { maxSupportedTransactionVersion: 1 }).catch(() => null);
+    const tx = await readTransaction(conn, sig).catch(() => null);
     if (!tx) continue;
     tx.transaction.message.accountKeys.forEach(k => acct.set(k.pubkey.toBase58(), k.writable));
     tx.meta?.loadedAddresses?.readonly?.forEach(k => acct.set(k.toBase58(), false));

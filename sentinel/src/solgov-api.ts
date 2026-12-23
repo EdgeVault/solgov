@@ -35,6 +35,31 @@ const TG_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '';
 const TG_THREADS = { CRITICAL: 65, HIGH: 67, MONITOR: 69, PUBLIC: 21 };
 
 const ADDRESS_TO_PROTOCOL: Record<string, string> = {
+  '4htL3T1tBMRNczRXiQrZvNMhmZsxL7PPQtQSzMuSDpvX': 'Kamino (lend global admin)',
+  'HvYoRSJdVcj6WRWV57yLu2Vmwh1ccqJRdkCwhNsSfRu4': 'Kamino (Liquidity admin)',
+  '3kq6Ls6xAoY6vJmVXnVdeGTaTAyzTVJye39fAFFKRAMQ': 'Kamino (Liquidity unfreeze)',
+  '2TgbGtBq7zkAAnVUUzQQtEN4bF5sQEiXzYyVGo2tBJyb': 'Kamino (Vaults settings)',
+  'EFZxQRB58g7nTYw6bag8sJYXn7wUWHoKt3AcCNzHbe24': 'Kamino (price settings)',
+  'DT8v8iRmzQdMM4ZvSWeCU9Z4E46tFowUH79P7SuUhWVn': 'Kamino (Farms admin)',
+  'F3KmLPBVB2J42cBYJbN3rJW3mU94Actqt7MYqTRBUpw3': 'Kamino (proposed Farms admin)',
+  '5Y93cxqp8rGtjDhxGkehewfhFdxLkrCfPDWookCGeASF': 'Jupiter Lend (main market settings)',
+  '49BCRd3WW3zuZFLQcY97modaaKytM8e7rxjLisHqKU6g': 'Jupiter Lend (Ethena and Sentora market settings)',
+  'DBwkwhWLFvjxzRFpZ4tj4mUQZVFbd8ctYbPqd8TpGDnQ': 'Huma Finance (permissionless pool owner)',
+  '8EujzwPFNhZ5m4Kpa2XtrumNgwCbhgWwny9YWLCKA5at': 'Pumpfun + PumpSwap (protocol settings)',
+  '87zx3xqcWzP9DpGgbrNGnVsU6Dzci3XvaQvuTkgfWF5c': 'Jito (Steward blocklist)',
+  'H9vPCx2rsgAzBhk45sFazvfi7haBoNXTzcA9YawucyPJ': 'Wick (protocol settings)',
+  'FftLLJWbQQhRDv72ihR4Q7259VdPa4AZ3zxJcsB3wjE9': 'Helium (price oracles and vote proxies)',
+  '2RbUx8BaCx2ycGNePnrHZ3rrSxkFsjWDSDQ2YxnHXiM8': 'Streamflow (fee settings)',
+  'FARHmdCAd88pdaN6nsdMNDC6ZU8VHpJZwVnWxCm4bkGP': 'Byreal (pool operations)',
+  '8CRxGZ3vJLsogg61tF7VHfpyMMaz4YVXX7qwxNDKciRt': 'Hylo (exchange settings)',
+  'FxEXLYqiGMm9NTVRWVJJNo5fGx6BtrRHSkG7vnisoKaJ': 'Hylo (exchange pause)',
+  '7VVPGwvWh37LyhL1tVm6pGUzm3S1u6p17H6ttT9ZEFex': 'Project 0 (lending limits)',
+  'B8JCgBQFRkvdER8QDDcV6L2UpqJpUzaWUfBCCeQz4PVq': 'Loopscale (operations)',
+  'Em11pP3S1ryeXP4vdwXH62vRAfEk4p7eNw3dVgFNoDa3': 'Exponent (hot settings key)',
+  'J5t7WyeCoZ4m7FwtnTUkZjKr8Yi67dhKPSQ8S4St9dZk': 'Exponent (cold settings key)',
+  '74QKjjvoSrq2cGqFzzQNN8ox3gomYS1mBwcLsbiYaH8j': 'Project 0 (lending settings)',
+  '8EamQU8L2ubwC4FHMxf5BfinEkUFknboK7gpPzvshWyo': 'Sanctum (Infinity pool admin)',
+  '5JZFPx6Qkg9PAgYMn9wHWirsiEQBfeJuE667MWeRBLPN': 'Orca (pool rewards)',
   '7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM': 'Drift',
   'E44y4Gm693AFdGXk4zir5D3ivHn7jns9aWkm8c5q1NDQ': 'Drift (interim recovery)',
   '2yMoQqQrtbhq3nQ3wFoQQawWS65qcqUXcwHEYha4rshW': 'Pumpfun + PumpSwap',
@@ -96,9 +121,32 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   '4FGqsWdoDvjUAM5szUetsiVxgpUJehEqPpAaGRkWMq6E': 'Byreal (pool admin)',
   'HcidMCHfg7M8XQv2YGVQB2XUtXjor65DnK5gMg3eZDa1': 'Exponent (vault and market upgrades)',
   '62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN': 'Exponent (vault and market upgrades vault)',
+  '9RegB59cp5BRSJgzofWbEJWmr8aosnfrZpDeqq67Uq1i': 'Zebec',
+  '5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe': 'Zebec (vault)',
+  'BBC5gSPh71YB2eUXdCqvkmL6kj6YDkUQJpX997qXUt2Q': 'Drift (vaults program upgrades)',
+  'Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9': 'Drift (vaults program upgrades vault)',
+  '3NLCQMD7fQ7BB76i64hjLECXLAE4zfxRvQ7eaTDTJ6zZ': 'Project 0 (LIP upgrades)',
+  '3HGdGLrnK9DsnHi1mCrUMLGfQHcu6xUrXhMY14GYjqvM': 'Project 0 (LIP upgrades vault)',
+  '9CiwEGczicmjioXiPsaJV92j4UXG1qMLYLQTxej4U7tr': 'Project 0 (legacy admin upgrades)',
+  'Gy7pgCryzquDBHkpGkJGBRAyLpdmdqkifjLdKMoS1GEE': 'Project 0 (legacy admin upgrades vault)',
+  '6fxK7rUdk7mSibRftp6tQmvB6PGqaNrrCh1XKvi2E8Mq': 'Switchboard (oracle v2 upgrades)',
+  '2NvGRFswVx3GXxURNSfjbsWY4iP1ufj8LvAKJWGXSm4D': 'Switchboard (oracle v2 upgrades vault)',
+  'DyJmzHXGLPFpEJMU9BG91jYQRksvzEqAtnrn65xbfTPj': 'Sanctum (router upgrades)',
+  '8VE2uJkoheDbJd9rCyKzfXmiMqAS4o1B3XGshEh86BGk': 'Sanctum (router upgrades vault)',
+  '74UAgCwHxTEim6zUf9dMbF339mq65BTxfLedqkEGtDZN': 'Sanctum (swSOL upgrades)',
+  'Bj7mTwp1LYnDNfQ2jxDXhcWChBBNXgBF4trLk23wk8ua': 'Sanctum (swSOL upgrades vault)',
+  '5zjCt42UnfurAwu2qZhv2z81uhHRVaimbeZsy8AZMq3h': 'Sanctum (swSOL pool admin)',
+  '8tDYdype7TPGH7LAdN7w4tGck5WSAER8jwk7uZfxxWNw': 'Sanctum (swSOL pool admin vault)',
+  '5rD6j4PWHJLdCuiR8Nc5eyRcuRNS5ZyCBXqTmWV36xHg': 'Jupiter Lend (Ethena and Sentora market upgrades)',
+  'A4CcB3kdi3w4fJgAim4sdN8DvadZnN4R4PPbECQqz6j7': 'Jupiter Lend (Ethena and Sentora market upgrades vault)',
+  'HYYnVvrgd77kWdu1Mwt9NzuUsfJqW8MxW2o8PLqP9rDV': 'Parcl (token program upgrades)',
+  'GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL': 'Parcl (token program upgrades vault)',
+  'Bwp3EMRE3KfmDnhFEwtZ8hty1EhneKLnMczZAu1MQzry': 'Solayer (sUSD upgrades)',
+  '7671j7qpSf9X5KbQDraXReGK8Dxg5xGjr9n913BWhqru': 'Solayer (sUSD upgrades vault)',
+  '9AqYCWfPNqtA6HSxgJWwYGdaTxaYQ1xx42wu7suxLYzV': 'Zebec (staking upgrades)',
+  '7FrA5oGjX43iTqFRNjSFUhuLH9pK6fM6rDiUKyupUNfz': 'Zebec (staking upgrades vault)',
   'FXeV6LSDEdfoGivsNfaRMLupt6WmkWH9YuZhxomVDvBu': 'Bulk',
   'CUzXE1fSqYVFMh4TnmVBE7q2y3MijrEVsw7zbanyfuAM': 'Bulk (vault)',
-  'Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9': 'Drift (BBC5g vault)',
   'GA5aPX7hFNaxoi8akdbcFVMCrkdfbYC42q7BERPguTNo': 'Drift (E44y4Gm vault)',
   '8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai': 'Drift (vault)',
   'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs': 'Voltr (vault)',
@@ -112,7 +160,6 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   'GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV': 'Orca (vault)',
   '6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA': 'GMSOL (main vault)',
   'G9jXsKZ2XXfNEks2dmouKiJJFBWcn8SQHmMkcy3TUVf5': 'Zama (vault)',
-  'Gy7pgCryzquDBHkpGkJGBRAyLpdmdqkifjLdKMoS1GEE': 'Project 0 (vault)',
   'CivjSDKgTpmkRNL4zYcmv9D9QqPJg6yTxBVxMGcXvMuY': 'Kamino (KFarms vault)',
   'pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U': 'Helium (vault 2)',
   'BsF2mR9brTd7u7wGWrejksQzsdrGFNcddRSYeNpHZixM': 'SolvBTC (vault)',
@@ -124,13 +171,11 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   '87VfCnQ4d7XuZwriJAK7yADmqzrJQBx9FYMqCwdue5kv': 'DefiTuna (vault)',
   '4QMpxbFQpupw6QzteuYnjgnfaP6BGZx4fW3PZTfBzTuY': 'LayerZero (vault)',
   'CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ': 'Jupiter v6 (upgrade auth)',
-  'BBC5gSPh71YB2eUXdCqvkmL6kj6YDkUQJpX997qXUt2Q': 'Drift (historical BBC5g)',
   'Er82vnftZhA2YrRZyuGpw1an3Ho585eYCAxNv2U9F2uY': 'Drift (historical Er82vnft)',
   '2LW6PSEjp81xSEttWwXDB6Etb1eKdhYPbFEojYbyhx88': 'Drift (historical 2LW6PS exploited)',
   '61ApQqLoWVfTuzua9c22SWMj78RGv77x6Z2kzcJVGNjP': 'Drift (historical 61ApQqLoW)',
   'GMNVGNk8Kso1cjre4Wx7zx2knP4uKLNVtpfay2FEEaAi': 'Drift (historical GMNVGNk8)',
   '5HzXCm7omo3M7sX5nC4XcAxcTXEC22UHegB1hQiRvbfk': 'Kamino (Farms)',
-  '9CiwEGczicmjioXiPsaJV92j4UXG1qMLYLQTxej4U7tr': 'Project 0 (program admin)',
   '9dUjjx2Vi7GbBtuxN8N71MEFuD6Yn3QTtwLTYYjvZnLr': 'Berrie Dex (program admin)',
   'EfMUASGwCsPBafiPi8rwdZfUJSUt7pxAoxayR39PVpMr': 'Ondo Global Markets (admin)',
   'DK37X6PNtzS4oiJAWgJ364NkUq6us3gf4u7GVRdezqvW': 'Ondo Global Markets (1/8 keeper)',
@@ -258,7 +303,6 @@ const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Marinade': 'serum-multisig',
   'Pyth': 'squads-mesh',
   'Save (Solend)': 'single-signer',
-  'Zebec': 'single-signer',
   'BisonFi': 'single-signer',
   'HumidiFi': 'single-signer',
   'Photon': 'single-signer',
@@ -298,6 +342,15 @@ const STATE_TO_PROTOCOL_NAME: Record<string, string> = { 'Pumpfun': 'Pumpfun + P
 // missing or unreadable the related fields are null rather than guessed.
 function readScannerJson(file: string): any | null {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf-8')); } catch { return null; }
+}
+
+// The page needs who holds the key, the name and the two dates.
+function publicKeyPrograms(found: any): any | undefined {
+  if (!found?.programs) return undefined;
+  return {
+    readAt: found.readAt, protocols: found.protocols,
+    programs: Object.fromEntries(Object.entries<any>(found.programs).map(([id, p]) => [id, { key: p.key, name: p.name, deployedAt: p.deployedAt, lastUsedAt: p.lastUsedAt }])),
+  };
 }
 
 interface ScannerExtras { deploys: any | null; pending: any | null; activity: any | null }
@@ -1381,7 +1434,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       }
       try {
         const pd = path.join(__dirname, '..', 'data', 'program-deploys.json');
-        if (fs.existsSync(pd)) { const j = JSON.parse(fs.readFileSync(pd, 'utf-8')); raw._programDeploys = { scannedAt: j.scannedAt, complete: j.complete, programs: j.programs, protocols: j.protocols, multisigs: j.multisigs }; }
+        if (fs.existsSync(pd)) { const j = JSON.parse(fs.readFileSync(pd, 'utf-8')); raw._programDeploys = { scannedAt: j.scannedAt, complete: j.complete, programs: j.programs, protocols: j.protocols, multisigs: j.multisigs, keyPrograms: publicKeyPrograms(j.keyPrograms) }; }
       } catch { /* optional */ }
       // Public commits ahead of each verified build. The git facts are attached; the keyword-ranked
       // candidate list is stripped here because a keyword match is not evidence and must not name a

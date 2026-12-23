@@ -6,7 +6,7 @@
 // whole queue waits, because asking again straight away only gets more calls turned away, and it then runs at
 // half speed for a minute so that two scans at once fit under the limit together.
 
-import { Connection } from '@solana/web3.js';
+import { Connection, PublicKey, type ParsedTransactionWithMeta } from '@solana/web3.js';
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const ATTEMPTS = 6;
@@ -88,6 +88,37 @@ export async function rpcCall(conn: Connection, method: string, params: unknown[
     if (attempt >= ATTEMPTS) throw failure;
     hold(attempt);
   }
+}
+
+// web3.js 1.x asks for version 1 transactions and then refuses the answer, so its getTransaction and
+// getParsedTransaction fail on them. This reads the same data directly and gives back the same shape.
+// null means the transaction was not found.
+export async function readTransaction(conn: Connection, signature: string): Promise<ParsedTransactionWithMeta | null> {
+  const tx = await rpcCall(conn, 'getTransaction', [signature, { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: 1 }]);
+  return tx ? withKeys(tx) : null;
+}
+
+export function withKeys(tx: any): ParsedTransactionWithMeta {
+  const key = (k: string) => new PublicKey(k);
+  const instruction = (ix: any) => ({ ...ix, programId: key(ix.programId), ...(ix.accounts ? { accounts: ix.accounts.map(key) } : {}) });
+  const { message } = tx.transaction;
+  const loaded = tx.meta?.loadedAddresses;
+  return {
+    ...tx,
+    transaction: {
+      ...tx.transaction,
+      message: {
+        ...message,
+        accountKeys: message.accountKeys.map((k: any) => ({ ...k, pubkey: key(k.pubkey) })),
+        instructions: message.instructions.map(instruction),
+      },
+    },
+    meta: tx.meta && {
+      ...tx.meta,
+      innerInstructions: tx.meta.innerInstructions?.map((i: any) => ({ ...i, instructions: i.instructions.map(instruction) })),
+      ...(loaded ? { loadedAddresses: { readonly: loaded.readonly.map(key), writable: loaded.writable.map(key) } } : {}),
+    },
+  };
 }
 
 // null means the account does not exist. An address missing from the map could not be read.

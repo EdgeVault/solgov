@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Connection, PublicKey } from '@solana/web3.js';
+import { readTransaction } from './utils/rpc-read';
 
 // Only DEXes whose position accounts hold the tokens. Whirlpool, CLMM and DLMM positions hold none.
 const DEXES: Record<string, string> = {
@@ -40,7 +41,7 @@ const PROTOCOLS: { name: string; program: string }[] = [
 ];
 
 async function txSignal(conn: Connection, sig: string, program: string): Promise<{ hit: boolean; detail: string } | null> {
-  const tx = await conn.getParsedTransaction(sig, { maxSupportedTransactionVersion: 1 }).catch(() => null);
+  const tx = await readTransaction(conn, sig).catch(() => null);
   if (!tx) return null;
   const progs = new Set<string>();
   (tx.transaction.message.instructions as any[]).forEach(ix => { const p = ix.programId?.toString?.() ?? ix.programId; if (p) progs.add(p); });

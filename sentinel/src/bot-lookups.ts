@@ -107,7 +107,7 @@ export function verifiedText(query: string, dataDir = DATA_DIR): string {
 }
 
 // Admin keys held inside protocol state accounts (Admin Watch), with who holds each one now.
-// No query lists every watched protocol.
+// No query lists the watched protocols with how many keys each has, since every key at once runs to several messages.
 export function adminText(query: string, dataDir = DATA_DIR): string {
   const snap = readJsonLoose<any>(path.join(dataDir, 'admin-watch.json'), null);
   if (!snap || !Array.isArray(snap.targets) || snap.targets.length === 0) return 'Admin key data is not available yet.';
@@ -118,6 +118,17 @@ export function adminText(query: string, dataDir = DATA_DIR): string {
     if (!protocol) return `No watched admin keys for <b>${escapeHtml(query)}</b>.\nWatched now: ${names.map(n => escapeHtml(alertName(n))).join(', ')}.`;
     targets = targets.filter((t: any) => t.protocol === protocol);
   }
+  if (!query && targets.length > 8) {
+    const lines = ['<b>🔑 Protocol admin keys</b>', '', 'solgov watches the keys that can change the settings of these protocols.', ''];
+    for (const n of [...names].sort((a, b) => a.localeCompare(b))) {
+      const fields = targets.filter((t: any) => t.protocol === n).flatMap((t: any) => t.fields || []);
+      const keys = fields.filter((f: any) => f.kind !== 'pending').length;
+      const proposed = fields.some((f: any) => f.handoverProposed) ? ', and a handover is proposed' : '';
+      lines.push(`• ${escapeHtml(alertName(n))}: ${keys} key${keys === 1 ? '' : 's'}${proposed}`);
+    }
+    lines.push('', `Send <code>/admin ${escapeHtml(alertName(names[0]).toLowerCase())}</code> or any other name here to see who holds each one.`);
+    return lines.join('\n');
+  }
   const day = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   const held = (f: any): string => {
     const h = f.holder;
@@ -125,8 +136,7 @@ export function adminText(query: string, dataDir = DATA_DIR): string {
       const tl = h.timeLock > 0 ? `${timelockShort(h.timeLock)} timelock` : 'no timelock';
       return `${escapeHtml(h.multisigName)} multisig, ${h.threshold} of ${h.memberCount} signers, ${tl}${h.configAuthority !== 'autonomous' ? ', external admin key set' : ''}`;
     }
-    if (h?.kind === 'dao-treasury') return `${escapeHtml(h.realmName)} governance treasury (acts only through a proposal voted on in this DAO)`;
-    if (h?.kind === 'untracked') return `<code>${escapeHtml(short(f.value))}</code>${h.scope === 'unchecked' ? '' : ' (not linked to a multisig solgov tracks)'}`;
+    if (h?.kind === 'untracked') return `<code>${escapeHtml(short(f.value))}</code>${h.wallet ? ' (one ordinary wallet)' : h.scope === 'unchecked' ? '' : ' (not linked to a multisig solgov tracks)'}`;
     return escapeHtml(f.holderText);
   };
   const lines = [query ? `<b>🔑 Admin keys: ${escapeHtml(alertName(targets[0].protocol))}</b>` : '<b>🔑 Protocol admin keys</b>', ''];

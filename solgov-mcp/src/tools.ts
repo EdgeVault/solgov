@@ -10,7 +10,8 @@ import { chain } from '../../public-dashboard/src/next/chain';
 import { apart, moneyOf, moneySay, multisigsOf, signerView } from '../../public-dashboard/src/next/multisigs';
 import { mapSlug } from '../../public-dashboard/src/next/linkText';
 import { ENTITIES, inRange, LINK_LABEL, reach, usersOf, usesOf, type Edge } from '../../public-dashboard/src/next/graph';
-import { adminKeysSummary } from '../../public-dashboard/src/lib/adminKeys';
+import { adminKeysOf, adminKeysSummary } from '../../public-dashboard/src/lib/adminKeys';
+import { programsUnderKeys } from '../../public-dashboard/src/lib/keyPrograms';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
 import {
   api, displayLabel, freshness, getModel, getTvl, liveState, resolveProtocol, tvlFor,
@@ -167,6 +168,18 @@ export const TOOL_NAMES = [
   'solgov_money_at_risk',
 ] as const;
 
+// Programs the listed keys can also replace, found by the daily on-chain scan.
+function moreUnderKeys(name: string, m: Model) {
+  const found = m.live.liveProgramDeploys?.keyPrograms;
+  if (!found) return null;
+  const listed = new Set(m.live.protocols.flatMap(p => (p.programs ?? []).map(x => x.id)));
+  return {
+    note: 'Found on-chain under the same upgrade keys and not in the list above. The name comes from the program\'s own published interface and is null when it has not published one.',
+    readAt: found.readAt,
+    list: programsUnderKeys(name, found, listed).map(({ authority, sharedWith, ...x }) => ({ ...x, upgradeAuthority: authority, ...(sharedWith.length ? { keyAlsoUsedBy: sharedWith } : {}) })),
+  };
+}
+
 export function registerTools(server: McpServer): void {
   server.registerTool('solgov_list_protocols', {
     title: 'List tracked protocols',
@@ -209,7 +222,7 @@ export function registerTools(server: McpServer): void {
     const p = r.protocol;
     const label = displayLabel(p.name, m.stat.displayNames);
     const cb = breakerFor(p.name, m.live.liveCircuitBreakers?.protocols, m.stat.circuitBreakers);
-    const target = m.live.liveAdminWatch?.targets.find(t => t.protocol === p.name) ?? null;
+    const target = adminKeysOf(m.live.liveAdminWatch, p.name);
     const adminKeys = target ? adminKeysSummary(target) : null;
     const { q, counts } = pendingCounts(p.name, m.live);
     const exploits = exploitsFor(p.name, m.stat.hacks.solana.hacks);
@@ -250,6 +263,7 @@ export function registerTools(server: McpServer): void {
         ...(p.governanceRoles?.some(g => g.address === p.multisigAddress) ? {} : held(p.multisigAddress)),
       },
       programs: (p.programs || []).map(x => ({ name: x.name, id: x.id, upgradeAuthority: x.authority })),
+      otherPrograms: moreUnderKeys(p.name, m),
       upgrades: { lastUpgrade: p.lastUpgrade || null, inLast30Days: p.upgradesLast30d, verifiedBuild: p.verifiedBuild ?? null },
       pendingChangesRead: pendingRead(p, m.live),
       ...(pendingRead(p, m.live) ? {} : { pendingChangesNote: PENDING_NOT_READ }),
@@ -258,8 +272,7 @@ export function registerTools(server: McpServer): void {
       circuitBreaker: { status: BREAKER_LABEL[cb.kind], summary: cb.summary, limits: cb.limits ?? [], controllers: cb.controllers ?? [], readAt: cb.readAt ?? null, fromWeeklyOnChainScan: cb.live === true },
       adminKeys: target ? {
         summary: adminKeys!.label,
-        account: target.account,
-        keys: target.fields.map(f => ({ key: f.label, kind: f.kind, holder: f.holderText, value: f.value, handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange })),
+        keys: target.fields.map(f => ({ key: f.label, account: f.account, kind: f.kind, holder: f.holderText, value: f.value, handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange })),
         readAt: m.live.liveAdminWatch?.generatedAt ?? null,
       } : null,
       insurance: { label: insuranceLabel(p), policy: p.insuranceFund?.reimbursementPolicy ?? null, source: p.insuranceFund?.sourceUrl ?? null },
@@ -281,7 +294,7 @@ export function registerTools(server: McpServer): void {
   }, safe(async ({ protocol }: { protocol?: string }) => {
     const [m, t] = await Promise.all([getModel(), getTvl()]);
     const facts = (p: Model['live']['protocols'][number]) => {
-      const target = m.live.liveAdminWatch?.targets.find(x => x.protocol === p.name) ?? null;
+      const target = adminKeysOf(m.live.liveAdminWatch, p.name);
       return { breaker: breakerFor(p.name, m.live.liveCircuitBreakers?.protocols, m.stat.circuitBreakers), adminKeys: target ? adminKeysPlain(target) : null };
     };
     const tvlNote = { source: t.source, readAt: t.readAt, note: 'Solana TVL only.' };

@@ -8,7 +8,8 @@ import { decodeSetGovernanceConfig, decodeSetRealmAuthorityAction, isSetRealmCon
 import { appendActivity } from './activity-log';
 import { writeJsonAtomic, readJsonStrict } from './utils/json-file';
 import { escapeHtml } from './utils/telegram-html';
-import { readProgramAccounts } from './utils/rpc-read';
+import { councilMintOf, councilOfDao, decodeGovernanceVotes, mintSupply } from './utils/council';
+import { readProgramAccounts, readTransaction } from './utils/rpc-read';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -56,6 +57,8 @@ interface GovernanceConfig {
   holdUpTimeSec: number;        // execution timelock
   baseVotingTimeSec: number;
   voteTipping: number;          // 0 Strict, 1 Early, 2 Disabled
+  accountType: number;
+  councilPct: number | null;    // null when the council cannot vote on it
 }
 
 // Decode a V1/V2 governance account. Field offsets are shared across the V2
@@ -88,6 +91,8 @@ function parseGovernanceConfig(pubkey: string, data: Buffer): GovernanceConfig |
     holdUpTimeSec: holdUp,
     baseVotingTimeSec: baseVoting,
     voteTipping: tipping,
+    accountType: t,
+    councilPct: decodeGovernanceVotes(data)?.councilPct ?? null,
   };
 }
 
@@ -391,7 +396,7 @@ async function getProposalDetail(conn: Connection, proposal: string): Promise<{ 
   }
   const oldest = sigs[sigs.length - 1];
   const createdAt = oldest.blockTime || 0;
-  const tx = await conn.getParsedTransaction(oldest.signature, { maxSupportedTransactionVersion: 1 });
+  const tx = await readTransaction(conn, oldest.signature);
   const ixs: any[] = [...(tx?.transaction.message.instructions || []), ...((tx?.meta?.innerInstructions || []).flatMap((i) => i.instructions))];
   for (const ix of ixs) {
     const pid = ix.programId?.toBase58?.() || ix.programId;
@@ -588,6 +593,14 @@ async function realmCommunityMint(conn: Connection, realm: string): Promise<stri
   return acc ? new PublicKey((acc.data as Buffer).subarray(1, 33)).toBase58() : '';
 }
 
+// A council's seats are the supply of its own token.
+async function councilSeats(conn: Connection, realm: string): Promise<number> {
+  const acc = await conn.getAccountInfo(new PublicKey(realm));
+  const mint = acc ? councilMintOf(acc.data as Buffer) : null;
+  const info = mint ? await conn.getAccountInfo(new PublicKey(mint)) : null;
+  return info ? mintSupply(info.data as Buffer) : 0;
+}
+
 // True if the realm-config sets a community voter-weight addin. Reported as a
 // neutral fact, not equated with staked/locked voting (BonkDAO had one and was liquid).
 async function hasVoterWeightPlugin(conn: Connection, realm: string): Promise<boolean> {
@@ -635,6 +648,7 @@ export interface DaoRiskProfile {
   tokenMcapUsd: number; costToSeizeUsd: number;
   governanceHeldSol: number; governanceHeldUsd: number; holdsTokens: boolean; holdsUnpricedTokens: boolean;
   voterWeightPlugin: boolean;
+  council: { seats: number; threshold: number; lowest: number } | null; // seats that can approve a proposal without a holder vote
   liveProposals: number; totalProposals: number;
 }
 
@@ -666,6 +680,7 @@ async function daoRiskProfile(conn: Connection, dao: RealmsDAO, ts: string, read
     tokenMcapUsd: mcap, costToSeizeUsd: mcap * quorumFrac,
     governanceHeldSol: held.sol, governanceHeldUsd: held.totalUsd, holdsTokens: held.holdsTokens, holdsUnpricedTokens: held.holdsUnpricedTokens,
     voterWeightPlugin: plugin,
+    council: councilOfDao(govs.map(g => ({ type: g.accountType, councilPct: g.councilPct })), await councilSeats(conn, dao.realm)),
     liveProposals: live, totalProposals: proposals.length,
   };
 }

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { GovActivityEntry } from '../hooks/useLiveData'
 import { apart, BASIS, moneySay, usd } from './model'
 import type { DetailsView, MultisigView, PView, Site, TokenView } from './model'
+import { called } from './multisigs'
 import { groupFor } from './shared'
 import { sentence } from './ChangePath'
 import { Term } from './Term'
@@ -214,7 +215,7 @@ export function Use({ p, m, many, loading }: { p: PView; m: MultisigView; many: 
     ) : null
   }
   return (
-    <Fold id="sg-us" title={<>How the {many ? `${m.name} ` : ''}multisig has been used</>} sum={`${u.totalTxs.toLocaleString('en-GB')} transactions${u.lastTxAt ? ` with the last on ${fmtDate(u.lastTxAt)}` : ''}`}>
+    <Fold id="sg-us" title={<>How the {many ? called(m.name) : 'multisig'} has been used</>} sum={`${u.totalTxs.toLocaleString('en-GB')} transactions${u.lastTxAt ? ` with the last on ${fmtDate(u.lastTxAt)}` : ''}`}>
       <p>This is counted from its full transaction history since {fmtDate(u.created)}.</p>
       <UseFacts p={p} m={m} u={u} />
     </Fold>
@@ -339,9 +340,9 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
                       )
                     ) : null}
                   </th>
-                  <td className="mono" data-l="Approvals">{v?.path.kind === 'dao' ? 'Token vote' : r.threshold ?? 'Not recorded'}</td>
+                  <td className="mono" data-l="Approvals">{v?.path.kind === 'dao' ? (v.path.council ? `Token vote or ${v.path.council.threshold}/${v.path.council.seats} council` : 'Token vote') : r.threshold ?? 'Not recorded'}</td>
                   <td className="mono" data-l="Timelock">{r.timelock?.startsWith('N/A') ? 'No setting' : r.timelock ?? 'Not recorded'}</td>
-                  <td data-l="Roles split">{r.roleSeparation === true ? 'Yes' : r.roleSeparation === false ? 'No' : 'Not recorded'}</td>
+                  <td data-l="Roles split">{r.roleSeparation === true ? 'Yes' : r.roleSeparation === false ? 'No' : r.status === 'verified' ? 'N/A' : 'Not recorded'}</td>
                   {money ? <td className="mono" data-l="Holds">{v?.money ? (v.money.usd < 1 ? (v.money.unpricedTokens ? 'No price' : 'Empty') : usd(v.money.usd)) : 'Not read'}</td> : null}
                   <td data-l="Basis">
                     {v ? BASIS[v.basis] : r.status === 'verified' ? 'Read on-chain' : r.status === 'disclosed' ? 'Team disclosure' : 'Announced by the team'}

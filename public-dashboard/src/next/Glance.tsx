@@ -25,7 +25,7 @@ export const usedBy = (key: string) => names(usersOf(key).map((e) => ({ name: e.
 function approvals(p: PView): Cell {
   const k = p.kind === 'multisig' ? <Term k="threshold">Approvals needed</Term> : 'Who can change it'
   if (p.kind === 'single-key') return { k, v: 'One wallet', s: 'No multisig found' }
-  if (p.kind === 'dao') return { k, v: 'Token holder vote' }
+  if (p.kind === 'dao') return { k, v: 'Token holder vote', s: p.council ? `Or ${p.council.threshold}/${p.council.seats} council seats` : undefined }
   if (p.kind === 'appchain') return { k, v: 'Its own chain', s: 'No Solana multisig read' }
   if (p.kind === 'immutable') return { k, v: 'Nobody', s: 'The code is fixed' }
   if (!p.threshold || !p.voters) return { k, v: 'Not recorded' }

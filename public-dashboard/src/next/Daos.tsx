@@ -24,8 +24,12 @@ function count(n: number): string {
 }
 
 // One row for each voting rule, one column for each DAO. A cell holds the value and, where it helps, what it means.
-const RULES: { title: string; note: string; cell: (d: DaoProfile) => [string, string?] }[] = [
+const RULES: { title: string; note: string; cell: (d: DaoProfile) => [string, string?]; hide?: (l: DaoProfile[]) => boolean }[] = [
   { title: 'Votes needed to pass', note: 'The share of voting tokens that have to vote yes, which is called the quorum.', cell: (d) => [/^\d/.test(d.quorumLabel) ? `${parseFloat(d.quorumLabel)}%` : d.quorumLabel] },
+  {
+    title: 'Council seats needed', note: 'A council is a small group that can also approve a proposal without a vote of token holders.', hide: (l) => !l.some((d) => d.council !== undefined),
+    cell: (d) => (d.council === undefined ? ['Not read'] : d.council === null ? ['No council'] : [`${d.council.threshold} of ${d.council.seats}`, d.council.lowest < d.council.threshold ? `${d.council.lowest} of ${d.council.seats} is enough on some of its other accounts.` : undefined]),
+  },
   { title: 'Voting stays open', note: 'How long people have between the proposal and the close of the vote.', cell: (d) => [hours(d.votingPeriodHours)] },
   { title: 'Wait after passing', note: 'How long it takes before a passed proposal can run.', cell: (d) => [d.timelockHours > 0 ? hours(d.timelockHours) : 'None'] },
   {
@@ -57,7 +61,7 @@ function Rules({ list, exploits }: { list: DaoProfile[]; exploits: ExploitView[]
         </tr>
       </thead>
       <tbody>
-        {RULES.map((r) => (
+        {RULES.filter((r) => !r.hide?.(list)).map((r) => (
           <tr key={r.title}>
             <th scope="row">
               <span className="t">{r.title}</span>
@@ -110,7 +114,7 @@ export default function Daos({ site }: { site: Site }) {
       <section className="sg-hero">
         <h1 className="sg-h1 small">DAOs that decide by token vote</h1>
         <p className="sg-lede">
-          Token holders in these DAOs vote on Realms and a vote that passes can move funds or change the rules. There's no fixed list of signers so solgov reads the voting rules instead.
+          Token holders in these DAOs vote on Realms and a vote that passes can move funds or change the rules. {list.length && list.every((d) => d.council) ? 'Each one also has a council of a few seats that can approve a proposal without that vote. ' : ''}There's no fixed list of signers so solgov reads the voting rules instead.
         </p>
       </section>
       {list.length ? (

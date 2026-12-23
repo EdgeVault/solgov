@@ -159,6 +159,8 @@ export function detailsOf(p: Protocol, live: LiveDataResult): DetailsView {
   const dated = same && (g.hotWalletSigners || g.identifiedSigners?.length || g.fundingSources?.length || g.singlePipelineNote)
     ? { asOf: GOV_PROFILES_AS_OF, defiKeys: g.hotWalletSigners ?? 0, names: g.identifiedSigners ?? [], funders: (g.fundingSources ?? []).map(f => ({ name: f.funderName, signers: f.signerCount, first: f.firstSeen })), pipeline: g.singlePipelineNote ?? null }
     : null;
+  // A program with no upgrade key can't be changed, so it doesn't count as a second key.
+  const keys = (p.programs ?? []).map(x => x.authority).filter(a => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a));
   const nonce = (st?.threatAlerts ?? []).filter(a => a.category === 'NONCE');
   return {
     tvlNote: TVL_PARTS[p.name] ?? null,
@@ -169,7 +171,7 @@ export function detailsOf(p: Protocol, live: LiveDataResult): DetailsView {
     squadsPrivate: p.squadsProfilePublic === false,
     canAddTimelock: p.canAddTimelock,
     programTimelock: p.programTimelock === 'verified' ? 'read' : p.programTimelock === 'self-reported' ? 'docs' : null,
-    splitAuthority: (p.programs?.length ?? 0) > 1 ? p.sharedAuthority === false : null,
+    splitAuthority: keys.length > 1 ? new Set(keys).size > 1 : null,
     rolesSource: p.governanceRolesSource ?? null,
     oracles: oraclesOf(p.name, live),
     token: tokenOf(p, live),

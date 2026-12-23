@@ -1539,7 +1539,8 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
   .sg-facts > div { grid-template-columns: 108px minmax(0, 1fr); align-items: baseline; gap: 2px 12px; padding: 10px 0; }
   .sg-facts dt { padding-top: 0; font-size: var(--t-note); }
   .sg-facts dd { font-size: var(--t-body); }
-  .sg-notes.clip { max-height: calc(var(--t-small) * 1.5 * 2 + 4px); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+  .sg-notes.clip { max-height: calc(var(--t-small) * 1.5 * 2 + 4px); overflow: hidden; overflow: clip; }
+  .sg-notes.clip.fade { -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
   .sg-morenote { font-family: var(--sans); font-size: var(--t-note); margin-top: 2px; }
 }
 /* On a phone each signer's permission sits in its own column, and a team's note shows five lines with a button for the rest. */

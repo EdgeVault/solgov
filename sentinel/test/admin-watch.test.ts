@@ -48,7 +48,7 @@ test('first read baselines silently; a later change alerts; no change is silent'
   assert.equal(alerts[0].type, 'AdminKeyChanged');
   assert.equal(alerts[0].severity, 'CRITICAL');
   assert.equal(alerts[0].public, true);
-  assert.match(alerts[0].detail, /not a vault of any multisig solgov tracks/);
+  assert.match(alerts[0].detail, /one ordinary wallet, not a multisig vault/);
 });
 
 test('baseline persists across restarts, so a change made while down is reported', async () => {
@@ -109,7 +109,7 @@ test('protocols.ts parser picks up headline and role-level multisigs', () => {
 test('live target list excludes unverified and held-back targets (Drift is held back)', () => {
   const live = loadLiveAdminTargets();
   assert.ok(live.length >= 1);
-  assert.ok(live.every(t => t.verified && t.discriminator && t.live !== false));
+  assert.ok(live.every(t => t.verified && (t.discriminator || t.dataSize) && t.live !== false));
   assert.ok(!live.some(t => t.protocol === 'Drift'));
 });
 
@@ -183,4 +183,51 @@ test('DAO treasury holder is described only when the governance account links to
   assert.deepEqual([wrongRealm.kind, wrongRealm.scope], ['untracked', 'unchecked']);
   const wrongOwner = await (new AdminWatcher(conn(realm, K2.toBase58()), [t], tmpState(), tmpState()) as any).holder(treasury);
   assert.deepEqual([wrongOwner.kind, wrongOwner.scope], ['untracked', 'unchecked']);
+});
+
+test('a program with no Anchor marker is recognised by its first byte or its size', () => {
+  const data = Buffer.alloc(72); data[0] = 1; K1.toBuffer().copy(data, 1);
+  const field = { name: 'manager', label: 'Test manager', kind: 'active' as const, offset: 1 };
+  const pool: LiveAdminTarget = { ...target, discriminator: '01', fields: [field] };
+  const w = new AdminWatcher(fakeConn, [pool], tmpState());
+  assert.deepEqual(w.read(pool, pool.programId, data), { manager: K1.toBase58() });
+  assert.equal(w.read(pool, pool.programId, Buffer.concat([Buffer.from([2]), data.subarray(1)])), null);
+  const sized: LiveAdminTarget = { ...pool, discriminator: undefined, dataSize: 72 };
+  assert.ok(w.read(sized, sized.programId, data));
+  assert.equal(w.read(sized, sized.programId, Buffer.alloc(80)), null);
+  assert.equal(w.read({ ...sized, dataSize: undefined }, sized.programId, data), null);
+});
+
+test('the snapshot reads every holder in one call', async () => {
+  const calls: number[] = [];
+  const conn: any = { ...fakeConn, getMultipleAccountsInfo: async (keys: PublicKey[]) => { calls.push(keys.length); return keys.map(() => null); }, getAccountInfo: async () => { throw new Error('read one by one'); } };
+  const w = new AdminWatcher(conn, [target], tmpState(), tmpState());
+  await w.observe(target, w.read(target, target.programId, acct(K1, K1))!);
+  const snap = await w.writeSnapshot();
+  assert.deepEqual(calls, [1]);
+  assert.equal(snap.targets[0].fields[0].holder!.kind, 'untracked');
+});
+
+test('a key pair is named as one ordinary wallet and a program-owned address is not', async () => {
+  const wallet = new PublicKey('5pHk2TmnqQzRF9L6egy5FfiyBgS7G9cMZ5RFaJAvghzw');
+  const [pda] = PublicKey.findProgramAddressSync([Buffer.from('x')], new PublicKey('So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo'));
+  const w = new AdminWatcher(fakeConn, [target], tmpState(), tmpState());
+  await w.observe(target, w.read(target, target.programId, acct(wallet, pda))!);
+  const [a, b] = (await w.writeSnapshot()).targets[0].fields;
+  assert.match(a.holderText, /one ordinary wallet/);
+  assert.equal((b.holder as any)?.wallet, undefined);
+});
+
+test('every live target names a protocol on the site and no account is listed twice', () => {
+  const live = loadLiveAdminTargets();
+  const src = fs.readFileSync(path.join(__dirname, '../../public-dashboard/src/data/protocols.ts'), 'utf8');
+  for (const t of live) assert.ok(src.includes(`\n    name: '${t.protocol}',`), t.protocol);
+  assert.equal(new Set(live.map(t => t.account)).size, live.length);
+});
+
+test('a DAO key says whether token holders, the council or either can act', () => {
+  const dao = { kind: 'dao-treasury' as const, address: K1.toBase58(), realmName: 'Test DAO', realm: 'r', governance: 'g' };
+  assert.equal(describeHolder({ ...dao, vote: { by: 'council', council: { threshold: 3, seats: 5 } } }), 'Test DAO council (acts when 3 of 5 council seats agree and token holders have no vote on it)');
+  assert.equal(describeHolder({ ...dao, vote: { by: 'either', council: { threshold: 4, seats: 7 } } }), 'Test DAO governance treasury (acts after a vote of token holders or when 4 of 7 council seats agree)');
+  assert.equal(describeHolder({ ...dao, vote: { by: 'holders' } }), describeHolder(dao));
 });

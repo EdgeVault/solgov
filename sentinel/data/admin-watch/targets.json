@@ -162,5 +162,1297 @@
     ],
     "verified": "2026-11-09",
     "discriminator": "d8926b5e684bb6b1"
+  },
+  {
+    "name": "Kamino Lend global admin",
+    "protocol": "Kamino",
+    "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+    "account": "BEe6HXZf6cByeb8iCxukjB8k74kJN3cVbBAGi49Hfi6W",
+    "accountType": "GlobalConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "globalAdmin",
+        "label": "Kamino Lend global admin (the key for program-wide settings)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "pendingAdmin",
+        "label": "Kamino Lend global admin",
+        "kind": "pending",
+        "offset": 40,
+        "pendingFor": "globalAdmin"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "95089ccaa0fcb0d9"
+  },
+  {
+    "name": "Kamino Scope price settings",
+    "protocol": "Kamino",
+    "programId": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+    "account": "6cMwdbrJ95D7v5655Zsoe7oXmjQJMnagWK8EcdG6qmGM",
+    "accountType": "Configuration",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Kamino price settings admin (decides which price feeds the lending markets use)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "adminCached",
+        "label": "Kamino price settings admin",
+        "kind": "pending",
+        "offset": 168,
+        "pendingFor": "admin"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "c04fac1e15ad192b"
+  },
+  {
+    "name": "Kamino Vaults global admin",
+    "protocol": "Kamino",
+    "programId": "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd",
+    "account": "BKyTcUe6daNG8HbgBix2ugdRHbykG2dK9hPBBqhUyoEX",
+    "accountType": "GlobalConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "globalAdmin",
+        "label": "Kamino Vaults global admin (the key for program-wide settings)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "pendingAdmin",
+        "label": "Kamino Vaults global admin",
+        "kind": "pending",
+        "offset": 40,
+        "pendingFor": "globalAdmin"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "95089ccaa0fcb0d9"
+  },
+  {
+    "name": "Kamino Liquidity settings",
+    "protocol": "Kamino",
+    "programId": "6LtLpnUFNByNXLyCoK9wA2MykKAmQNZKBdY8s47dehDc",
+    "account": "GKnHiWh3RRrE1zsNzWxRkomymHc374TvJPSTv2wPeYdB",
+    "accountType": "GlobalConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "adminAuthority",
+        "label": "Kamino Liquidity admin (the key for program-wide settings)",
+        "kind": "active",
+        "offset": 2224
+      },
+      {
+        "name": "emergencyCouncil",
+        "label": "Kamino Liquidity emergency council",
+        "kind": "active",
+        "offset": 11128,
+        "severity": "HIGH"
+      },
+      {
+        "name": "unfreezeAuthority",
+        "label": "Kamino Liquidity unfreeze key",
+        "kind": "active",
+        "offset": 11160,
+        "severity": "HIGH"
+      },
+      {
+        "name": "pendingAdmin",
+        "label": "Kamino Liquidity admin",
+        "kind": "pending",
+        "offset": 11088,
+        "pendingFor": "adminAuthority"
+      },
+      {
+        "name": "actionsAuthority",
+        "label": "Kamino Liquidity actions key (invests pool funds and swaps rewards)",
+        "kind": "active",
+        "offset": 2192,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "95089ccaa0fcb0d9"
+  },
+  {
+    "name": "Kamino Farms global admin",
+    "protocol": "Kamino",
+    "programId": "FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr",
+    "account": "6UodrBjL2ZreDy7QdR4YV1oxqMBjVYSEyrFpctqqwGwL",
+    "accountType": "GlobalConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "globalAdmin",
+        "label": "Kamino Farms global admin (the key for program-wide settings)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "pendingGlobalAdmin",
+        "label": "Kamino Farms global admin",
+        "kind": "pending",
+        "offset": 88,
+        "pendingFor": "globalAdmin"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "95089ccaa0fcb0d9"
+  },
+  {
+    "name": "Kamino Limit Order admin",
+    "protocol": "Kamino",
+    "programId": "LiMoM9rMhrdYrfzUCxQppvxCSG1FcrUK9G8uLq4A1GF",
+    "account": "prod7Mog8r56sn5dPwze8nVdf94veEawdxNNqd5v7A1",
+    "accountType": "GlobalConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "adminAuthority",
+        "label": "Kamino Limit Order admin (the key for the program settings)",
+        "kind": "active",
+        "offset": 160
+      },
+      {
+        "name": "adminAuthorityCached",
+        "label": "Kamino Limit Order admin",
+        "kind": "pending",
+        "offset": 192,
+        "pendingFor": "adminAuthority"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "95089ccaa0fcb0d9"
+  },
+  {
+    "name": "Jupiter Lend liquidity settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jupeiUmn818Jg1ekPURTpr4mFo29p46vygyykFJ3wZC",
+    "account": "7s1da8DduuBFqGra5bJBjpnvL5E9mGzCuMk1Qkh4or2Z",
+    "accountType": "Liquidity",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend liquidity settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "36fcf9e289ac793a"
+  },
+  {
+    "name": "Jupiter Lend lending settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jup3YeL8QhtSx1e253b2FDvsMNC87fDrgQZivbrndc9",
+    "account": "5nmGjA4s7ATzpBQXC5RNceRpaJ7pYw2wKsNBWyuSAZV6",
+    "accountType": "LendingAdmin",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend lending settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "2a0821dca328d205"
+  },
+  {
+    "name": "Jupiter Lend vault settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi",
+    "account": "4Pgx2M7ZsDRvXU4CitoT94EJUohxqSk3eBuLsoz834dm",
+    "accountType": "VaultAdmin",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend vault settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "5861a0756627672c"
+  },
+  {
+    "name": "Jupiter Lend AMM settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jupZ4m2GqUCJ5iueMfzQf8khFfH31d4XAQt3RzCT9Vd",
+    "account": "6mmiUcfTfBGo4wWQUX23jcPMChmbp6MpeGjbCudpNJSi",
+    "accountType": "DexAdmin",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend AMM settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "529b7adde660769b"
+  },
+  {
+    "name": "Jupiter Lend Ethena and Sentora liquidity settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jup6QF1sNDGpkkcu6F4qaFHcRBmnSS1VgyB4uFbBvNS",
+    "account": "6GjquP3CKxb9G6RDsDsbMRjvomhzzeDq9twa9mS8AumL",
+    "accountType": "Liquidity",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend Ethena and Sentora liquidity settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "36fcf9e289ac793a"
+  },
+  {
+    "name": "Jupiter Lend Ethena and Sentora lending settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jup97Zx1NixM8UJMQFw8TtKzqTiRT3ETAJR7cVx3PfQ",
+    "account": "C7fTwGuR5udyhJ5VudyLgqPUE5C1xJPpqN5RVEQXvozK",
+    "accountType": "LendingAdmin",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend Ethena and Sentora lending settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "2a0821dca328d205"
+  },
+  {
+    "name": "Jupiter Lend Ethena and Sentora vault settings admin",
+    "protocol": "Jupiter Lend",
+    "programId": "jupo974WCqAUMD3RtpayTap1me7StQCWtEkBbDb6Ba3",
+    "account": "EUwuGU9A77C1NP7m1WmFuckJhkJ7Nsyv1nVzfQJ8PLvK",
+    "accountType": "VaultAdmin",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jupiter Lend Ethena and Sentora vault settings admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "5861a0756627672c"
+  },
+  {
+    "name": "Hylo exchange admin",
+    "protocol": "Hylo",
+    "programId": "HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn",
+    "account": "9cd2sAfbBvKs4SX9YKo4dcjwP3TgTVQ8dT5koshGcDND",
+    "accountType": "Hylo",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Hylo exchange admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "pause_authority",
+        "label": "Hylo exchange pause key",
+        "kind": "active",
+        "offset": 168,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "72a1a9d2ccaf95ae"
+  },
+  {
+    "name": "GMSOL store authority",
+    "protocol": "GMSOL",
+    "programId": "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo",
+    "account": "CTDLvGGXnoxvqLyTpGzdGLg9pD6JexKxKXSV8tqqo8bN",
+    "accountType": "Store",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "GMSOL store authority (the top-level key for the exchange settings)",
+        "kind": "active",
+        "offset": 4504
+      },
+      {
+        "name": "next_authority",
+        "label": "GMSOL store authority",
+        "kind": "pending",
+        "offset": 4536,
+        "pendingFor": "authority"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "8230f7f4b6bf1e1a",
+    "hourly": true
+  },
+  {
+    "name": "GMSOL LP manager authority",
+    "protocol": "GMSOL",
+    "programId": "LPMWczEVgXyQ3979XaqqEttanCXmYGvtJqPVtw1PvC8",
+    "account": "4pnQypnN7pBvwiCZ7Ve4Yr2UD9x9TnsQYxnPuJ9FMWcG",
+    "accountType": "GlobalState",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "GMSOL LP manager authority",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "pending_authority",
+        "label": "GMSOL LP manager authority",
+        "kind": "pending",
+        "offset": 40,
+        "pendingFor": "authority"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "a32e4aa8d87b8562"
+  },
+  {
+    "name": "Adrena exchange admin",
+    "protocol": "Adrena",
+    "programId": "13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet",
+    "account": "Dhz8Ta79hgyUbaRcu7qHMnqMfY47kQHfHt2s42D9dC4e",
+    "accountType": "Cortex",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Adrena exchange admin (the key for the exchange settings)",
+        "kind": "active",
+        "offset": 56
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "8f78c08ed12a9fc0",
+    "daoTreasuries": [
+      {
+        "governance": "HgeoVqTTMQ9K5GZAUpPKaz5PS8Rn55yR5e5SwmB3DbKB",
+        "realm": "GWe1VYTRMujAtGVhSLwSn4YPsXBLe5qfkzNAYAKD44Nk",
+        "realmName": "Adrena DAO",
+        "programId": "GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw"
+      }
+    ]
+  },
+  {
+    "name": "Marinade Validator Bonds admin",
+    "protocol": "Marinade",
+    "programId": "vBoNdEvzMrSai7is21XgVYik65mqtaKXuSdMBJ1xkW4",
+    "account": "vbMaRfmTCg92HWGzmd53APkMNpPnGVGZTUHwUJQkXAU",
+    "accountType": "Config",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin_authority",
+        "label": "Marinade Validator Bonds admin (the key for the program settings)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "9b0caae01efacc82",
+    "daoTreasuries": [
+      {
+        "governance": "CnPBhNLpwPDY5rw8Wa8bt8DCkRNJ2GoGVf9xb7VYNrRr",
+        "realm": "899YG3yk4F66ZgbNWLHriZHTXSKk9e1kvsKEquW7L6Mo",
+        "realmName": "Marinade DAO",
+        "programId": "GovMaiHfpVPw8BAM1mbdzgmSZYDw2tdP32J2fapoQoYs"
+      }
+    ]
+  },
+  {
+    "name": "Pyth price receiver governance",
+    "protocol": "Pyth",
+    "programId": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+    "account": "DaWUKXCyXsnzcvLUyeJRWou8KTn7XtadgTsdhJ6RHS7b",
+    "accountType": "Config",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "governanceAuthority",
+        "label": "Pyth price receiver governance key (can change the receiver settings)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "9b0caae01efacc82"
+  },
+  {
+    "name": "Pyth crosschain settings key",
+    "protocol": "Pyth",
+    "programId": "pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt",
+    "account": "3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL",
+    "accountType": "Storage",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "top_authority",
+        "label": "Pyth crosschain settings key",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "d175ffb9c4af4409"
+  },
+  {
+    "name": "Helium HNT DAO authority",
+    "protocol": "Helium",
+    "programId": "hdaoVTCqhfHHo75XdAMxBKdUqvq1i5bF23sisBqVgGR",
+    "account": "BQ3MCuTT5zVBhNfQ4SjMh3NPVhFy73MPV8rjfq5d1zie",
+    "accountType": "DaoV0",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Helium HNT settings key (the authority over the HNT network settings)",
+        "kind": "active",
+        "offset": 72
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "654be88def2d1dcd"
+  },
+  {
+    "name": "Helium Data Credits authority",
+    "protocol": "Helium",
+    "programId": "credMBJhYFzfn7NxBMdU4aUqFggAjgztaCcv2Fo6fPT",
+    "account": "D1LbvrJQ9K2WbGPMbM3Fnrf5PSsDH1TDpjqJdHuvs81n",
+    "accountType": "DataCreditsV0",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Helium Data Credits settings key",
+        "kind": "active",
+        "offset": 72
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "aba2be6036d6d6a2"
+  },
+  {
+    "name": "Helium HNT price oracle authority",
+    "protocol": "Helium",
+    "programId": "porcSnvH9pvcYPmQ65Y8qcZSRxQBiBBQX7UV5nmBegy",
+    "account": "horUtvuHQFWxPFrZ35YZUmXUZ2TSQdSXhcD4kkCVNKi",
+    "accountType": "PriceOracleV0",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Helium HNT price oracle settings key",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "831b75fafab2c43c"
+  },
+  {
+    "name": "Huma protocol owner",
+    "protocol": "Huma Finance",
+    "programId": "EVQ4s1b6N1vmWFDv8PRNc77kufBP8HcrSNWXQAhRsJq9",
+    "account": "Fh2WKYCJfota6k76gDGnhTELUuhPa7FHQvVza4cE11ja",
+    "accountType": "HumaConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "owner",
+        "label": "Huma institutional protocol owner (the key for the protocol settings)",
+        "kind": "active",
+        "offset": 41
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "2e45284b87c39297"
+  },
+  {
+    "name": "Huma permissionless pool owner",
+    "protocol": "Huma Finance",
+    "programId": "HumaXepHnjaRCpjYTokxY4UtaJcmx41prQ8cxGmFC5fn",
+    "account": "28hFhD21Nka3stL27a8zZ4nRLgaDVxRYwJgeEVgeakzS",
+    "accountType": "PoolConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "pool_owner",
+        "label": "Huma permissionless pool owner (can change the pool settings)",
+        "kind": "active",
+        "offset": 41
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "1a6c0e7b74e6812b"
+  },
+  {
+    "name": "Jito Steward admin",
+    "protocol": "Jito",
+    "programId": "Stewardf95sJbmtcZsyagb2dg4Mo8eVQho8gpECvLx8",
+    "account": "jitoVjT9jRUyeXHzvCwzPgHj7yWNRhLcUoXtes4wtjv",
+    "accountType": "Config",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Jito Steward admin (the key for how stake is shared between validators)",
+        "kind": "active",
+        "offset": 72
+      },
+      {
+        "name": "parameters_authority",
+        "label": "Jito Steward parameters key",
+        "kind": "active",
+        "offset": 104
+      },
+      {
+        "name": "blacklist_authority",
+        "label": "Jito Steward blocklist key",
+        "kind": "active",
+        "offset": 136,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "9b0caae01efacc82"
+  },
+  {
+    "name": "JitoSOL stake pool manager",
+    "protocol": "Jito",
+    "programId": "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy",
+    "account": "Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb",
+    "accountType": "StakePool",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "manager",
+        "label": "JitoSOL stake pool manager (can change the pool fees and hand over its other keys)",
+        "kind": "active",
+        "offset": 1
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "01",
+    "daoTreasuries": [
+      {
+        "governance": "8cEhMTswovtkzQKWZx7h66bL2ZKF8fBADyzfL6MPt4PK",
+        "realm": "jjCAwuuNpJCNMLAanpwgJZ6cdXzLPXe2GfD6TaDQBXt",
+        "realmName": "Jito DAO",
+        "programId": "jtogvBNH3WBSWDYD5FJfQP2ZxNTuf82zL8GkEhPeaJx"
+      }
+    ]
+  },
+  {
+    "name": "Jito tip distribution authority",
+    "protocol": "Jito",
+    "programId": "4R3gSG8BpU4t19KYj8CfnbtRpnT8gtk4dvTHxVRwc2r7",
+    "account": "STGR71TeAeycQUDKzku1GqPQdErQcTcdqxJuQmCjBu6",
+    "accountType": "Config",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Jito tip distribution authority",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "9b0caae01efacc82",
+    "daoTreasuries": [
+      {
+        "governance": "8cEhMTswovtkzQKWZx7h66bL2ZKF8fBADyzfL6MPt4PK",
+        "realm": "jjCAwuuNpJCNMLAanpwgJZ6cdXzLPXe2GfD6TaDQBXt",
+        "realmName": "Jito DAO",
+        "programId": "jtogvBNH3WBSWDYD5FJfQP2ZxNTuf82zL8GkEhPeaJx"
+      }
+    ]
+  },
+  {
+    "name": "Perena Numeraire owner",
+    "protocol": "Perena",
+    "programId": "NUMERUNsFCP3kuNmWZuXtm1AaQCPj9uw6Guv2Ekoi5P",
+    "account": "FS159v4b2jo3fjGBaUFmDzgx7k616XhpKhMwX2Q3HeeD",
+    "accountType": "NumeraireConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "owner",
+        "label": "Perena Numeraire owner (the key for the exchange settings)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "e63e7c2b6665583f"
+  },
+  {
+    "name": "Project 0 protocol fee admin",
+    "protocol": "Project 0",
+    "programId": "MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA",
+    "account": "HoMNdUF3RDZDPKAARYK1mxcPFfUnPjLmpKYibZzAijev",
+    "accountType": "FeeState",
+    "role": "routes-funds",
+    "fields": [
+      {
+        "name": "global_fee_admin",
+        "label": "Project 0 protocol fee admin (can change program-wide fees)",
+        "kind": "active",
+        "offset": 40
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "3fe01055c124ebdc"
+  },
+  {
+    "name": "Pump bonding curve authority",
+    "protocol": "Pumpfun + PumpSwap",
+    "programId": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+    "account": "4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+    "accountType": "Global",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Pump bonding curve admin (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 9
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "a7e8e8b1c86c727f"
+  },
+  {
+    "name": "PumpSwap admin",
+    "protocol": "Pumpfun + PumpSwap",
+    "programId": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "account": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "accountType": "GlobalConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "PumpSwap admin (can change fees and switch features off)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "95089ccaa0fcb0d9"
+  },
+  {
+    "name": "Pump fee program authority",
+    "protocol": "Pumpfun + PumpSwap",
+    "programId": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "account": "CHqnuTkj6sXDFknM652aEFPECZh9qVsBXWkhPohmV9dA",
+    "accountType": "FeeProgramGlobal",
+    "role": "routes-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Pump fee program admin",
+        "kind": "active",
+        "offset": 9
+      },
+      {
+        "name": "social_claim_authority",
+        "label": "Pump social fee claims key (signs claims of social fees)",
+        "kind": "active",
+        "offset": 42,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "a2a5f5311d2537f2"
+  },
+  {
+    "name": "Sanctum Infinity pool admin",
+    "protocol": "Sanctum",
+    "programId": "5ocnV1qiCgaQR8Jb8xWnVbApfaygJ8tNoZfgPwsgx9kx",
+    "account": "AYhux5gJzCoeoc1PoJ1VxwPDe22RwcvpHviLDD1oCGvW",
+    "accountType": "PoolState",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Sanctum Infinity pool admin (can change the pool settings)",
+        "kind": "active",
+        "offset": 16
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "dataSize": 240
+  },
+  {
+    "name": "Solayer sUSD manager",
+    "protocol": "Solayer",
+    "programId": "s1aysqpEyZyijPybUV89oBGeooXrR22wMNLjnG2SWJA",
+    "account": "FhVcYNEe58SMtxpZGnTu2kpYJrTu2vwCZDGpPLqbd2yG",
+    "accountType": "Pool",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "manager",
+        "label": "Solayer sUSD manager (the key for the sUSD settings)",
+        "kind": "active",
+        "offset": 9
+      },
+      {
+        "name": "operator",
+        "label": "Solayer sUSD operator key (runs the batch deposits and withdrawals and collects fees)",
+        "kind": "active",
+        "offset": 41,
+        "severity": "HIGH"
+      },
+      {
+        "name": "rateAuthority",
+        "label": "Solayer sUSD rate key (updates the sUSD rate)",
+        "kind": "active",
+        "offset": 73,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "f19a6d0411b16dbc"
+  },
+  {
+    "name": "Streamflow fee admin",
+    "protocol": "Streamflow",
+    "programId": "FEELzfBhsWXTNJX53zZcDVfRNoFYZQ6cZA3jLiGVL16V",
+    "account": "6orprZf4ytxRUEdQUYzRUjfrCExW4ujf9djTeCeHdgeo",
+    "accountType": "Config",
+    "role": "peripheral",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Streamflow fee settings key",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "9b0caae01efacc82"
+  },
+  {
+    "name": "Voltr protocol admin",
+    "protocol": "Voltr",
+    "programId": "vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8",
+    "account": "4sycXz9Xwevedo6eiXR8QEhY8yrQrkNS4G1deY9tAD2Y",
+    "accountType": "Protocol",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Voltr protocol admin (the key for program-wide settings)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "pending_admin",
+        "label": "Voltr protocol admin",
+        "kind": "pending",
+        "offset": 46,
+        "pendingFor": "admin"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "2d27652b73488328"
+  },
+  {
+    "name": "Wick protocol admin",
+    "protocol": "Wick",
+    "programId": "wickHYqFr8NayYurE8M4oT8F4ZrYUwzaFoiXctCDSmF",
+    "account": "AGRaHH7h7RPp89B3NfjHBfkMRdjyasbz4asrNPXaTmQQ",
+    "accountType": "ProtocolState",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Wick protocol admin (the key for the protocol settings)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-22",
+    "discriminator": "2133ad86238cc3f8"
+  },
+  {
+    "name": "Byreal pool settings",
+    "protocol": "Byreal",
+    "programId": "REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2",
+    "account": "C6rhj2YEH1eKpUsYqcFFVJpnWvmnrxitsv5AMYTGbPJr",
+    "accountType": "AmmAdminGroup",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "pool_manager",
+        "label": "Byreal pool manager",
+        "kind": "active",
+        "offset": 104,
+        "severity": "HIGH"
+      },
+      {
+        "name": "normal_manager",
+        "label": "Byreal normal manager",
+        "kind": "active",
+        "offset": 168,
+        "severity": "HIGH"
+      },
+      {
+        "name": "emergency_manager",
+        "label": "Byreal emergency manager",
+        "kind": "active",
+        "offset": 136,
+        "severity": "HIGH"
+      },
+      {
+        "name": "reward_config_manager",
+        "label": "Byreal reward settings manager",
+        "kind": "active",
+        "offset": 40,
+        "severity": "HIGH"
+      },
+      {
+        "name": "fee_keeper",
+        "label": "Byreal fee keeper",
+        "kind": "active",
+        "offset": 8,
+        "severity": "HIGH"
+      },
+      {
+        "name": "reward_claim_manager",
+        "label": "Byreal reward claim manager",
+        "kind": "active",
+        "offset": 72,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "8080ea1e3dacbc7b"
+  },
+  {
+    "name": "Loopscale protocol settings",
+    "protocol": "Loopscale",
+    "programId": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+    "account": "HcgXEnEsgvGowVnSjMmrzSewdx9yGvfXixiuMJPhyW2z",
+    "accountType": "ProtocolAdminState",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "protocol_admin",
+        "label": "Loopscale protocol admin (signs changes to the withdrawal caps)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "operations_admin",
+        "label": "Loopscale operations admin",
+        "kind": "active",
+        "offset": 40
+      },
+      {
+        "name": "refinance_admin",
+        "label": "Loopscale refinance admin",
+        "kind": "active",
+        "offset": 72,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "187caee1e81e73c0"
+  },
+  {
+    "name": "Exponent settings owner",
+    "protocol": "Exponent",
+    "programId": "3D6ojc8vBfDteLBDTTRznZbZRh7bkEGQaYqNkudoTCBQ",
+    "account": "8HNzNyJjN5Gyf5EmDjwSnKttvC59347DR6ZG1E4cqBWA",
+    "accountType": "Admin",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "uber_admin",
+        "label": "Exponent settings owner (chooses who holds the hot, cold and pause keys)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "f49edc4108490441"
+  },
+  {
+    "name": "Onre settings key",
+    "protocol": "Onre Finance",
+    "programId": "onreuGhHHgVzMWSkj2oQDLDtvvGvoepBPkqyaubFcwe",
+    "account": "EL5qwcpKyc2FuQxjWmVLEwpcb4LXXwwWWjMYjf1yi3to",
+    "accountType": "State",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "boss",
+        "label": "Onre settings key (can change settings without a program upgrade)",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "proposed_boss",
+        "label": "Onre proposed settings key",
+        "kind": "pending",
+        "offset": 40
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "d8926b5e684bb6b1"
+  },
+  {
+    "name": "Solstice YieldVault settings",
+    "protocol": "Solstice",
+    "programId": "eUSXyKoZ6aGejYVbnp3wtWQ1E8zuokLAJPecPxxtgG3",
+    "account": "2aHdm37djj4c21ztMRBmmo4my6RtzN5Nn58Y39rpWbRM",
+    "accountType": "Controller",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Solstice YieldVault settings key (can change settings and freeze the program)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "b84fab00b72b716e"
+  },
+  {
+    "name": "Save main pool",
+    "protocol": "Save (Solend)",
+    "programId": "So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo",
+    "account": "4UpD2fh7xH3VP9QQaXtsS1YY3bxzWhtfpks7FatyKvdY",
+    "accountType": "LendingMarket",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "owner",
+        "label": "Save main pool owner (can change the pool's settings and its withdrawal limit)",
+        "kind": "active",
+        "offset": 2
+      },
+      {
+        "name": "risk_authority",
+        "label": "Save main pool risk authority",
+        "kind": "active",
+        "offset": 250
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "dataSize": 290
+  },
+  {
+    "name": "DefiTuna settings",
+    "protocol": "DefiTuna",
+    "programId": "tuna4uSQZncNeeiAMKbstuxA9CUkHH6HmC64wgmnogD",
+    "account": "H1utnsgjEupueAKZckqXbeyi3DSokgauuYUFCGv8mRZ4",
+    "accountType": "TunaConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin_authority",
+        "label": "DefiTuna admin key (an admin key in the lending program's settings)",
+        "kind": "active",
+        "offset": 11
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "7c951807c3a8993a"
+  },
+  {
+    "name": "FusionAMM settings",
+    "protocol": "DefiTuna",
+    "programId": "fUSioN9YKKSa3CUC2YUc4tPkHJ5Y6XW1yz8y6F7qWz9",
+    "account": "2sHa6Lxc2CMq7rJZXzroom5fGxm3MpRMPom3gvGPwaDC",
+    "accountType": "FusionPoolsConfig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "fee_authority",
+        "label": "FusionAMM fee key (can change pool fees and reset a pool's price)",
+        "kind": "active",
+        "offset": 10
+      },
+      {
+        "name": "collect_protocol_fees_authority",
+        "label": "FusionAMM fee collection key",
+        "kind": "active",
+        "offset": 42,
+        "severity": "HIGH"
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "bfc7130b4b56efa9"
+  },
+  {
+    "name": "DefiTuna staking settings",
+    "protocol": "DefiTuna",
+    "programId": "tUnst2Y2sbmgSgARBpSBZhqPzpoy2iUsdCwb5ToYVJa",
+    "account": "G9XfJoY81n8A9bZKaJFhJYomRrcvFkuJ22em2g8rZuCh",
+    "accountType": "Treasury",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin_authority",
+        "label": "DefiTuna staking admin key",
+        "kind": "active",
+        "offset": 75
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "eeef7bee5901a8fd"
+  },
+  {
+    "name": "Carrot CRT vault",
+    "protocol": "Carrot",
+    "programId": "CarrotwivhMpDnm27EHmRLeQ683Z1PufuqEmBZvD282s",
+    "account": "FfCRL34rkJiMiX5emNDrYp3MdWH2mES3FvDQyFppqgpJ",
+    "accountType": "Vault",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Carrot CRT vault key (can change the vault's fees, assets and strategies)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "d308e82b02987577"
+  },
+  {
+    "name": "TensorSwap settings",
+    "protocol": "Tensor",
+    "programId": "TSWAPaqyCSx2KABk68Shruf4rp7CxcNi8hAsbdwmHbN",
+    "account": "4zdNGgAtFsW1cQgHqkiWyRsxaAgxrSRRynnuunxzjxue",
+    "accountType": "TSwap",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "owner",
+        "label": "TensorSwap settings owner (signs together with a second key)",
+        "kind": "active",
+        "offset": 12
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "a9d3ab24dbbd4fbc"
+  },
+  {
+    "name": "Tensor whitelist settings",
+    "protocol": "Tensor",
+    "programId": "TL1ST2iRBzuGTqLn1KXnGdSnEow62BzPnGiqyRXhWtW",
+    "account": "HqtVnwatmXEQNyU6zpGSpxUfJnPYj2XmQRRM9LaTCxq6",
+    "accountType": "Authority",
+    "role": "peripheral",
+    "fields": [
+      {
+        "name": "owner",
+        "label": "Tensor whitelist owner (can unfreeze a collection whitelist)",
+        "kind": "active",
+        "offset": 41
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "246cfe12a7901b24"
+  },
+  {
+    "name": "Switchboard Oracle V2 settings",
+    "protocol": "Switchboard",
+    "programId": "SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f",
+    "account": "CyZuD7RPDcrqCGbNvLCyqk6Py9cEZTKmNKujfPi3ynDd",
+    "accountType": "SbState",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Switchboard Oracle V2 settings key",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "9f2ac0bf8b3ea81c"
+  },
+  {
+    "name": "LayerZero Executor settings",
+    "protocol": "LayerZero",
+    "programId": "6doghB248px58JSSwG4qejQ46kFMW4AMj7vzJnWZHNZn",
+    "account": "AwrbHeCyniXaQhiJZkLhgWdUCteeWSGaSN1sTfLiY7xK",
+    "accountType": "ExecutorConfig",
+    "role": "routes-funds",
+    "fields": [
+      {
+        "name": "owner",
+        "label": "LayerZero Executor settings owner",
+        "kind": "active",
+        "offset": 9
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "8611e2180aad9d4e"
+  },
+  {
+    "name": "Ore settings",
+    "protocol": "Ore",
+    "programId": "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv",
+    "account": "9c9X7aDRAF41faiDs94ELjT19UrGnn72wBW9hPsS4Awy",
+    "accountType": "Config",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin_authority",
+        "label": "Ore admin settings key",
+        "kind": "active",
+        "offset": 8
+      },
+      {
+        "name": "protocol_authority",
+        "label": "Ore protocol settings key",
+        "kind": "active",
+        "offset": 80
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-23",
+    "discriminator": "6500000000000000"
   }
 ]

@@ -11,12 +11,15 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import * as multisig from '@sqds/multisig';
 import { readAdminFields, classifyAdminChange, NONE, type AdminTarget } from './detectors/admin-watch';
 import { snapshotFromV4, type Severity } from './detectors/multisig-config';
-import { describeHolder, type HolderFacts } from './detectors/holder';
+import { describeHolder, type DaoVote, type HolderFacts } from './detectors/holder';
+import { SQUADS_MESH } from './detectors/older-multisig';
 import { vaultPda } from './utils/vault-pda';
 import { WATCH_LIST } from './watch-list';
 import { SQUADS_V3_PROGRAM, SQUADS_V4_PROGRAM } from './utils/constants';
 import { protocolsSourcePath } from './utils/protocols-source';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
+import { readTransaction } from './utils/rpc-read';
+import { councilMintOf, decodeCouncil, decodeGovernanceVotes, mintSupply } from './utils/council';
 
 const DATA = path.join(__dirname, '..', 'data');
 const TARGETS_FILE = path.join(DATA, 'admin-watch', 'targets.json');
@@ -44,16 +47,17 @@ export interface AdminSnapshot {
 // before use: the treasury PDA is derived from `governance`, and the governance account must be owned
 // by `programId` and point at `realm`.
 export interface DaoTreasuryHint { governance: string; realm: string; realmName: string; programId: string }
-export type LiveAdminTarget = AdminTarget & { accountType: string; verified?: string; discriminator?: string; live?: boolean; daoTreasuries?: DaoTreasuryHint[] };
+// hourly: a large account that changes all day is read once an hour instead of being streamed.
+export type LiveAdminTarget = AdminTarget & { accountType: string; verified?: string; discriminator?: string; dataSize?: number; live?: boolean; hourly?: boolean; daoTreasuries?: DaoTreasuryHint[] };
 
 export function nativeTreasuryPda(governance: string, programId: string): string {
   return PublicKey.findProgramAddressSync([Buffer.from('native-treasury'), new PublicKey(governance).toBuffer()], new PublicKey(programId))[0].toBase58();
 }
 
 // Squads V3 (squads-mpl) vault: seeds ['squad', multisig, authority index (u32 LE), 'authority'].
-export function v3VaultPda(address: string, index = 1): string {
+export function v3VaultPda(address: string, index = 1, program = SQUADS_V3_PROGRAM): string {
   const i = Buffer.alloc(4); i.writeUInt32LE(index);
-  return PublicKey.findProgramAddressSync([Buffer.from('squad'), new PublicKey(address).toBuffer(), i, Buffer.from('authority')], SQUADS_V3_PROGRAM)[0].toBase58();
+  return PublicKey.findProgramAddressSync([Buffer.from('squad'), new PublicKey(address).toBuffer(), i, Buffer.from('authority')], program)[0].toBase58();
 }
 
 // Squads V3 multisig account: 8 disc, threshold u16, authority index u16, tx index u32, change index
@@ -68,11 +72,11 @@ export function parseV3Multisig(data: Buffer): { threshold: number; memberCount:
 
 export function loadLiveAdminTargets(): LiveAdminTarget[] {
   const all = readJsonStrict<LiveAdminTarget[]>(TARGETS_FILE, []);
-  return all.filter(t => t.verified && t.discriminator && t.live !== false);
+  return all.filter(t => t.verified && (t.discriminator || t.dataSize) && t.live !== false);
 }
 
 // Multisigs solgov tracks: the listener watch list plus every multisig address in protocols.ts
-// (headline multisigs and role entries). Maps vault PDA (index 0 and 1) -> name and multisig address.
+// (headline multisigs and role entries). Maps vault PDA -> name and multisig address.
 export function protocolsMultisigs(src: string): { name: string; address: string }[] {
   const out: { name: string; address: string }[] = [];
   for (const block of src.split(/\n    name: '/).slice(1)) {
@@ -84,15 +88,21 @@ export function protocolsMultisigs(src: string): { name: string; address: string
   return out;
 }
 
+// A program-owned address such as a multisig vault is never on the curve, so one that is on it is a key pair.
+const isWallet = (key: string) => { try { return PublicKey.isOnCurve(new PublicKey(key).toBytes()); } catch { return false; } };
+
+const V4_VAULTS = 8;
+const MESH_PROGRAM = new PublicKey(SQUADS_MESH); // an earlier Squads program with the V3 account layout
+
 // complete=false when protocols.ts could not be read: the registry then misses role-level multisigs,
 // so "not a vault of any multisig solgov tracks" must not be claimed.
 function buildHolderRegistry(): { reg: Map<string, { name: string; multisig: string }>; complete: boolean } {
   const reg = new Map<string, { name: string; multisig: string }>();
   const add = (name: string, address: string) => {
-    // V4 vault PDAs (index 0 and 1) and the V3 default vault (index 1). Which program actually owns the
+    // V4 vault PDAs (the first eight) and the V3 default vault (index 1). Which program actually owns the
     // multisig is checked when the holder is read, so an address that is not V3 never matches as V3.
-    for (const i of [0, 1]) { try { const v = vaultPda(address, i); if (!reg.has(v)) reg.set(v, { name, multisig: address }); } catch {} }
-    try { const v = v3VaultPda(address, 1); if (!reg.has(v)) reg.set(v, { name, multisig: address }); } catch {}
+    for (let i = 0; i < V4_VAULTS; i++) { try { const v = vaultPda(address, i); if (!reg.has(v)) reg.set(v, { name, multisig: address }); } catch {} }
+    for (const program of [SQUADS_V3_PROGRAM, MESH_PROGRAM]) { try { const v = v3VaultPda(address, 1, program); if (!reg.has(v)) reg.set(v, { name, multisig: address }); } catch {} }
   };
   for (const w of WATCH_LIST) if (w.type === 'v4' || w.type === 'v3') add(w.name, w.address);
   let complete = false;
@@ -116,6 +126,7 @@ export interface AdminAlert {
 
 export class AdminWatcher {
   private baseline: Record<string, Record<string, string>>;
+  private loaded = new Map<string, Awaited<ReturnType<Connection['getAccountInfo']>>>();
   private holderReg = buildHolderRegistry();
   private registry = this.holderReg.reg;
   private untrackedScope: 'live' | 'unchecked' = this.holderReg.complete ? 'live' : 'unchecked';
@@ -140,6 +151,7 @@ export class AdminWatcher {
   async writeSnapshot(): Promise<AdminSnapshot> {
     const now = new Date().toISOString();
     const snap: AdminSnapshot = { generatedAt: now, targets: [] };
+    await this.loadHolders();
     for (const t of this.targets) {
       const vals = this.baseline[t.account];
       if (!vals) continue;
@@ -160,39 +172,77 @@ export class AdminWatcher {
       }
       snap.targets.push({ protocol: t.protocol, name: t.name, account: t.account, programId: t.programId, fields });
     }
+    this.loaded = new Map();
     try { writeJsonAtomic(this.snapshotFile, snap); } catch (e: any) { console.error('[ADMIN] snapshot write failed:', e.message); }
     return snap;
+  }
+
+  // Reads every multisig and governance account behind the current keys in one call for the snapshot.
+  private async loadHolders() {
+    const wanted = new Set<string>();
+    for (const vals of Object.values(this.baseline)) for (const key of Object.values(vals)) {
+      const address = this.daoHints.get(key)?.governance ?? this.registry.get(key)?.multisig;
+      if (address) wanted.add(address);
+    }
+    const all = [...wanted];
+    this.loaded = new Map();
+    for (let i = 0; i < all.length; i += 100) {
+      const batch = all.slice(i, i + 100);
+      try { (await this.conn.getMultipleAccountsInfo(batch.map(a => new PublicKey(a)))).forEach((info, k) => this.loaded.set(batch[k], info)); } catch { /* read one by one below */ }
+    }
+  }
+
+  private async account(address: string) {
+    if (this.loaded.has(address)) return this.loaded.get(address)!;
+    const info = await this.conn.getAccountInfo(new PublicKey(address));
+    if (this.loaded.size) this.loaded.set(address, info); // only while a snapshot is being written
+    return info;
   }
 
   private save() {
     try { writeJsonAtomic(this.stateFile, this.baseline); } catch (e: any) { console.error('[ADMIN] baseline save failed:', e.message); }
   }
 
+  // Whether token holders, the council or either can act, with the council's seats counted from its token.
+  private async daoVote(realm: string, governance: Buffer): Promise<DaoVote | undefined> {
+    const rule = decodeGovernanceVotes(governance);
+    if (!rule) return undefined;
+    const realmInfo = rule.councilPct ? await this.account(realm) : null;
+    const mint = realmInfo ? councilMintOf(realmInfo.data) : null;
+    const mintInfo = mint ? await this.account(mint) : null;
+    const seats = mintInfo ? mintSupply(mintInfo.data) : 0;
+    const council = seats > 0 ? { threshold: decodeCouncil(governance, seats)!.threshold, seats } : undefined;
+    if (rule.holders) return { by: council ? 'either' : 'holders', ...(council ? { council } : {}) };
+    return council ? { by: 'council', council } : undefined;
+  }
+
   private async holder(key: string): Promise<HolderFacts> {
     const dao = this.daoHints.get(key);
     if (dao) {
       try {
-        const g = await this.conn.getAccountInfo(new PublicKey(dao.governance));
+        const g = await this.account(dao.governance);
         if (g && g.owner.toBase58() === dao.programId && g.data.length >= 33 && new PublicKey(g.data.subarray(1, 33)).toBase58() === dao.realm) {
-          return { kind: 'dao-treasury', address: key, realmName: dao.realmName, realm: dao.realm, governance: dao.governance };
+          const vote = await this.daoVote(dao.realm, g.data).catch(() => undefined);
+          return { kind: 'dao-treasury', address: key, realmName: dao.realmName, realm: dao.realm, governance: dao.governance, ...(vote ? { vote } : {}) };
         }
       } catch {}
       // Hinted but the linkage did not check out (or could not be read): make no claim.
       return { kind: 'untracked', address: key, scope: 'unchecked' };
     }
     const r = this.registry.get(key);
-    if (!r) return { kind: 'untracked', address: key, scope: this.untrackedScope };
+    if (!r) return { kind: 'untracked', address: key, scope: this.untrackedScope, ...(isWallet(key) ? { wallet: true } : {}) };
     try {
-      const info = await this.conn.getAccountInfo(new PublicKey(r.multisig));
+      const info = await this.account(r.multisig);
       // Known tracked vault but its multisig could not be read: make no tracked/untracked claim.
       if (!info) return { kind: 'untracked', address: key, scope: 'unchecked' };
       const owner = info.owner.toBase58();
       if (owner === SQUADS_V4_PROGRAM.toBase58() && key !== v3VaultPda(r.multisig, 1)) {
         const [ms] = multisig.accounts.Multisig.fromAccountInfo(info);
         const s = snapshotFromV4(ms);
-        return { kind: 'multisig-vault', version: 'v4', address: r.multisig, multisigName: r.name, threshold: s.threshold, memberCount: s.memberCount, timeLock: s.timeLock, configAuthority: s.configAuthority };
+        return { kind: 'multisig-vault', version: 'v4', address: r.multisig, multisigName: r.name, threshold: s.threshold, memberCount: s.voterCount ?? s.memberCount, timeLock: s.timeLock, configAuthority: s.configAuthority };
       }
-      if (owner === SQUADS_V3_PROGRAM.toBase58() && key === v3VaultPda(r.multisig, 1)) {
+      const older = [SQUADS_V3_PROGRAM, MESH_PROGRAM].find(p => p.toBase58() === owner);
+      if (older && key === v3VaultPda(r.multisig, 1, older)) {
         const s = parseV3Multisig(info.data);
         if (s) return { kind: 'multisig-vault', version: 'v3', address: r.multisig, multisigName: r.name, threshold: s.threshold, memberCount: s.memberCount, timeLock: 0, configAuthority: 'autonomous' };
       }
@@ -209,9 +259,9 @@ export class AdminWatcher {
       const sigs = await this.conn.getSignaturesForAddress(new PublicKey(r.multisig), { limit: 5 });
       for (const s of sigs) {
         if (s.err || !s.blockTime || Date.now() / 1000 - s.blockTime > 3600) continue;
-        // One transaction that cannot be decoded (a newer version, for example) must not end the search.
-        const tx = await this.conn.getTransaction(s.signature, { maxSupportedTransactionVersion: 1 }).catch(() => null);
-        const keys = tx?.transaction.message.getAccountKeys({ accountKeysFromLookups: tx.meta?.loadedAddresses }).keySegments().flat().map(k => k.toBase58()) || [];
+        // One transaction that cannot be read must not end the search.
+        const tx = await readTransaction(this.conn, s.signature).catch(() => null);
+        const keys = tx?.transaction.message.accountKeys.map(k => k.pubkey.toBase58()) ?? [];
         if (keys.includes(account)) return `https://solscan.io/tx/${s.signature}`;
       }
     } catch {}
@@ -222,7 +272,10 @@ export class AdminWatcher {
   // discriminator or size), never treated as a change.
   read(t: LiveAdminTarget, owner: string, data: Buffer): Record<string, string> | null {
     if (owner !== t.programId) return null;
-    if (data.subarray(0, 8).toString('hex') !== t.discriminator) return null;
+    // A program without Anchor's 8 bytes at the front is recognised by a shorter marker or by its size.
+    if (t.discriminator && !data.toString('hex', 0, t.discriminator.length / 2).startsWith(t.discriminator)) return null;
+    if (t.dataSize && data.length !== t.dataSize) return null;
+    if (!t.discriminator && !t.dataSize) return null;
     return readAdminFields(t, data);
   }
 
@@ -230,7 +283,7 @@ export class AdminWatcher {
   async observe(t: LiveAdminTarget, fields: Record<string, string>): Promise<AdminAlert[]> {
     const prev = this.baseline[t.account];
     this.baseline[t.account] = fields;
-    this.save();
+    if (JSON.stringify(prev) !== JSON.stringify(fields)) this.save();
     if (!prev) return [];
     const alerts: AdminAlert[] = [];
     for (const f of t.fields) {

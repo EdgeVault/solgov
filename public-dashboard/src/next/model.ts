@@ -4,14 +4,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PROTOCOLS, type GovernanceRole, type Protocol, type UpgradeHoldings } from '../data/protocols';
 import { GOV_PROFILES } from '../data/governance';
+import { programsUnderKeys, type FoundProgram as OtherProgram } from '../lib/keyPrograms';
 import { displayName } from '../data/displayNames';
 import { breakerFor, BREAKER_LABEL, type BreakerController, type BreakerKind } from '../data/circuit-breakers';
 import solanaHacks from '../data/solana-hacks.json';
 import evmHacks from '../data/evm-hacks.json';
 import otherHacks from '../data/other-chain-hacks.json';
-import { useLiveData, type ActivityEvent, type AdminHolder, type AdminWatch, type LiveDataResult } from '../hooks/useLiveData';
+import { useLiveData, type ActivityEvent, type AdminHolder, type LiveDataResult } from '../hooks/useLiveData';
 import { useDefiLlama, tvlSourceLabel, type DefiLlamaData } from '../hooks/useDefiLlama';
 import { ACTIVITY_TYPE_LABELS, humaniseEventType } from '../lib/activity';
+import { adminKeysOf } from '../lib/adminKeys';
 import { effectiveVoters } from '../lib/benchmark';
 import { logoSrc } from '../lib/logos';
 import { formatTimelock } from '../lib/time';
@@ -21,7 +23,7 @@ import { CORRECTIONS, GUIDES, guidesCheck, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, t
 import { EXPLOITS_PLAIN } from '../data/exploitsPlain';
 import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingFor, pendingKind, pendingRead, spendingLimitsFor } from '../../../solgov-mcp/src/facts';
 import { parseDuration, rebuildStates, type HistoryState, type RawChange } from './history';
-import { multisigsOf, signerView, type MultisigView } from './multisigs';
+import { councilOf, multisigsOf, signerView, type MultisigView } from './multisigs';
 import { detailsOf, type DetailsView } from './details';
 
 export type { HistoryState } from './history';
@@ -61,6 +63,7 @@ export interface PView {
   signers: SignerView[] | null;
   timelockSeconds: number | null;     // null where a multisig timelock does not apply
   timelockText: string;
+  council: { threshold: number; seats: number } | null; // for a DAO, the council that can also approve a change
   programTimelockNote: string | null;
   benchmark: { label: BenchmarkLabel; detail: string };
   rolesText: string;
@@ -75,6 +78,8 @@ export interface PView {
   spendingLimits: { amount: string; text: string; multisig: string | null; account: string }[];
   plain: string[];
   programs: ProgramView[];
+  otherPrograms: OtherProgram[];      // under the same keys but not on the list above, the last used first
+  keysSharedWith: string[];           // other protocols whose programs one of those keys also controls
   multisigs: MultisigView[];          // main one first; more than one when the protocol splits control
   roles: GovernanceRole[]; rolesNote: string | null;
   details: DetailsView;
@@ -106,9 +111,9 @@ export interface Site {
 function holderShort(h: AdminHolder | null | undefined): string {
   if (!h) return 'None set';
   if (h.kind === 'immutable') return 'Nobody';
-  if (h.kind === 'dao-treasury') return 'A DAO';
+  if (h.kind === 'dao-treasury') return h.vote?.by === 'council' && h.vote.council ? `${h.vote.council.threshold}/${h.vote.council.seats} council seats` : 'A DAO';
   if (h.kind === 'multisig-vault') return `${h.threshold}/${h.memberCount} with ${h.timeLock > 0 ? `${formatTimelock(h.timeLock)} wait` : 'no wait'}`;
-  return 'Not linked to a multisig';
+  return h.wallet ? 'One wallet' : 'Not linked to a multisig';
 }
 
 const MULTISIG = new Set(['Squads V4', 'Squads V3', 'Squads Mesh', 'Serum Multisig']);
@@ -312,6 +317,13 @@ const ALL_EXPLOITS: ExploitView[] = [
 
 // ---- Protocols ------------------------------------------------------------------------------------
 
+const LISTED_PROGRAMS = new Set(PROTOCOLS.flatMap(p => (p.programs ?? []).map(x => x.id)));
+
+function otherProgramsOf(name: string, live: LiveDataResult): { otherPrograms: OtherProgram[]; keysSharedWith: string[] } {
+  const otherPrograms = programsUnderKeys(name, live.liveProgramDeploys?.keyPrograms, LISTED_PROGRAMS);
+  return { otherPrograms, keysSharedWith: [...new Set(otherPrograms.flatMap(x => x.sharedWith).map(displayName))] };
+}
+
 function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): PView {
   const name = displayName(p.name);
   const shortName = name.replace(/\s*\(formerly [^)]*\)\s*$/, '');
@@ -319,8 +331,8 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
   const tvl = llama.tvl[p.name] ?? null;
   const cb = breakerFor(p.name, live.liveCircuitBreakers?.protocols ?? null);
   const targets = live.liveAdminWatch?.targets.filter(t => t.protocol === p.name) ?? [];
-  const target: AdminWatch['targets'][number] | null = targets[0] ?? null;
-  const activeKeys = targets.flatMap(t => t.fields.filter(f => f.kind === 'active'));
+  const target = adminKeysOf(live.liveAdminWatch, p.name);
+  const activeKeys = target?.fields.filter(f => f.kind === 'active') ?? [];
   const adminText = target ? adminKeysPlain(target) : null;
   const exploits = exploitsFor(p.name, SOLANA_HACKS);
   const direct = (h: Hack) => h.protocol === p.name || h.protocol.startsWith(`${p.name} `);
@@ -332,6 +344,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
   const threshold = multisig ? p.threshold : null, voters = multisig ? effectiveVoters(p) : null, members = multisig ? p.totalMembers : null;
   // A wallet that holds the upgrade key can use it at once, so its wait is none rather than unknown.
   const timelockSeconds = kind === 'single-key' ? Math.max(0, p.timelockSeconds) : multisig && p.timelockSeconds >= 0 ? p.timelockSeconds : null;
+  const council = kind === 'dao' ? councilOf(p.governanceRoles?.find(r => r.address === p.authorityAddress)) : null;
   const signers = multisig && p.members?.length ? p.members.map(signerView) : null;
   const readAt = live.liveStates[p.name]?.lastChecked ?? null;
   return {
@@ -339,7 +352,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
     tvl, volume24h: llama.volume24h[p.name] ?? null,
     kind, version: p.version,
     threshold, voters, members, signers, timelockSeconds,
-    timelockText: timelockText(p),
+    timelockText: timelockText(p), council,
     programTimelockNote: p.programTimelock ? p.programTimelockNote ?? null : null,
     benchmark: benchmark(p),
     rolesText: rolesLabel(p),
@@ -368,8 +381,9 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
       exploits: exploits.map(h => ({ date: h.date, amountUsd: h.amountUsd, protocol: h.protocol, affected: !direct(h) })),
     }, ['control', 'figure', 'wait', 'upgrade']),
     programs: (p.programs ?? []).map(x => ({ name: x.name, id: x.id, authority: x.authority, lastDeploy: deploys[x.id]?.deployedAt ?? null, sizeKB: deploys[x.id]?.sizeKB ?? null, verified: builds.get(x.id)?.verified ?? null, source: builds.get(x.id)?.verified && /^https:\/\/(github|gitlab)\.com\//.test(builds.get(x.id)?.repo ?? '') ? builds.get(x.id)!.repo : null })),
+    ...otherProgramsOf(p.name, live),
     multisigs: multisigsOf(p, {
-      path: { kind, threshold, voters, members, timelockSeconds, timelockText: timelockText(p), version: p.version },
+      path: { kind, threshold, voters, members, timelockSeconds, timelockText: timelockText(p), version: p.version, council },
       signers, readAt, address: address(p.multisigAddress),
     }, live),
     roles: p.governanceRoles ?? [], rolesNote: p.governanceRolesNote ?? null,

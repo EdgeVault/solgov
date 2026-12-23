@@ -11,7 +11,7 @@ import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
 import { fanoutEvent } from './webhook-registry';
-import { openConnection, readAccounts, rpcCall, type ReadAccount } from './utils/rpc-read';
+import { openConnection, readAccounts, readTransaction, rpcCall, type ReadAccount } from './utils/rpc-read';
 import { readProgramData } from './detectors/program-upgrade';
 import { snapshotDue } from './utils/snapshot-due';
 import { updateSpendingLimits } from './spending-limits';
@@ -140,8 +140,8 @@ const PROTOCOLS: ProtocolDef[] = [
     programs: [{ name: 'Entity Manager', id: 'hemjuPXBpNvggtaUnN1MwT3wrdhttKEfosTcc2P9Pg8', expectedAuth: 'pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U' }] },
   { name: 'Voltr', ms: '7szuzpoZzah95BsAu2LQm3bpor5ofiAV4HuinyfFEdse', type: 'v4', tier: 1, active: 5,
     programs: [
-      { name: 'Vaults', id: 'aVoLTRCRt3NnnchvLYH6rMYehJHwM5m45RmLBZq7PGz', expectedAuth: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs' },
-      { name: 'Vault (vVoLTR)', id: 'vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8', expectedAuth: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs' },
+      { name: 'Lending Adaptor', id: 'aVoLTRCRt3NnnchvLYH6rMYehJHwM5m45RmLBZq7PGz', expectedAuth: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs' },
+      { name: 'Vault', id: 'vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8', expectedAuth: 'G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs' },
     ] },
   { name: 'Voltr (former 3/5)', ms: '5QctVSVmX1wdA9emmQFLQGnVbbiR6zPcDkmX8xEScxGH', type: 'v4', tier: 2, active: 5 },
   { name: 'Tessera V', ms: '3JW5VWy76TBT5NBbdyrWU6i3fz8XecDko7viGeFSKw7e', type: 'v4', tier: 2, active: 7,
@@ -190,8 +190,11 @@ const PROTOCOLS: ProtocolDef[] = [
 
   { name: 'Save (Solend)', ms: '', type: 'other', tier: 1, active: 1,
     programs: [{ name: 'Lending', id: 'So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo', expectedAuth: 'RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh' }] },
-  { name: 'Zebec', ms: '', type: 'other', tier: 1, active: 1,
-    programs: [{ name: 'Streaming', id: 'zbcKGdAmXfthXY3rEPBzexVByT2cqRqCZb9NwWdGQ2T', expectedAuth: '5aUDpuNNbAvme6hPi4o2vBbzHMrF7h3xB4kfKNMk6V8h' }] },
+  { name: 'Zebec', ms: '9RegB59cp5BRSJgzofWbEJWmr8aosnfrZpDeqq67Uq1i', type: 'v4', tier: 1, active: 4,
+    programs: [
+      { name: 'Payment streaming', id: 'zSTRMmYcFF8SPdHmsAmAUjBnx4zDHvnqqGz2mPcc5QC', expectedAuth: '5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe' },
+      { name: 'Staking', id: 'zSTKzGLiN6T6EVzhBiL6sjULXMahDavAS2p4R62afGv', expectedAuth: '7FrA5oGjX43iTqFRNjSFUhuLH9pK6fM6rDiUKyupUNfz' },
+    ] },
 
   { name: 'Pyth', ms: 'FVQyHcooAtThJ83XFrNnv74BcinbRH3bRmfFamAHBfuj', type: 'v3', tier: 2, active: 9,
     programs: [
@@ -425,7 +428,7 @@ async function scanSignerThreats(conn: Connection, member: string): Promise<Thre
 
       let tx;
       try {
-        tx = await conn.getParsedTransaction(sig.signature, { maxSupportedTransactionVersion: 1 });
+        tx = await readTransaction(conn, sig.signature);
       } catch { continue; }
       if (!tx?.transaction?.message) continue;
 

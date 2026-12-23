@@ -131,7 +131,8 @@ export function Notes({ children, kind = '' }: { children: ReactNode; kind?: str
   }, [phone, open, children])
   return (
     <>
-      <div ref={ref} className={`sg-notes${kind ? ` ${kind}` : ''}${phone && !open ? ' clip' : ''}`}>
+      {/* Opening something inside a shortened note has to show it, so that opens the whole note. */}
+      <div ref={ref} className={`sg-notes${kind ? ` ${kind}` : ''}${phone && !open ? (long ? ' clip fade' : ' clip') : ''}`} onClick={(e) => { if (long && (e.target as Element).closest('summary')) setOpen(true) }}>
         {children}
       </div>
       {long ? (
@@ -203,6 +204,7 @@ export const pathOf = (p: PView): PathState => ({
   timelockSeconds: p.timelockSeconds,
   timelockText: p.timelockText,
   version: p.version,
+  council: p.council,
 })
 
 // "Squads V4 multisig", and never "Serum Multisig multisig".

@@ -17,7 +17,7 @@ import { Glance, usedBy, uses } from './Glance'
 import { ConnectionFlow, ControlFlow, hasControl } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
-import { fmtDate, fmtDateTime, fmtTime, fmtTvl, noTimelockName, plain, short, spoken } from './fmt'
+import { fmtDate, fmtDateTime, fmtTime, fmtTvl, joined, noTimelockName, plain, short, spoken } from './fmt'
 import { Corrections, EventText, explorer, Link, Mark, memory, pathOf, Scroll, Notes, setupText, useShortList } from './ui'
 import { yieldbayCovers, YieldbayOpen } from './Yieldbay'
 import { AllMultisigs, MultisigLine, MultisigSwitch, Published, Signers, Token, Use } from './ProtocolParts'
@@ -151,6 +151,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
   const now = useMemo(() => Date.parse(site.asOf ?? '') || Date.now(), [site.asOf])
   const [more, setMore] = useState(false)
   const [progs, progMore] = useShortList(p.programs)
+  const [others, othersMore] = useShortList(p.otherPrograms)
   const [asks, setAsks] = useState(false)
 
   useEffect(() => {
@@ -164,6 +165,9 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
     : ms.path
   const said = ms.basis === 'disclosed' || ms.basis === 'announced'
   const d = p.details
+  // The last update under the main key, when a different key of the team's changed code after it.
+  const own = p.programs.filter((x) => x.authority === p.authorityAddress).map((x) => x.lastDeploy?.slice(0, 10) ?? '').sort().at(-1)
+  const older = own && p.lastUpgrade && own < p.lastUpgrade ? own : null
   // Before the latest read arrives an empty field is not yet known, so it does not say "not read".
   const group = groupFor(site, p)
   const none = (text: string) => (site.source === 'loading' ? 'Loading' : text)
@@ -210,7 +214,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
             still={!!at?.byKey}
             style={{ viewTransitionName: 'sg-path' }}
             end={ms.main || ms.path.kind === 'dao' ? undefined : 'Then the change runs'}
-            note={!ms.main ? 'The change applies to what this multisig controls, which is listed above.' : p.lastUpgrade ? `The code was last updated on ${fmtDate(p.lastUpgrade)} and there ${p.upgradesLast30d === 1 ? 'was 1 update' : `were ${p.upgradesLast30d || 'no'} updates`} in the last 30 days.` : "There's no code update on record."}
+            note={!ms.main ? 'The change applies to what this multisig controls, which is listed above.' : p.lastUpgrade ? older ? `The code under this key was last updated on ${fmtDate(older)} and code under the team's other keys was updated on ${fmtDate(p.lastUpgrade)}.` : `The code was last updated on ${fmtDate(p.lastUpgrade)} and there ${p.upgradesLast30d === 1 ? 'was 1 update' : `were ${p.upgradesLast30d || 'no'} updates`} in the last 30 days.` : "There's no code update on record."}
           />
           {n > 1 ? <Scrubber states={h.states} index={index} onChange={(i, byKey) => setAt({ slug: drawn, i, byKey: !!byKey })} now={now} /> : null}
         </div>
@@ -370,7 +374,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                     {p.admin?.keys.length ? (
                       <details>
                         <summary className="sg-note">Each key</summary>
-                        {p.admin.keys.map((k) => (
+                        {p.admin.keys.filter((k) => !k.pending || k.handoverProposed).map((k) => (
                           <small key={`${k.account}-${k.label}-${k.pending}`}>
                             <strong>{k.label.charAt(0).toUpperCase() + k.label.slice(1)}</strong>
                             {k.pending ? ' (next holder)' : ''}: {k.holder}.{' '}
@@ -381,7 +385,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                             </a>
                           </small>
                         ))}
-                        {p.admin.readAt ? <small className="muted">These were read on {fmtDate(p.admin.readAt)} and solgov has watched them for changes since {fmtDate(p.admin.keys.reduce((a, k) => (k.since < a ? k.since : a), p.admin.keys[0].since))}.</small> : null}
+                        {p.admin.readAt ? <small className="muted">These were read on {fmtDate(p.admin.readAt)} and solgov has watched all of them for changes since {fmtDate(p.admin.keys.reduce((a, k) => (k.since > a ? k.since : a), p.admin.keys[0].since))}.</small> : null}
                       </details>
                     ) : null}
                   </Notes>
@@ -611,6 +615,49 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 </table>
               </Scroll>
               {progMore}
+            </Fold>
+          )}
+
+          {p.otherPrograms.length > 0 && (
+            <Fold id="sg-op" title="Other programs under the same keys" sum={`${p.otherPrograms.length} more found on-chain`}>
+              <Scroll label="Other programs table">
+                <table className="sg-table wide stack">
+                  <caption>
+                    <p className="ink2">
+                      These were found by looking up everything {p.shortName}'s keys can replace, and solgov hasn't matched them to a product yet so some may be old or only used for testing.
+                      {p.keysSharedWith.length > 0 ? ` One of these keys is shared with ${joined(p.keysSharedWith)} so some may belong there instead.` : ''}
+                    </p>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Program</th>
+                      <th scope="col">Upgrade key</th>
+                      <th scope="col">Last deploy</th>
+                      <th scope="col">Last used</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {others.map((x) => (
+                      <tr key={x.id}>
+                        <th scope="row">
+                          <span className={x.name ? 't' : 'muted'}>{x.name ?? 'No published name'}</span>
+                          <a className="psub mono" href={explorer(x.id)} title={x.id}>
+                            {short(x.id)}
+                          </a>
+                        </th>
+                        <td data-l="Upgrade key">
+                          <a className="mono" href={explorer(x.authority)} title={x.authority}>
+                            {short(x.authority)}
+                          </a>
+                        </td>
+                        <td className="mono" data-l="Last deploy">{x.lastDeploy ? fmtDate(x.lastDeploy) : 'Not recorded'}</td>
+                        <td className="mono" data-l="Last used">{x.lastUsed ? fmtDate(x.lastUsed) : 'Not recorded'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Scroll>
+              {othersMore}
             </Fold>
           )}
 

@@ -45,6 +45,7 @@ export interface DaoProfile {
   holdsTokens: boolean;
   holdsUnpricedTokens: boolean;
   voterWeightPlugin: boolean;
+  council?: { seats: number; threshold: number; lowest: number } | null; // left out by reads made before 23 December 2026
   liveProposals: number;
   totalProposals: number;
 }
@@ -226,11 +227,13 @@ export interface TokenPlaces { symbol: string; source: string; supplyUsd: number
 export interface LiveExposure { scannedAt: string; links: Record<string, Record<string, ExposureLink>>; holds: Record<string, number>; tokens: TokenPlaces[]; read: string[] }
 
 // Latest deploy of every tracked program, read from its ProgramData (sentinel/src/program-deploys.ts).
-interface ProgramDeploys {
+export interface ProgramDeploys {
   scannedAt: string;
   programs: Record<string, { protocol: string; name: string; deployedAt: string | null; authority: string | null; sizeKB?: number }>;
   protocols: Record<string, { lastDeployAt: string; programId: string }>;
   multisigs?: Record<string, { version: 'V4' | 'V3'; threshold: number; voters: number; members: number; timelockSeconds: number; roleSeparation: boolean }>;
+  // Every other program the same keys can replace, read once a day.
+  keyPrograms?: { readAt: string; protocols: Record<string, string[]>; programs: Record<string, { key: string; name: string | null; deployedAt: string | null; lastUsedAt: string | null }> };
 }
 
 const CACHE_KEY = 'solgov-live-state-v1';
@@ -307,8 +310,9 @@ interface LiveCircuitBreakers {
 export type AdminHolder =
   | { kind: 'immutable' }
   | { kind: 'multisig-vault'; address: string; multisigName: string; threshold: number; memberCount: number; timeLock: number; configAuthority: string; version?: 'v3' | 'v4' }
-  | { kind: 'dao-treasury'; address: string; realmName: string; realm: string; governance: string }
-  | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked' };
+  // vote is left out by reads made before the voting rules were recorded.
+  | { kind: 'dao-treasury'; address: string; realmName: string; realm: string; governance: string; vote?: { by: 'holders' | 'council' | 'either'; council?: { threshold: number; seats: number } } }
+  | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked'; wallet?: boolean };
 interface AdminWatchField {
   name: string; label: string; kind: 'active' | 'pending'; value: string;
   holder: AdminHolder | null; holderText: string; handoverProposed?: boolean;
@@ -382,6 +386,17 @@ export function useLiveData(staticProtocols: Protocol[]): LiveDataResult {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [staticProtocols, loaded, historical, nowTick],
   );
+}
+
+// A program or multisig added to the site is missing from the live scan until the server has its new list,
+// so until then it takes its last known read from the bundled one. A deploy date only moves forward.
+function withBundled(live: ProgramDeploys, bundled: ProgramDeploys): ProgramDeploys {
+  const protocols = { ...live.protocols };
+  for (const [name, b] of Object.entries(bundled.protocols)) if (!(protocols[name]?.lastDeployAt >= b.lastDeployAt)) protocols[name] = b;
+  return {
+    ...live, protocols, programs: { ...bundled.programs, ...live.programs }, multisigs: { ...bundled.multisigs, ...live.multisigs },
+    keyPrograms: live.keyPrograms ?? bundled.keyPrograms,
+  };
 }
 
 export function mergeLiveState(
@@ -471,9 +486,10 @@ export function mergeLiveState(
 
   // Verified builds are only trusted while the scan is recent; an old scan falls back to the static flag.
   // Live deploy scan, or the bundled snapshot when the API has not served one.
+  const bundledDeploys = deploysSnapshot as unknown as ProgramDeploys;
   const programDeploys: ProgramDeploys | null =
-    !isObj(ls._programDeploys) ? (deploysSnapshot as unknown as ProgramDeploys) :
-    isObj(ls._programDeploys) && isObj(ls._programDeploys.protocols) && isObj(ls._programDeploys.programs) ? ls._programDeploys : null;
+    !isObj(ls._programDeploys) ? bundledDeploys :
+    isObj(ls._programDeploys.protocols) && isObj(ls._programDeploys.programs) ? withBundled(ls._programDeploys as ProgramDeploys, bundledDeploys) : null;
   // Each program's own deploy record catches an upgrade the activity log missed.
   for (const d of Object.values(programDeploys?.programs ?? {})) {
     const t = d.deployedAt ? Date.parse(d.deployedAt) : NaN;

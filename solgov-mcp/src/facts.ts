@@ -71,8 +71,14 @@ export function adminKeysPlain(t: AdminWatch['targets'][number]): string {
     const h = f.holder;
     if (!h) return 'not set';
     if (h.kind === 'immutable') return 'held by nobody (the setting is fixed)';
-    if (h.kind === 'dao-treasury') return `held by the ${/\bDAO$/i.test(h.realmName) ? h.realmName : `${h.realmName} DAO`}`;
+    if (h.kind === 'dao-treasury') {
+      const dao = /\bDAO$/i.test(h.realmName) ? h.realmName : `${h.realmName} DAO`;
+      const c = h.vote?.council;
+      if (h.vote?.by === 'council' && c) return `held by the council of the ${dao} (${c.threshold} of ${c.seats} seats have to agree and token holders don't vote on it)`;
+      return `held by the ${dao}${h.vote?.by === 'either' && c ? ` (a vote of token holders or ${c.threshold} of ${c.seats} council seats)` : ''}`;
+    }
     if (h.kind === 'multisig-vault') return `held by a Squads multisig (${h.threshold} of ${h.memberCount} signers, ${tl(h.timeLock)})`;
+    if (h.wallet) return 'held by one ordinary wallet';
     return 'held by a key solgov has not linked to a known multisig or DAO';
   };
   if (!active.length) return 'no active admin key was found';

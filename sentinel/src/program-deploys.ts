@@ -11,6 +11,7 @@
 //   multisigs[address]  = { version, threshold, voters, members, timelockSeconds, roleSeparation }
 //                         for every governance role multisig listed in protocols.ts, so role rows on the
 //                         dashboard show the live configuration rather than the value typed in.
+//   keyPrograms           = once a day, every other program the same keys can replace (utils/key-programs.ts)
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -20,6 +21,7 @@ import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { protocolsSourcePath } from './utils/protocols-source';
 import { openConnection, readAccounts } from './utils/rpc-read';
+import { KeyPrograms, isDue, readKeyPrograms, vaultsOf } from './utils/key-programs';
 
 const OUT_FILE = path.join(__dirname, '..', 'data', 'program-deploys.json');
 const LOADER = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
@@ -36,14 +38,16 @@ interface Snapshot {
   programs: Record<string, ProgramDeploy>;
   protocols: Record<string, { lastDeployAt: string; programId: string }>;
   multisigs: Record<string, RoleMultisig>;
+  keyPrograms?: KeyPrograms;
   slotTimes: Record<string, string>;
 }
 
 // Addresses of the governance role multisigs listed as read on-chain ('verified') in protocols.ts.
-export function roleAddressesFromProtocolsSource(src: string): string[] {
-  const out = new Set<string>();
-  for (const m of src.matchAll(/\{\s*role:[^}]*?address:\s*'([1-9A-HJ-NP-Za-km-z]{32,44})'[^}]*?status:\s*'verified'/g)) out.add(m[1]);
-  return Array.from(out);
+export function rolesFromProtocolsSource(src: string): { protocol: string; address: string }[] {
+  return src.split(/\n    name: '/).slice(1).flatMap(block => {
+    const protocol = block.slice(0, block.indexOf("'"));
+    return [...block.matchAll(/\{\s*role:[^}]*?address:\s*'([1-9A-HJ-NP-Za-km-z]{32,44})'[^}]*?status:\s*'verified'/g)].map(m => ({ protocol, address: m[1] }));
+  });
 }
 
 // Squads V4 via the SDK; Squads V3 by layout (disc 8, threshold u16, authority_index u16,
@@ -91,7 +95,8 @@ async function main() {
   const rpc = process.env.HELIUS_RPC_URL;
   if (!rpc) throw new Error('HELIUS_RPC_URL is not set');
   const conn = openConnection(rpc);
-  const tracked = programsFromProtocolsSource(fs.readFileSync(protocolsSourcePath(), 'utf-8'));
+  const source = fs.readFileSync(protocolsSourcePath(), 'utf-8');
+  const tracked = programsFromProtocolsSource(source);
   if (!tracked.length) throw new Error('no programs parsed from protocols.ts; snapshot not written');
 
   let previous: Snapshot | null = null;
@@ -123,8 +128,34 @@ async function main() {
     });
   }
 
+  // Governance role multisigs, one batched read.
+  const roles = rolesFromProtocolsSource(source);
+  const roleAddrs = [...new Set(roles.map(r => r.address))];
+  const multisigs: Record<string, RoleMultisig> = {};
+  for (let i = 0; i < roleAddrs.length; i += 100) {
+    try {
+      const infos = await conn.getMultipleAccountsInfo(roleAddrs.slice(i, i + 100).map(a => new PublicKey(a)));
+      infos.forEach((info, j) => {
+        const decoded = info ? decodeRoleMultisig(info.owner.toBase58(), Buffer.from(info.data)) : null;
+        if (decoded) multisigs[roleAddrs[i + j]] = decoded;
+      });
+    } catch { complete = false; }
+  }
+
+  let keyPrograms = previous?.keyPrograms;
+  const keys: Record<string, string[]> = {};
+  const add = (key: string, protocol: string) => { if (!(keys[key] ??= []).includes(protocol)) keys[key].push(protocol); };
+  for (const p of Object.values(programs)) if (p.authority && p.authority !== 'IMMUTABLE') add(p.authority, p.protocol);
+  for (const block of source.split(/\n    name: '/).slice(1)) {
+    const main = /\n    authorityAddress: '([1-9A-HJ-NP-Za-km-z]{32,44})'/.exec(block);
+    if (main) add(main[1], block.slice(0, block.indexOf("'")));
+  }
+  for (const { protocol, address } of roles) if (multisigs[address]) vaultsOf(address, multisigs[address].version).forEach(v => add(v, protocol));
+  if (isDue(keyPrograms, Object.keys(keys))) keyPrograms = await readKeyPrograms(conn, keys, tracked.map(t => t.id), keyPrograms);
+  const deployed = [...Object.values(programs), ...Object.values(keyPrograms?.programs ?? {})];
+
   let lookups = 0;
-  for (const p of Object.values(programs)) {
+  for (const p of deployed) {
     if (p.deploySlot === null) continue;
     const key = String(p.deploySlot);
     if (!slotTimes[key]) {
@@ -139,25 +170,12 @@ async function main() {
   }
 
   // Keep only slot times still referenced, so the cache does not grow without bound.
-  const used = new Set(Object.values(programs).map(p => String(p.deploySlot)));
+  const used = new Set(deployed.map(p => String(p.deploySlot)));
   for (const k of Object.keys(slotTimes)) if (!used.has(k)) delete slotTimes[k];
 
-  // Governance role multisigs, one batched read.
-  const roleAddrs = roleAddressesFromProtocolsSource(fs.readFileSync(protocolsSourcePath(), 'utf-8'));
-  const multisigs: Record<string, RoleMultisig> = {};
-  for (let i = 0; i < roleAddrs.length; i += 100) {
-    try {
-      const infos = await conn.getMultipleAccountsInfo(roleAddrs.slice(i, i + 100).map(a => new PublicKey(a)));
-      infos.forEach((info, j) => {
-        const decoded = info ? decodeRoleMultisig(info.owner.toBase58(), Buffer.from(info.data)) : null;
-        if (decoded) multisigs[roleAddrs[i + j]] = decoded;
-      });
-    } catch { complete = false; }
-  }
-
-  const snapshot: Snapshot = { scannedAt: new Date().toISOString(), complete, programs, protocols: latestByProtocol(programs), multisigs, slotTimes };
+  const snapshot: Snapshot = { scannedAt: new Date().toISOString(), complete, programs, protocols: latestByProtocol(programs), multisigs, keyPrograms, slotTimes };
   writeJsonAtomic(OUT_FILE, snapshot);
-  console.log(`${tracked.length} programs, ${Object.keys(snapshot.protocols).length} protocols with a deploy date, ${Object.keys(multisigs).length}/${roleAddrs.length} role multisigs, ${lookups} new slot lookup(s)${complete ? '' : ' (incomplete)'}. Wrote ${OUT_FILE}`);
+  console.log(`${tracked.length} programs, ${Object.keys(snapshot.protocols).length} protocols with a deploy date, ${Object.keys(multisigs).length}/${roleAddrs.length} role multisigs, ${Object.keys(keyPrograms?.programs ?? {}).length} other programs under the same keys, ${lookups} new slot lookup(s)${complete ? '' : ' (incomplete)'}. Wrote ${OUT_FILE}`);
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

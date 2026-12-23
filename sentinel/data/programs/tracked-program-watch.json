@@ -10,12 +10,12 @@
     "role": "holds-funds"
   },
   {
-    "name": "Orca (Wave (waveQX))",
+    "name": "Orca (Wave, waveQX)",
     "programId": "waveQX2yP3H1pVU8djGvEHmYg8uamQ84AuyGtpsrXTF",
     "role": "holds-funds"
   },
   {
-    "name": "Orca (Stake (StaKE6))",
+    "name": "Orca (Stake, StaKE6)",
     "programId": "StaKE6XNKVVhG8Qu9hDJBqCW3eRe7MDGLz17nJZetLT",
     "role": "holds-funds"
   },
@@ -25,12 +25,12 @@
     "role": "holds-funds"
   },
   {
-    "name": "Drift (Protocol V2)",
+    "name": "Drift (Protocol V2, legacy Drift)",
     "programId": "dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH",
     "role": "holds-funds"
   },
   {
-    "name": "Drift (JIT Proxy (Velocity))",
+    "name": "Drift (JIT Proxy)",
     "programId": "J1TPRoXCtGuMcWiWFE6RB9eZU8U35PBMETCwNQLCNPhQ",
     "role": "routes-funds"
   },
@@ -40,17 +40,17 @@
     "role": "holds-funds"
   },
   {
-    "name": "Marginfi (Lending V2)",
+    "name": "Project 0 (Lending V2)",
     "programId": "MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA",
     "role": "holds-funds"
   },
   {
-    "name": "Marginfi (LIP)",
+    "name": "Project 0 (LIP)",
     "programId": "LipsxuAkFkwa4RKNzn51wAsW7Dedzt1RNHMkTkDEZUW",
     "role": "holds-funds"
   },
   {
-    "name": "Project 0 (CAW (mrgn legacy admin))",
+    "name": "Project 0 (CAW, mrgn legacy admin)",
     "programId": "CAW7771FWrfBFtxAUrSw38fBVtKHns9WW9KCw65vnVsH",
     "role": "holds-funds"
   },
@@ -70,8 +70,38 @@
     "role": "holds-funds"
   },
   {
+    "name": "Kamino (Vaults)",
+    "programId": "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Kamino (Scope, prices)",
+    "programId": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Kamino (Limit Orders, Limo)",
+    "programId": "LiMoM9rMhrdYrfzUCxQppvxCSG1FcrUK9G8uLq4A1GF",
+    "role": "holds-funds"
+  },
+  {
     "name": "Jupiter Perps (Perpetuals)",
     "programId": "PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Perps (Doves, prices)",
+    "programId": "DoVEsk76QybCEHQGzkvYPWLQu9gzNoZZZt3TPiL597e",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Perps (Prediction Market)",
+    "programId": "3ZZuTbwC6aJbvteyVxXUS7gtFYdf7AuXeitx6VyvjvUp",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Perps (RFQ V2)",
+    "programId": "fd3nMFYTQjX1yr5ER8u7tPdHJB7qt8RpDpNtLQX2Br5",
     "role": "holds-funds"
   },
   {
@@ -105,6 +135,36 @@
     "role": "holds-funds"
   },
   {
+    "name": "Jupiter Lend (AMM)",
+    "programId": "jupZ4m2GqUCJ5iueMfzQf8khFfH31d4XAQt3RzCT9Vd",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Lend (Liquidity, Ethena and Sentora markets)",
+    "programId": "jup6QF1sNDGpkkcu6F4qaFHcRBmnSS1VgyB4uFbBvNS",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Lend (Lending, Ethena and Sentora markets)",
+    "programId": "jup97Zx1NixM8UJMQFw8TtKzqTiRT3ETAJR7cVx3PfQ",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Lend (Reward Rate, Ethena and Sentora markets)",
+    "programId": "jupGBUJYXuzz2hVSoqjrxoEwJUB6uuHJsQqkzmYyQ7n",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Lend (Vaults, Ethena and Sentora markets)",
+    "programId": "jupo974WCqAUMD3RtpayTap1me7StQCWtEkBbDb6Ba3",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Lend (Flashloan, Ethena and Sentora markets)",
+    "programId": "jupKxkab7RTnQJ6wXStXg6WY4rcReV3maiUNwByciFF",
+    "role": "holds-funds"
+  },
+  {
     "name": "Magic Eden (Marketplace V2)",
     "programId": "M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K",
     "role": "holds-funds"
@@ -115,7 +175,7 @@
     "role": "holds-funds"
   },
   {
-    "name": "Magic Eden (Luck (LUCK57))",
+    "name": "Magic Eden (Luck, LUCK57)",
     "programId": "LUCK57mxzZiRGF2PdHAY79P6tZ8Apsi381tKvBrTdqk",
     "role": "peripheral"
   },
@@ -137,6 +197,11 @@
   {
     "name": "Magic Eden (PCKj)",
     "programId": "PCKjSaQaZb3AcmjTcb2fcLanh9Mky9ZvuaKqTBxsqWE",
+    "role": "peripheral"
+  },
+  {
+    "name": "Magic Eden (Claim)",
+    "programId": "mcmexbLZHASMjxjARNvDhXnEQT8vMP4uWnBi1Et8RdX",
     "role": "peripheral"
   },
   {
@@ -210,8 +275,13 @@
     "role": "holds-funds"
   },
   {
-    "name": "Exponent (Perena Wrapper (deprecated))",
+    "name": "Exponent (Perena Wrapper, deprecated)",
     "programId": "XPerenaJPyvnjseLCn7rgzxFEum6zX1k89C13SPTyGZ",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Exponent (Admin)",
+    "programId": "3D6ojc8vBfDteLBDTTRznZbZRh7bkEGQaYqNkudoTCBQ",
     "role": "holds-funds"
   },
   {
@@ -222,6 +292,26 @@
   {
     "name": "Huma Finance (Institutional)",
     "programId": "EVQ4s1b6N1vmWFDv8PRNc77kufBP8HcrSNWXQAhRsJq9",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Huma Finance (Vault)",
+    "programId": "prm1azdDGzyqP76s3Hv2nuG3uLnBgR5u2d7pANwmmzC",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Huma Finance (Tranche Token Hook)",
+    "programId": "JAhzUQ7nK7zeTdnbLDQR3y7UwSKnxeqdctCbjG8Z2abM",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Huma Finance (Voter Stake Registry)",
+    "programId": "vsRJM68m7i18PwzTFphgPYXTujCgxEi28knpUwSmg3q",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Huma Finance (Merkle Distributor)",
+    "programId": "Distcc8stwHiwnxxj5BWkP9Re7MWRhH3JqRaRxfQC6Zr",
     "role": "holds-funds"
   },
   {
@@ -242,6 +332,11 @@
   {
     "name": "Pumpfun + PumpSwap (PumpSwap)",
     "programId": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Pumpfun + PumpSwap (Fees)",
+    "programId": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
     "role": "holds-funds"
   },
   {
@@ -270,6 +365,11 @@
     "role": "peripheral"
   },
   {
+    "name": "Nosana (Pools)",
+    "programId": "nosPdZrfDzND1LAR28FLMDEATUPK53K8xbRBXAirevD",
+    "role": "peripheral"
+  },
+  {
     "name": "Switchboard (Oracle V2)",
     "programId": "SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f",
     "role": "peripheral"
@@ -287,6 +387,16 @@
   {
     "name": "Stabble (Stable Swap)",
     "programId": "swapNyd8XiQwJ6ianp9snpu4brUqFxadzvHebnAXjJZ",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Stabble (Weighted Swap)",
+    "programId": "swapFpHZwjELNnjvThjajtiVmkz3yPQEHjLtka2fwHW",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Stabble (Vault)",
+    "programId": "vo1tWgqZMjG61Z2T9qUaMYKqZ75CYzMuaZ2LZP1n7HV",
     "role": "holds-funds"
   },
   {
@@ -320,12 +430,17 @@
     "role": "holds-funds"
   },
   {
+    "name": "Solayer (sUSD)",
+    "programId": "s1aysqpEyZyijPybUV89oBGeooXrR22wMNLjnG2SWJA",
+    "role": "holds-funds"
+  },
+  {
     "name": "Flash Trade (Perpetuals)",
     "programId": "FLASH6Lo6h3iasJKWDs2F8TkW2UKf3s15C8PMGuVfgBn",
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (Infinity)",
+    "name": "Sanctum (Infinity, S Controller)",
     "programId": "5ocnV1qiCgaQR8Jb8xWnVbApfaygJ8tNoZfgPwsgx9kx",
     "role": "holds-funds"
   },
@@ -350,12 +465,12 @@
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (SPL Stake Pool Calculator)",
+    "name": "Sanctum (SanctumSpl Calculator)",
     "programId": "sspUE1vrh7xRoXxGsg7vR1zde2WdGtJRbyK9uRumBDy",
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (Flat Fee Pricing)",
+    "name": "Sanctum (Flat Fee Pricing, deprecated)",
     "programId": "f1tUoNEKrDp1oeGn4zxr7bh41eN6VcfHjfrL3ZqQday",
     "role": "holds-funds"
   },
@@ -370,22 +485,27 @@
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (S1B6)",
+    "name": "Sanctum (swSOL)",
+    "programId": "so1f7APRw5pJ5iNJrM9g5X9tQgXzk8kMUnXxDNdt99b",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Sanctum (Flat Slab Pricing)",
     "programId": "s1b6NRXj6ygNu1QMKXh2H9LUR2aPApAAm1UQ2DjdhNV",
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (SP12 (Stake Pool))",
+    "name": "Sanctum (SanctumSpl Stake Pool)",
     "programId": "SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY",
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (SSMBU)",
+    "name": "Sanctum (SanctumSplMulti Calculator)",
     "programId": "ssmbu3KZxgonUtjEMCKspZzxvUQCxAFnyh1rcHUeEDo",
     "role": "holds-funds"
   },
   {
-    "name": "Sanctum (SPMB)",
+    "name": "Sanctum (SanctumSplMulti Stake Pool)",
     "programId": "SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn",
     "role": "holds-funds"
   },
@@ -403,6 +523,36 @@
     "name": "Jupiter Agg (Limit Orders)",
     "programId": "jupoNjAxXgZ4rjzxzPMP4oxduvQsQtZzyknqvzYNrNu",
     "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Agg (Limit Orders V2)",
+    "programId": "j1o2qRpjcyUwEvwtcfhEQefh773ZgjxcVRry7LDqg5X",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Jupiter Agg (Order Engine)",
+    "programId": "61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Jupiter Agg (Referral)",
+    "programId": "REFER4ZgmyYx9c6He5XfaTMiGfdLwRnkV4RPp9t9iF3",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Jupiter Agg (Governance)",
+    "programId": "GovaE4iu227srtG2s3tZzB4RmWBzw8sTwrCLZz7kN7rY",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Jupiter Agg (Locked Voter)",
+    "programId": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Jupiter Agg (Invite Escrow)",
+    "programId": "inv1tEtSwRMtM44tbvJGNiTxMvDfPVnX9StyqXfDfks",
+    "role": "routes-funds"
   },
   {
     "name": "Raydium (AMM V4)",
@@ -430,6 +580,31 @@
     "role": "holds-funds"
   },
   {
+    "name": "Raydium (Farm V6)",
+    "programId": "FarmqiPv5eAj3j1GMdMCMUGXqPUvmquZtMy86QH6rzhG",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Raydium (Farm V5, legacy)",
+    "programId": "9KEPoZmtHUrBbhWN1v1KWLMkkvwY6WLtAVUCPRtRjP4z",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Raydium (LP Lock)",
+    "programId": "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Raydium (Stable AMM)",
+    "programId": "5quBtoiQqxF9Jv6KYKctB59NT3gtJD2Y65kdnB1Uev3h",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Raydium (Router)",
+    "programId": "routeUGWgWzqBWFcrCfv8tritsqukccJPu3q5GPP3xS",
+    "role": "holds-funds"
+  },
+  {
     "name": "Tensor (Marketplace)",
     "programId": "TCMPhJdwDryooaGtiocG1u3xcYbRpiJzb283XfCZsDp",
     "role": "holds-funds"
@@ -445,17 +620,17 @@
     "role": "holds-funds"
   },
   {
-    "name": "Tensor (Listing (TList))",
+    "name": "Tensor (Listing, TList)",
     "programId": "TL1ST2iRBzuGTqLn1KXnGdSnEow62BzPnGiqyRXhWtW",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Lock (TLock))",
+    "name": "Tensor (Lock, TLock)",
     "programId": "TLoCKic2wGJm7VhZKumih4Lc35fUhYqVMgA4j389Buk",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Fees (VFees))",
+    "name": "Tensor (Fees, VFees)",
     "programId": "VFeesufQJnGunv2kBXDYnThT1CoAYB45U31qGDe5QjU",
     "role": "peripheral"
   },
@@ -465,32 +640,32 @@
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Bid (TBid))",
+    "name": "Tensor (Bid, TBid)",
     "programId": "TB1Dqt8JeKQh7RLDzfYDJsq8KS4fS2yt87avRjyRxMv",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Fee distribution (TFee))",
+    "name": "Tensor (Fee distribution, TFee)",
     "programId": "TFEEgwDP6nn1s8mMX2tTNPPz8j2VomkphLUmyxKm17A",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Aggregator (VAgg))",
+    "name": "Tensor (Aggregator, VAgg)",
     "programId": "VAggLCsx2hpZXF5t5aHfJC4Lt4rBKDuyUfbad1akWvA",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Order (Vordr))",
+    "name": "Tensor (Order, Vordr)",
     "programId": "VordrNZMkkryqCDFhFRcti4x3j94KY8fog3RhjGDVok",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Listing v2 (Tlist v2))",
+    "name": "Tensor (Listing v2, Tlist v2)",
     "programId": "Td1ST8yc9Vt7vsBY7rZzrCjkXeGnr4ECMtso9ueLhyQ",
     "role": "peripheral"
   },
   {
-    "name": "Tensor (Stake (TStake))",
+    "name": "Tensor (Stake, TStake)",
     "programId": "TSTKEiz9sqJRypokAkRhaW29rnDYDSxqWxmdv9brkp2",
     "role": "peripheral"
   },
@@ -530,7 +705,7 @@
     "role": "holds-funds"
   },
   {
-    "name": "Meteora (Distribution (pDis))",
+    "name": "Meteora (Distribution, pDis)",
     "programId": "pDisRpxvnFw4osSqDPqMJ62tLsVQGsHL4tMX23ArYrL",
     "role": "holds-funds"
   },
@@ -575,18 +750,103 @@
     "role": "holds-funds"
   },
   {
-    "name": "Parcl (Parcl Perps Core (PaRCL))",
+    "name": "Meteora (DLMM Pro)",
+    "programId": "dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Meteora (Locker)",
+    "programId": "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Meteora (Access Registry)",
+    "programId": "regUFehW9oycnaV2auYyfqyYjKG1W1uLNT7rtUeemQr",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Meteora (Mercurial Stable Swap)",
+    "programId": "MERLuDFBMmsHnsBPZw2sDQZHvXFMwp8EdjudcU2HKky",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Parcl (Parcl Perps Core, PaRCL)",
     "programId": "PaRCLKPpkfHQfXTruT8yhEUx5oRNH8z8erBnzEerc8a",
     "role": "holds-funds"
   },
   {
-    "name": "Parcl (Parcl Perps Aux (3parc))",
+    "name": "Parcl (Parcl Perps Aux, 3parc)",
     "programId": "3parcLrT7WnXAcyPfkCz49oofuuf2guUKkjuFkAhZW8Y",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Parcl (Token Governance)",
+    "programId": "Di9ZVJeJrRZdQEWzAFYmfjukjR5dUQb7KMaDmv34rNJg",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Parcl (Staking)",
+    "programId": "2gWf5xLAzZaKX9tQj9vuXsaxTWtzTZDFRn21J3zjNVgu",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Parcl (Merkle Distributor)",
+    "programId": "5tu3xkmLfud5BAwSuQke4WSjoHcQ52SbrPwX9es8j6Ve",
     "role": "holds-funds"
   },
   {
     "name": "Marinade (Liquid Staking)",
     "programId": "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Native Staking)",
+    "programId": "mnspJQyF1KdDEs5c6YJPocYdY1esBgVQFufM2dY9oDk",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Validator Bonds)",
+    "programId": "vBoNdEvzMrSai7is21XgVYik65mqtaKXuSdMBJ1xkW4",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (DAO Governance)",
+    "programId": "GovMaiHfpVPw8BAM1mbdzgmSZYDw2tdP32J2fapoQoYs",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (DAO Voting, Voter Stake Registry)",
+    "programId": "VoteMBhDCqGLRgYpp9o7DGyq81KNmwjXQRAHStjtJsS",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Directed Stake)",
+    "programId": "dstK1PDHNoKN9MdmftRzsEbXP5T1FTBiQBm1Ee3meVd",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Liquid Staking Referrals)",
+    "programId": "MR2LqxoSbw831bNy68utpu5n4YqBH3AzDmddkgk9LQv",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Tokadapt)",
+    "programId": "tokdh9ZbWPxkFzqsKqeAwLDk6J6a8NBZtQanVuuENxa",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Escrow Relocker)",
+    "programId": "tovt1VkTE2T4caWoeFP6a2xSFoew5mNpd7FWidyyMuk",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Validator Gauges)",
+    "programId": "va12L6Z9fa5aGJ7gxtJuQZ928nySAk5UetjcGPve3Nu",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Marinade (Liquidity Gauges)",
+    "programId": "LigadctxNRkZied3WuhX525vUhDkuhXNK5DyeijeDnh",
     "role": "holds-funds"
   },
   {
@@ -615,22 +875,22 @@
     "role": "peripheral"
   },
   {
-    "name": "Pyth (HDwc)",
+    "name": "Pyth (Wormhole Receiver)",
     "programId": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ",
     "role": "peripheral"
   },
   {
-    "name": "Pyth (Test (tstPAR))",
+    "name": "Pyth (Test, tstPAR)",
     "programId": "tstPARXbQ5yxVkRU2UcZRbYphzbUEW6t5ihzpLaafgz",
     "role": "peripheral"
   },
   {
-    "name": "Pyth (Governance (GovFUV))",
+    "name": "Pyth (Governance, GovFUV)",
     "programId": "GovFUVGZWWwyoLq8rhnoVWknRFkhDSbQiSoREJ5LiZCV",
     "role": "peripheral"
   },
   {
-    "name": "Pyth (Staking (sta99))",
+    "name": "Pyth (Staking, sta99)",
     "programId": "sta99txADjRfwHQQMNckb8vUN4jcAAhN2HBMTR2Ah6d",
     "role": "peripheral"
   },
@@ -640,7 +900,7 @@
     "role": "peripheral"
   },
   {
-    "name": "Pyth (escrow (escMHe))",
+    "name": "Pyth (escrow, escMHe)",
     "programId": "escMHe7kSqPcDHx4HU44rAHhgdTLBZkUrU39aN8kMcL",
     "role": "peripheral"
   },
@@ -690,22 +950,47 @@
     "role": "peripheral"
   },
   {
+    "name": "Jito (Priority Fee Distribution)",
+    "programId": "Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jito (BAM Boost)",
+    "programId": "BoostxbPp2ENYHGcTLYt1obpcY13HE4NojdqNWdzqSSb",
+    "role": "holds-funds"
+  },
+  {
     "name": "Save (Solend) (Lending)",
     "programId": "So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo",
     "role": "holds-funds"
   },
   {
     "name": "Zebec (Streaming)",
+    "programId": "zSTRMmYcFF8SPdHmsAmAUjBnx4zDHvnqqGz2mPcc5QC",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Zebec (Staking)",
+    "programId": "zSTKzGLiN6T6EVzhBiL6sjULXMahDavAS2p4R62afGv",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Zebec (Instant Card)",
+    "programId": "zicGngoCtNKYSnLQhdiaAJdmZHN6SmM7CANsBomV4SY",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Zebec (Streaming, earlier version)",
     "programId": "zbcKGdAmXfthXY3rEPBzexVByT2cqRqCZb9NwWdGQ2T",
     "role": "holds-funds"
   },
   {
-    "name": "Zebec (Multisig Helper)",
+    "name": "Zebec (Multisig Helper, earlier version)",
     "programId": "b6ZPysThkApNx2YDiGsPUiYPE7Ub1kTRdCWp7gBkzbr",
     "role": "peripheral"
   },
   {
-    "name": "Zebec (SDK/V1)",
+    "name": "Zebec (SDK/V1, earlier version)",
     "programId": "AknC341xog56SrnoK6j3mUvaD1Y7tYayx1sxUGpeYWdX",
     "role": "holds-funds"
   },
@@ -735,6 +1020,96 @@
     "role": "holds-funds"
   },
   {
+    "name": "MetaDAO (Conditional Vault)",
+    "programId": "VLTX1ishMBbcX3rdBWGssxawAo1Q2X2qxYFYqiGodVg",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Launchpad V7)",
+    "programId": "moontUzsdepotRGe5xsfip7vLPTJnVuafqdUWexVnPM",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Bid Wall)",
+    "programId": "WALL8ucBuUyL46QYxwYJjidaFYhdvxUFrgvBxPshERx",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Price-based Performance Package)",
+    "programId": "pbPPQH7jyKoSLu8QYs3rSY3YkDRXEBojKbTgnUg7NDS",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Token Migrator)",
+    "programId": "gr8tqq2ripsM6N46gLWpSDXtdrH6J9jaXoyya1ELC9t",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Liquidation)",
+    "programId": "LiQnowFbFQdYyZhF4pUbpsrZCjxRTQ1upKJxZ2VXjde",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Launchpad V8)",
+    "programId": "moonDJUoHteKkGATejA5bdJVwJ6V6Dg74gyqyJTx73n",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Gated Mint)",
+    "programId": "GaTEjZy6eMdHg2BcL8dk3iE78jkJ9sPtyw1q2tMNi8PA",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Mint Governor)",
+    "programId": "gvnr27cVeyW3AVf3acL7VCJ5WjGAphytnsgcK1feHyH",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Performance Package V2)",
+    "programId": "pPV2pfrxnmstSb9j7kEeCLny5BGj6SNwCWGd6xbGGzz",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Launchpad V6, earlier version)",
+    "programId": "MooNyh4CBUYEKyXVnjGYQ8mEiJDpGvJMdvrZx1iGeHV",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Launchpad V5, earlier version)",
+    "programId": "mooNhciQJi1LqHDmse2JPic2NqG2PXCanbE3ZYzP3qA",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Launchpad V4.1, earlier version)",
+    "programId": "AfJJJ5UqxhBKoE3grkKAZZsoXDE9kncbMKvqSHGsCNrE",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Autocrat V4.2, earlier version)",
+    "programId": "autowMzCbM29YXMgVG3T62Hkgo7RcyrvgQQkd54fDQL",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Autocrat V3, earlier version)",
+    "programId": "autoQP9RmUNkzzKRXsMkWicDVZ3h29vvyMDcAYjCxxg",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (AMM V4.1, earlier version)",
+    "programId": "AMMyu265tkBpRW21iGQxKGLaves3gKm2JcMUqfXNSpqD",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (AMM V3, earlier version)",
+    "programId": "AMM5G2nxuKUwCLRYTW7qqEwuoqCtNSjtbipwEmm2g8bH",
+    "role": "peripheral"
+  },
+  {
+    "name": "MetaDAO (Conditional Vault V3, earlier version)",
+    "programId": "VAU1T7S5UuEHmMvXtXMVmpEoQtZ2ya7eRb7gcN47wDp",
+    "role": "peripheral"
+  },
+  {
     "name": "Helium (Entity Manager)",
     "programId": "hemjuPXBpNvggtaUnN1MwT3wrdhttKEfosTcc2P9Pg8",
     "role": "peripheral"
@@ -755,12 +1130,12 @@
     "role": "peripheral"
   },
   {
-    "name": "Helium (Modular Governance (proposals))",
+    "name": "Helium (Modular Governance, proposals)",
     "programId": "propFYxqmVcufMhk5esNMrexq2ogHbbC2kP9PU1qxKs",
     "role": "peripheral"
   },
   {
-    "name": "Helium (Modular Governance (proposals v2))",
+    "name": "Helium (Modular Governance, proposals v2)",
     "programId": "nprx42sXf5rpVnwBWEdRg1d8tuCWsTuVLys1pRWwE6p",
     "role": "peripheral"
   },
@@ -820,7 +1195,7 @@
     "role": "peripheral"
   },
   {
-    "name": "Helium (Mobile Fanout (mfan))",
+    "name": "Helium (Mobile Fanout, mfan)",
     "programId": "mfanLprNnaiP4RX9Zz1BMcDosYHCqnG24H1fMEbi9Gn",
     "role": "peripheral"
   },
@@ -835,12 +1210,12 @@
     "role": "peripheral"
   },
   {
-    "name": "Helium (Top (topqq))",
+    "name": "Helium (Top, topqq)",
     "programId": "topqqzQZroCyRrgyM5zVq6xkFDVnfF13iixSjajydgU",
     "role": "peripheral"
   },
   {
-    "name": "Helium (Stake Controller (stcfi))",
+    "name": "Helium (Stake Controller, stcfi)",
     "programId": "stcfiqW3fwD9QCd8Bqr1NBLrs7dftZHBQe7RiMMA4aM",
     "role": "peripheral"
   },
@@ -855,13 +1230,38 @@
     "role": "peripheral"
   },
   {
-    "name": "Voltr (Vaults)",
+    "name": "Helium (TukTuk DCA)",
+    "programId": "tdcam4m5U74pEZQrsQ7fVAav4AUXXc6z8fkhvExfRVN",
+    "role": "peripheral"
+  },
+  {
+    "name": "Voltr (Vault)",
+    "programId": "vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Voltr (Lending Adaptor)",
     "programId": "aVoLTRCRt3NnnchvLYH6rMYehJHwM5m45RmLBZq7PGz",
     "role": "holds-funds"
   },
   {
-    "name": "Voltr (Vault (vVoLTR))",
-    "programId": "vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8",
+    "name": "Voltr (Drift Adaptor)",
+    "programId": "EBN93eXs5fHGBABuajQqdsKRkCgaqtJa8vEFD6vKXiP",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Voltr (Kamino Adaptor)",
+    "programId": "to6Eti9CsC5FGkAtqiPphvKD2hiQiLsS8zWiDBqBPKR",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Voltr (Jupiter Adaptor)",
+    "programId": "EW35URAx3LiM13fFK3QxAXfGemHso9HWPixrv7YDY4AM",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Voltr (Trustful Adaptor)",
+    "programId": "3pnpK9nrs1R65eMV1wqCXkDkhSgN18xb1G5pgYPwoZjJ",
     "role": "holds-funds"
   },
   {
@@ -878,6 +1278,26 @@
     "name": "deBridge (Settings)",
     "programId": "DeSetTwWhjZq6Pz9Kfdo1KoS5NqtsM6G8ERbX4SSCSft",
     "role": "peripheral"
+  },
+  {
+    "name": "deBridge (DLN Source)",
+    "programId": "src5qyZHqTqecJV4aY6Cb6zDZLMDzrDKKezs22MPHr4",
+    "role": "routes-funds"
+  },
+  {
+    "name": "deBridge (DLN Destination)",
+    "programId": "dst5MGcFPoBeREFAA5E3tU5ij8m5uVYwkzkSAbsLbNo",
+    "role": "routes-funds"
+  },
+  {
+    "name": "deBridge (Hook Executor)",
+    "programId": "exe59FS5cojZkPJVDFDV8RnXCC7wd6yoBjsUtqH7Zai",
+    "role": "routes-funds"
+  },
+  {
+    "name": "deBridge (Governance)",
+    "programId": "BRTbgHnC2AWfumCBU6ExthDie912RiDyiS3uXgMPQPQN",
+    "role": "routes-funds"
   },
   {
     "name": "BisonFi (AMM)",
@@ -975,8 +1395,33 @@
     "role": "holds-funds"
   },
   {
+    "name": "DefiTuna (FusionAMM)",
+    "programId": "fUSioN9YKKSa3CUC2YUc4tPkHJ5Y6XW1yz8y6F7qWz9",
+    "role": "holds-funds"
+  },
+  {
+    "name": "DefiTuna (Staking)",
+    "programId": "tUnst2Y2sbmgSgARBpSBZhqPzpoy2iUsdCwb5ToYVJa",
+    "role": "holds-funds"
+  },
+  {
     "name": "Phoenix Eternal (Phoenix Perpetuals)",
     "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Phoenix Eternal (Ember)",
+    "programId": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Phoenix Eternal (Flight)",
+    "programId": "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Phoenix Eternal (Flicker)",
+    "programId": "FLickryJ5sBSyBRj7sSzMnsP93jvPxEqNKjvG49q9CEU",
     "role": "holds-funds"
   },
   {
@@ -1005,7 +1450,7 @@
     "role": "holds-funds"
   },
   {
-    "name": "Neutral Trade (Bundle Vaults (second program))",
+    "name": "Neutral Trade (Bundle Vaults, second program)",
     "programId": "BUNDeH5A4c47bcEoAjBhN3sCjLgYnRsmt9ibMztqVkC9",
     "role": "holds-funds"
   },
@@ -1060,7 +1505,27 @@
     "role": "holds-funds"
   },
   {
-    "name": "Byreal (Pools (CLMM))",
+    "name": "Streamflow (Partner Oracle)",
+    "programId": "pardpVtPjC8nLj1Dwncew62mUzfChdCX1EaoZe8oCAa",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Streamflow (Escrow)",
+    "programId": "ESCRoWj8QUJ5cTXCBWbGpW6AzaaEAtRbZuwKp8c4YYGs",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Streamflow (Governor)",
+    "programId": "GVERNASJFxi8vjjJtwCKYQTeN51XsV1y2B1ap1GtKrKR",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Streamflow (Tradable Contracts)",
+    "programId": "strmTRD9k8gA3vCgADVR6rg4h9KyTY5fsjvbT8R3vnP",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Byreal (Pools, CLMM)",
     "programId": "REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2",
     "role": "holds-funds"
   },
@@ -1070,23 +1535,18 @@
     "role": "holds-funds"
   },
   {
-    "name": "Parcl (Parcl Governance 1 (2GTq))",
+    "name": "Byreal (Reset Launchpad)",
+    "programId": "REALdpFGDDsiD9tvxYsXBTDpgH1gGQEqJ8YSLdYQWGD",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Byreal (RFQ)",
+    "programId": "REALFP9S4VmrAixmeYa68FrPKn4NVD2QFxxMfz9arhz",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Parcl (Parcl Governance 1, 2GTq)",
     "programId": "2GTq96kiPYg2XbDwvcHha1gMTo2bjfiuCc72Z8bKq4HX",
-    "role": "holds-funds"
-  },
-  {
-    "name": "Parcl (Parcl Governance 2 (Di9Z))",
-    "programId": "Di9ZVJeJrRZdQEWzAFYmfjukjR5dUQb7KMaDmv34rNJg",
-    "role": "holds-funds"
-  },
-  {
-    "name": "Parcl (Parcl Governance 3 (2gWf))",
-    "programId": "2gWf5xLAzZaKX9tQj9vuXsaxTWtzTZDFRn21J3zjNVgu",
-    "role": "holds-funds"
-  },
-  {
-    "name": "Parcl (Parcl Governance 4 (5tu3))",
-    "programId": "5tu3xkmLfud5BAwSuQke4WSjoHcQ52SbrPwX9es8j6Ve",
     "role": "holds-funds"
   }
 ]

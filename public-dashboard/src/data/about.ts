@@ -32,7 +32,7 @@ export const ABOUT: Record<string, string> = {
   'Parcl': 'Perpetuals on house prices where traders take a view on the price index of a city.',
   'Marinade': 'People stake SOL here and get mSOL back, which they can use elsewhere.',
   'Pyth': 'An oracle network that puts prices on-chain for other protocols. Its documents call the multisig that upgrades its Solana programs the Pythian Multisig Wallet.',
-  'Jito': 'People stake SOL here and get JitoSOL back, and it also makes tools for validators. Some of its programs are upgraded by a DAO vote and others by a separate multisig.',
+  'Jito': 'People stake SOL here and get JitoSOL back, and it also makes tools for validators. Its programs are upgraded by its DAO, by its Security Council or by a separate multisig depending on which one it is.',
   'Save (Solend)': 'A lending protocol that used to be called Solend, where people lend tokens or borrow against what they hold.',
   'Zebec': 'Sends payments a little at a time, such as salaries.',
   'BisonFi': "A proprietary AMM, which is a trading firm that fills swaps with its own money. Who runs it isn't published.",

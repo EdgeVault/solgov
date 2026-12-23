@@ -465,17 +465,6 @@ export const GOV_PROFILES: Record<string, GovProfile> = {
     timezoneDiversity: 'unknown', timezoneRegions: [],
     programSizeKB: 0, deployDate: 'unknown', verifiedBuild: false,
   },
-  'Zebec': {
-    created: '2024-02-17', totalTxs: 0, configChanges: 0, configDates: [],
-    membersAdded: 0, membersRemoved: 0, thresholdChanges: 0, timelockChanges: 0,
-    activeVoters90d: 0, totalMembers: 1, voterRate: 0,
-    avgExecuteTimeH: 0, fastestExecuteH: 0, slowestExecuteH: 0,
-    proposers: 0, approvers: 0, executors: 0, rubberStampSigners: 0,
-    nonceFlags: 0, driftScore: 0, driftFlags: [],
-    timezoneDiversity: 'unknown', timezoneRegions: [],
-    programSizeKB: 0, deployDate: '2024-02-17', verifiedBuild: false,
-    approvedProposals: 0, rejectedProposals: 0, cancelledProposals: 0, spendingLimitUses: 0, hotWalletSigners: 0,
-  },
   'Onre Finance': {
     created: '2025-02-13', totalTxs: 1298, configChanges: 18,
     configDates: ['2026-04-08','2026-04-03','2026-04-02','2026-01-12','2025-12-11','2025-11-29','2025-11-13','2025-10-27'],

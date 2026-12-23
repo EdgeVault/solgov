@@ -90,9 +90,11 @@ export function plainEnglish(p: Protocol, label: string, extras: {
     case 'Serum Multisig':
       say('control', `${label}'s code is controlled by a ${p.version.replace(/ Multisig$/, '')} multisig, which is a shared account where ${p.threshold} of the ${n} signers with a vote have to approve each change.${members > n ? ` It has ${members} members in total and some of them have no vote.` : ''}`);
       break;
-    case 'Realms DAO':
-      say('control', `${label} is changed by a vote of its token holders on Realms rather than by a multisig, so the Squads figure doesn't apply here.`);
+    case 'Realms DAO': {
+      const c = p.governanceRoles?.find(r => r.address === p.authorityAddress)?.council?.split('/');
+      say('control', `${label} is changed by a vote of its token holders on Realms ${c ? `or when ${c[0]} of the ${c[1]} seats on the DAO's council agree, ` : ''}rather than by a multisig, so the Squads figure doesn't apply here.`);
       break;
+    }
     case 'Single Signer':
       say('control', `One ordinary wallet address can change ${label}'s code and no multisig holds that key on-chain. Whether one person or a wider process controls the wallet can't be seen from outside.`);
       break;

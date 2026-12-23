@@ -23,25 +23,30 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 const stop = (t: string) => plain(t).replace(/\.?$/, '.')
 const bare = (t: string) => plain(t).replace(/\s*\(.*\)\s*$/, '')
 
-function powersOf(r: GovernanceRole): Power[] {
-  const t = `${r.role} ${r.scope}`
-  if (/emergency|pause/i.test(t)) return ['pause']
-  if (/^treasury$/i.test(r.role)) return /program-admin/i.test(t) ? ['treasury', 'settings'] : ['treasury']
-  if (/config admin|parameter changes|one purpose-specific key/i.test(t)) return ['settings']
-  return ['code']
+// Reads the power from the plain wording of the role. A key that only holds settings must not be listed as
+// one that can change the code.
+export function powersOf(r: Pick<GovernanceRole, 'role' | 'scope'>): Power[] {
+  const scope = r.scope
+  if (/^treasury$/i.test(r.role)) return /program-admin|settings/i.test(scope) ? ['treasury', 'settings'] : ['treasury']
+  if (/\bupgrade (authority|key) (for|over)\b/i.test(scope)) return /\b(owner of|key that sets|admin of)\b/i.test(scope) ? ['code', 'settings'] : ['code']
+  const pauses = /^can (only add |lift |pause)|pause keys?\b|emergency council|on and off switches/i.test(scope)
+  if (/^(global |operations |config )?admin\b|^owner of|^named as|^decides|^can block|parameter changes|one purpose-specific key/i.test(scope)) return pauses ? ['settings', 'pause'] : ['settings']
+  return pauses ? ['pause'] : ['code']
 }
 
 // "Squads V4 multisig, 3 of 8, no timelock" holds the figures of a multisig that has no entry of its own.
 function pathFrom(text: string): PathState | null {
-  const m = /(\d+) of (\d+)(?: signers)?, (?:(no)|(\d+)h)\b/.exec(text)
+  const m = /(\d+) of (\d+)(?: signers| voting members)?(?: \((\d+) in total\))?, (?:(no)|(\d+)h)\b/.exec(text)
   if (!m) return null
-  const secs = m[4] ? +m[4] * 3600 : 0
+  const secs = m[5] ? +m[5] * 3600 : 0
   const v3 = /V3/.test(text)
-  return { kind: 'multisig', threshold: +m[1], voters: +m[2], members: +m[2], timelockSeconds: v3 ? null : secs, timelockText: v3 ? 'N/A' : secs ? `${m[4]}h` : 'None', version: v3 ? 'Squads V3' : 'Squads V4' }
+  return { kind: 'multisig', threshold: +m[1], voters: +m[2], members: +(m[3] ?? m[2]), timelockSeconds: v3 ? null : secs, timelockText: v3 ? 'N/A' : secs ? `${m[5]}h` : 'None', version: v3 ? 'Squads V3' : 'Squads V4' }
 }
 
 export function holdersOf(p: PView, site: Site): Holder[] {
   const out: Holder[] = []
+  // A council can sign through several accounts of its DAO, and all of them belong on its one row.
+  const same = new Map(p.roles.flatMap((r) => (r.address ? (r.alsoSignsAs ?? []).map((a) => [a, r.address!] as const) : [])))
   const find = (a: string | null | undefined) => (a ? out.find((h) => h.id === a) : undefined)
   const give = (h: Holder, power: Power, say: string) => {
     if (!h.powers.includes(power)) h.powers.push(power)
@@ -76,26 +81,27 @@ export function holdersOf(p: PView, site: Site): Holder[] {
   for (const t of site.live.liveAdminWatch?.targets.filter((x) => x.protocol === p.key) ?? []) {
     for (const f of t.fields) {
       if (f.kind !== 'active' || !f.holder || f.holder.kind === 'immutable') continue
-      const h = f.holder as { kind: string; address?: string; multisigName?: string }
-      const what = cap(bare(f.label).replace(new RegExp(`^${p.key}\\s+|^${p.shortName}\\s+`, 'i'), ''))
+      const h = f.holder as { kind: string; address?: string; multisigName?: string; wallet?: boolean; vote?: { by: string; council?: { threshold: number; seats: number } } }
+      const council = h.kind === 'dao-treasury' && h.vote?.by === 'council' ? h.vote.council : undefined
+      const what = cap(bare(f.label).replace(new RegExp(`^${bare(p.key)}\\s+`, 'i'), ''))
       const power: Power = /fee collection/i.test(f.label) ? 'treasury' : 'settings'
       const say = `Holds the ${what.charAt(0).toLowerCase()}${what.slice(1)}.`
       const id = h.address ?? f.value
-      const was = find(id) ?? find(f.value)
+      const was = find(id) ?? find(f.value) ?? (council ? find(same.get(id)) : undefined)
       if (was) { give(was, power, say); continue }
       const path = h.kind === 'multisig-vault' ? pathFrom(f.holderText) : null
       out.push({
         id, path, powers: [power], say,
-        name: h.kind === 'multisig-vault' && h.multisigName ? `${bare(h.multisigName)} multisig` : h.kind === 'dao-treasury' ? `${p.shortName} DAO` : what,
-        sub: path ? shortText(path) : h.kind === 'dao-treasury' ? 'Token holder vote' : 'Not linked to a multisig',
+        name: h.kind === 'multisig-vault' && h.multisigName ? `${bare(h.multisigName)} multisig` : h.kind === 'dao-treasury' ? `${p.shortName} DAO${council ? ' council' : ''}` : what,
+        sub: path ? shortText(path) : council ? `${council.threshold}/${council.seats} council seats` : h.kind === 'dao-treasury' ? 'Token holder vote' : h.wallet ? 'One wallet' : 'Not linked to a multisig',
       })
     }
   }
 
   for (const c of p.breaker.controllers) {
-    const powers: Power[] = p.breaker.kind === 'pause-only' || /council|^pause|^halt/i.test(c.role) ? ['pause'] : /pause/i.test(c.role) ? ['limits', 'pause'] : ['limits']
+    const powers: Power[] = /replace the pause key/i.test(c.role) ? ['settings'] : p.breaker.kind === 'pause-only' || /council|^pause|^halt/i.test(c.role) ? ['pause'] : /pause/i.test(c.role) ? ['limits', 'pause'] : ['limits']
     const say = stop(c.role)
-    const was = find(c.address)
+    const was = find(c.address) ?? find(same.get(c.address ?? ''))
     if (was) { powers.forEach((x) => give(was, x, say)); continue }
     const path = /multisig/i.test(c.holder) ? pathFrom(c.holder) : null
     const config = /^Config of/i.test(c.role)

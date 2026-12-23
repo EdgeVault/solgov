@@ -1,12 +1,12 @@
 {
- "scannedAt": "2026-09-25T18:57:05.956Z",
+ "scannedAt": "2026-12-23T00:56:26.638Z",
  "complete": true,
  "programs": {
   "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc": {
    "protocol": "Orca",
    "name": "Whirlpools",
-   "deploySlot": 440170207,
-   "deployedAt": "2026-08-19T01:28:54.000Z",
+   "deploySlot": 457152296,
+   "deployedAt": "2026-10-15T07:22:05.000Z",
    "authority": "GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV",
    "sizeKB": 10240
   },
@@ -37,8 +37,8 @@
   "vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P": {
    "protocol": "Drift",
    "name": "Velocity",
-   "deploySlot": 444950246,
-   "deployedAt": "2026-09-07T02:20:30.000Z",
+   "deploySlot": 474089752,
+   "deployedAt": "2026-11-26T08:59:04.000Z",
    "authority": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
    "sizeKB": 5125
   },
@@ -69,10 +69,10 @@
   "MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA": {
    "protocol": "Project 0",
    "name": "Lending V2",
-   "deploySlot": 444313123,
-   "deployedAt": "2026-09-04T18:26:28.000Z",
+   "deploySlot": 483802343,
+   "deployedAt": "2026-12-20T12:31:20.000Z",
    "authority": "J3oBkTkDXU3TcAggJEa3YeBZE5om5yNAdTtLVNXFD47",
-   "sizeKB": 10240
+   "sizeKB": 3094
   },
   "LipsxuAkFkwa4RKNzn51wAsW7Dedzt1RNHMkTkDEZUW": {
    "protocol": "Project 0",
@@ -93,8 +93,8 @@
   "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD": {
    "protocol": "Kamino",
    "name": "kLend",
-   "deploySlot": 440486775,
-   "deployedAt": "2026-08-20T14:04:04.000Z",
+   "deploySlot": 478596751,
+   "deployedAt": "2026-12-07T13:03:41.000Z",
    "authority": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW",
    "sizeKB": 10240
   },
@@ -114,53 +114,101 @@
    "authority": "CivjSDKgTpmkRNL4zYcmv9D9QqPJg6yTxBVxMGcXvMuY",
    "sizeKB": 10240
   },
+  "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd": {
+   "protocol": "Kamino",
+   "name": "Vaults",
+   "deploySlot": 461660004,
+   "deployedAt": "2026-10-26T12:14:12.000Z",
+   "authority": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW",
+   "sizeKB": 10240
+  },
+  "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ": {
+   "protocol": "Kamino",
+   "name": "Scope (prices)",
+   "deploySlot": 467682419,
+   "deployedAt": "2026-11-10T10:12:27.000Z",
+   "authority": "4R33WT7isNgzALNyvpZKiZQARtZNAXarWB3prUbPkXX7",
+   "sizeKB": 10240
+  },
+  "LiMoM9rMhrdYrfzUCxQppvxCSG1FcrUK9G8uLq4A1GF": {
+   "protocol": "Kamino",
+   "name": "Limit Orders (Limo)",
+   "deploySlot": 446205635,
+   "deployedAt": "2026-09-11T16:45:40.000Z",
+   "authority": "E4NYRj51oRgZpVNJFhX8fF7KThy3ukwd57Tc31iQ8rCs",
+   "sizeKB": 10240
+  },
   "PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu": {
    "protocol": "Jupiter Perps",
    "name": "Perpetuals",
-   "deploySlot": 413092478,
-   "deployedAt": "2026-04-14T04:40:41.000Z",
+   "deploySlot": 477642367,
+   "deployedAt": "2026-12-05T04:28:30.000Z",
    "authority": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
    "sizeKB": 10240
+  },
+  "DoVEsk76QybCEHQGzkvYPWLQu9gzNoZZZt3TPiL597e": {
+   "protocol": "Jupiter Perps",
+   "name": "Doves (prices)",
+   "deploySlot": 477638233,
+   "deployedAt": "2026-12-05T04:13:43.000Z",
+   "authority": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+   "sizeKB": 446
+  },
+  "3ZZuTbwC6aJbvteyVxXUS7gtFYdf7AuXeitx6VyvjvUp": {
+   "protocol": "Jupiter Perps",
+   "name": "Prediction Market",
+   "deploySlot": 450279404,
+   "deployedAt": "2026-09-25T07:02:23.000Z",
+   "authority": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+   "sizeKB": 1015
+  },
+  "fd3nMFYTQjX1yr5ER8u7tPdHJB7qt8RpDpNtLQX2Br5": {
+   "protocol": "Jupiter Perps",
+   "name": "RFQ V2",
+   "deploySlot": 402154588,
+   "deployedAt": "2026-02-23T08:51:00.000Z",
+   "authority": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+   "sizeKB": 258
   },
   "jupeiUmn818Jg1ekPURTpr4mFo29p46vygyykFJ3wZC": {
    "protocol": "Jupiter Lend",
    "name": "Liquidity",
-   "deploySlot": 449989280,
-   "deployedAt": "2026-09-24T09:33:34.000Z",
+   "deploySlot": 453953579,
+   "deployedAt": "2026-10-06T16:20:54.000Z",
    "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
    "sizeKB": 773
   },
   "jup3YeL8QhtSx1e253b2FDvsMNC87fDrgQZivbrndc9": {
    "protocol": "Jupiter Lend",
    "name": "Lending",
-   "deploySlot": 430476341,
-   "deployedAt": "2026-07-03T07:28:46.000Z",
+   "deploySlot": 453954884,
+   "deployedAt": "2026-10-06T16:26:47.000Z",
    "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
-   "sizeKB": 635
+   "sizeKB": 645
   },
   "jup7TthsMgcR9Y3L277b8Eo9uboVSmu1utkuXHNUKar": {
    "protocol": "Jupiter Lend",
    "name": "Reward Rate",
-   "deploySlot": 362668463,
-   "deployedAt": "2025-08-26T16:18:56.000Z",
+   "deploySlot": 453954509,
+   "deployedAt": "2026-10-06T16:25:06.000Z",
    "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
-   "sizeKB": 315
+   "sizeKB": 325
   },
   "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi": {
    "protocol": "Jupiter Lend",
    "name": "Vaults",
-   "deploySlot": 449989995,
-   "deployedAt": "2026-09-24T09:36:45.000Z",
+   "deploySlot": 473721033,
+   "deployedAt": "2026-11-25T10:57:27.000Z",
    "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
    "sizeKB": 2137
   },
   "jupnw4B6Eqs7ft6rxpzYLJZYSnrpRgPcr589n5Kv4oc": {
    "protocol": "Jupiter Lend",
    "name": "Oracle",
-   "deploySlot": 449989861,
-   "deployedAt": "2026-09-24T09:36:09.000Z",
+   "deploySlot": 466022647,
+   "deployedAt": "2026-11-06T07:18:48.000Z",
    "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
-   "sizeKB": 752
+   "sizeKB": 776
   },
   "jupgfSgfuAXv4B6R2Uxu85Z1qdzgju79s6MfZekN6XS": {
    "protocol": "Jupiter Lend",
@@ -168,6 +216,54 @@
    "deploySlot": 430476301,
    "deployedAt": "2026-07-03T07:28:30.000Z",
    "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
+   "sizeKB": 348
+  },
+  "jupZ4m2GqUCJ5iueMfzQf8khFfH31d4XAQt3RzCT9Vd": {
+   "protocol": "Jupiter Lend",
+   "name": "AMM",
+   "deploySlot": 473720900,
+   "deployedAt": "2026-11-25T10:56:59.000Z",
+   "authority": "4MsgBB5VPoTrUSp5XnfbViV386C1UnsTdifLBw33ZMSJ",
+   "sizeKB": 1219
+  },
+  "jup6QF1sNDGpkkcu6F4qaFHcRBmnSS1VgyB4uFbBvNS": {
+   "protocol": "Jupiter Lend",
+   "name": "Liquidity (Ethena and Sentora markets)",
+   "deploySlot": 419328808,
+   "deployedAt": "2026-05-12T20:45:25.000Z",
+   "authority": "A4CcB3kdi3w4fJgAim4sdN8DvadZnN4R4PPbECQqz6j7",
+   "sizeKB": 720
+  },
+  "jup97Zx1NixM8UJMQFw8TtKzqTiRT3ETAJR7cVx3PfQ": {
+   "protocol": "Jupiter Lend",
+   "name": "Lending (Ethena and Sentora markets)",
+   "deploySlot": 419318503,
+   "deployedAt": "2026-05-12T19:36:22.000Z",
+   "authority": "A4CcB3kdi3w4fJgAim4sdN8DvadZnN4R4PPbECQqz6j7",
+   "sizeKB": 719
+  },
+  "jupGBUJYXuzz2hVSoqjrxoEwJUB6uuHJsQqkzmYyQ7n": {
+   "protocol": "Jupiter Lend",
+   "name": "Reward Rate (Ethena and Sentora markets)",
+   "deploySlot": 419331684,
+   "deployedAt": "2026-05-12T21:04:38.000Z",
+   "authority": "A4CcB3kdi3w4fJgAim4sdN8DvadZnN4R4PPbECQqz6j7",
+   "sizeKB": 331
+  },
+  "jupo974WCqAUMD3RtpayTap1me7StQCWtEkBbDb6Ba3": {
+   "protocol": "Jupiter Lend",
+   "name": "Vaults (Ethena and Sentora markets)",
+   "deploySlot": 419325904,
+   "deployedAt": "2026-05-12T20:25:58.000Z",
+   "authority": "A4CcB3kdi3w4fJgAim4sdN8DvadZnN4R4PPbECQqz6j7",
+   "sizeKB": 1133
+  },
+  "jupKxkab7RTnQJ6wXStXg6WY4rcReV3maiUNwByciFF": {
+   "protocol": "Jupiter Lend",
+   "name": "Flashloan (Ethena and Sentora markets)",
+   "deploySlot": 419330546,
+   "deployedAt": "2026-05-12T20:56:56.000Z",
+   "authority": "A4CcB3kdi3w4fJgAim4sdN8DvadZnN4R4PPbECQqz6j7",
    "sizeKB": 348
   },
   "M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K": {
@@ -226,29 +322,141 @@
    "authority": "9GWPeu3cBfkGSEit6HMaAFKswoirxqgMqykMh7RVH2Bb",
    "sizeKB": 1311
   },
+  "mcmexbLZHASMjxjARNvDhXnEQT8vMP4uWnBi1Et8RdX": {
+   "protocol": "Magic Eden",
+   "name": "Claim",
+   "deploySlot": 317018708,
+   "deployedAt": "2025-01-28T23:56:25.000Z",
+   "authority": "9GWPeu3cBfkGSEit6HMaAFKswoirxqgMqykMh7RVH2Bb",
+   "sizeKB": 304
+  },
+  "HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn": {
+   "protocol": "Hylo",
+   "name": "Exchange",
+   "deploySlot": 484009318,
+   "deployedAt": "2026-12-21T00:57:43.000Z",
+   "authority": "GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP",
+   "sizeKB": 1598
+  },
+  "HysTabVUfmQBFcmzu1ctRd1Y1fxd66RBpboy1bmtDSQQ": {
+   "protocol": "Hylo",
+   "name": "Stability Pool",
+   "deploySlot": 484011636,
+   "deployedAt": "2026-12-21T01:06:03.000Z",
+   "authority": "GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP",
+   "sizeKB": 490
+  },
+  "hyRouTRDAgn65xyyJ3L5c4k5SFmSdr3NxDV8Euzjy3f": {
+   "protocol": "Hylo",
+   "name": "Router",
+   "deploySlot": 462249563,
+   "deployedAt": "2026-10-27T23:03:38.000Z",
+   "authority": "GzyhwK4y7EKPEevAMc2TEpgi1Y3znwj14FUzkHmCMiNP",
+   "sizeKB": 303
+  },
   "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78": {
    "protocol": "Loopscale",
    "name": "Loopscale",
-   "deploySlot": 440130674,
-   "deployedAt": "2026-08-18T20:54:52.000Z",
+   "deploySlot": 473418297,
+   "deployedAt": "2026-11-24T16:53:11.000Z",
    "authority": "DwBXwJDZ4Av4miT62sEssWJUinkzwkmPPB4Fg3fKEfft",
    "sizeKB": 3371
   },
   "beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2": {
    "protocol": "Loopscale",
    "name": "Beam",
-   "deploySlot": 436597531,
-   "deployedAt": "2026-08-01T16:43:42.000Z",
+   "deploySlot": 473418431,
+   "deployedAt": "2026-11-24T16:53:39.000Z",
    "authority": "DwBXwJDZ4Av4miT62sEssWJUinkzwkmPPB4Fg3fKEfft",
    "sizeKB": 664
   },
   "ExponentnaRg3CQbW6dqQNZKXp7gtZ9DGMp1cwC4HAS7": {
    "protocol": "Exponent",
    "name": "Core",
-   "deploySlot": 419311653,
-   "deployedAt": "2026-05-12T18:50:13.000Z",
+   "deploySlot": 456483984,
+   "deployedAt": "2026-10-13T15:01:25.000Z",
    "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
    "sizeKB": 1977
+  },
+  "sVau1tXvayVWfotzm9Ahcv2qfnnfRWttt78BCnNC6dD": {
+   "protocol": "Exponent",
+   "name": "Strategy Vaults",
+   "deploySlot": 483838309,
+   "deployedAt": "2026-12-20T14:41:09.000Z",
+   "authority": "62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN",
+   "sizeKB": 2515
+  },
+  "XPBookgQTN2p8Yw1C2La35XkPMmZTCEYH77AdReVvK1": {
+   "protocol": "Exponent",
+   "name": "Order Book",
+   "deploySlot": 468106478,
+   "deployedAt": "2026-11-11T11:27:43.000Z",
+   "authority": "62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN",
+   "sizeKB": 1005
+  },
+  "XPC1MM4dYACDfykNuXYZ5una2DsMDWL24CrYubCvarC": {
+   "protocol": "Exponent",
+   "name": "CLMM",
+   "deploySlot": 468076894,
+   "deployedAt": "2026-11-11T09:41:53.000Z",
+   "authority": "62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN",
+   "sizeKB": 1596
+  },
+  "XPTrnchoawiUc9iYJrpfchS8vgr8Y5X2QGBdHPXukty": {
+   "protocol": "Exponent",
+   "name": "Risk-Tranching",
+   "deploySlot": 454514754,
+   "deployedAt": "2026-10-08T10:14:17.000Z",
+   "authority": "62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN",
+   "sizeKB": 809
+  },
+  "XP1BRLn8eCYSygrd8er5P4GKdzqKbC3DLoSsS5UYVZy": {
+   "protocol": "Exponent",
+   "name": "Generic Wrapper",
+   "deploySlot": 456137922,
+   "deployedAt": "2026-10-12T18:01:33.000Z",
+   "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+   "sizeKB": 938
+  },
+  "XPK1ndTK1xrgRg99ifvdPP1exrx8D1mRXTuxBkkroCx": {
+   "protocol": "Exponent",
+   "name": "Kamino Wrapper",
+   "deploySlot": 419911300,
+   "deployedAt": "2026-05-15T13:22:55.000Z",
+   "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+   "sizeKB": 754
+  },
+  "XPMfipyhcbq3DBvgvxkbZY7GekwmGNJLMD3wdiCkBc7": {
+   "protocol": "Exponent",
+   "name": "marginfi Wrapper",
+   "deploySlot": 419314332,
+   "deployedAt": "2026-05-12T19:08:19.000Z",
+   "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+   "sizeKB": 696
+  },
+  "XPJitopeUEhMZVF72CvswnwrS2U2akQvk5s26aEfWv2": {
+   "protocol": "Exponent",
+   "name": "Jito Restaking Wrapper",
+   "deploySlot": 419314377,
+   "deployedAt": "2026-05-12T19:08:37.000Z",
+   "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+   "sizeKB": 579
+  },
+  "XPerenaJPyvnjseLCn7rgzxFEum6zX1k89C13SPTyGZ": {
+   "protocol": "Exponent",
+   "name": "Perena Wrapper (deprecated)",
+   "deploySlot": 419315494,
+   "deployedAt": "2026-05-12T19:16:08.000Z",
+   "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+   "sizeKB": 571
+  },
+  "3D6ojc8vBfDteLBDTTRznZbZRh7bkEGQaYqNkudoTCBQ": {
+   "protocol": "Exponent",
+   "name": "Admin",
+   "deploySlot": 419306984,
+   "deployedAt": "2026-05-12T18:18:49.000Z",
+   "authority": "2tX7aHkV1r7am6bnTPqQJNBbEkbqDpNWHBYPahSQb9TP",
+   "sizeKB": 251
   },
   "HumaXepHnjaRCpjYTokxY4UtaJcmx41prQ8cxGmFC5fn": {
    "protocol": "Huma Finance",
@@ -266,6 +474,38 @@
    "authority": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
    "sizeKB": 1759
   },
+  "prm1azdDGzyqP76s3Hv2nuG3uLnBgR5u2d7pANwmmzC": {
+   "protocol": "Huma Finance",
+   "name": "Vault",
+   "deploySlot": 426862931,
+   "deployedAt": "2026-06-16T13:38:26.000Z",
+   "authority": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+   "sizeKB": 1341
+  },
+  "JAhzUQ7nK7zeTdnbLDQR3y7UwSKnxeqdctCbjG8Z2abM": {
+   "protocol": "Huma Finance",
+   "name": "Tranche Token Hook",
+   "deploySlot": 426862013,
+   "deployedAt": "2026-06-16T13:32:18.000Z",
+   "authority": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+   "sizeKB": 227
+  },
+  "vsRJM68m7i18PwzTFphgPYXTujCgxEi28knpUwSmg3q": {
+   "protocol": "Huma Finance",
+   "name": "Voter Stake Registry",
+   "deploySlot": 472216679,
+   "deployedAt": "2026-11-21T17:06:40.000Z",
+   "authority": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+   "sizeKB": 646
+  },
+  "Distcc8stwHiwnxxj5BWkP9Re7MWRhH3JqRaRxfQC6Zr": {
+   "protocol": "Huma Finance",
+   "name": "Merkle Distributor",
+   "deploySlot": 341500236,
+   "deployedAt": "2025-05-21T13:40:24.000Z",
+   "authority": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+   "sizeKB": 358
+  },
   "USXyiSTsPEWz55pSK7sZoUL79ntoVGQbaTDT57tH6bx": {
    "protocol": "Solstice",
    "name": "USX",
@@ -282,43 +522,43 @@
    "authority": "CYr14TrXD5MAertRqcR58KirPz7XoHGZjfBsfn5M2voh",
    "sizeKB": 599
   },
-  "7FaMyGiTVdjm8dd3PxpjjCX15ibbmuE1zWVFX2PHxYUK": {
-   "protocol": "Solstice",
-   "name": "Solstice Aux (7FaMy)",
-   "deploySlot": 384188928,
-   "deployedAt": "2025-12-03T11:20:19.000Z",
-   "authority": "HNc9Ws3TEA9Wm1tHrhWubGAX7ryjJUG9jue6dR8ZvjF9",
-   "sizeKB": 464
-  },
   "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P": {
    "protocol": "Pumpfun + PumpSwap",
    "name": "Bonding Curve",
-   "deploySlot": 449734335,
-   "deployedAt": "2026-09-23T14:45:19.000Z",
+   "deploySlot": 477469970,
+   "deployedAt": "2026-12-04T18:11:59.000Z",
    "authority": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
    "sizeKB": 10240
   },
   "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA": {
    "protocol": "Pumpfun + PumpSwap",
    "name": "PumpSwap",
-   "deploySlot": 446462733,
-   "deployedAt": "2026-09-12T15:23:56.000Z",
+   "deploySlot": 477469907,
+   "deployedAt": "2026-12-04T18:11:46.000Z",
    "authority": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
    "sizeKB": 10240
+  },
+  "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ": {
+   "protocol": "Pumpfun + PumpSwap",
+   "name": "Fees",
+   "deploySlot": 471854409,
+   "deployedAt": "2026-11-20T19:27:54.000Z",
+   "authority": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+   "sizeKB": 927
   },
   "FL3X2pRsQ9zHENpZSKDRREtccwJuei8yg9fwDu9UN69Q": {
    "protocol": "Lulo",
    "name": "FlexLend",
-   "deploySlot": 450363903,
-   "deployedAt": "2026-09-25T13:18:12.000Z",
+   "deploySlot": 466260432,
+   "deployedAt": "2026-11-06T21:28:34.000Z",
    "authority": "FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs",
    "sizeKB": 2524
   },
   "nosJhNRqr2bc9g1nfGDcXXTXvYUmxD4cVwy2pMWhrYM": {
    "protocol": "Nosana",
    "name": "Jobs",
-   "deploySlot": 443142866,
-   "deployedAt": "2026-08-31T11:43:12.000Z",
+   "deploySlot": 479824629,
+   "deployedAt": "2026-12-10T13:57:58.000Z",
    "authority": "GXs53JMXbgdMDhtmjE9iNgSmC1gu8f3adZhXuCEq1Bx9",
    "sizeKB": 893
   },
@@ -345,6 +585,14 @@
    "deployedAt": "2026-07-14T14:34:56.000Z",
    "authority": "GXs53JMXbgdMDhtmjE9iNgSmC1gu8f3adZhXuCEq1Bx9",
    "sizeKB": 552
+  },
+  "nosPdZrfDzND1LAR28FLMDEATUPK53K8xbRBXAirevD": {
+   "protocol": "Nosana",
+   "name": "Pools",
+   "deploySlot": 432871999,
+   "deployedAt": "2026-07-14T14:35:41.000Z",
+   "authority": "GXs53JMXbgdMDhtmjE9iNgSmC1gu8f3adZhXuCEq1Bx9",
+   "sizeKB": 678
   },
   "SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f": {
    "protocol": "Switchboard",
@@ -373,10 +621,82 @@
   "swapNyd8XiQwJ6ianp9snpu4brUqFxadzvHebnAXjJZ": {
    "protocol": "Stabble",
    "name": "Stable Swap",
-   "deploySlot": 395407721,
-   "deployedAt": "2026-01-23T12:59:00.000Z",
+   "deploySlot": 471391543,
+   "deployedAt": "2026-11-19T15:48:11.000Z",
    "authority": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
    "sizeKB": 1217
+  },
+  "swapFpHZwjELNnjvThjajtiVmkz3yPQEHjLtka2fwHW": {
+   "protocol": "Stabble",
+   "name": "Weighted Swap",
+   "deploySlot": 471391464,
+   "deployedAt": "2026-11-19T15:47:54.000Z",
+   "authority": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
+   "sizeKB": 1217
+  },
+  "vo1tWgqZMjG61Z2T9qUaMYKqZ75CYzMuaZ2LZP1n7HV": {
+   "protocol": "Stabble",
+   "name": "Vault",
+   "deploySlot": 346353426,
+   "deployedAt": "2025-06-12T17:39:01.000Z",
+   "authority": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
+   "sizeKB": 771
+  },
+  "T1TANpTeScyeqVzzgNViGDNrkQ6qHz9KrSBS4aNXvGT": {
+   "protocol": "Titan",
+   "name": "Swap",
+   "deploySlot": 484730327,
+   "deployedAt": "2026-12-22T20:19:57.000Z",
+   "authority": "H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB",
+   "sizeKB": 3459
+  },
+  "TitanLozLMhczcwrioEguG2aAmiATAPXdYpBg3DbeKK": {
+   "protocol": "Titan",
+   "name": "TitanLoz",
+   "deploySlot": 437690506,
+   "deployedAt": "2026-08-07T01:02:35.000Z",
+   "authority": "H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB",
+   "sizeKB": 712
+  },
+  "sponsorKDrY6B1TXJQ5GKUdvGNSbSKRsW8UxGp82Q5Q": {
+   "protocol": "Titan",
+   "name": "sponsorK",
+   "deploySlot": 363856808,
+   "deployedAt": "2025-09-01T02:34:10.000Z",
+   "authority": "H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB",
+   "sizeKB": 55
+  },
+  "ALTMANw3yee5L7ZhweJamz71p9Ps6aUbfWApEs4oyrJr": {
+   "protocol": "Titan",
+   "name": "ALTMANw3",
+   "deploySlot": 363432556,
+   "deployedAt": "2025-08-30T04:01:31.000Z",
+   "authority": "H92mY1R6CYDPpHjisrE3C7xqfgp7751f2R13aRoT4SbB",
+   "sizeKB": 13
+  },
+  "sSo1iU21jBrU9VaJ8PJib1MtorefUV4fzC9GURa2KNn": {
+   "protocol": "Solayer",
+   "name": "sSo1i",
+   "deploySlot": 287889238,
+   "deployedAt": "2024-09-05T05:31:12.000Z",
+   "authority": "GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm",
+   "sizeKB": 506
+  },
+  "endoLNCKTqDn8gSVnN2hDdpgACUPWHZTwoYnnMybpAT": {
+   "protocol": "Solayer",
+   "name": "endoLNCK",
+   "deploySlot": 302204161,
+   "deployedAt": "2024-11-18T20:41:50.000Z",
+   "authority": "GcYvLKKEWpxQMqFe9HUcDJYMGvXt7kwf8gfBvjnW4wnm",
+   "sizeKB": 421
+  },
+  "s1aysqpEyZyijPybUV89oBGeooXrR22wMNLjnG2SWJA": {
+   "protocol": "Solayer",
+   "name": "sUSD",
+   "deploySlot": 459777916,
+   "deployedAt": "2026-10-21T21:17:01.000Z",
+   "authority": "7671j7qpSf9X5KbQDraXReGK8Dxg5xGjr9n913BWhqru",
+   "sizeKB": 1020
   },
   "FLASH6Lo6h3iasJKWDs2F8TkW2UKf3s15C8PMGuVfgBn": {
    "protocol": "Flash Trade",
@@ -428,7 +748,7 @@
   },
   "sspUE1vrh7xRoXxGsg7vR1zde2WdGtJRbyK9uRumBDy": {
    "protocol": "Sanctum",
-   "name": "SPL Stake Pool Calculator",
+   "name": "SanctumSpl Calculator",
    "deploySlot": 248057484,
    "deployedAt": "2024-02-14T05:47:03.000Z",
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
@@ -436,7 +756,7 @@
   },
   "f1tUoNEKrDp1oeGn4zxr7bh41eN6VcfHjfrL3ZqQday": {
    "protocol": "Sanctum",
-   "name": "Flat Fee Pricing",
+   "name": "Flat Fee Pricing (deprecated)",
    "deploySlot": 248445657,
    "deployedAt": "2024-02-16T02:51:14.000Z",
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
@@ -458,9 +778,17 @@
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
    "sizeKB": 135
   },
+  "so1f7APRw5pJ5iNJrM9g5X9tQgXzk8kMUnXxDNdt99b": {
+   "protocol": "Sanctum",
+   "name": "swSOL",
+   "deploySlot": 451354174,
+   "deployedAt": "2026-09-28T15:05:26.000Z",
+   "authority": "Bj7mTwp1LYnDNfQ2jxDXhcWChBBNXgBF4trLk23wk8ua",
+   "sizeKB": 170
+  },
   "s1b6NRXj6ygNu1QMKXh2H9LUR2aPApAAm1UQ2DjdhNV": {
    "protocol": "Sanctum",
-   "name": "S1B6",
+   "name": "Flat Slab Pricing",
    "deploySlot": 376937485,
    "deployedAt": "2025-10-31T04:56:48.000Z",
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
@@ -468,15 +796,15 @@
   },
   "SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY": {
    "protocol": "Sanctum",
-   "name": "SP12 (Stake Pool)",
-   "deploySlot": 371704212,
-   "deployedAt": "2025-10-07T03:05:26.000Z",
+   "name": "SanctumSpl Stake Pool",
+   "deploySlot": 469964062,
+   "deployedAt": "2026-11-16T02:28:55.000Z",
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
    "sizeKB": 1055
   },
   "ssmbu3KZxgonUtjEMCKspZzxvUQCxAFnyh1rcHUeEDo": {
    "protocol": "Sanctum",
-   "name": "SSMBU",
+   "name": "SanctumSplMulti Calculator",
    "deploySlot": 258005833,
    "deployedAt": "2024-04-02T21:43:28.000Z",
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
@@ -484,19 +812,19 @@
   },
   "SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn": {
    "protocol": "Sanctum",
-   "name": "SPMB",
-   "deploySlot": 371704232,
-   "deployedAt": "2025-10-07T03:05:34.000Z",
+   "name": "SanctumSplMulti Stake Pool",
+   "deploySlot": 469964029,
+   "deployedAt": "2026-11-16T02:28:48.000Z",
    "authority": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
    "sizeKB": 1055
   },
   "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4": {
    "protocol": "Jupiter Agg",
    "name": "Aggregator V6",
-   "deploySlot": 449280566,
-   "deployedAt": "2026-09-22T05:12:12.000Z",
+   "deploySlot": 484256245,
+   "deployedAt": "2026-12-21T15:48:27.000Z",
    "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
-   "sizeKB": 2824
+   "sizeKB": 2138
   },
   "DCA265Vj8a9CEuX1eb1LWRnDT7uK6q1xMipnNyatn23M": {
    "protocol": "Jupiter Agg",
@@ -514,6 +842,54 @@
    "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
    "sizeKB": 654
   },
+  "j1o2qRpjcyUwEvwtcfhEQefh773ZgjxcVRry7LDqg5X": {
+   "protocol": "Jupiter Agg",
+   "name": "Limit Orders V2",
+   "deploySlot": 359276352,
+   "deployedAt": "2025-08-11T05:34:07.000Z",
+   "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+   "sizeKB": 510
+  },
+  "61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH": {
+   "protocol": "Jupiter Agg",
+   "name": "Order Engine",
+   "deploySlot": 357745298,
+   "deployedAt": "2025-08-04T04:48:57.000Z",
+   "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+   "sizeKB": 457
+  },
+  "REFER4ZgmyYx9c6He5XfaTMiGfdLwRnkV4RPp9t9iF3": {
+   "protocol": "Jupiter Agg",
+   "name": "Referral",
+   "deploySlot": 332262424,
+   "deployedAt": "2025-04-09T05:44:26.000Z",
+   "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+   "sizeKB": 626
+  },
+  "GovaE4iu227srtG2s3tZzB4RmWBzw8sTwrCLZz7kN7rY": {
+   "protocol": "Jupiter Agg",
+   "name": "Governance",
+   "deploySlot": 253884130,
+   "deployedAt": "2024-03-13T08:52:10.000Z",
+   "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+   "sizeKB": 947
+  },
+  "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj": {
+   "protocol": "Jupiter Agg",
+   "name": "Locked Voter",
+   "deploySlot": 263565687,
+   "deployedAt": "2024-05-03T02:53:33.000Z",
+   "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+   "sizeKB": 1027
+  },
+  "inv1tEtSwRMtM44tbvJGNiTxMvDfPVnX9StyqXfDfks": {
+   "protocol": "Jupiter Agg",
+   "name": "Invite Escrow",
+   "deploySlot": 454434927,
+   "deployedAt": "2026-10-08T04:18:27.000Z",
+   "authority": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+   "sizeKB": 549
+  },
   "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8": {
    "protocol": "Raydium",
    "name": "AMM V4",
@@ -525,26 +901,26 @@
   "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK": {
    "protocol": "Raydium",
    "name": "CLMM",
-   "deploySlot": 439846317,
-   "deployedAt": "2026-08-17T12:05:42.000Z",
+   "deploySlot": 459932378,
+   "deployedAt": "2026-10-22T06:24:28.000Z",
    "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
    "sizeKB": 1660
   },
   "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C": {
    "protocol": "Raydium",
    "name": "CP-Swap",
-   "deploySlot": 445763504,
-   "deployedAt": "2026-09-10T01:54:31.000Z",
+   "deploySlot": 463522946,
+   "deployedAt": "2026-10-31T02:37:24.000Z",
    "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
    "sizeKB": 775
   },
   "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj": {
    "protocol": "Raydium",
    "name": "LaunchLab",
-   "deploySlot": 446221802,
-   "deployedAt": "2026-09-11T18:11:14.000Z",
+   "deploySlot": 484231613,
+   "deployedAt": "2026-12-21T14:19:43.000Z",
    "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
-   "sizeKB": 2500
+   "sizeKB": 976
   },
   "EhhTKczWMGQt46ynNeRX1WfeagwwJd7ufHvCDjRxjo5Q": {
    "protocol": "Raydium",
@@ -553,6 +929,46 @@
    "deployedAt": "2023-11-27T08:27:58.000Z",
    "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
    "sizeKB": 270
+  },
+  "FarmqiPv5eAj3j1GMdMCMUGXqPUvmquZtMy86QH6rzhG": {
+   "protocol": "Raydium",
+   "name": "Farm V6",
+   "deploySlot": 265495360,
+   "deployedAt": "2024-05-13T07:46:08.000Z",
+   "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+   "sizeKB": 800
+  },
+  "9KEPoZmtHUrBbhWN1v1KWLMkkvwY6WLtAVUCPRtRjP4z": {
+   "protocol": "Raydium",
+   "name": "Farm V5 (legacy)",
+   "deploySlot": 232526955,
+   "deployedAt": "2023-11-27T08:38:27.000Z",
+   "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+   "sizeKB": 371
+  },
+  "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE": {
+   "protocol": "Raydium",
+   "name": "LP Lock",
+   "deploySlot": 362025476,
+   "deployedAt": "2025-08-23T17:58:08.000Z",
+   "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+   "sizeKB": 599
+  },
+  "5quBtoiQqxF9Jv6KYKctB59NT3gtJD2Y65kdnB1Uev3h": {
+   "protocol": "Raydium",
+   "name": "Stable AMM",
+   "deploySlot": 428167000,
+   "deployedAt": "2026-06-22T13:25:24.000Z",
+   "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+   "sizeKB": 1647
+  },
+  "routeUGWgWzqBWFcrCfv8tritsqukccJPu3q5GPP3xS": {
+   "protocol": "Raydium",
+   "name": "Router",
+   "deploySlot": 445762877,
+   "deployedAt": "2026-09-10T01:51:14.000Z",
+   "authority": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+   "sizeKB": 1024
   },
   "TCMPhJdwDryooaGtiocG1u3xcYbRpiJzb283XfCZsDp": {
    "protocol": "Tensor",
@@ -677,24 +1093,24 @@
   "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB": {
    "protocol": "Meteora",
    "name": "Dynamic AMM",
-   "deploySlot": 442210200,
-   "deployedAt": "2026-08-27T23:22:44.000Z",
+   "deploySlot": 468782174,
+   "deployedAt": "2026-11-13T03:50:43.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
    "sizeKB": 1880
   },
   "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG": {
    "protocol": "Meteora",
    "name": "DAMM V2",
-   "deploySlot": 445230614,
-   "deployedAt": "2026-09-08T03:00:21.000Z",
+   "deploySlot": 457080014,
+   "deployedAt": "2026-10-15T03:00:13.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
    "sizeKB": 2123
   },
   "24Uqj9JCLxUeoC3hGfh5W3s9FM9uCHDS2SG3LYwBpyTi": {
    "protocol": "Meteora",
    "name": "Dynamic Vault",
-   "deploySlot": 388396429,
-   "deployedAt": "2025-12-22T11:20:39.000Z",
+   "deploySlot": 457247303,
+   "deployedAt": "2026-10-15T13:03:12.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
    "sizeKB": 1885
   },
@@ -709,10 +1125,10 @@
   "zapvX9M3uf5pvy4wRPAbQgdQsM1xmuiFnkfHKPvwMiz": {
    "protocol": "Meteora",
    "name": "Zap",
-   "deploySlot": 409147580,
-   "deployedAt": "2026-03-27T06:03:05.000Z",
+   "deploySlot": 482848474,
+   "deployedAt": "2026-12-18T03:04:04.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
-   "sizeKB": 732
+   "sizeKB": 735
   },
   "pDisRpxvnFw4osSqDPqMJ62tLsVQGsHL4tMX23ArYrL": {
    "protocol": "Meteora",
@@ -741,8 +1157,8 @@
   "FEESngU3neckdwib9X3KWqdL7Mjmqk9XNp3uh5JbP4KP": {
    "protocol": "Meteora",
    "name": "Fees",
-   "deploySlot": 303711101,
-   "deployedAt": "2024-11-26T09:46:16.000Z",
+   "deploySlot": 468783128,
+   "deployedAt": "2026-11-13T03:54:10.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
    "sizeKB": 1816
   },
@@ -757,8 +1173,8 @@
   "FarmuwXPWXvefWUeqFAa5w6rifLkq5X6E8bimYvrhCB1": {
    "protocol": "Meteora",
    "name": "Farm",
-   "deploySlot": 263477228,
-   "deployedAt": "2024-05-02T15:25:53.000Z",
+   "deploySlot": 468783280,
+   "deployedAt": "2026-11-13T03:54:43.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
    "sizeKB": 920
   },
@@ -781,10 +1197,42 @@
   "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN": {
    "protocol": "Meteora",
    "name": "DBC",
-   "deploySlot": 445503633,
-   "deployedAt": "2026-09-09T03:02:14.000Z",
+   "deploySlot": 457502600,
+   "deployedAt": "2026-10-16T04:23:38.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
    "sizeKB": 2272
+  },
+  "dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n": {
+   "protocol": "Meteora",
+   "name": "DLMM Pro",
+   "deploySlot": 482848103,
+   "deployedAt": "2026-12-18T03:02:43.000Z",
+   "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+   "sizeKB": 1558
+  },
+  "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn": {
+   "protocol": "Meteora",
+   "name": "Locker",
+   "deploySlot": 368684289,
+   "deployedAt": "2025-09-23T07:15:15.000Z",
+   "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+   "sizeKB": 649
+  },
+  "regUFehW9oycnaV2auYyfqyYjKG1W1uLNT7rtUeemQr": {
+   "protocol": "Meteora",
+   "name": "Access Registry",
+   "deploySlot": 465957929,
+   "deployedAt": "2026-11-06T03:28:27.000Z",
+   "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+   "sizeKB": 155
+  },
+  "MERLuDFBMmsHnsBPZw2sDQZHvXFMwp8EdjudcU2HKky": {
+   "protocol": "Meteora",
+   "name": "Mercurial Stable Swap",
+   "deploySlot": 100141975,
+   "deployedAt": "2021-10-07T04:55:28.000Z",
+   "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+   "sizeKB": 427
   },
   "PaRCLKPpkfHQfXTruT8yhEUx5oRNH8z8erBnzEerc8a": {
    "protocol": "Parcl",
@@ -797,22 +1245,14 @@
   "3parcLrT7WnXAcyPfkCz49oofuuf2guUKkjuFkAhZW8Y": {
    "protocol": "Parcl",
    "name": "Parcl Perps Aux (3parc)",
-   "deploySlot": 433062862,
-   "deployedAt": "2026-07-15T12:26:07.000Z",
+   "deploySlot": 468653628,
+   "deployedAt": "2026-11-12T20:08:34.000Z",
    "authority": "EkTyBhV2evLGhn4fdeuuT7ZyFu8eN4Hqpo8HEJCjEvTo",
    "sizeKB": 2533
   },
-  "2GTq96kiPYg2XbDwvcHha1gMTo2bjfiuCc72Z8bKq4HX": {
-   "protocol": "Parcl",
-   "name": "Parcl Governance 1 (2GTq)",
-   "deploySlot": 314203516,
-   "deployedAt": "2025-01-15T18:24:52.000Z",
-   "authority": "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL",
-   "sizeKB": 788
-  },
   "Di9ZVJeJrRZdQEWzAFYmfjukjR5dUQb7KMaDmv34rNJg": {
    "protocol": "Parcl",
-   "name": "Parcl Governance 2 (Di9Z)",
+   "name": "Token Governance",
    "deploySlot": 275371512,
    "deployedAt": "2024-07-03T03:41:32.000Z",
    "authority": "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL",
@@ -820,7 +1260,7 @@
   },
   "2gWf5xLAzZaKX9tQj9vuXsaxTWtzTZDFRn21J3zjNVgu": {
    "protocol": "Parcl",
-   "name": "Parcl Governance 3 (2gWf)",
+   "name": "Staking",
    "deploySlot": 275374448,
    "deployedAt": "2024-07-03T04:04:00.000Z",
    "authority": "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL",
@@ -828,7 +1268,7 @@
   },
   "5tu3xkmLfud5BAwSuQke4WSjoHcQ52SbrPwX9es8j6Ve": {
    "protocol": "Parcl",
-   "name": "Parcl Governance 4 (5tu3)",
+   "name": "Merkle Distributor",
    "deploySlot": 256822655,
    "deployedAt": "2024-03-27T20:23:14.000Z",
    "authority": "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL",
@@ -841,6 +1281,86 @@
    "deployedAt": "2026-07-16T14:33:16.000Z",
    "authority": "551FBXSXdhcRDDkdcb3ThDRg84Mwe5Zs6YjJ1EEoyzBp",
    "sizeKB": 1962
+  },
+  "mnspJQyF1KdDEs5c6YJPocYdY1esBgVQFufM2dY9oDk": {
+   "protocol": "Marinade",
+   "name": "Native Staking",
+   "deploySlot": 333813058,
+   "deployedAt": "2025-04-16T09:12:17.000Z",
+   "authority": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+   "sizeKB": 813
+  },
+  "vBoNdEvzMrSai7is21XgVYik65mqtaKXuSdMBJ1xkW4": {
+   "protocol": "Marinade",
+   "name": "Validator Bonds",
+   "deploySlot": 484159292,
+   "deployedAt": "2026-12-21T09:58:49.000Z",
+   "authority": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+   "sizeKB": 775
+  },
+  "GovMaiHfpVPw8BAM1mbdzgmSZYDw2tdP32J2fapoQoYs": {
+   "protocol": "Marinade",
+   "name": "DAO Governance",
+   "deploySlot": 194194356,
+   "deployedAt": "2023-05-16T07:50:14.000Z",
+   "authority": "6egAu2HDLcSgeUYmiBvNLgp7Bd4nPk16gX9MvWuJpeX2",
+   "sizeKB": 1282
+  },
+  "VoteMBhDCqGLRgYpp9o7DGyq81KNmwjXQRAHStjtJsS": {
+   "protocol": "Marinade",
+   "name": "DAO Voting (Voter Stake Registry)",
+   "deploySlot": 238970132,
+   "deployedAt": "2023-12-30T22:48:54.000Z",
+   "authority": "2w6ny74cU6yRxkD6ZACh5M1JznLQ1KB6AUsB7zo2NBHX",
+   "sizeKB": 1292
+  },
+  "dstK1PDHNoKN9MdmftRzsEbXP5T1FTBiQBm1Ee3meVd": {
+   "protocol": "Marinade",
+   "name": "Directed Stake",
+   "deploySlot": 246472200,
+   "deployedAt": "2024-02-06T15:44:19.000Z",
+   "authority": "2aQP7NGhktKR92EsHKSoRzcw5FfcZ8oBWgyoGdB3ouww",
+   "sizeKB": 583
+  },
+  "MR2LqxoSbw831bNy68utpu5n4YqBH3AzDmddkgk9LQv": {
+   "protocol": "Marinade",
+   "name": "Liquid Staking Referrals",
+   "deploySlot": 156701592,
+   "deployedAt": "2022-10-22T07:19:42.000Z",
+   "authority": "6XQFdWeogb5C8c1KsSCkK6rzzxLxzxsPQqoXge9oJ9xR",
+   "sizeKB": 878
+  },
+  "tokdh9ZbWPxkFzqsKqeAwLDk6J6a8NBZtQanVuuENxa": {
+   "protocol": "Marinade",
+   "name": "Tokadapt",
+   "deploySlot": 99902473,
+   "deployedAt": "2021-10-05T16:37:01.000Z",
+   "authority": "CWRgRr4udD66JbVtS9u2Gu7LHBi5m6SM3ytvmWobThEQ",
+   "sizeKB": 522
+  },
+  "tovt1VkTE2T4caWoeFP6a2xSFoew5mNpd7FWidyyMuk": {
+   "protocol": "Marinade",
+   "name": "Escrow Relocker",
+   "deploySlot": 210561209,
+   "deployedAt": "2023-08-10T09:43:00.000Z",
+   "authority": "AEej7Lywu8EzMznXnxhb1493yCVnmLNXaCKYfUNvQQaJ",
+   "sizeKB": 2016
+  },
+  "va12L6Z9fa5aGJ7gxtJuQZ928nySAk5UetjcGPve3Nu": {
+   "protocol": "Marinade",
+   "name": "Validator Gauges",
+   "deploySlot": 134426740,
+   "deployedAt": "2022-05-19T17:42:13.000Z",
+   "authority": "CLydpgqZty5HQq1uMtbXpH1vtmN7erhdBSPbn12NGLmb",
+   "sizeKB": 663
+  },
+  "LigadctxNRkZied3WuhX525vUhDkuhXNK5DyeijeDnh": {
+   "protocol": "Marinade",
+   "name": "Liquidity Gauges",
+   "deploySlot": 157725383,
+   "deployedAt": "2022-10-27T14:48:44.000Z",
+   "authority": "3cBS14yanCZPRKgdCLnmxHWXFfGjW8bid5zxj7UPqWW5",
+   "sizeKB": 1183
   },
   "FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH": {
    "protocol": "Pyth",
@@ -884,7 +1404,7 @@
   },
   "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ": {
    "protocol": "Pyth",
-   "name": "HDwc",
+   "name": "Wormhole Receiver",
    "deploySlot": 441901675,
    "deployedAt": "2026-08-26T16:00:49.000Z",
    "authority": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
@@ -930,57 +1450,129 @@
    "authority": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
    "sizeKB": 601
   },
+  "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp": {
+   "protocol": "Pyth",
+   "name": "rec2HHDD",
+   "deploySlot": 417825260,
+   "deployedAt": "2026-05-05T20:55:29.000Z",
+   "authority": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
+   "sizeKB": 407
+  },
+  "HDw2E7P8X1SkCyjvoGsfBGAVUutKcj874bXjHrpVYrVL": {
+   "protocol": "Pyth",
+   "name": "HDw2E7P8",
+   "deploySlot": 417825233,
+   "deployedAt": "2026-05-05T20:55:18.000Z",
+   "authority": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
+   "sizeKB": 641
+  },
+  "pyt2F414BA6dPttK6RddPZUdHfapoBN24GL5wbrPCou": {
+   "protocol": "Pyth",
+   "name": "pyt2F414",
+   "deploySlot": 417825281,
+   "deployedAt": "2026-05-05T20:55:39.000Z",
+   "authority": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
+   "sizeKB": 229
+  },
   "Vau1t6sLNxnzB7ZDsef8TLbPLfyZMYXH8WTNqUdm9g8": {
    "protocol": "Jito",
    "name": "Vault",
-   "deploySlot": 333957056,
-   "deployedAt": "2025-04-17T01:11:54.000Z",
+   "deploySlot": 482293795,
+   "deployedAt": "2026-12-16T17:50:58.000Z",
    "authority": "5eosrve6LktMZgVNszYzebgmmC7BjLK8NoWyRQtcmGTF",
-   "sizeKB": 844
+   "sizeKB": 303
   },
   "RestkWeAVL8fRGgzhfeoqFhsqKRchg6aa1XrcH96z4Q": {
    "protocol": "Jito",
    "name": "Restaking",
-   "deploySlot": 316737787,
-   "deployedAt": "2025-01-27T16:30:55.000Z",
+   "deploySlot": 482293793,
+   "deployedAt": "2026-12-16T17:50:58.000Z",
    "authority": "5eosrve6LktMZgVNszYzebgmmC7BjLK8NoWyRQtcmGTF",
-   "sizeKB": 560
+   "sizeKB": 188
   },
   "Stewardf95sJbmtcZsyagb2dg4Mo8eVQho8gpECvLx8": {
    "protocol": "Jito",
    "name": "Steward",
-   "deploySlot": 426760972,
-   "deployedAt": "2026-06-16T02:26:19.000Z",
+   "deploySlot": 476335525,
+   "deployedAt": "2026-12-01T22:35:41.000Z",
    "authority": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
    "sizeKB": 1756
   },
   "T1pyyaTNZsKv2WcRAB8oVnk93mLJw2XzjtVYqCsaHqt": {
    "protocol": "Jito",
    "name": "Tip Payment",
-   "deploySlot": 337435036,
-   "deployedAt": "2025-05-02T23:31:47.000Z",
+   "deploySlot": 482304176,
+   "deployedAt": "2026-12-16T18:28:48.000Z",
    "authority": "4ivLcnNLhe4cKdpV9b4jyEmxgbYWFgktHcTyyBvYavsD",
-   "sizeKB": 763
+   "sizeKB": 251
   },
   "4R3gSG8BpU4t19KYj8CfnbtRpnT8gtk4dvTHxVRwc2r7": {
    "protocol": "Jito",
    "name": "Tip Distribution",
-   "deploySlot": 403585576,
-   "deployedAt": "2026-03-01T21:43:57.000Z",
+   "deploySlot": 482298596,
+   "deployedAt": "2026-12-16T18:08:27.000Z",
    "authority": "4ivLcnNLhe4cKdpV9b4jyEmxgbYWFgktHcTyyBvYavsD",
-   "sizeKB": 10240
+   "sizeKB": 394
   },
   "HistoryJTGbKQD2mRgLZ3XhqHnN811Qpez8X9kCcGHoa": {
    "protocol": "Jito",
    "name": "Validator History",
-   "deploySlot": 421278668,
-   "deployedAt": "2026-05-21T20:58:01.000Z",
+   "deploySlot": 476335264,
+   "deployedAt": "2026-12-01T22:34:46.000Z",
    "authority": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
    "sizeKB": 963
   },
-  "zbcKGdAmXfthXY3rEPBzexVByT2cqRqCZb9NwWdGQ2T": {
+  "Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3": {
+   "protocol": "Jito",
+   "name": "Priority Fee Distribution",
+   "deploySlot": 482694994,
+   "deployedAt": "2026-12-17T17:48:28.000Z",
+   "authority": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
+   "sizeKB": 297
+  },
+  "BoostxbPp2ENYHGcTLYt1obpcY13HE4NojdqNWdzqSSb": {
+   "protocol": "Jito",
+   "name": "BAM Boost",
+   "deploySlot": 473427726,
+   "deployedAt": "2026-11-24T17:27:01.000Z",
+   "authority": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
+   "sizeKB": 507
+  },
+  "So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo": {
+   "protocol": "Save (Solend)",
+   "name": "Lending",
+   "deploySlot": 350614570,
+   "deployedAt": "2025-07-02T10:58:00.000Z",
+   "authority": "RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh",
+   "sizeKB": 1211
+  },
+  "zSTRMmYcFF8SPdHmsAmAUjBnx4zDHvnqqGz2mPcc5QC": {
    "protocol": "Zebec",
    "name": "Streaming",
+   "deploySlot": 409872240,
+   "deployedAt": "2026-03-30T12:45:31.000Z",
+   "authority": "5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe",
+   "sizeKB": 728
+  },
+  "zSTKzGLiN6T6EVzhBiL6sjULXMahDavAS2p4R62afGv": {
+   "protocol": "Zebec",
+   "name": "Staking",
+   "deploySlot": 456047292,
+   "deployedAt": "2026-10-12T12:30:06.000Z",
+   "authority": "7FrA5oGjX43iTqFRNjSFUhuLH9pK6fM6rDiUKyupUNfz",
+   "sizeKB": 765
+  },
+  "zicGngoCtNKYSnLQhdiaAJdmZHN6SmM7CANsBomV4SY": {
+   "protocol": "Zebec",
+   "name": "Instant Card",
+   "deploySlot": 456050444,
+   "deployedAt": "2026-10-12T12:41:37.000Z",
+   "authority": "5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe",
+   "sizeKB": 1063
+  },
+  "zbcKGdAmXfthXY3rEPBzexVByT2cqRqCZb9NwWdGQ2T": {
+   "protocol": "Zebec",
+   "name": "Streaming (earlier version)",
    "deploySlot": 159738421,
    "deployedAt": "2022-11-07T05:47:54.000Z",
    "authority": "5aUDpuNNbAvme6hPi4o2vBbzHMrF7h3xB4kfKNMk6V8h",
@@ -988,7 +1580,7 @@
   },
   "b6ZPysThkApNx2YDiGsPUiYPE7Ub1kTRdCWp7gBkzbr": {
    "protocol": "Zebec",
-   "name": "Multisig Helper",
+   "name": "Multisig Helper (earlier version)",
    "deploySlot": 248752486,
    "deployedAt": "2024-02-17T14:38:06.000Z",
    "authority": "5aUDpuNNbAvme6hPi4o2vBbzHMrF7h3xB4kfKNMk6V8h",
@@ -996,7 +1588,7 @@
   },
   "AknC341xog56SrnoK6j3mUvaD1Y7tYayx1sxUGpeYWdX": {
    "protocol": "Zebec",
-   "name": "SDK/V1",
+   "name": "SDK/V1 (earlier version)",
    "deploySlot": 160254148,
    "deployedAt": "2022-11-10T06:02:32.000Z",
    "authority": "5aUDpuNNbAvme6hPi4o2vBbzHMrF7h3xB4kfKNMk6V8h",
@@ -1013,18 +1605,18 @@
   "onreuGhHHgVzMWSkj2oQDLDtvvGvoepBPkqyaubFcwe": {
    "protocol": "Onre Finance",
    "name": "Core",
-   "deploySlot": 442113459,
-   "deployedAt": "2026-08-27T13:31:07.000Z",
+   "deploySlot": 452310149,
+   "deployedAt": "2026-10-01T14:08:34.000Z",
    "authority": "FvmhydbpHGQzMUp51GmhB1fwsrkyfmnRsTg7oPwDe25f",
    "sizeKB": 1870
   },
   "FUTARELBfJfQ8RDGhg1wdhddq1odMAJUePHFuBYfUxKq": {
    "protocol": "MetaDAO",
    "name": "Futarchy",
-   "deploySlot": 423005106,
-   "deployedAt": "2026-05-29T19:49:53.000Z",
+   "deploySlot": 459399315,
+   "deployedAt": "2026-10-20T22:40:31.000Z",
    "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
-   "sizeKB": 1214
+   "sizeKB": 1487
   },
   "auToUr3CQza3D4qreT6Std2MTomfzvrEeCC5qh7ivW5": {
    "protocol": "MetaDAO",
@@ -1042,35 +1634,179 @@
    "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
    "sizeKB": 372
   },
+  "VLTX1ishMBbcX3rdBWGssxawAo1Q2X2qxYFYqiGodVg": {
+   "protocol": "MetaDAO",
+   "name": "Conditional Vault",
+   "deploySlot": 399213625,
+   "deployedAt": "2026-02-10T00:31:43.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 415
+  },
+  "moontUzsdepotRGe5xsfip7vLPTJnVuafqdUWexVnPM": {
+   "protocol": "MetaDAO",
+   "name": "Launchpad V7",
+   "deploySlot": 477517131,
+   "deployedAt": "2026-12-04T21:01:04.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 781
+  },
+  "WALL8ucBuUyL46QYxwYJjidaFYhdvxUFrgvBxPshERx": {
+   "protocol": "MetaDAO",
+   "name": "Bid Wall",
+   "deploySlot": 408197323,
+   "deployedAt": "2026-03-22T22:21:45.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 391
+  },
+  "pbPPQH7jyKoSLu8QYs3rSY3YkDRXEBojKbTgnUg7NDS": {
+   "protocol": "MetaDAO",
+   "name": "Price-based Performance Package",
+   "deploySlot": 477092090,
+   "deployedAt": "2026-12-03T19:41:48.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 502
+  },
+  "gr8tqq2ripsM6N46gLWpSDXtdrH6J9jaXoyya1ELC9t": {
+   "protocol": "MetaDAO",
+   "name": "Token Migrator",
+   "deploySlot": 428855656,
+   "deployedAt": "2026-06-25T17:59:57.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 257
+  },
+  "LiQnowFbFQdYyZhF4pUbpsrZCjxRTQ1upKJxZ2VXjde": {
+   "protocol": "MetaDAO",
+   "name": "Liquidation",
+   "deploySlot": 473852473,
+   "deployedAt": "2026-11-25T18:48:43.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 391
+  },
+  "moonDJUoHteKkGATejA5bdJVwJ6V6Dg74gyqyJTx73n": {
+   "protocol": "MetaDAO",
+   "name": "Launchpad V8",
+   "deploySlot": 427583273,
+   "deployedAt": "2026-06-19T21:00:04.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 785
+  },
+  "GaTEjZy6eMdHg2BcL8dk3iE78jkJ9sPtyw1q2tMNi8PA": {
+   "protocol": "MetaDAO",
+   "name": "Gated Mint",
+   "deploySlot": 427583253,
+   "deployedAt": "2026-06-19T20:59:56.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 332
+  },
+  "gvnr27cVeyW3AVf3acL7VCJ5WjGAphytnsgcK1feHyH": {
+   "protocol": "MetaDAO",
+   "name": "Mint Governor",
+   "deploySlot": 423004994,
+   "deployedAt": "2026-05-29T19:49:09.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 323
+  },
+  "pPV2pfrxnmstSb9j7kEeCLny5BGj6SNwCWGd6xbGGzz": {
+   "protocol": "MetaDAO",
+   "name": "Performance Package V2",
+   "deploySlot": 423005020,
+   "deployedAt": "2026-05-29T19:49:19.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 426
+  },
+  "MooNyh4CBUYEKyXVnjGYQ8mEiJDpGvJMdvrZx1iGeHV": {
+   "protocol": "MetaDAO",
+   "name": "Launchpad V6 (earlier version)",
+   "deploySlot": 408192103,
+   "deployedAt": "2026-03-22T21:47:32.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 1182
+  },
+  "mooNhciQJi1LqHDmse2JPic2NqG2PXCanbE3ZYzP3qA": {
+   "protocol": "MetaDAO",
+   "name": "Launchpad V5 (earlier version)",
+   "deploySlot": 354607999,
+   "deployedAt": "2025-07-20T18:16:50.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 521
+  },
+  "AfJJJ5UqxhBKoE3grkKAZZsoXDE9kncbMKvqSHGsCNrE": {
+   "protocol": "MetaDAO",
+   "name": "Launchpad V4.1 (earlier version)",
+   "deploySlot": 328157143,
+   "deployedAt": "2025-03-21T05:50:44.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 501
+  },
+  "autowMzCbM29YXMgVG3T62Hkgo7RcyrvgQQkd54fDQL": {
+   "protocol": "MetaDAO",
+   "name": "Autocrat V4.2 (earlier version)",
+   "deploySlot": 328157093,
+   "deployedAt": "2025-03-21T05:50:23.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 410
+  },
+  "autoQP9RmUNkzzKRXsMkWicDVZ3h29vvyMDcAYjCxxg": {
+   "protocol": "MetaDAO",
+   "name": "Autocrat V3 (earlier version)",
+   "deploySlot": 266243015,
+   "deployedAt": "2024-05-17T03:23:20.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 355
+  },
+  "AMMyu265tkBpRW21iGQxKGLaves3gKm2JcMUqfXNSpqD": {
+   "protocol": "MetaDAO",
+   "name": "AMM V4.1 (earlier version)",
+   "deploySlot": 326427490,
+   "deployedAt": "2025-03-13T06:13:19.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 376
+  },
+  "AMM5G2nxuKUwCLRYTW7qqEwuoqCtNSjtbipwEmm2g8bH": {
+   "protocol": "MetaDAO",
+   "name": "AMM V3 (earlier version)",
+   "deploySlot": 266241434,
+   "deployedAt": "2024-05-17T03:11:37.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 339
+  },
+  "VAU1T7S5UuEHmMvXtXMVmpEoQtZ2ya7eRb7gcN47wDp": {
+   "protocol": "MetaDAO",
+   "name": "Conditional Vault V3 (earlier version)",
+   "deploySlot": 266238125,
+   "deployedAt": "2024-05-17T02:47:32.000Z",
+   "authority": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+   "sizeKB": 366
+  },
   "hemjuPXBpNvggtaUnN1MwT3wrdhttKEfosTcc2P9Pg8": {
    "protocol": "Helium",
    "name": "Entity Manager",
-   "deploySlot": 450188204,
-   "deployedAt": "2026-09-25T00:16:46.000Z",
+   "deploySlot": 479911001,
+   "deployedAt": "2026-12-10T19:06:28.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 1836
   },
   "credMBJhYFzfn7NxBMdU4aUqFggAjgztaCcv2Fo6fPT": {
    "protocol": "Helium",
    "name": "Data Credits",
-   "deploySlot": 450189748,
-   "deployedAt": "2026-09-25T00:23:40.000Z",
+   "deploySlot": 479910472,
+   "deployedAt": "2026-12-10T19:04:35.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 1126
   },
   "hdaoVTCqhfHHo75XdAMxBKdUqvq1i5bF23sisBqVgGR": {
    "protocol": "Helium",
    "name": "Sub DAOs",
-   "deploySlot": 450188162,
-   "deployedAt": "2026-09-25T00:16:35.000Z",
+   "deploySlot": 479913167,
+   "deployedAt": "2026-12-10T19:14:14.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 2423
   },
   "hvsrNC3NKbcryqDs2DocYHZ9yPKEVzdSjQG6RVtK1s8": {
    "protocol": "Helium",
    "name": "Voter Stake Registry",
-   "deploySlot": 450188123,
-   "deployedAt": "2026-09-25T00:16:25.000Z",
+   "deploySlot": 479911478,
+   "deployedAt": "2026-12-10T19:08:10.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 1914
   },
@@ -1117,8 +1853,8 @@
   "1atrmQs3eq1N2FEYWu6tyTXbCjP4uQwExpjtnhXtS8h": {
    "protocol": "Helium",
    "name": "IoT Distributor",
-   "deploySlot": 449427750,
-   "deployedAt": "2026-09-22T16:06:07.000Z",
+   "deploySlot": 479911123,
+   "deployedAt": "2026-12-10T19:06:54.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 705
   },
@@ -1133,16 +1869,16 @@
   "porcSnvH9pvcYPmQ65Y8qcZSRxQBiBBQX7UV5nmBegy": {
    "protocol": "Helium",
    "name": "Price Oracle",
-   "deploySlot": 373781852,
-   "deployedAt": "2025-10-16T16:07:32.000Z",
+   "deploySlot": 460133524,
+   "deployedAt": "2026-10-22T18:15:51.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 449
   },
   "hexbnKYoA2GercNNhHUCCfrTRWrHjT6ujKPXTa5NPqJ": {
    "protocol": "Helium",
    "name": "Hex Boosting",
-   "deploySlot": 364237268,
-   "deployedAt": "2025-09-02T20:23:33.000Z",
+   "deploySlot": 460133477,
+   "deployedAt": "2026-10-22T18:15:41.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 770
   },
@@ -1165,48 +1901,48 @@
   "rorcfdX4h9m9swCKgcypaHJ8NGYVANBpmV9EHn3cYrF": {
    "protocol": "Helium",
    "name": "Rewards Oracle",
-   "deploySlot": 447075694,
-   "deployedAt": "2026-09-14T21:10:49.000Z",
+   "deploySlot": 477494579,
+   "deployedAt": "2026-12-04T19:40:07.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 461
   },
   "1azyuavdMyvsivtNxPoz6SucD18eDHeXzFCUPq5XU7w": {
    "protocol": "Helium",
    "name": "Lazy Distributor",
-   "deploySlot": 448828210,
-   "deployedAt": "2026-09-20T19:38:04.000Z",
+   "deploySlot": 477494622,
+   "deployedAt": "2026-12-04T19:40:17.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 988
   },
   "mfanLprNnaiP4RX9Zz1BMcDosYHCqnG24H1fMEbi9Gn": {
    "protocol": "Helium",
    "name": "Mobile Fanout (mfan)",
-   "deploySlot": 446150028,
-   "deployedAt": "2026-09-11T11:50:57.000Z",
+   "deploySlot": 479912390,
+   "deployedAt": "2026-12-10T19:11:28.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
-   "sizeKB": 722
+   "sizeKB": 732
   },
   "tuktukUrfhXT6ZT77QTU8RQtvgL967uRuVagWF57zVA": {
    "protocol": "Helium",
    "name": "TukTuk",
-   "deploySlot": 448828254,
-   "deployedAt": "2026-09-20T19:38:16.000Z",
+   "deploySlot": 476211919,
+   "deployedAt": "2026-12-01T15:13:10.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 708
   },
   "cronAjRZnJn3MTP3B9kE62NWDrjSuAPVXf9c4hu4grM": {
    "protocol": "Helium",
    "name": "Cron",
-   "deploySlot": 446149939,
-   "deployedAt": "2026-09-11T11:50:30.000Z",
+   "deploySlot": 460133337,
+   "deployedAt": "2026-10-22T18:15:11.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 687
   },
   "topqqzQZroCyRrgyM5zVq6xkFDVnfF13iixSjajydgU": {
    "protocol": "Helium",
    "name": "Top (topqq)",
-   "deploySlot": 450188241,
-   "deployedAt": "2026-09-25T00:16:57.000Z",
+   "deploySlot": 479911357,
+   "deployedAt": "2026-12-10T19:07:45.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 949
   },
@@ -1221,42 +1957,74 @@
   "hcrLPFgFUY6sCUKzqLWxXx5bntDiDCrAZVcrXfx9AHu": {
    "protocol": "Helium",
    "name": "hcrLP",
-   "deploySlot": 447362713,
-   "deployedAt": "2026-09-15T22:23:49.000Z",
+   "deploySlot": 479913053,
+   "deployedAt": "2026-12-10T19:13:50.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 1058
   },
   "we1cGnTxTkDP9Sk49dw1d3T7ik7V2NfnY4qDGCDHXfC": {
    "protocol": "Helium",
    "name": "we1cG",
-   "deploySlot": 446149823,
-   "deployedAt": "2026-09-11T11:49:52.000Z",
+   "deploySlot": 479912281,
+   "deployedAt": "2026-12-10T19:11:04.000Z",
    "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
    "sizeKB": 652
   },
-  "omnixgS8fnqHfCcTGKWj6JtKjzpJZ1Y5y9pyFkQDkYE": {
+  "tdcam4m5U74pEZQrsQ7fVAav4AUXXc6z8fkhvExfRVN": {
    "protocol": "Helium",
-   "name": "Omnix Admin",
-   "deploySlot": 439721901,
-   "deployedAt": "2026-08-16T21:45:47.000Z",
-   "authority": "4JpPs9Mi11qoj6GthQPiTjUc4gXq8BAoSs3AD6NVjQUZ",
-   "sizeKB": 1455
+   "name": "TukTuk DCA",
+   "deploySlot": 479911250,
+   "deployedAt": "2026-12-10T19:07:21.000Z",
+   "authority": "pULUgsYtKvT7qhsL8QJ2oJXYQUeCCdjtfawPnBqEr3U",
+   "sizeKB": 426
+  },
+  "vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8": {
+   "protocol": "Voltr",
+   "name": "Vault",
+   "deploySlot": 445223838,
+   "deployedAt": "2026-09-08T02:24:36.000Z",
+   "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+   "sizeKB": 1035
   },
   "aVoLTRCRt3NnnchvLYH6rMYehJHwM5m45RmLBZq7PGz": {
    "protocol": "Voltr",
-   "name": "Vaults",
+   "name": "Lending Adaptor",
    "deploySlot": 335558866,
    "deployedAt": "2025-04-24T09:16:50.000Z",
    "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
    "sizeKB": 1011
   },
-  "vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8": {
+  "EBN93eXs5fHGBABuajQqdsKRkCgaqtJa8vEFD6vKXiP": {
    "protocol": "Voltr",
-   "name": "Vault (vVoLTR)",
-   "deploySlot": 445223838,
-   "deployedAt": "2026-09-08T02:24:36.000Z",
+   "name": "Drift Adaptor",
+   "deploySlot": 454075625,
+   "deployedAt": "2026-10-07T01:29:57.000Z",
    "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
-   "sizeKB": 1035
+   "sizeKB": 1325
+  },
+  "to6Eti9CsC5FGkAtqiPphvKD2hiQiLsS8zWiDBqBPKR": {
+   "protocol": "Voltr",
+   "name": "Kamino Adaptor",
+   "deploySlot": 406317018,
+   "deployedAt": "2026-03-14T08:15:58.000Z",
+   "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+   "sizeKB": 833
+  },
+  "EW35URAx3LiM13fFK3QxAXfGemHso9HWPixrv7YDY4AM": {
+   "protocol": "Voltr",
+   "name": "Jupiter Adaptor",
+   "deploySlot": 362887440,
+   "deployedAt": "2025-08-27T16:15:21.000Z",
+   "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+   "sizeKB": 563
+  },
+  "3pnpK9nrs1R65eMV1wqCXkDkhSgN18xb1G5pgYPwoZjJ": {
+   "protocol": "Voltr",
+   "name": "Trustful Adaptor",
+   "deploySlot": 350823232,
+   "deployedAt": "2025-07-03T09:52:59.000Z",
+   "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+   "sizeKB": 437
   },
   "TessVdML9pBGgG9yGks7o4HewRaXVAMuoVj4x83GLQH": {
    "protocol": "Tessera V",
@@ -1282,53 +2050,117 @@
    "authority": "BCTmawGzu1pMmaf9fdGaD1Mcfp8XQ6JiZ4jYaFzyeR1x",
    "sizeKB": 1598
   },
+  "src5qyZHqTqecJV4aY6Cb6zDZLMDzrDKKezs22MPHr4": {
+   "protocol": "deBridge",
+   "name": "DLN Source",
+   "deploySlot": 482607415,
+   "deployedAt": "2026-12-17T12:34:58.000Z",
+   "authority": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+   "sizeKB": 551
+  },
+  "dst5MGcFPoBeREFAA5E3tU5ij8m5uVYwkzkSAbsLbNo": {
+   "protocol": "deBridge",
+   "name": "DLN Destination",
+   "deploySlot": 482607167,
+   "deployedAt": "2026-12-17T12:34:04.000Z",
+   "authority": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+   "sizeKB": 672
+  },
+  "exe59FS5cojZkPJVDFDV8RnXCC7wd6yoBjsUtqH7Zai": {
+   "protocol": "deBridge",
+   "name": "Hook Executor",
+   "deploySlot": 321880003,
+   "deployedAt": "2025-02-20T09:38:56.000Z",
+   "authority": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+   "sizeKB": 1057
+  },
+  "BRTbgHnC2AWfumCBU6ExthDie912RiDyiS3uXgMPQPQN": {
+   "protocol": "deBridge",
+   "name": "Governance",
+   "deploySlot": 138414864,
+   "deployedAt": "2022-06-21T10:11:47.000Z",
+   "authority": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+   "sizeKB": 525
+  },
   "BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi": {
    "protocol": "BisonFi",
    "name": "AMM",
-   "deploySlot": 449101126,
-   "deployedAt": "2026-09-21T15:52:40.000Z",
+   "deploySlot": 482747560,
+   "deployedAt": "2026-12-17T20:57:53.000Z",
    "authority": "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS",
-   "sizeKB": 247
+   "sizeKB": 228
   },
   "9H6tua7jkLhdm3w8BvgpTn5LZNU7g4ZynDmCiNN3q6Rp": {
    "protocol": "HumidiFi",
    "name": "AMM",
-   "deploySlot": 449592669,
-   "deployedAt": "2026-09-23T04:19:23.000Z",
-   "authority": "FMP7rvAsrs69YKBsaqgbB5mpnWrimNM8LNDfHLEzngLA",
-   "sizeKB": 384
+   "deploySlot": 470572333,
+   "deployedAt": "2026-11-17T14:46:18.000Z",
+   "authority": "BYfBnGhT3oBnDAfMojHTQMzYBjrEL9W6hcrdrWMmuY2z",
+   "sizeKB": 696
   },
   "BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW": {
    "protocol": "Photon",
    "name": "Trading Bot",
-   "deploySlot": 429582497,
-   "deployedAt": "2026-06-29T03:09:15.000Z",
+   "deploySlot": 466026692,
+   "deployedAt": "2026-11-06T07:33:18.000Z",
    "authority": "9Vv9LiU728TNdA9mR1w3xGPgcFaqpGA4Baeo7RGJJew6",
    "sizeKB": 933
   },
   "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy": {
    "protocol": "SPL Stake Pool",
    "name": "Stake Pool",
-   "deploySlot": 429882117,
-   "deployedAt": "2026-06-30T12:53:10.000Z",
+   "deploySlot": 469669929,
+   "deployedAt": "2026-11-15T08:54:43.000Z",
    "authority": "dPpFfahSWhm5M2RB3nVaHsXfnh9ooz5bWtR3WeUguDH",
    "sizeKB": 1055
   },
-  "219m42qCuVirVvWs5GnkuX4aWFx5pX6D9RSTE1vsV5WS": {
-   "protocol": "LayerZero OFT",
-   "name": "OFT",
-   "deploySlot": 396489378,
-   "deployedAt": "2026-01-28T13:24:25.000Z",
-   "authority": "6nopWptiA5bw3hDsAzDcwEcLSNcrYfbCErKmM14QZS31",
-   "sizeKB": 527
+  "76y77prsiCMvXMjuoZ5VRrhG5qYBrUMYTE5WgHqgjEn6": {
+   "protocol": "LayerZero",
+   "name": "Endpoint V2",
+   "deploySlot": 268607546,
+   "deployedAt": "2024-05-29T09:11:28.000Z",
+   "authority": "4QMpxbFQpupw6QzteuYnjgnfaP6BGZx4fW3PZTfBzTuY",
+   "sizeKB": 801
   },
-  "A8W6AL4JhE4EDDcfXZ1Q8vQpwp83AnPj4UZ6y86gVFKN": {
-   "protocol": "LayerZero OFT",
-   "name": "Devtools (A8W6A)",
-   "deploySlot": 396881916,
-   "deployedAt": "2026-01-30T09:04:02.000Z",
-   "authority": "G9jXsKZ2XXfNEks2dmouKiJJFBWcn8SQHmMkcy3TUVf5",
-   "sizeKB": 527
+  "7a4WjyR8VZ7yZz5XJAKm39BUGn5iT9CKcv2pmG9tdXVH": {
+   "protocol": "LayerZero",
+   "name": "Message library (ULN302)",
+   "deploySlot": 274034628,
+   "deployedAt": "2024-06-26T02:30:14.000Z",
+   "authority": "IMMUTABLE",
+   "sizeKB": 652
+  },
+  "HtEYV4xB4wvsj5fgTkcfuChYpvGYzgzwvNhgDZQNh7wW": {
+   "protocol": "LayerZero",
+   "name": "Message checker (DVN)",
+   "deploySlot": 390049265,
+   "deployedAt": "2025-12-29T23:39:43.000Z",
+   "authority": "IMMUTABLE",
+   "sizeKB": 490
+  },
+  "2XrYqmhBMPJgDsb4SVbjV1PnJBprurd5bzRCkHwiFCJB": {
+   "protocol": "LayerZero",
+   "name": "Blocked message library",
+   "deploySlot": 268603885,
+   "deployedAt": "2024-05-29T08:44:58.000Z",
+   "authority": "IMMUTABLE",
+   "sizeKB": 184
+  },
+  "6doghB248px58JSSwG4qejQ46kFMW4AMj7vzJnWZHNZn": {
+   "protocol": "LayerZero",
+   "name": "Executor",
+   "deploySlot": 370830740,
+   "deployedAt": "2025-10-03T03:06:59.000Z",
+   "authority": "HktSDu56oc42jxL6sWwUgbyJsq6v59d8VJtguK7wof5R",
+   "sizeKB": 919
+  },
+  "8ahPGPjEbpgGaZx2NV1iG5Shj7TDwvsjkEDcGWjt94TP": {
+   "protocol": "LayerZero",
+   "name": "Price feed",
+   "deploySlot": 268613622,
+   "deployedAt": "2024-05-29T09:55:42.000Z",
+   "authority": "HktSDu56oc42jxL6sWwUgbyJsq6v59d8VJtguK7wof5R",
+   "sizeKB": 277
   },
   "soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz": {
    "protocol": "SolvBTC",
@@ -1341,10 +2173,10 @@
   "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo": {
    "protocol": "GMSOL",
    "name": "Core",
-   "deploySlot": 438769784,
-   "deployedAt": "2026-08-12T07:34:23.000Z",
+   "deploySlot": 459556802,
+   "deployedAt": "2026-10-21T08:08:01.000Z",
    "authority": "6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA",
-   "sizeKB": 4241
+   "sizeKB": 4273
   },
   "GTuvYD5SxkTq4FLG6JV1FQ5dkczr1AfgDcBHaFsBdtBg": {
    "protocol": "GMSOL",
@@ -1389,8 +2221,8 @@
   "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv": {
    "protocol": "Ore",
    "name": "Ore V3",
-   "deploySlot": 447099416,
-   "deployedAt": "2026-09-14T23:16:11.000Z",
+   "deploySlot": 477546227,
+   "deployedAt": "2026-12-04T22:45:23.000Z",
    "authority": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
    "sizeKB": 409
   },
@@ -1401,6 +2233,14 @@
    "deployedAt": "2026-06-26T01:45:56.000Z",
    "authority": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
    "sizeKB": 119
+  },
+  "Liq3oDHexZahwaAULHBnfe4JUoHtS8MBqiQoyQmguMU": {
+   "protocol": "Ore",
+   "name": "Liq3",
+   "deploySlot": 481593761,
+   "deployedAt": "2026-12-14T23:35:22.000Z",
+   "authority": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
+   "sizeKB": 269
   },
   "LStwN2E5Uw6MCtuxHRLhy8RY9hxqW2XRpLzettb696y": {
    "protocol": "Ore",
@@ -1421,107 +2261,319 @@
   "CarrotwivhMpDnm27EHmRLeQ683Z1PufuqEmBZvD282s": {
    "protocol": "Carrot",
    "name": "Carrot",
-   "deploySlot": 413352663,
-   "deployedAt": "2026-04-15T09:10:04.000Z",
+   "deploySlot": 452706710,
+   "deployedAt": "2026-10-02T19:38:59.000Z",
    "authority": "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM",
    "sizeKB": 2538
-  },
-  "JAZWcGrpSWNPTBj8QtJ9UyQqhJCDhG9GJkDeMf5NQBiq": {
-   "protocol": "Carrot",
-   "name": "JAZW",
-   "deploySlot": 342979433,
-   "deployedAt": "2025-05-28T07:39:30.000Z",
-   "authority": "3bcxfPkGRLbHfkFb5DADLP9k5SCJmGU2H6MhuE2WxVdV",
-   "sizeKB": 856
-  },
-  "Fk1RpqsfeWt8KnFCTW9NQVdVxYvxuqjGn6iPB9wrmM8h": {
-   "protocol": "Carrot",
-   "name": "Fk1R",
-   "deploySlot": 342990776,
-   "deployedAt": "2025-05-28T08:53:48.000Z",
-   "authority": "3bcxfPkGRLbHfkFb5DADLP9k5SCJmGU2H6MhuE2WxVdV",
-   "sizeKB": 194
   },
   "tuna4uSQZncNeeiAMKbstuxA9CUkHH6HmC64wgmnogD": {
    "protocol": "DefiTuna",
    "name": "DefiTuna",
-   "deploySlot": 449738895,
-   "deployedAt": "2026-09-23T15:05:43.000Z",
+   "deploySlot": 452372932,
+   "deployedAt": "2026-10-01T18:50:00.000Z",
    "authority": "FWFrrwQ3kd91FEBD17paLUNmWwCYwpxg9bQCXGAcq7jx",
    "sizeKB": 2841
+  },
+  "fUSioN9YKKSa3CUC2YUc4tPkHJ5Y6XW1yz8y6F7qWz9": {
+   "protocol": "DefiTuna",
+   "name": "FusionAMM",
+   "deploySlot": 423371029,
+   "deployedAt": "2026-05-31T12:06:33.000Z",
+   "authority": "FWFrrwQ3kd91FEBD17paLUNmWwCYwpxg9bQCXGAcq7jx",
+   "sizeKB": 1209
+  },
+  "tUnst2Y2sbmgSgARBpSBZhqPzpoy2iUsdCwb5ToYVJa": {
+   "protocol": "DefiTuna",
+   "name": "Staking",
+   "deploySlot": 436177120,
+   "deployedAt": "2026-07-30T15:26:18.000Z",
+   "authority": "FWFrrwQ3kd91FEBD17paLUNmWwCYwpxg9bQCXGAcq7jx",
+   "sizeKB": 724
   },
   "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih": {
    "protocol": "Phoenix Eternal",
    "name": "Phoenix Perpetuals",
-   "deploySlot": 447323692,
-   "deployedAt": "2026-09-15T18:57:02.000Z",
+   "deploySlot": 484351797,
+   "deployedAt": "2026-12-21T21:33:13.000Z",
    "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
-   "sizeKB": 3281
+   "sizeKB": 3507
+  },
+  "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy": {
+   "protocol": "Phoenix Eternal",
+   "name": "Ember",
+   "deploySlot": 395020704,
+   "deployedAt": "2026-01-21T18:04:22.000Z",
+   "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "sizeKB": 89
+  },
+  "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W": {
+   "protocol": "Phoenix Eternal",
+   "name": "Flight",
+   "deploySlot": 476744910,
+   "deployedAt": "2026-12-02T22:59:23.000Z",
+   "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "sizeKB": 264
+  },
+  "FLickryJ5sBSyBRj7sSzMnsP93jvPxEqNKjvG49q9CEU": {
+   "protocol": "Phoenix Eternal",
+   "name": "Flicker",
+   "deploySlot": 484640775,
+   "deployedAt": "2026-12-22T14:55:56.000Z",
+   "authority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+   "sizeKB": 561
   },
   "13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet": {
    "protocol": "Adrena",
    "name": "Perpetuals",
-   "deploySlot": 424701356,
-   "deployedAt": "2026-06-06T15:10:34.000Z",
+   "deploySlot": 484396688,
+   "deployedAt": "2026-12-22T00:15:12.000Z",
    "authority": "7VzEXYvGmLg3tdVuFuGFQdr7GP5tutTUt8EcTGHvG8Ev",
-   "sizeKB": 4244
+   "sizeKB": 29
+  },
+  "BULK2CNYn3mbgfYXEXiBBFxmmDChznpjQ4oRfce8w6R4": {
+   "protocol": "Bulk",
+   "name": "Custody",
+   "deploySlot": 443230519,
+   "deployedAt": "2026-08-31T19:27:00.000Z",
+   "authority": "CUzXE1fSqYVFMh4TnmVBE7q2y3MijrEVsw7zbanyfuAM",
+   "sizeKB": 79
+  },
+  "save8RQVPMWNTzU18t3GBvBkN9hT7jsGjiCQ28FpD9H": {
+   "protocol": "Perena",
+   "name": "Vaults",
+   "deploySlot": 476035109,
+   "deployedAt": "2026-12-01T04:42:56.000Z",
+   "authority": "7Tn58JpSvBHeB5Mk1JEby3kCPMKTZaN9pUdhTFpKE5sh",
+   "sizeKB": 2084
+  },
+  "NUMERUNsFCP3kuNmWZuXtm1AaQCPj9uw6Guv2Ekoi5P": {
+   "protocol": "Perena",
+   "name": "Numeraire",
+   "deploySlot": 329553166,
+   "deployedAt": "2025-03-27T16:39:13.000Z",
+   "authority": "CPJo7euWKrEETLmGJsctRnrXxbikFsb6KLN59moNN88K",
+   "sizeKB": 1075
+  },
+  "BUNDDh4P5XviMm1f3gCvnq2qKx6TGosAGnoUK12e7cXU": {
+   "protocol": "Neutral Trade",
+   "name": "Bundle Vaults",
+   "deploySlot": 470342646,
+   "deployedAt": "2026-11-17T01:04:08.000Z",
+   "authority": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+   "sizeKB": 1319
+  },
+  "BUNDeH5A4c47bcEoAjBhN3sCjLgYnRsmt9ibMztqVkC9": {
+   "protocol": "Neutral Trade",
+   "name": "Bundle Vaults (second program)",
+   "deploySlot": 462410966,
+   "deployedAt": "2026-10-28T08:36:27.000Z",
+   "authority": "Eb6Xa2a2VgFhPqJ62WJo45WVfF355LTAdGKWqJL5J5ji",
+   "sizeKB": 872
+  },
+  "MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms": {
+   "protocol": "Manifest",
+   "name": "Core",
+   "deploySlot": 479472220,
+   "deployedAt": "2026-12-09T16:58:11.000Z",
+   "authority": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+   "sizeKB": 475
+  },
+  "wMNFSTkir3HgyZTsB7uqu3i7FA73grFCptPXgrZjksL": {
+   "protocol": "Manifest",
+   "name": "Reference Wrapper",
+   "deploySlot": 482276404,
+   "deployedAt": "2026-12-16T16:47:48.000Z",
+   "authority": "B6dmr2UAn2wgjdm3T4N1Vjd8oPYRRTguByW7AEngkeL6",
+   "sizeKB": 213
+  },
+  "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m": {
+   "protocol": "Streamflow",
+   "name": "Vesting",
+   "deploySlot": 449063805,
+   "deployedAt": "2026-09-21T13:05:38.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 1071
+  },
+  "aSTRM2NKoKxNnkmLWk9sz3k74gKBk9t7bpPrTGxMszH": {
+   "protocol": "Streamflow",
+   "name": "Price-based Unlocks",
+   "deploySlot": 449063684,
+   "deployedAt": "2026-09-21T13:05:06.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 586
+  },
+  "MErKy6nZVoVAkryxAejJz2juifQ4ArgLgHmaJCQkU7N": {
+   "protocol": "Streamflow",
+   "name": "Airdrops",
+   "deploySlot": 449057115,
+   "deployedAt": "2026-09-21T12:35:56.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 732
+  },
+  "aMERKpFAWoChCi5oZwPvgsSCoGpZKBiU7fi76bdZjt2": {
+   "protocol": "Streamflow",
+   "name": "Price-based Airdrops",
+   "deploySlot": 449057005,
+   "deployedAt": "2026-09-21T12:35:26.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 482
+  },
+  "STAKEvGqQTtzJZH6BWDcbpzXXn2BBerPAgQ3EGLN2GH": {
+   "protocol": "Streamflow",
+   "name": "Staking",
+   "deploySlot": 385756820,
+   "deployedAt": "2025-12-10T13:02:56.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 626
+  },
+  "RWRDdfRbi3339VgKxTAXg4cjyniF7cbhNbMxZWiSKmj": {
+   "protocol": "Streamflow",
+   "name": "Rewards",
+   "deploySlot": 385756399,
+   "deployedAt": "2025-12-10T13:00:11.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 496
+  },
+  "RWRDyfZa6Rk9UYi85yjYYfGmoUqffLqjo6vZdFawEez": {
+   "protocol": "Streamflow",
+   "name": "Dynamic Rewards",
+   "deploySlot": 419237289,
+   "deployedAt": "2026-05-12T10:30:23.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 552
+  },
+  "FEELzfBhsWXTNJX53zZcDVfRNoFYZQ6cZA3jLiGVL16V": {
+   "protocol": "Streamflow",
+   "name": "Fees",
+   "deploySlot": 293246468,
+   "deployedAt": "2024-10-02T09:38:23.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 241
+  },
+  "pardpVtPjC8nLj1Dwncew62mUzfChdCX1EaoZe8oCAa": {
+   "protocol": "Streamflow",
+   "name": "Partner Oracle",
+   "deploySlot": 436129039,
+   "deployedAt": "2026-07-30T09:48:16.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 301
+  },
+  "ESCRoWj8QUJ5cTXCBWbGpW6AzaaEAtRbZuwKp8c4YYGs": {
+   "protocol": "Streamflow",
+   "name": "Escrow",
+   "deploySlot": 344634467,
+   "deployedAt": "2025-06-04T20:31:42.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 428
+  },
+  "GVERNASJFxi8vjjJtwCKYQTeN51XsV1y2B1ap1GtKrKR": {
+   "protocol": "Streamflow",
+   "name": "Governor",
+   "deploySlot": 385756347,
+   "deployedAt": "2025-12-10T12:59:51.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 316
+  },
+  "strmTRD9k8gA3vCgADVR6rg4h9KyTY5fsjvbT8R3vnP": {
+   "protocol": "Streamflow",
+   "name": "Tradable Contracts",
+   "deploySlot": 416405226,
+   "deployedAt": "2026-04-29T08:55:03.000Z",
+   "authority": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+   "sizeKB": 467
+  },
+  "REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2": {
+   "protocol": "Byreal",
+   "name": "Pools (CLMM)",
+   "deploySlot": 473252785,
+   "deployedAt": "2026-11-24T07:00:02.000Z",
+   "authority": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+   "sizeKB": 1463
+  },
+  "REALp6iMBDTctQqpmhBo4PumwJGcybbnDpxtax3ara3": {
+   "protocol": "Byreal",
+   "name": "Router",
+   "deploySlot": 445267340,
+   "deployedAt": "2026-09-08T06:13:57.000Z",
+   "authority": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+   "sizeKB": 511
+  },
+  "REALdpFGDDsiD9tvxYsXBTDpgH1gGQEqJ8YSLdYQWGD": {
+   "protocol": "Byreal",
+   "name": "Reset Launchpad",
+   "deploySlot": 349131093,
+   "deployedAt": "2025-06-25T15:18:39.000Z",
+   "authority": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+   "sizeKB": 447
+  },
+  "REALFP9S4VmrAixmeYa68FrPKn4NVD2QFxxMfz9arhz": {
+   "protocol": "Byreal",
+   "name": "RFQ",
+   "deploySlot": 349245048,
+   "deployedAt": "2025-06-26T03:56:08.000Z",
+   "authority": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+   "sizeKB": 257
   }
  },
  "protocols": {
   "Orca": {
-   "lastDeployAt": "2026-08-19T01:28:54.000Z",
+   "lastDeployAt": "2026-10-15T07:22:05.000Z",
    "programId": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc"
   },
   "Drift": {
-   "lastDeployAt": "2026-09-07T02:20:30.000Z",
+   "lastDeployAt": "2026-11-26T08:59:04.000Z",
    "programId": "vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P"
   },
   "Project 0": {
-   "lastDeployAt": "2026-09-04T18:26:28.000Z",
+   "lastDeployAt": "2026-12-20T12:31:20.000Z",
    "programId": "MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA"
   },
   "Kamino": {
-   "lastDeployAt": "2026-09-07T11:05:29.000Z",
-   "programId": "6LtLpnUFNByNXLyCoK9wA2MykKAmQNZKBdY8s47dehDc"
+   "lastDeployAt": "2026-12-07T13:03:41.000Z",
+   "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
   },
   "Jupiter Perps": {
-   "lastDeployAt": "2026-04-14T04:40:41.000Z",
+   "lastDeployAt": "2026-12-05T04:28:30.000Z",
    "programId": "PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu"
   },
   "Jupiter Lend": {
-   "lastDeployAt": "2026-09-24T09:36:45.000Z",
+   "lastDeployAt": "2026-11-25T10:57:27.000Z",
    "programId": "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi"
   },
   "Magic Eden": {
    "lastDeployAt": "2026-04-10T17:14:01.000Z",
    "programId": "WDPKndVQYXANGvAxRgZujP4nT5rDMNqbs6aVeZe9kxX"
   },
+  "Hylo": {
+   "lastDeployAt": "2026-12-21T01:06:03.000Z",
+   "programId": "HysTabVUfmQBFcmzu1ctRd1Y1fxd66RBpboy1bmtDSQQ"
+  },
   "Loopscale": {
-   "lastDeployAt": "2026-08-18T20:54:52.000Z",
-   "programId": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78"
+   "lastDeployAt": "2026-11-24T16:53:39.000Z",
+   "programId": "beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2"
   },
   "Exponent": {
-   "lastDeployAt": "2026-05-12T18:50:13.000Z",
-   "programId": "ExponentnaRg3CQbW6dqQNZKXp7gtZ9DGMp1cwC4HAS7"
+   "lastDeployAt": "2026-12-20T14:41:09.000Z",
+   "programId": "sVau1tXvayVWfotzm9Ahcv2qfnnfRWttt78BCnNC6dD"
   },
   "Huma Finance": {
-   "lastDeployAt": "2026-06-16T13:38:14.000Z",
-   "programId": "HumaXepHnjaRCpjYTokxY4UtaJcmx41prQ8cxGmFC5fn"
+   "lastDeployAt": "2026-11-21T17:06:40.000Z",
+   "programId": "vsRJM68m7i18PwzTFphgPYXTujCgxEi28knpUwSmg3q"
   },
   "Solstice": {
    "lastDeployAt": "2026-08-25T16:45:41.000Z",
    "programId": "USXyiSTsPEWz55pSK7sZoUL79ntoVGQbaTDT57tH6bx"
   },
   "Pumpfun + PumpSwap": {
-   "lastDeployAt": "2026-09-23T14:45:19.000Z",
+   "lastDeployAt": "2026-12-04T18:11:59.000Z",
    "programId": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
   },
   "Lulo": {
-   "lastDeployAt": "2026-09-25T13:18:12.000Z",
+   "lastDeployAt": "2026-11-06T21:28:34.000Z",
    "programId": "FL3X2pRsQ9zHENpZSKDRREtccwJuei8yg9fwDu9UN69Q"
   },
   "Nosana": {
-   "lastDeployAt": "2026-08-31T11:43:12.000Z",
+   "lastDeployAt": "2026-12-10T13:57:58.000Z",
    "programId": "nosJhNRqr2bc9g1nfGDcXXTXvYUmxD4cVwy2pMWhrYM"
   },
   "Switchboard": {
@@ -1529,23 +2581,31 @@
    "programId": "SBondMDrcV3K4kxZR1HNVT7osZxAHVHgYXL5Ze1oMUv"
   },
   "Stabble": {
-   "lastDeployAt": "2026-01-23T12:59:00.000Z",
+   "lastDeployAt": "2026-11-19T15:48:11.000Z",
    "programId": "swapNyd8XiQwJ6ianp9snpu4brUqFxadzvHebnAXjJZ"
+  },
+  "Titan": {
+   "lastDeployAt": "2026-12-22T20:19:57.000Z",
+   "programId": "T1TANpTeScyeqVzzgNViGDNrkQ6qHz9KrSBS4aNXvGT"
+  },
+  "Solayer": {
+   "lastDeployAt": "2026-10-21T21:17:01.000Z",
+   "programId": "s1aysqpEyZyijPybUV89oBGeooXrR22wMNLjnG2SWJA"
   },
   "Flash Trade": {
    "lastDeployAt": "2026-09-16T13:12:42.000Z",
    "programId": "FLASH6Lo6h3iasJKWDs2F8TkW2UKf3s15C8PMGuVfgBn"
   },
   "Sanctum": {
-   "lastDeployAt": "2026-04-08T16:13:02.000Z",
-   "programId": "5ocnV1qiCgaQR8Jb8xWnVbApfaygJ8tNoZfgPwsgx9kx"
+   "lastDeployAt": "2026-11-16T02:28:55.000Z",
+   "programId": "SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"
   },
   "Jupiter Agg": {
-   "lastDeployAt": "2026-09-22T05:12:12.000Z",
+   "lastDeployAt": "2026-12-21T15:48:27.000Z",
    "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
   },
   "Raydium": {
-   "lastDeployAt": "2026-09-11T18:11:14.000Z",
+   "lastDeployAt": "2026-12-21T14:19:43.000Z",
    "programId": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj"
   },
   "Tensor": {
@@ -1557,113 +2617,197 @@
    "programId": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY"
   },
   "Meteora": {
-   "lastDeployAt": "2026-09-09T03:02:14.000Z",
-   "programId": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN"
+   "lastDeployAt": "2026-12-18T03:04:04.000Z",
+   "programId": "zapvX9M3uf5pvy4wRPAbQgdQsM1xmuiFnkfHKPvwMiz"
   },
   "Parcl": {
-   "lastDeployAt": "2026-07-15T12:26:07.000Z",
+   "lastDeployAt": "2026-11-12T20:08:34.000Z",
    "programId": "3parcLrT7WnXAcyPfkCz49oofuuf2guUKkjuFkAhZW8Y"
   },
   "Marinade": {
-   "lastDeployAt": "2026-07-16T14:33:16.000Z",
-   "programId": "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD"
+   "lastDeployAt": "2026-12-21T09:58:49.000Z",
+   "programId": "vBoNdEvzMrSai7is21XgVYik65mqtaKXuSdMBJ1xkW4"
   },
   "Pyth": {
    "lastDeployAt": "2026-08-26T16:00:49.000Z",
    "programId": "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ"
   },
   "Jito": {
-   "lastDeployAt": "2026-06-16T02:26:19.000Z",
-   "programId": "Stewardf95sJbmtcZsyagb2dg4Mo8eVQho8gpECvLx8"
+   "lastDeployAt": "2026-12-17T17:48:28.000Z",
+   "programId": "Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3"
+  },
+  "Save (Solend)": {
+   "lastDeployAt": "2025-07-02T10:58:00.000Z",
+   "programId": "So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo"
   },
   "Zebec": {
-   "lastDeployAt": "2024-02-17T14:38:06.000Z",
-   "programId": "b6ZPysThkApNx2YDiGsPUiYPE7Ub1kTRdCWp7gBkzbr"
+   "lastDeployAt": "2026-10-12T12:41:37.000Z",
+   "programId": "zicGngoCtNKYSnLQhdiaAJdmZHN6SmM7CANsBomV4SY"
   },
   "Wick": {
    "lastDeployAt": "2026-06-27T19:09:50.000Z",
    "programId": "wickHYqFr8NayYurE8M4oT8F4ZrYUwzaFoiXctCDSmF"
   },
   "Onre Finance": {
-   "lastDeployAt": "2026-08-27T13:31:07.000Z",
+   "lastDeployAt": "2026-10-01T14:08:34.000Z",
    "programId": "onreuGhHHgVzMWSkj2oQDLDtvvGvoepBPkqyaubFcwe"
   },
   "MetaDAO": {
-   "lastDeployAt": "2026-05-29T19:49:53.000Z",
-   "programId": "FUTARELBfJfQ8RDGhg1wdhddq1odMAJUePHFuBYfUxKq"
+   "lastDeployAt": "2026-12-04T21:01:04.000Z",
+   "programId": "moontUzsdepotRGe5xsfip7vLPTJnVuafqdUWexVnPM"
   },
   "Helium": {
-   "lastDeployAt": "2026-09-25T00:23:40.000Z",
-   "programId": "credMBJhYFzfn7NxBMdU4aUqFggAjgztaCcv2Fo6fPT"
+   "lastDeployAt": "2026-12-10T19:14:14.000Z",
+   "programId": "hdaoVTCqhfHHo75XdAMxBKdUqvq1i5bF23sisBqVgGR"
   },
   "Voltr": {
-   "lastDeployAt": "2026-09-08T02:24:36.000Z",
-   "programId": "vVoLTRjQmtFpiYoegx285Ze4gsLJ8ZxgFKVcuvmG1a8"
+   "lastDeployAt": "2026-10-07T01:29:57.000Z",
+   "programId": "EBN93eXs5fHGBABuajQqdsKRkCgaqtJa8vEFD6vKXiP"
   },
   "Tessera V": {
    "lastDeployAt": "2026-09-11T03:21:52.000Z",
    "programId": "TessVdML9pBGgG9yGks7o4HewRaXVAMuoVj4x83GLQH"
   },
   "deBridge": {
-   "lastDeployAt": "2024-12-02T10:44:38.000Z",
-   "programId": "DEbrdGj3HsRsAzx6uH4MKyREKxVAfBydijLUF3ygsFfh"
+   "lastDeployAt": "2026-12-17T12:34:58.000Z",
+   "programId": "src5qyZHqTqecJV4aY6Cb6zDZLMDzrDKKezs22MPHr4"
   },
   "BisonFi": {
-   "lastDeployAt": "2026-09-21T15:52:40.000Z",
+   "lastDeployAt": "2026-12-17T20:57:53.000Z",
    "programId": "BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi"
   },
   "HumidiFi": {
-   "lastDeployAt": "2026-09-23T04:19:23.000Z",
+   "lastDeployAt": "2026-11-17T14:46:18.000Z",
    "programId": "9H6tua7jkLhdm3w8BvgpTn5LZNU7g4ZynDmCiNN3q6Rp"
   },
   "Photon": {
-   "lastDeployAt": "2026-06-29T03:09:15.000Z",
+   "lastDeployAt": "2026-11-06T07:33:18.000Z",
    "programId": "BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW"
   },
   "SPL Stake Pool": {
-   "lastDeployAt": "2026-06-30T12:53:10.000Z",
+   "lastDeployAt": "2026-11-15T08:54:43.000Z",
    "programId": "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy"
   },
-  "LayerZero OFT": {
-   "lastDeployAt": "2026-01-30T09:04:02.000Z",
-   "programId": "A8W6AL4JhE4EDDcfXZ1Q8vQpwp83AnPj4UZ6y86gVFKN"
+  "LayerZero": {
+   "lastDeployAt": "2025-12-29T23:39:43.000Z",
+   "programId": "HtEYV4xB4wvsj5fgTkcfuChYpvGYzgzwvNhgDZQNh7wW"
   },
   "SolvBTC": {
    "lastDeployAt": "2025-10-31T04:46:16.000Z",
    "programId": "soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz"
   },
   "GMSOL": {
-   "lastDeployAt": "2026-08-12T07:34:23.000Z",
+   "lastDeployAt": "2026-10-21T08:08:01.000Z",
    "programId": "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo"
   },
   "Ore": {
-   "lastDeployAt": "2026-09-14T23:16:11.000Z",
-   "programId": "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv"
+   "lastDeployAt": "2026-12-14T23:35:22.000Z",
+   "programId": "Liq3oDHexZahwaAULHBnfe4JUoHtS8MBqiQoyQmguMU"
   },
   "Carrot": {
-   "lastDeployAt": "2026-04-15T09:10:04.000Z",
+   "lastDeployAt": "2026-10-02T19:38:59.000Z",
    "programId": "CarrotwivhMpDnm27EHmRLeQ683Z1PufuqEmBZvD282s"
   },
   "DefiTuna": {
-   "lastDeployAt": "2026-09-23T15:05:43.000Z",
+   "lastDeployAt": "2026-10-01T18:50:00.000Z",
    "programId": "tuna4uSQZncNeeiAMKbstuxA9CUkHH6HmC64wgmnogD"
   },
   "Phoenix Eternal": {
-   "lastDeployAt": "2026-09-15T18:57:02.000Z",
-   "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih"
+   "lastDeployAt": "2026-12-22T14:55:56.000Z",
+   "programId": "FLickryJ5sBSyBRj7sSzMnsP93jvPxEqNKjvG49q9CEU"
   },
   "Adrena": {
-   "lastDeployAt": "2026-06-06T15:10:34.000Z",
+   "lastDeployAt": "2026-12-22T00:15:12.000Z",
    "programId": "13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet"
+  },
+  "Bulk": {
+   "lastDeployAt": "2026-08-31T19:27:00.000Z",
+   "programId": "BULK2CNYn3mbgfYXEXiBBFxmmDChznpjQ4oRfce8w6R4"
+  },
+  "Perena": {
+   "lastDeployAt": "2026-12-01T04:42:56.000Z",
+   "programId": "save8RQVPMWNTzU18t3GBvBkN9hT7jsGjiCQ28FpD9H"
+  },
+  "Neutral Trade": {
+   "lastDeployAt": "2026-11-17T01:04:08.000Z",
+   "programId": "BUNDDh4P5XviMm1f3gCvnq2qKx6TGosAGnoUK12e7cXU"
+  },
+  "Manifest": {
+   "lastDeployAt": "2026-12-16T16:47:48.000Z",
+   "programId": "wMNFSTkir3HgyZTsB7uqu3i7FA73grFCptPXgrZjksL"
+  },
+  "Streamflow": {
+   "lastDeployAt": "2026-09-21T13:05:38.000Z",
+   "programId": "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m"
+  },
+  "Byreal": {
+   "lastDeployAt": "2026-11-24T07:00:02.000Z",
+   "programId": "REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2"
   }
  },
  "multisigs": {
+  "BQsDWkL417U4tVE2sDnPks469pKdm6YzFgKH77doiEjF": {
+   "version": "V4",
+   "threshold": 5,
+   "voters": 9,
+   "members": 12,
+   "timelockSeconds": 86400,
+   "roleSeparation": true
+  },
+  "5JZFPx6Qkg9PAgYMn9wHWirsiEQBfeJuE667MWeRBLPN": {
+   "version": "V4",
+   "threshold": 1,
+   "voters": 4,
+   "members": 9,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
   "7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM": {
    "version": "V4",
    "threshold": 4,
    "voters": 6,
    "members": 7,
    "timelockSeconds": 3600,
+   "roleSeparation": true
+  },
+  "BBC5gSPh71YB2eUXdCqvkmL6kj6YDkUQJpX997qXUt2Q": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "7FCPipJWVbPbdHymVt1gJYwKciakkJz5GahdQySemvHk": {
+   "version": "V4",
+   "threshold": 7,
+   "voters": 14,
+   "members": 14,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "3NLCQMD7fQ7BB76i64hjLECXLAE4zfxRvQ7eaTDTJ6zZ": {
+   "version": "V3",
+   "threshold": 3,
+   "voters": 8,
+   "members": 8,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "9CiwEGczicmjioXiPsaJV92j4UXG1qMLYLQTxej4U7tr": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 7,
+   "members": 7,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "74QKjjvoSrq2cGqFzzQNN8ox3gomYS1mBwcLsbiYaH8j": {
+   "version": "V4",
+   "threshold": 5,
+   "voters": 14,
+   "members": 16,
+   "timelockSeconds": 0,
    "roleSeparation": true
   },
   "6hhBGCtmg7tPWUSgp3LG6X2rsmYWAc4tNsA6G4CnfQbM": {
@@ -1714,15 +2858,271 @@
    "timelockSeconds": 43200,
    "roleSeparation": false
   },
-  "AEb1u8FK8EuXLcPtprCy8s4NkqBNoP5mfbuEEop2dJGf": {
+  "2TgbGtBq7zkAAnVUUzQQtEN4bF5sQEiXzYyVGo2tBJyb": {
+   "version": "V4",
+   "threshold": 5,
+   "voters": 10,
+   "members": 10,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "EFZxQRB58g7nTYw6bag8sJYXn7wUWHoKt3AcCNzHbe24": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 10,
+   "members": 10,
+   "timelockSeconds": 1800,
+   "roleSeparation": false
+  },
+  "4htL3T1tBMRNczRXiQrZvNMhmZsxL7PPQtQSzMuSDpvX": {
+   "version": "V3",
+   "threshold": 4,
+   "voters": 10,
+   "members": 10,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "HvYoRSJdVcj6WRWV57yLu2Vmwh1ccqJRdkCwhNsSfRu4": {
+   "version": "V4",
+   "threshold": 5,
+   "voters": 7,
+   "members": 7,
+   "timelockSeconds": 21600,
+   "roleSeparation": false
+  },
+  "3kq6Ls6xAoY6vJmVXnVdeGTaTAyzTVJye39fAFFKRAMQ": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 8,
+   "members": 8,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "DT8v8iRmzQdMM4ZvSWeCU9Z4E46tFowUH79P7SuUhWVn": {
+   "version": "V3",
+   "threshold": 4,
+   "voters": 10,
+   "members": 10,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "9thcmURbz3xgvv362Fy2uGVGoxMnD3ADRuwRp13nuXE5": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 10,
+   "members": 10,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "J3mJ3wz6xkVUk3T8qHnuAYNxsRH3ixHsryYNZAU2vG8P": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 6,
+   "members": 6,
+   "timelockSeconds": 43200,
+   "roleSeparation": false
+  },
+  "5rD6j4PWHJLdCuiR8Nc5eyRcuRNS5ZyCBXqTmWV36xHg": {
+   "version": "V4",
+   "threshold": 6,
+   "voters": 10,
+   "members": 10,
+   "timelockSeconds": 43200,
+   "roleSeparation": false
+  },
+  "5Y93cxqp8rGtjDhxGkehewfhFdxLkrCfPDWookCGeASF": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 7,
+   "members": 9,
+   "timelockSeconds": 21600,
+   "roleSeparation": true
+  },
+  "49BCRd3WW3zuZFLQcY97modaaKytM8e7rxjLisHqKU6g": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 21600,
+   "roleSeparation": false
+  },
+  "14Ajz35nKp4KUkHaLxucKfwCEKUeXaRCCuDYXqzK5NJm": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 9,
+   "timelockSeconds": 21600,
+   "roleSeparation": true
+  },
+  "8CRxGZ3vJLsogg61tF7VHfpyMMaz4YVXX7qwxNDKciRt": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 8,
+   "timelockSeconds": 7200,
+   "roleSeparation": true
+  },
+  "FxEXLYqiGMm9NTVRWVJJNo5fGx6BtrRHSkG7vnisoKaJ": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 4,
+   "members": 8,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
+  "C4awuufiuL8DNT5wMDP27HneKKqbgynrsbCa4XYGSuPk": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 7,
+   "members": 9,
+   "timelockSeconds": 86400,
+   "roleSeparation": true
+  },
+  "B8JCgBQFRkvdER8QDDcV6L2UpqJpUzaWUfBCCeQz4PVq": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 8,
+   "members": 8,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "51smH7pBDKJDgmVnVks3gMWaPQFfmQ5s4Fc223yHcjuH": {
    "version": "V4",
    "threshold": 3,
    "voters": 5,
    "members": 5,
+   "timelockSeconds": 36000,
+   "roleSeparation": true
+  },
+  "HcidMCHfg7M8XQv2YGVQB2XUtXjor65DnK5gMg3eZDa1": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 6,
+   "members": 6,
+   "timelockSeconds": 14400,
+   "roleSeparation": false
+  },
+  "Em11pP3S1ryeXP4vdwXH62vRAfEk4p7eNw3dVgFNoDa3": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 3,
+   "members": 3,
+   "timelockSeconds": 3600,
+   "roleSeparation": false
+  },
+  "J5t7WyeCoZ4m7FwtnTUkZjKr8Yi67dhKPSQ8S4St9dZk": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 6,
+   "members": 6,
+   "timelockSeconds": 14400,
+   "roleSeparation": false
+  },
+  "uGLhzjot32i9nNKZKUoCzr7sG8bFAXQRN3uZPTUr7gX": {
+   "version": "V4",
+   "threshold": 5,
+   "voters": 7,
+   "members": 9,
+   "timelockSeconds": 43200,
+   "roleSeparation": true
+  },
+  "DBwkwhWLFvjxzRFpZ4tj4mUQZVFbd8ctYbPqd8TpGDnQ": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 43200,
+   "roleSeparation": false
+  },
+  "AEb1u8FK8EuXLcPtprCy8s4NkqBNoP5mfbuEEop2dJGf": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 7,
+   "members": 7,
    "timelockSeconds": 86400,
    "roleSeparation": true
   },
-  "BPdkMGWnttz4izo6RD6pXpcbVgGiqD2GR3Jds7HvaXEE": {
+  "2yMoQqQrtbhq3nQ3wFoQQawWS65qcqUXcwHEYha4rshW": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "8EujzwPFNhZ5m4Kpa2XtrumNgwCbhgWwny9YWLCKA5at": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "93RQfY6VHRkqXBCEhMY5u92bCGp428DTzqZUEA2Hjr9h": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 8,
+   "members": 8,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "6fxK7rUdk7mSibRftp6tQmvB6PGqaNrrCh1XKvi2E8Mq": {
+   "version": "V3",
+   "threshold": 1,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "5AQ3c2nC3Ua5Ms1QP4XpcfaU2Q31C8VhiUJGX3c8zFqp": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 6,
+   "members": 6,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "Bwp3EMRE3KfmDnhFEwtZ8hty1EhneKLnMczZAu1MQzry": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "AApfiPZgV5MoPU691GwhdDhq5sKEMMH1Uh8S4Z9xvP6b": {
+   "version": "V3",
+   "threshold": 6,
+   "voters": 11,
+   "members": 11,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "8EamQU8L2ubwC4FHMxf5BfinEkUFknboK7gpPzvshWyo": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 8,
+   "members": 8,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "DyJmzHXGLPFpEJMU9BG91jYQRksvzEqAtnrn65xbfTPj": {
+   "version": "V4",
+   "threshold": 4,
+   "voters": 7,
+   "members": 7,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "74UAgCwHxTEim6zUf9dMbF339mq65BTxfLedqkEGtDZN": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "5zjCt42UnfurAwu2qZhv2z81uhHRVaimbeZsy8AZMq3h": {
    "version": "V4",
    "threshold": 2,
    "voters": 3,
@@ -1746,6 +3146,22 @@
    "timelockSeconds": 0,
    "roleSeparation": false
   },
+  "7qCHZqcbLm9VYUCLtFmFFSyDsvuZ5GHhypv7b4JRAEUE": {
+   "version": "V3",
+   "threshold": 3,
+   "voters": 3,
+   "members": 3,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "HYYnVvrgd77kWdu1Mwt9NzuUsfJqW8MxW2o8PLqP9rDV": {
+   "version": "V3",
+   "threshold": 3,
+   "voters": 3,
+   "members": 3,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
   "AJVQRHk9rg25HzE2TompdcjfvQGuZdytPXhU1SgxUxBa": {
    "version": "V4",
    "threshold": 4,
@@ -1754,11 +3170,51 @@
    "timelockSeconds": 0,
    "roleSeparation": false
   },
+  "87zx3xqcWzP9DpGgbrNGnVsU6Dzci3XvaQvuTkgfWF5c": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 3,
+   "members": 5,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
+  "9RegB59cp5BRSJgzofWbEJWmr8aosnfrZpDeqq67Uq1i": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "9AqYCWfPNqtA6HSxgJWwYGdaTxaYQ1xx42wu7suxLYzV": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 4,
+   "members": 4,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "8YmCRSNu7eCjLkhFB4LgDjjjGzfa37ztMoPhXZymWcCA": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 86400,
+   "roleSeparation": false
+  },
+  "H9vPCx2rsgAzBhk45sFazvfi7haBoNXTzcA9YawucyPJ": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
   "2AD4x72wXvjZVxSQPCt77NYZGXNdMbFvtD5F3mcUAtcN": {
    "version": "V4",
    "threshold": 4,
-   "voters": 7,
-   "members": 7,
+   "voters": 8,
+   "members": 8,
    "timelockSeconds": 21600,
    "roleSeparation": false
   },
@@ -1766,7 +3222,7 @@
    "version": "V4",
    "threshold": 3,
    "voters": 6,
-   "members": 11,
+   "members": 10,
    "timelockSeconds": 0,
    "roleSeparation": true
   },
@@ -1778,29 +3234,926 @@
    "timelockSeconds": 0,
    "roleSeparation": true
   },
-  "1XEcKnazz6RVxiv6dwqgW45PQxUmYNyqHJpTohPaFzz": {
+  "FftLLJWbQQhRDv72ihR4Q7259VdPa4AZ3zxJcsB3wjE9": {
+   "version": "V3",
+   "threshold": 3,
+   "voters": 6,
+   "members": 6,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "DazbcrVYizBrecec7vHJnSrhinc6y3nMWtkPj76hudui": {
+   "version": "V3",
+   "threshold": 6,
+   "voters": 6,
+   "members": 6,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY": {
    "version": "V4",
    "threshold": 4,
-   "voters": 8,
+   "voters": 7,
    "members": 10,
    "timelockSeconds": 0,
    "roleSeparation": true
   },
-  "9XnbnSvCk33J5Daxc9uJ2MxySTKPuM1KKoFJNmaAk7tN": {
+  "ExUAEwuQ4pmUWc1DLft2suQpFf8f3ShNrSPGkDwjJ2ne": {
    "version": "V4",
-   "threshold": 1,
-   "voters": 1,
-   "members": 2,
+   "threshold": 4,
+   "voters": 5,
+   "members": 8,
    "timelockSeconds": 0,
    "roleSeparation": true
   },
-  "HB3boZwyCUmjCo2uPWfVS2WKYmdgGv2XVpRgUaX5CkxC": {
+  "7szuzpoZzah95BsAu2LQm3bpor5ofiAV4HuinyfFEdse": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 4,
+   "members": 6,
+   "timelockSeconds": 43200,
+   "roleSeparation": true
+  },
+  "CnZSXK6gtWVBnLtzyF6Fem4zrfPGAwwfdf28nvw3Au2o": {
    "version": "V4",
    "threshold": 4,
    "voters": 6,
    "members": 6,
    "timelockSeconds": 0,
    "roleSeparation": false
+  },
+  "F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D": {
+   "version": "V3",
+   "threshold": 3,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "2RbUx8BaCx2ycGNePnrHZ3rrSxkFsjWDSDQ2YxnHXiM8": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 7,
+   "members": 7,
+   "timelockSeconds": 0,
+   "roleSeparation": false
+  },
+  "dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 6,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
+  "4FGqsWdoDvjUAM5szUetsiVxgpUJehEqPpAaGRkWMq6E": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 5,
+   "members": 6,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
+  "FARHmdCAd88pdaN6nsdMNDC6ZU8VHpJZwVnWxCm4bkGP": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 3,
+   "members": 4,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  }
+ },
+ "keyPrograms": {
+  "readAt": "2026-12-23T00:52:00.894Z",
+  "protocols": {
+   "GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV": [
+    "Orca"
+   ],
+   "23zF9Azpe9CN4iPeTsQndD1mQpcb5Gz1qFREL5gPTZvG": [
+    "Orca"
+   ],
+   "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai": [
+    "Drift"
+   ],
+   "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9": [
+    "Drift"
+   ],
+   "J3oBkTkDXU3TcAggJEa3YeBZE5om5yNAdTtLVNXFD47": [
+    "Project 0"
+   ],
+   "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx": [
+    "Jupiter Perps"
+   ],
+   "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF": [
+    "Huma Finance"
+   ],
+   "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8": [
+    "Pumpfun + PumpSwap"
+   ],
+   "FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs": [
+    "Lulo"
+   ],
+   "2NvGRFswVx3GXxURNSfjbsWY4iP1ufj8LvAKJWGXSm4D": [
+    "Switchboard"
+   ],
+   "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc": [
+    "Switchboard"
+   ],
+   "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP": [
+    "Stabble"
+   ],
+   "7671j7qpSf9X5KbQDraXReGK8Dxg5xGjr9n913BWhqru": [
+    "Solayer"
+   ],
+   "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz": [
+    "Sanctum"
+   ],
+   "8VE2uJkoheDbJd9rCyKzfXmiMqAS4o1B3XGshEh86BGk": [
+    "Sanctum"
+   ],
+   "Bj7mTwp1LYnDNfQ2jxDXhcWChBBNXgBF4trLk23wk8ua": [
+    "Sanctum"
+   ],
+   "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ": [
+    "Jupiter Agg"
+   ],
+   "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK": [
+    "Raydium"
+   ],
+   "8mv7G3fJq5a5ej7E14vgcSGeQKH79emjU9fVfuhyitEq": [
+    "Phoenix DEX"
+   ],
+   "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd": [
+    "Meteora"
+   ],
+   "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL": [
+    "Parcl"
+   ],
+   "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm": [
+    "Marinade"
+   ],
+   "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8": [
+    "Jito"
+   ],
+   "4ivLcnNLhe4cKdpV9b4jyEmxgbYWFgktHcTyyBvYavsD": [
+    "Jito"
+   ],
+   "5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe": [
+    "Zebec"
+   ],
+   "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf": [
+    "MetaDAO"
+   ],
+   "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs": [
+    "Voltr",
+    "Neutral Trade"
+   ],
+   "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj": [
+    "deBridge"
+   ],
+   "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS": [
+    "BisonFi"
+   ],
+   "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV": [
+    "Ore"
+   ],
+   "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM": [
+    "Carrot"
+   ],
+   "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm": [
+    "Phoenix Eternal"
+   ],
+   "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf": [
+    "Manifest"
+   ],
+   "B6dmr2UAn2wgjdm3T4N1Vjd8oPYRRTguByW7AEngkeL6": [
+    "Manifest"
+   ],
+   "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7": [
+    "Streamflow"
+   ],
+   "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs": [
+    "Byreal"
+   ],
+   "Dv7TZA3MMEAkmwvnkhq9T6Rg7T2xWBSFDgwndJzCximb": [
+    "Solstice"
+   ],
+   "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ": [
+    "Raydium"
+   ],
+   "89oNwxpAssUhCHcMYd5zNrqGcGtW5kdPTfazTnNnRqst": [
+    "Helium"
+   ]
+  },
+  "programs": {
+   "riptK81hDxhe5pW5jSzSM9iRA8azgEgLJ4dXkPtBS7j": {
+    "key": "GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV",
+    "name": null,
+    "deployedAt": "2026-12-14T04:31:51.000Z",
+    "lastUsedAt": "2026-12-23T00:53:06.000Z"
+   },
+   "82yxjeMsvaURa4MbZZ7WZZHfobirZYkH1zF8fmeGtyaQ": {
+    "key": "23zF9Azpe9CN4iPeTsQndD1mQpcb5Gz1qFREL5gPTZvG",
+    "name": null,
+    "deployedAt": "2021-12-02T02:59:43.000Z",
+    "lastUsedAt": "2026-12-15T23:26:34.000Z"
+   },
+   "rout8Eh6aU911sDDyJaDWGY61mSfVhSNXqk1Bw9xeNn": {
+    "key": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
+    "name": null,
+    "deployedAt": "2026-09-25T06:51:41.000Z",
+    "lastUsedAt": "2026-12-23T00:00:15.000Z"
+   },
+   "rdemKHu2ueeKkhwmM2GfJFaqD3zsrj7s3oGMN3dQMJT": {
+    "key": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
+    "name": null,
+    "deployedAt": "2026-09-29T01:43:06.000Z",
+    "lastUsedAt": "2026-12-23T00:20:01.000Z"
+   },
+   "burnhrRSRkbYBPbVWCVwMUxJMmVPtQqHBCUAVzkJ5tW": {
+    "key": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
+    "name": "token_burner",
+    "deployedAt": "2026-11-06T19:23:02.000Z",
+    "lastUsedAt": "2026-11-06T19:34:17.000Z"
+   },
+   "distAitdwx9mDm3SaPMtGZRjpXMPUenLhmPwoySV3Hp": {
+    "key": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
+    "name": "merkle_distributor",
+    "deployedAt": "2026-09-29T01:43:16.000Z",
+    "lastUsedAt": "2026-12-22T22:10:33.000Z"
+   },
+   "DraWMeQX9LfzQQSYoeBwHAgM5JcqFkgrX7GbTfjzVMVL": {
+    "key": "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9",
+    "name": "drift_competitions",
+    "deployedAt": "2024-03-12T20:21:59.000Z",
+    "lastUsedAt": "2026-07-28T13:44:38.000Z"
+   },
+   "J1TnP8zvVxbtF5KFp5xRmWuvG9McnhzmBd9XGfCyuxFP": {
+    "key": "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9",
+    "name": "jit_proxy",
+    "deployedAt": "2025-09-16T20:16:59.000Z",
+    "lastUsedAt": "2026-07-28T13:43:15.000Z"
+   },
+   "E7HtfkEMhmn9uwL7EFNydcXBWy5WCYN1vFmKKjipEH1x": {
+    "key": "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9",
+    "name": "merkle_distributor",
+    "deployedAt": "2024-08-26T19:31:32.000Z",
+    "lastUsedAt": "2026-10-26T18:00:07.000Z"
+   },
+   "dVoTE1AJqkZVoE1mPbWcqYPmEEvAUBksHY2NiM2UJQe": {
+    "key": "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9",
+    "name": null,
+    "deployedAt": "2024-08-15T02:19:02.000Z",
+    "lastUsedAt": "2026-11-06T16:30:31.000Z"
+   },
+   "G6EoTTTgpkNBtVXo96EQp2m6uwwVh2Kt6YidjkmQqoha": {
+    "key": "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9",
+    "name": "pyth_solana_receiver",
+    "deployedAt": "2024-07-30T23:37:38.000Z",
+    "lastUsedAt": "2026-07-28T13:42:26.000Z"
+   },
+   "HfCg2Re4BnZmQ7SzUcw3fhBtf1fqWmtMY1wov59VFrYs": {
+    "key": "J3oBkTkDXU3TcAggJEa3YeBZE5om5yNAdTtLVNXFD47",
+    "name": null,
+    "deployedAt": "2025-02-13T17:44:50.000Z",
+    "lastUsedAt": "2026-07-28T13:43:44.000Z"
+   },
+   "BAtt1ECfXGq7cpCdLq1jJvi7cEa2bLtPfxrVjNtkfYS5": {
+    "key": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+    "name": null,
+    "deployedAt": "2026-12-08T16:04:05.000Z",
+    "lastUsedAt": "2026-12-23T00:52:42.000Z"
+   },
+   "jGVRF8aWvZQXoDdQFWiLe85CNQxnZha7uMmbCSUXnHz": {
+    "key": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
+    "name": null,
+    "deployedAt": "2026-10-13T06:47:26.000Z",
+    "lastUsedAt": "2026-12-23T00:52:42.000Z"
+   },
+   "BRGv9mxfDeZWxJWPUfX687r9f4Kmg1Qhhq5C9cBSKaM": {
+    "key": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+    "name": null,
+    "deployedAt": "2025-05-22T01:34:34.000Z",
+    "lastUsedAt": "2026-12-21T11:33:19.000Z"
+   },
+   "Gov8EMLCrEgr1pWjsjR2GaMNU8A7SuyFam9GkFa4j8Xy": {
+    "key": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
+    "name": null,
+    "deployedAt": "2025-05-25T00:27:44.000Z",
+    "lastUsedAt": "2026-12-22T20:44:47.000Z"
+   },
+   "F5r7DM4BxBmMvJjttKzHKz3k4ZHSyrvUVjufvzmqk3Xp": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2026-07-01T17:48:09.000Z",
+    "lastUsedAt": "2026-07-28T13:44:33.000Z"
+   },
+   "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2026-10-02T15:47:53.000Z",
+    "lastUsedAt": "2026-12-23T00:53:10.000Z"
+   },
+   "6Vo3245eszAb5wuqEMw8mGdbfRUdKbHhDHP5LcaGuTAB": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2026-10-09T11:01:28.000Z",
+    "lastUsedAt": "2026-12-23T00:53:10.000Z"
+   },
+   "Dsug6JqUcLJaTJCx7ufPREeHjnMakmVEAYSi5oaAEnzK": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2026-10-06T14:21:50.000Z",
+    "lastUsedAt": "2026-12-23T00:53:11.000Z"
+   },
+   "FXTNbxBSn2EPPTPHsfaxumbLm3svuryozwS5evdpWZFf": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2024-05-24T14:23:21.000Z",
+    "lastUsedAt": "2026-07-28T13:42:18.000Z"
+   },
+   "PuMPXisBKLdSWqUkxEfae6jzp1p6MtiJoPjam5KMN7r": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2025-11-04T18:44:17.000Z",
+    "lastUsedAt": "2026-07-28T13:44:53.000Z"
+   },
+   "goGzNYTYkSEe4hUqz6dPmY5uf3CTt36AQAoujXDrKiV": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2026-06-12T00:12:12.000Z",
+    "lastUsedAt": "2026-12-22T23:56:29.000Z"
+   },
+   "AgenTMiC2hvxGebTsgmsD4HHBa8WEcqGFf87iwRRxLo7": {
+    "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+    "name": null,
+    "deployedAt": "2026-06-30T15:58:24.000Z",
+    "lastUsedAt": "2026-12-23T00:52:42.000Z"
+   },
+   "SLEXgbqJE5eJEr47ALQjbBHN1YdFCoXZRHn1AwRr3ME": {
+    "key": "FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs",
+    "name": null,
+    "deployedAt": "2024-12-02T19:11:27.000Z",
+    "lastUsedAt": "2026-07-28T13:38:17.000Z"
+   },
+   "LBA7JYxL3GpbUHXVtwxHWoWBScPXqNSqLpxDtaHCFT1": {
+    "key": "FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs",
+    "name": null,
+    "deployedAt": "2026-10-20T15:39:48.000Z",
+    "lastUsedAt": "2026-12-23T00:30:04.000Z"
+   },
+   "9c1RgzrK3UHbS1GHXiZf87Sp3n8f4EN9jsZXXc4ge8ac": {
+    "key": "2NvGRFswVx3GXxURNSfjbsWY4iP1ufj8LvAKJWGXSm4D",
+    "name": "hello_world",
+    "deployedAt": "2023-01-26T22:33:05.000Z",
+    "lastUsedAt": "2026-07-28T13:43:22.000Z"
+   },
+   "5a1ALEB6EKSWtqY3qMY1yyPP1K9SiXjNXrjRqYG8AhNt": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "fff_randomness_consumer",
+    "deployedAt": "2024-02-07T21:49:53.000Z",
+    "lastUsedAt": "2026-07-28T13:43:55.000Z"
+   },
+   "5bKuRru1qgEeQUXSAJvsXc8hZEGpCucEaaDQkmyd8j6v": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "switchboard_randomness_callback",
+    "deployedAt": "2023-10-03T14:25:02.000Z",
+    "lastUsedAt": "2026-07-28T13:43:28.000Z"
+   },
+   "4vtP4kKADa8XeUmAokRjPDjUYk7kGff7hnSsawf4brYZ": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": null,
+    "deployedAt": "2024-07-02T05:37:45.000Z",
+    "lastUsedAt": "2026-07-28T13:44:24.000Z"
+   },
+   "SBSTk6t52R89MmCdD739Rdd97HdbTQUFHe41vCX7pTt": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "staking",
+    "deployedAt": "2025-05-21T18:48:02.000Z",
+    "lastUsedAt": "2026-10-06T12:10:04.000Z"
+   },
+   "Aio4gaXjXzJNVLtzwtNVmSqGKpANtXhybbkhtAC94ji2": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": null,
+    "deployedAt": "2025-08-22T11:51:24.000Z",
+    "lastUsedAt": "2026-07-28T13:39:04.000Z"
+   },
+   "orac1eFjzWL5R3RbbdMV68K9H6TaCVVcL6LjvQQWAbz": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": null,
+    "deployedAt": "2026-08-10T20:13:29.000Z",
+    "lastUsedAt": "2026-11-15T17:21:32.000Z"
+   },
+   "EF68PJkRqQu2VthTSy19kg6TWynMtRmLpxcMDKEdLC8t": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "basic_oracle",
+    "deployedAt": "2023-08-14T02:27:26.000Z",
+    "lastUsedAt": "2026-07-28T13:43:01.000Z"
+   },
+   "AK3eHx9iRFG5yiM6GCC7Q5p2NsXUWnLchKpUiowU2Kpo": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": null,
+    "deployedAt": "2023-09-18T16:59:26.000Z",
+    "lastUsedAt": "2026-07-28T13:44:39.000Z"
+   },
+   "39hMZgeiesFXMRFt8svuKVsdCW5geiYueSRx7dxhXN4f": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "solana_randomness_consumer",
+    "deployedAt": "2024-02-06T04:55:28.000Z",
+    "lastUsedAt": "2026-07-28T13:37:12.000Z"
+   },
+   "BefxH4y8hNqKtS2ubJ6Vu3H3oNh7BA9mk6z1gQrm1QAg": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": null,
+    "deployedAt": "2022-02-14T20:05:07.000Z",
+    "lastUsedAt": "2026-07-28T13:40:52.000Z"
+   },
+   "RANDMo5gFnqnXJW5Z52KNmd24sAo95KAd5VbiCtq5Rh": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "solana_randomness_service",
+    "deployedAt": "2024-02-06T04:54:35.000Z",
+    "lastUsedAt": "2026-07-28T13:42:20.000Z"
+   },
+   "2uGHnRkDsupNnicE3btnqJbpus7DWKuniZcRmKAzHFv5": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "sb_on_demand_solana",
+    "deployedAt": "2024-05-16T19:03:38.000Z",
+    "lastUsedAt": "2026-07-28T13:41:26.000Z"
+   },
+   "SBAPyGPyvYEXTiTEfVrktmpvm3Bae3VoZmjYZ6694Ha": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "switchboard_attestation_program",
+    "deployedAt": "2023-06-14T16:05:02.000Z",
+    "lastUsedAt": "2026-07-28T13:44:18.000Z"
+   },
+   "3mHYmfSdLzY7SSLL5tAApHzaxNWdPRavCWtGxG5ZHSGa": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": null,
+    "deployedAt": "2023-11-17T15:04:29.000Z",
+    "lastUsedAt": "2026-07-28T13:41:26.000Z"
+   },
+   "357fsqDH1h1hrHvVQPe4LQRhZo8ui8axFMB5Y1Aq6oaa": {
+    "key": "31Sof5r1xi7dfcaz4x9Kuwm8J9ueAdDduMcme59sP8gc",
+    "name": "basic_oracle",
+    "deployedAt": "2023-11-02T15:25:10.000Z",
+    "lastUsedAt": "2026-07-28T13:44:36.000Z"
+   },
+   "1ok3Ge8vXYPeQgwJd5GBQZkXqW34TbpkvP1APiDVtUF": {
+    "key": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
+    "name": "vesto",
+    "deployedAt": "2025-05-22T12:26:00.000Z",
+    "lastUsedAt": "2026-09-04T18:46:58.000Z"
+   },
+   "gov3LSmekCKmzLnKJ87csYdef5QNYM2G3kNDbhZekkA": {
+    "key": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
+    "name": "governo",
+    "deployedAt": "2025-06-18T03:34:41.000Z",
+    "lastUsedAt": "2026-11-04T21:12:56.000Z"
+   },
+   "rev31KMq4qzt1y1iw926p694MHVVWT57caQrsHLFA4x": {
+    "key": "9rHUPE2ng7stBuaeAM7heiVHLLGPAqGjYKQ3BBUWxKSP",
+    "name": "rewarder",
+    "deployedAt": "2025-09-08T18:30:36.000Z",
+    "lastUsedAt": "2026-11-26T20:57:24.000Z"
+   },
+   "2sYfW81EENCMe415CPhE2XzBA5iQf4TXRs31W1KP63YT": {
+    "key": "7671j7qpSf9X5KbQDraXReGK8Dxg5xGjr9n913BWhqru",
+    "name": null,
+    "deployedAt": "2026-09-19T19:20:10.000Z",
+    "lastUsedAt": "2026-09-19T19:33:09.000Z"
+   },
+   "S1ay5sk6FVkvsNFZShMw2YK3nfgJZ8tpBBGuHWDZ266": {
+    "key": "7671j7qpSf9X5KbQDraXReGK8Dxg5xGjr9n913BWhqru",
+    "name": null,
+    "deployedAt": "2025-02-07T07:53:13.000Z",
+    "lastUsedAt": "2026-07-28T13:43:27.000Z"
+   },
+   "ARDPkhymCbfdan375FCgPnBJQvUfHeb7nHVdBfwWSxrp": {
+    "key": "7671j7qpSf9X5KbQDraXReGK8Dxg5xGjr9n913BWhqru",
+    "name": null,
+    "deployedAt": "2026-09-19T19:20:03.000Z",
+    "lastUsedAt": "2026-09-19T19:33:09.000Z"
+   },
+   "1nf7dspGYz1CTALJbtNgjvcSYWiFz5N3c2EuUZLSWCL": {
+    "key": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
+    "name": null,
+    "deployedAt": "2026-09-18T03:43:59.000Z",
+    "lastUsedAt": "2026-09-22T11:31:13.000Z"
+   },
+   "sssQe6fXL4KRDGeGvoFULZakZjwQ1DKd7vu29QDJBxP": {
+    "key": "47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz",
+    "name": null,
+    "deployedAt": "2026-10-27T16:22:18.000Z",
+    "lastUsedAt": "2026-11-03T05:18:56.000Z"
+   },
+   "9R2CZDyVjBBK2bxx6NfKdnYMYfh8TQEphUUgZ4861XqJ": {
+    "key": "8VE2uJkoheDbJd9rCyKzfXmiMqAS4o1B3XGshEh86BGk",
+    "name": null,
+    "deployedAt": "2025-05-21T15:47:07.000Z",
+    "lastUsedAt": "2026-12-22T21:32:12.000Z"
+   },
+   "un27kVAKYscfzvrkNeYkNZ74tW9o4txuArAweftjakw": {
+    "key": "Bj7mTwp1LYnDNfQ2jxDXhcWChBBNXgBF4trLk23wk8ua",
+    "name": null,
+    "deployedAt": "2026-10-27T16:07:15.000Z",
+    "lastUsedAt": "2026-11-03T13:47:02.000Z"
+   },
+   "uppoVuoFZuXisHkrxCU96VvNibU6vzxkEpeH3WbmnEn": {
+    "key": "Bj7mTwp1LYnDNfQ2jxDXhcWChBBNXgBF4trLk23wk8ua",
+    "name": null,
+    "deployedAt": "2026-09-21T08:36:38.000Z",
+    "lastUsedAt": "2026-11-03T05:38:59.000Z"
+   },
+   "GenieRGuCtgfDGThwjp2GLreQMFtJoG1fqFE8MF1gAzG": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "genie_distributor",
+    "deployedAt": "2026-04-02T09:19:16.000Z",
+    "lastUsedAt": "2026-09-09T08:07:39.000Z"
+   },
+   "JUP7pNXFL1G2BESRYMtZ1jepzfDQVffkkkf5JhXWWhC": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "jupiter",
+    "deployedAt": "2026-12-09T07:57:59.000Z",
+    "lastUsedAt": "2026-12-09T08:35:44.000Z"
+   },
+   "JSW99DKmxNyREQM14SQLDykeBvEUG63TeohrvmofEiw": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "jupiter_smart_wallet",
+    "deployedAt": "2025-01-13T09:28:18.000Z",
+    "lastUsedAt": "2026-07-30T22:58:27.000Z"
+   },
+   "meRjbQXFNf5En86FXT2YPz1dQzLj4Yb3xK8u1MVgqpb": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "merkle_distributor",
+    "deployedAt": "2024-01-21T03:30:47.000Z",
+    "lastUsedAt": "2026-07-31T06:23:24.000Z"
+   },
+   "APEznivHm7k9nBNwq3ZTLroWHZBgLDXxHBZ265TzdGZg": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "jupiter_smart_wallet",
+    "deployedAt": "2024-09-15T12:47:23.000Z",
+    "lastUsedAt": "2026-11-13T07:04:28.000Z"
+   },
+   "VALaaymxQh2mNy2trH9jUqHT1mTow76wpTcGmSWSwJe": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "value_average",
+    "deployedAt": "2025-08-04T07:30:50.000Z",
+    "lastUsedAt": "2026-07-28T13:44:50.000Z"
+   },
+   "Dis2TfkFnXFkrtvAktEkw37sdb7qwJgY6H7YZJwk51wK": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "merkle_distributor",
+    "deployedAt": "2024-07-08T06:40:41.000Z",
+    "lastUsedAt": "2026-07-28T13:42:54.000Z"
+   },
+   "DiSLRwcSFvtwvMWSs7ubBMvYRaYNYupa76ZSuYLe6D7j": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "merkle_distributor",
+    "deployedAt": "2024-08-12T07:09:40.000Z",
+    "lastUsedAt": "2026-12-23T00:04:37.000Z"
+   },
+   "smaK3fwkA7ubbxEhsimp1iqPTzfS4MBsNL77QLABZP6": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "smart_wallet",
+    "deployedAt": "2024-03-13T08:51:58.000Z",
+    "lastUsedAt": "2026-12-22T14:30:05.000Z"
+   },
+   "GL6kwZxTaXUXMGAvmmNZSXxANnwtPmKCHprHBM82zYXp": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "proxy",
+    "deployedAt": "2026-08-18T08:03:07.000Z",
+    "lastUsedAt": "2026-12-22T20:02:07.000Z"
+   },
+   "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R": {
+    "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+    "name": "merkle_distributor",
+    "deployedAt": "2025-01-20T06:52:54.000Z",
+    "lastUsedAt": "2026-12-23T00:37:59.000Z"
+   },
+   "VoteWPk9yyGmkX4U77nEWRJWpcc8kUfrPoghxENpstL": {
+    "key": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+    "name": null,
+    "deployedAt": "2023-03-24T06:34:40.000Z",
+    "lastUsedAt": "2026-07-28T13:43:34.000Z"
+   },
+   "CLaimxFqjHzgTJtAGHU47NPhg6qrc5sCnpC4tBLyABQS": {
+    "key": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+    "name": null,
+    "deployedAt": "2023-12-04T12:50:31.000Z",
+    "lastUsedAt": "2026-07-28T13:43:11.000Z"
+   },
+   "PSMxQbAoDWDbvd9ezQJgARyq6R9L5kJAasaLDVcZwf1": {
+    "key": "8mv7G3fJq5a5ej7E14vgcSGeQKH79emjU9fVfuhyitEq",
+    "name": null,
+    "deployedAt": "2024-01-29T22:04:59.000Z",
+    "lastUsedAt": "2026-12-23T00:34:11.000Z"
+   },
+   "refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht": {
+    "key": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+    "name": null,
+    "deployedAt": "2026-07-14T14:07:17.000Z",
+    "lastUsedAt": "2026-12-23T00:18:18.000Z"
+   },
+   "pFee3tb7qh5z53jRF4PbLwmNd148Q8ypLNZbqsMeinA": {
+    "key": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
+    "name": null,
+    "deployedAt": "2026-12-08T02:49:42.000Z",
+    "lastUsedAt": "2026-12-23T00:04:11.000Z"
+   },
+   "2GTq96kiPYg2XbDwvcHha1gMTo2bjfiuCc72Z8bKq4HX": {
+    "key": "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL",
+    "name": null,
+    "deployedAt": "2025-01-15T18:24:52.000Z",
+    "lastUsedAt": "2026-07-28T13:42:25.000Z"
+   },
+   "indiXdKbsC4QSLQQnn6ngZvkqfywn6KgEeQbkGSpk1V": {
+    "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+    "name": "incentives_distribution",
+    "deployedAt": "2024-01-14T10:15:34.000Z",
+    "lastUsedAt": "2026-07-28T13:43:22.000Z"
+   },
+   "six7VWvxaGeSMGNoHxk57ZjtbmNEDaU5UmirDoGgYb6": {
+    "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+    "name": null,
+    "deployedAt": "2026-12-16T09:55:28.000Z",
+    "lastUsedAt": "2026-12-22T23:57:28.000Z"
+   },
+   "rand4M2SB9tZmTz37p9yEhXC6LtWnBJhBRXkjX2YmNH": {
+    "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+    "name": null,
+    "deployedAt": "2026-04-27T13:35:04.000Z",
+    "lastUsedAt": "2026-07-28T13:44:22.000Z"
+   },
+   "MCfgVNYfk5NmQQuyoM7BoUPoqpNtdkBQ1273AJVQk4x": {
+    "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+    "name": null,
+    "deployedAt": "2026-07-22T08:54:18.000Z",
+    "lastUsedAt": "2026-12-22T16:31:25.000Z"
+   },
+   "meRdrpyDCAbQxunjZSLmJ78GxQcn4fJUvqU93GoHZr1": {
+    "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+    "name": null,
+    "deployedAt": "2026-02-03T14:45:02.000Z",
+    "lastUsedAt": "2026-12-22T20:03:04.000Z"
+   },
+   "AtoMXWZvgxPLRzG2s1KsN9UKFREXD15j6PuP9aMXth5": {
+    "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
+    "name": "atomic_swap",
+    "deployedAt": "2025-11-01T07:28:47.000Z",
+    "lastUsedAt": "2026-11-05T05:47:16.000Z"
+   },
+   "Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G": {
+    "key": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
+    "name": null,
+    "deployedAt": "2026-11-30T23:07:06.000Z",
+    "lastUsedAt": "2026-11-30T23:07:06.000Z"
+   },
+   "5TAiuAh3YGDbwjEruC1ZpXTJWdNDS7Ur7VeqNNiHMmGV": {
+    "key": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
+    "name": null,
+    "deployedAt": "2026-11-25T20:39:53.000Z",
+    "lastUsedAt": "2026-12-23T00:48:00.000Z"
+   },
+   "RouterBmuRBkPUbgEDMtdvTZ75GBdSREZR5uGUxxxpb": {
+    "key": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
+    "name": null,
+    "deployedAt": "2026-12-01T02:34:24.000Z",
+    "lastUsedAt": "2026-12-22T21:23:48.000Z"
+   },
+   "jtogvBNH3WBSWDYD5FJfQP2ZxNTuf82zL8GkEhPeaJx": {
+    "key": "4ivLcnNLhe4cKdpV9b4jyEmxgbYWFgktHcTyyBvYavsD",
+    "name": null,
+    "deployedAt": "2023-11-27T21:18:20.000Z",
+    "lastUsedAt": "2026-12-22T02:48:38.000Z"
+   },
+   "zCNFkvPNsC72zcFZQ6R2ogGpN8BPE124y4bAJhCD2QC": {
+    "key": "5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe",
+    "name": null,
+    "deployedAt": "2026-12-01T03:51:43.000Z",
+    "lastUsedAt": "2026-12-16T20:57:42.000Z"
+   },
+   "zPAY457TttFCcaCoA3imYyEHc2sPvLMTQgVxjAfodSM": {
+    "key": "5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe",
+    "name": null,
+    "deployedAt": "2026-08-14T14:23:54.000Z",
+    "lastUsedAt": "2026-12-02T03:27:45.000Z"
+   },
+   "zVLTdc9GmsZ6zjS6bdSFWh7p3BdiPPyju9y82Cr7Vs3": {
+    "key": "5V5xqj4KkTawpaC1h1SQ6KYJecB5yb6bvXDggwzNhrbe",
+    "name": null,
+    "deployedAt": "2026-09-28T07:05:34.000Z",
+    "lastUsedAt": "2026-12-22T23:10:50.000Z"
+   },
+   "migR87BnBEkJbbDECLzRxhmNsQ44WMzhDCpCJhfPvR1": {
+    "key": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+    "name": null,
+    "deployedAt": "2026-01-21T19:41:12.000Z",
+    "lastUsedAt": "2026-12-16T02:14:05.000Z"
+   },
+   "reedm8Fd33kVxUUN9zHckwCxMvUPmNhY4A7BJWrCZ5A": {
+    "key": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
+    "name": "redeem",
+    "deployedAt": "2025-09-01T20:10:42.000Z",
+    "lastUsedAt": "2026-07-28T13:40:44.000Z"
+   },
+   "9Fcn3Fd4d5ocrb12xCUtEvezxcjFEAyHBPfrZDiPt9Qj": {
+    "key": "G2FCNGgQQ7MYyJvkXw1du86YGR6vXXejuQG9LsjX1kEs",
+    "name": null,
+    "deployedAt": "2025-02-21T11:45:35.000Z",
+    "lastUsedAt": "2026-07-28T13:44:41.000Z"
+   },
+   "F3uCCi2NQSJHkEJHjGjA5ZTwypBLtzMPYBvnBfnofAyj": {
+    "key": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+    "name": null,
+    "deployedAt": "2024-10-09T10:20:54.000Z",
+    "lastUsedAt": "2026-07-28T13:43:49.000Z"
+   },
+   "DeintXmrdZFgSKzEWcJWhK793HuqnfDydAPvHmayY5Xz": {
+    "key": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
+    "name": null,
+    "deployedAt": "2026-11-23T09:20:41.000Z",
+    "lastUsedAt": "2026-12-22T23:20:57.000Z"
+   },
+   "2DNbzPochEcyCcWMbL4d9S3u9QqQEj5bbe6cSZFvKsbh": {
+    "key": "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS",
+    "name": null,
+    "deployedAt": "2026-12-07T20:24:28.000Z",
+    "lastUsedAt": "2026-12-23T00:53:28.000Z"
+   },
+   "8AaozPoht8jLRFLYGwch6j1qMRHRfncvFkgot6y1GEGE": {
+    "key": "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS",
+    "name": null,
+    "deployedAt": "2026-05-04T19:47:52.000Z",
+    "lastUsedAt": "2026-07-28T13:44:20.000Z"
+   },
+   "6b3b81t9y4mVmiQWG9CwpEz41vyZMGNum6aP44AYm7h3": {
+    "key": "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS",
+    "name": null,
+    "deployedAt": "2026-04-16T20:07:47.000Z",
+    "lastUsedAt": "2026-07-28T13:43:27.000Z"
+   },
+   "storeD7bEkywTTMrje19WRoyrkEhbhrvyjVnLxWih6a": {
+    "key": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
+    "name": null,
+    "deployedAt": "2026-06-19T19:51:44.000Z",
+    "lastUsedAt": "2026-12-23T00:51:13.000Z"
+   },
+   "stakecNP3FpiExZPCgZfqRgumVzi6dNqnfrjwXyTgeH": {
+    "key": "J5K5tWj3nKfxuSkAJ25WTMf4u5EsxJRfUoRKKxgrfFGV",
+    "name": null,
+    "deployedAt": "2026-12-04T22:54:29.000Z",
+    "lastUsedAt": "2026-12-23T00:51:13.000Z"
+   },
+   "CVAU7TAbdfv7s6rxSmcNKg2AGswZAChXaovoKdvxVs5Q": {
+    "key": "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM",
+    "name": "clend_vaults",
+    "deployedAt": "2025-12-23T04:12:09.000Z",
+    "lastUsedAt": "2026-11-17T07:28:00.000Z"
+   },
+   "C73nDAFn23RYwiFa6vtHshSbcg8x6BLYjw3bERJ3vHxf": {
+    "key": "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM",
+    "name": "clend",
+    "deployedAt": "2026-01-12T20:23:49.000Z",
+    "lastUsedAt": "2026-12-16T19:37:29.000Z"
+   },
+   "FLameGi7e6q6oDf4osFqQFtFJureWKKpnMFU4JmiRDvF": {
+    "key": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+    "name": null,
+    "deployedAt": "2026-07-08T22:27:15.000Z",
+    "lastUsedAt": "2026-12-23T00:43:01.000Z"
+   },
+   "MantRCCmk1RtTuLQZfJ7KVQhECoUsavXdhzQdWfd3QY": {
+    "key": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+    "name": null,
+    "deployedAt": "2026-11-30T18:58:41.000Z",
+    "lastUsedAt": "2026-12-23T00:53:29.000Z"
+   },
+   "PrtuqNtGg3ssmMP3mwj4cqzCm1yM69qdjexfgUQTqkL": {
+    "key": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+    "name": null,
+    "deployedAt": "2026-10-23T19:39:39.000Z",
+    "lastUsedAt": "2026-12-23T00:31:37.000Z"
+   },
+   "mLCzffjGP4UsUKEhfHND16dZUdJLwZv3LWAR55SwU6D": {
+    "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+    "name": null,
+    "deployedAt": "2026-12-09T17:07:14.000Z",
+    "lastUsedAt": "2026-12-10T19:41:21.000Z"
+   },
+   "DSTNyVLdoKxTYSjzCQ5191wozVChdVD8qCcFWZwMMX37": {
+    "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+    "name": null,
+    "deployedAt": "2026-11-05T19:08:17.000Z",
+    "lastUsedAt": "2026-12-23T00:50:02.000Z"
+   },
+   "SPURp82qAR9nvzy8j1gP31zmzGytrgDBKcpGzeGkka8": {
+    "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+    "name": null,
+    "deployedAt": "2026-11-06T21:03:19.000Z",
+    "lastUsedAt": "2026-11-13T21:47:50.000Z"
+   },
+   "FATEX7qHcbWRip7scfUMFa1VbLWZzscy8Bfj68LexYtP": {
+    "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+    "name": null,
+    "deployedAt": "2026-05-17T15:18:09.000Z",
+    "lastUsedAt": "2026-12-23T00:42:26.000Z"
+   },
+   "FoRTUqpCaR3MYs2VFYuQNkzfJruzDWxxiJEGk9bFhib7": {
+    "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+    "name": null,
+    "deployedAt": "2026-11-06T21:02:55.000Z",
+    "lastUsedAt": "2026-11-06T21:02:55.000Z"
+   },
+   "cuckooP4swVxi35NgMSXugRkwBAGX8vdTKZHfrcDrAa": {
+    "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
+    "name": null,
+    "deployedAt": "2026-05-17T17:28:44.000Z",
+    "lastUsedAt": "2026-12-23T00:49:59.000Z"
+   },
+   "UMnFStVeG1ecZFc2gc5K3vFy3sMpotq8C91mXBQDGwh": {
+    "key": "B6dmr2UAn2wgjdm3T4N1Vjd8oPYRRTguByW7AEngkeL6",
+    "name": null,
+    "deployedAt": "2025-11-12T02:37:43.000Z",
+    "lastUsedAt": "2026-12-20T14:16:50.000Z"
+   },
+   "nftLCKeTyUDpWVbZ6SHsKDS5CswjD6Yb5zAzR8pcQ5w": {
+    "key": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+    "name": null,
+    "deployedAt": "2026-07-01T11:17:35.000Z",
+    "lastUsedAt": "2026-12-13T03:38:32.000Z"
+   },
+   "9qWEUss4PnL8kTPrnG96BpMqWZTrRo38RsqKapuSsmJK": {
+    "key": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+    "name": null,
+    "deployedAt": "2024-11-08T10:36:08.000Z",
+    "lastUsedAt": "2026-07-28T13:41:03.000Z"
+   },
+   "strn1sS2qKxs7SgJ1xx4trPKSWdqxFim6HFG9ETXiCL": {
+    "key": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+    "name": null,
+    "deployedAt": "2024-06-11T15:23:04.000Z",
+    "lastUsedAt": "2026-07-28T13:44:16.000Z"
+   },
+   "springAQ2HDk1sWyASpkTZWVSYLcGdadMGs5BgwicHS": {
+    "key": "5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7",
+    "name": null,
+    "deployedAt": "2026-11-24T11:33:04.000Z",
+    "lastUsedAt": "2026-12-11T19:58:48.000Z"
+   },
+   "3ZfZY9sRNNaFUY4w6a12DU8KArgWjHgi6KTz83Y4RN7o": {
+    "key": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+    "name": null,
+    "deployedAt": "2026-01-09T09:21:19.000Z",
+    "lastUsedAt": "2026-07-28T13:40:30.000Z"
+   },
+   "BYrEa363GeActic949HkNmw7VGBf9k7awKEqCTZvPuT4": {
+    "key": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+    "name": null,
+    "deployedAt": "2026-11-11T08:19:51.000Z",
+    "lastUsedAt": "2026-12-23T00:31:37.000Z"
+   },
+   "REALKVQcx2GMAyY46MUN3aTXG9xy1pXKRwPEC2swRpd": {
+    "key": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+    "name": null,
+    "deployedAt": "2026-01-08T09:58:25.000Z",
+    "lastUsedAt": "2026-07-28T13:44:50.000Z"
+   },
+   "BjAhKrLD5bPp8NAUbmRpz5tny9r4yzY1pdW55p7rBN3e": {
+    "key": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+    "name": null,
+    "deployedAt": "2025-12-08T08:24:13.000Z",
+    "lastUsedAt": "2026-07-28T13:44:31.000Z"
+   },
+   "REALAxzVMtLGvqBbpAzYc1Wt6fFn9oMjMn5AzmsY7hY": {
+    "key": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
+    "name": null,
+    "deployedAt": "2025-12-08T08:21:47.000Z",
+    "lastUsedAt": "2026-07-28T13:43:34.000Z"
+   },
+   "HARVSXaBpt1TuD4PvqnscCQLzAWgDzGpkDadr76a489L": {
+    "key": "Dv7TZA3MMEAkmwvnkhq9T6Rg7T2xWBSFDgwndJzCximb",
+    "name": null,
+    "deployedAt": "2025-07-04T14:58:39.000Z",
+    "lastUsedAt": "2026-12-22T17:03:09.000Z"
+   },
+   "xRayKBTwoDMpH5dzAJF8cnsL81BHq7iEfVyscmw8GjC": {
+    "key": "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ",
+    "name": null,
+    "deployedAt": "2024-01-25T07:40:17.000Z",
+    "lastUsedAt": "2026-07-28T13:44:32.000Z"
+   },
+   "hgovkRU6Ghe1Qoyb54HdSLdqN7VtxaifBzRmh9jtd3S": {
+    "key": "89oNwxpAssUhCHcMYd5zNrqGcGtW5kdPTfazTnNnRqst",
+    "name": null,
+    "deployedAt": "2023-08-10T18:39:14.000Z",
+    "lastUsedAt": "2026-11-15T03:07:58.000Z"
+   },
+   "pvr1pJdeAcW6tzFyPRSmkL5Xwysi1Tq79f7KF2XB4zM": {
+    "key": "89oNwxpAssUhCHcMYd5zNrqGcGtW5kdPTfazTnNnRqst",
+    "name": "position_voting_rewards",
+    "deployedAt": "2024-10-28T17:45:37.000Z",
+    "lastUsedAt": "2026-07-28T13:44:04.000Z"
+   }
   }
  }
 }

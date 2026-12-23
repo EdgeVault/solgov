@@ -365,7 +365,7 @@ async function reVerifyAll(conn: Connection, reason: string) {
   lastReVerify = now;
 
   const items = [...MULTISIGS, ...trackedItems()];
-  for (let i = 0; i < items.length; i += 100) await readMultisigs(conn, items.slice(i, i + 100), reason);
+  await readMultisigs(conn, items, reason);
 }
 
 // The part of a ProgramData account that holds the deploy slot and the upgrade key.
@@ -374,9 +374,13 @@ const PROGRAM_DATA_HEADER = { offset: 0, length: 45 };
 const MULTISIGS = WATCH_LIST.filter(w => w.type !== 'authority');
 const trackedItems = () => listTracked().map(m => ({ name: m.label, address: m.address, type: 'v4' as const }));
 
-// Reads up to 100 multisigs in one call and compares each with its stored settings, in the same queue as
+// Reads the multisigs in batches of 100, the most one call can take, and compares each with its stored settings, in the same queue as
 // live notifications and skipping any read older than one already processed.
-async function readMultisigs(conn: Connection, items: { name: string; address: string }[], reason: string) {
+async function readMultisigs(conn: Connection, all: { name: string; address: string }[], reason: string) {
+  for (let i = 0; i < all.length; i += 100) await readMultisigBatch(conn, all.slice(i, i + 100), reason);
+}
+
+async function readMultisigBatch(conn: Connection, items: { name: string; address: string }[], reason: string) {
   try {
     const { context, value: infos } = await conn.getMultipleAccountsInfoAndContext(items.map(w => new PublicKey(w.address)), 'confirmed');
     console.log(`[RE-VERIFY] ${reason}: read ${items.length} multisigs in 1 RPC`);
@@ -644,6 +648,22 @@ async function handleAdminNotification(account: string, value: any) {
   if (alerts.length) await adminWatcher.writeSnapshot();
 }
 
+async function readHourlyAdmin(conn: Connection) {
+  const targets = adminWatcher?.targets.filter(t => t.hourly) ?? [];
+  if (!targets.length) return;
+  try {
+    const { context, value } = await conn.getMultipleAccountsInfoAndContext(targets.map(t => new PublicKey(t.account)), 'confirmed');
+    targets.forEach((t, i) => {
+      const info = value[i];
+      if (info) enqueue(t.account, async () => {
+        if (!isStaleSlot(t.account, context.slot)) await handleAdminNotification(t.account, { owner: info.owner.toBase58(), data: [info.data.toString('base64'), 'base64'] });
+      });
+    });
+  } catch (e: any) {
+    console.error(`[ADMIN] hourly read failed: ${e.message?.slice(0, 80)}`);
+  }
+}
+
 // Reads every admin account again, so a change missed while the socket was down is reported, and stamps
 // the public snapshot with the time of this read.
 let lastAdminRead = 0;
@@ -726,6 +746,7 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
     }
 
     for (const t of adminWatcher?.targets || []) {
+      if (t.hourly) continue;
       subId++;
       pendingByReqId.set(subId, { name: t.name, address: t.account, type: 'admin-state' });
       ws.send(JSON.stringify({ jsonrpc: '2.0', id: subId, method: 'accountSubscribe', params: [t.account, { encoding: 'base64', commitment: 'confirmed' }] }));
@@ -873,8 +894,8 @@ async function main() {
 
   console.log('Loading initial state (batched)...');
   try {
-    const pubkeys = MULTISIGS.map(w => new PublicKey(w.address));
-    const infos = await conn.getMultipleAccountsInfo(pubkeys, 'confirmed');
+    const infos: Awaited<ReturnType<Connection['getMultipleAccountsInfo']>> = [];
+    for (let i = 0; i < MULTISIGS.length; i += 100) infos.push(...await conn.getMultipleAccountsInfo(MULTISIGS.slice(i, i + 100).map(w => new PublicKey(w.address)), 'confirmed'));
     for (let i = 0; i < MULTISIGS.length; i++) {
       const info = infos[i];
       if (!info) {
@@ -888,8 +909,7 @@ async function main() {
       }
     }
     lastReVerify = Date.now();
-    const tracked = trackedItems();
-    for (let i = 0; i < tracked.length; i += 100) await readMultisigs(conn, tracked.slice(i, i + 100), 'start-up');
+    await readMultisigs(conn, trackedItems(), 'start-up');
   } catch (e: any) {
     console.error('Initial state batch fetch failed:', e.message?.slice(0, 60));
   }
@@ -955,6 +975,7 @@ async function main() {
   console.log(`\nStarting WebSocket listener (${WATCH_LIST.length} accounts + ${programDataWatch.length} program data + ${adminWatcher?.targets.length || 0} admin accounts)...\n`);
   connectWebSocket(conn, programDataWatch);
   setInterval(() => { void reVerifyAll(conn, 'every 6h'); void recheckPrograms(conn, programDataWatch); void recheckAdmin(conn, 'every 6h'); }, 6 * 3600_000);
+  setInterval(() => { void readHourlyAdmin(conn); }, 3600_000);
 
   try {
     const { watchRegistry } = require('./user-tracked-multisigs');

@@ -48,7 +48,10 @@ export function dropNotTheirs(state: Obj): Obj {
   if (isObj(out._pendingUpgrades)) out._pendingUpgrades = { ...out._pendingUpgrades, results: Array.isArray(out._pendingUpgrades.results) ? out._pendingUpgrades.results.filter((r: Obj) => !MULTISIGS.has(r?.multisig)) : out._pendingUpgrades.results };
   for (const key of ['_adminPath', '_publicCommitsAhead']) if (isObj(out[key])) out[key] = { ...out[key], results: kept(out[key].results, 'program') };
   if (isObj(out._programDeploys) && isObj(out._programDeploys.programs)) {
-    out._programDeploys = { ...out._programDeploys, programs: Object.fromEntries(Object.entries(out._programDeploys.programs).filter(([id]) => !PROGRAMS.has(id))) };
+    const own = (list: Obj) => Object.fromEntries(Object.entries(list).filter(([id]) => !PROGRAMS.has(id)));
+    out._programDeploys = { ...out._programDeploys, programs: own(out._programDeploys.programs) };
+    const more = out._programDeploys.keyPrograms;
+    if (isObj(more) && isObj(more.programs)) out._programDeploys.keyPrograms = { ...more, programs: own(more.programs) };
   }
   return out;
 }

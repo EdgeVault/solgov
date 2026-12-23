@@ -40,6 +40,8 @@ export const signerView = (m: { key: string; role: string }): SignerView => ({
 
 // "Program upgrade (Steward, Validator History and 5 more)" is named "Program upgrade"; the rest joins the scope.
 const split = (role: string) => { const m = /^(.+?)\s*\((.+)\)$/.exec(role); return m ? { name: plain(m[1]), rest: m[2] } : { name: plain(role), rest: null }; };
+// The name inside a sentence, without saying multisig twice.
+export const called = (name: string) => (name === 'Main multisig' ? 'main multisig' : /multisig$/i.test(name) ? name : `${name} multisig`);
 const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 // "3/6 (10 total)" holds approvals, voting signers and members.
@@ -79,9 +81,15 @@ export function apart(m: MultisigView, all: MultisigView[]): string | null {
   if (!mine?.length || !rest.length) return null;
   const others = new Set(rest.flatMap((x) => x.signers!.filter((s) => s.canVote).map((s) => s.key)));
   const n = mine.filter((s) => others.has(s.key)).length;
-  const where = rest.length === 1 ? `on the ${rest[0].name} multisig` : `on another of the ${rest.length + 1} multisigs solgov has signer lists for`;
+  const where = rest.length === 1 ? `on the ${called(rest[0].name)}` : `on another of the ${rest.length + 1} multisigs solgov has signer lists for`;
   return n === 0 ? `None of its voting signers can vote ${where}.` : `${n === mine.length ? `All ${n} of its` : `${n} of its ${mine.length}`} voting signers can also vote ${where}.`;
 }
+
+// The council that can also approve a change for a DAO, from "4/7".
+export const councilOf = (r: Pick<GovernanceRole, 'council'> | undefined): { threshold: number; seats: number } | null => {
+  const m = /^(\d+)\/(\d+)$/.exec(r?.council ?? '');
+  return m ? { threshold: +m[1], seats: +m[2] } : null;
+};
 
 function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null {
   const read = r.address ? live.liveProgramDeploys?.multisigs?.[r.address] : undefined;
@@ -98,7 +106,7 @@ function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null 
     id: id(name), name, scope: [rest && !r.scope.includes(rest) ? rest : null, r.scope].filter(Boolean).join('. ') || null, address: r.address, main: false,
     basis: read ? 'read' : r.status === 'verified' ? 'recorded' : r.status,
     path: dao
-      ? { kind: 'dao', threshold: null, voters: null, members: null, timelockSeconds: null, timelockText: r.timelock, version: null }
+      ? { kind: 'dao', threshold: null, voters: null, members: null, timelockSeconds: null, timelockText: r.timelock, version: null, council: councilOf(r) }
       : {
           kind: 'multisig', threshold: n!.threshold, voters: n!.voters, members: n!.members,
           timelockSeconds: v3 ? null : secs, timelockText: v3 ? 'N/A' : secs !== null ? formatTimelock(secs) : r.timelock,

@@ -17,9 +17,15 @@ const title = (label: string) => {
 function describe(h: AdminHolder | null): string {
   if (!h) return 'None set';
   if (h.kind === 'immutable') return 'Nobody (fixed)';
-  if (h.kind === 'dao-treasury') return 'DAO';
+  if (h.kind === 'dao-treasury') return h.vote?.by === 'council' && h.vote.council ? `DAO council ${h.vote.council.threshold}/${h.vote.council.seats}` : 'DAO';
   if (h.kind === 'multisig-vault') return `Multisig ${h.threshold}/${h.memberCount} · ${timelock(h.timeLock)}`;
-  return 'Unlinked key';
+  return h.wallet ? 'One wallet' : 'Unlinked key';
+}
+
+// Every key solgov reads for a protocol, which can sit in the settings of several of its programs.
+export function adminKeysOf(watch: AdminWatch | null | undefined, protocol: string) {
+  const targets = watch?.targets.filter(t => t.protocol === protocol) ?? [];
+  return targets.length ? { ...targets[0], fields: targets.flatMap(t => t.fields.map(f => ({ ...f, account: t.account }))) } : null;
 }
 
 // Who holds a protocol's admin keys, in a few words.

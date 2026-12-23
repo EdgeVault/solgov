@@ -443,8 +443,11 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
       signers = 'one wallet key';
       wait = 'none';
     } else if (version === 'Realms DAO') {
-      lead = 'Changes go through a token-holder vote (Realms DAO), not a multisig.';
-      signers = 'DAO vote';
+      const council = (sp?.governanceRoles ?? []).find((r: any) => r.address === sp.authorityAddress)?.council?.split('/');
+      lead = council
+        ? `Changes go through a vote of token holders or through the DAO's council when ${council[0]} of its ${council[1]} seats agree, not a multisig.`
+        : 'Changes go through a token-holder vote (Realms DAO), not a multisig.';
+      signers = council ? `DAO vote or ${council[0]}/${council[1]} council` : 'DAO vote';
       wait = null;
     } else if (version === 'Appchain') {
       lead = 'Most of it runs outside Solana mainnet. solgov has not verified a multisig for it yet.';

@@ -409,6 +409,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   {d.oracles ? d.oracles.names.join(', ') : none('Not read for this protocol')}
                   <Notes>
                     {d.oracles ? <small>{d.oracles.note}</small> : null}
+                    {d.oracles?.source ? <small><a href={d.oracles.source}>Source</a></small> : null}
                   </Notes>
                 </dd>
               </div>
@@ -425,6 +426,27 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                         <a href={p.insurance.source}>Source</a>
                       </small>
                     ) : null}
+                  </Notes>
+                </dd>
+              </div>
+              <div>
+                <dt>Audits</dt>
+                <dd>
+                  {d.audits.label}
+                  <Notes>
+                    {d.audits.sub ? <small>The {d.audits.sub.replace('latest ', 'latest is from ')}.</small> : null}
+                    {d.audits.note ? <small>{d.audits.note}</small> : null}
+                    {d.audits.source ? <small><a href={d.audits.source}>Source</a></small> : null}
+                  </Notes>
+                </dd>
+              </div>
+              <div>
+                <dt>Bug bounty</dt>
+                <dd>
+                  {d.bounty.label}
+                  <Notes>
+                    {d.bounty.note ? <small>{d.bounty.note}</small> : null}
+                    {d.bounty.source ? <small><a href={d.bounty.source}>Source</a></small> : null}
                   </Notes>
                 </dd>
               </div>

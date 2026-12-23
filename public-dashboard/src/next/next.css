@@ -87,6 +87,7 @@ html[data-theme='dark']:has(.sg) { background: var(--sg-dark-ground); }
 .sg-seg button { padding: 4px 12px; min-height: 30px; }
 .sg-seg button[aria-pressed='true'] { background: var(--ink); color: var(--ground); font-weight: 600; }
 .sg-seg button + button { border-left: 1px solid var(--edge); }
+.sg-seg.views { margin-top: 16px; }
 /* One line under the header, shown only while the page is on its saved copy. */
 .sg-sub { font-size: var(--t-fine); color: var(--muted); }
 .sg-sub .st { display: block; padding: 8px 0; line-height: 1.4; }

@@ -1,23 +1,26 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Latest } from './Use'
+import { usd } from './model'
 import type { Site, PView } from './model'
 import { ChangePath, PathGlyph, sentence, shortText } from './ChangePath'
 import { useRows } from './Grow'
 import { Pending } from './Pending'
 import { Term } from './Term'
 import { Logo } from './Logo'
-import { Keys, QuickBrief, QuickView } from './Glance'
+import { exploited, Keys, QuickBrief, QuickView } from './Glance'
 import { mapHref } from './linkText'
 import { fmtDate, fmtDateTime, fmtTvl, isBlank, tvlSay } from './fmt'
 import { useSwipe } from './touch'
 import { KIND_LABEL, Link, Mark, memory, Named, pathOf, Rest, RowPlus, setupText, SOME, Strip, useNarrow, usePhone } from './ui'
 
-type SortKey = 'tvl' | 'name' | 'wait' | 'upgrade'
+type SortKey = 'tvl' | 'name' | 'wait' | 'upgrade' | 'audits' | 'bounty'
 const SORTS: Record<SortKey, string> = {
   tvl: 'Highest TVL',
   name: 'Name A to Z',
   wait: 'Longest wait',
   upgrade: 'Latest upgrade',
+  audits: 'Most audit firms',
+  bounty: 'Largest bug bounty',
 }
 
 function sorted(list: PView[], key: SortKey): PView[] {
@@ -25,6 +28,7 @@ function sorted(list: PView[], key: SortKey): PView[] {
   if (key === 'name') return a.sort((x, y) => x.name.localeCompare(y.name))
   if (key === 'wait') return a.sort((x, y) => (y.timelockSeconds ?? -1) - (x.timelockSeconds ?? -1) || (y.tvl ?? 0) - (x.tvl ?? 0))
   if (key === 'upgrade') return a.sort((x, y) => (y.lastUpgrade ?? '').localeCompare(x.lastUpgrade ?? ''))
+  if (key === 'audits' || key === 'bounty') return a.sort((x, y) => y.details[key].rank - x.details[key].rank || (y.tvl ?? 0) - (x.tvl ?? 0))
   return a.sort((x, y) => (y.tvl ?? -1) - (x.tvl ?? -1))
 }
 
@@ -132,6 +136,8 @@ export default function Home({ site }: { site: Site }) {
   const picked = [setup, wait, breaker, insured, built].filter((v) => v !== 'all').length
   const { toggle, state } = useRows(memory.open, (open) => (memory.open = open))
   const [all, setAll] = useState(memory.all)
+  const [view, setView] = useState(memory.view)
+  const safety = view === 'money' && !compact
   const some = compact && !all && !q.trim() && !filtered && rows.length > SOME
 
   // Phones get the list first. The latest changes and the large drawing come after it.
@@ -284,6 +290,15 @@ export default function Home({ site }: { site: Site }) {
                 </select>
               </label>
             </div>
+            {compact ? null : (
+              <div className="sg-seg views" role="group" aria-label="What the table compares">
+                {([['control', 'Who controls it'], ['money', 'Money and checks']] as const).map(([v, t]) => (
+                  <button key={v} type="button" aria-pressed={view === v} onClick={() => { memory.view = v; setView(v) }}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
             <p className="sg-note gap" aria-live="polite">
               {rows.length === site.list.length ? '' : `${rows.length} found.`}{' '}
               {filtered ? (
@@ -301,7 +316,7 @@ export default function Home({ site }: { site: Site }) {
                   Clear the filters
                 </button>
               ) : null}{' '}
-              {phone ? '' : `${read} Where it says not checked or not read solgov hasn't looked yet.`}
+              {phone ? '' : `${read} ${safety ? "Not found means the team's documents were searched and nothing came up, while not checked means they couldn't be opened." : "Where it says not checked or not read solgov hasn't looked yet."}`}
             </p>
           </caption>
           <thead>
@@ -316,6 +331,21 @@ export default function Home({ site }: { site: Site }) {
                   TVL
                 </button>
               </th>
+              {safety ? (
+                <>
+                  <th scope="col">Insurance</th>
+                  <th scope="col" aria-sort={sort === 'bounty' ? 'descending' : undefined}>
+                    <button type="button" onClick={() => setSort('bounty')}>Bug bounty</button>
+                  </th>
+                  <th scope="col" aria-sort={sort === 'audits' ? 'descending' : undefined}>
+                    <button type="button" onClick={() => setSort('audits')}>Audits</button>
+                  </th>
+                  <th scope="col">Price sources</th>
+                  <th scope="col"><Term k="verifiedBuild">Verified build</Term></th>
+                  <th scope="col" className="num">Exploits on record</th>
+                </>
+              ) : (
+                <>
               <th scope="col" className="h-path" aria-sort={sort === 'wait' ? 'descending' : undefined}>
                 <button type="button" onClick={() => setSort('wait')}>
                   Approvals and wait
@@ -338,6 +368,8 @@ export default function Home({ site }: { site: Site }) {
                   Last upgrade
                 </button>
               </th>
+                </>
+              )}
               <th scope="col" className="c-pm"><span className="vh">Quick view</span></th>
             </tr>
           </thead>
@@ -348,6 +380,7 @@ export default function Home({ site }: { site: Site }) {
               const on = st === 'open'
               const src = p.details.oracles?.names ?? []
               const none = site.source === 'loading' ? 'Loading' : 'Not read'
+              const { own, hit } = exploited(p)
               return (
                 <Fragment key={p.slug}>
                   <tr
@@ -378,6 +411,28 @@ export default function Home({ site }: { site: Site }) {
                     ) : (
                       <>
                     <td className="num c-tvl" data-l="TVL">{p.tvl ? fmtTvl(p.tvl) : <span title="DefiLlama has no figure">N/A</span>}</td>
+                    {safety ? (
+                      <>
+                    <td className={isBlank(p.insurance.label) ? 'c-x mut' : 'c-x'} data-l="Insurance">{p.insurance.label}</td>
+                    <td className={p.details.bounty.blank ? 'c-x mut' : 'c-x'} data-l="Bug bounty">{p.details.bounty.label}</td>
+                    <td className={p.details.audits.blank ? 'c-x mut' : 'c-x'} data-l="Audits">
+                      {p.details.audits.label}
+                      {p.details.audits.sub ? <span className="psub">{p.details.audits.sub.replace('latest ', '')}</span> : null}
+                    </td>
+                    <td className={src.length && !isBlank(src[0]) ? 'c-y' : 'c-y mut'} data-l="Price sources">
+                      {src[0]?.replace(/ \(.*\)$/, '') ?? none}
+                      {src.length > 1 ? <span className="psub">and {src.length - 1} more</span> : null}
+                    </td>
+                    <td className={p.verifiedBuild ? 'c-x' : 'c-x mut'} data-l="Verified build">
+                      {p.verifiedBuild === true ? 'Found' : p.verifiedBuild === 'partial' ? 'Some programs' : p.verifiedBuild === false ? 'None found' : 'Not checked'}
+                    </td>
+                    <td className={hit ? 'num c-up' : 'num c-up mut'} data-l="Exploits on record">
+                      {hit ? usd(hit.amountUsd) : 'None'}
+                      {hit ? <span className="psub">{own.length ? fmtDate(hit.date) : `at ${hit.name}`}</span> : null}
+                    </td>
+                      </>
+                    ) : (
+                      <>
                     <td className="c-path">
                       <span className="gl">
                         <PathGlyph s={s} style={memory.slug === p.slug ? { viewTransitionName: 'sg-path' } : undefined} />
@@ -397,7 +452,7 @@ export default function Home({ site }: { site: Site }) {
                       {p.admin ? p.admin.short.replace('Not linked to', 'Not linked, to').split(', ').map((x, i) => (i ? <span key={x} className="psub">{x}</span> : x)) : none}
                       {p.admin && p.admin.more > 0 ? <span className="psub">and {p.admin.more} more</span> : null}
                     </td>
-                    <td className={src.length ? 'c-y' : 'c-y mut'} data-l="Price sources">
+                    <td className={src.length && !isBlank(src[0]) ? 'c-y' : 'c-y mut'} data-l="Price sources">
                       {src[0]?.replace(/ \(.*\)$/, '') ?? none}
                       {src.length > 1 ? <span className="psub">and {src.length - 1} more</span> : null}
                     </td>
@@ -405,6 +460,8 @@ export default function Home({ site }: { site: Site }) {
                       {p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded'}
                       {p.lastUpgrade ? <span className="psub">{p.upgradesLast30d} in 30 days</span> : null}
                     </td>
+                      </>
+                    )}
                       </>
                     )}
                     <RowPlus name={p.shortName} on={on} controls={`q-${p.slug}`} toggle={() => toggle(p.slug)} />

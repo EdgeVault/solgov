@@ -5,7 +5,9 @@ import type { Protocol } from '../data/protocols';
 import { GOV_PROFILES, GOV_PROFILES_AS_OF } from '../data/governance';
 import custody from '../data/token-custody.json';
 import type { LiveDataResult } from '../hooks/useLiveData';
-import { joined } from './fmt';
+import { CONNECTIONS, CONNECTIONS_CHECKED } from '../data/connections';
+import { FACTS, FACTS_READ } from '../data/facts';
+import { fmtDate, joined } from './fmt';
 
 interface HolderView { owner: string; name: string | null; tags: string[]; usd: number | null; pct: number; custody: string; linked: number | null }
 export interface TokenView {
@@ -14,6 +16,8 @@ export interface TokenView {
   listFrom: string | null; // set when only the balances were read again, with the day the list was last read in full
   program: string | null; powers: string[] | null;
 }
+// One short answer that can sit beside the same answer for every other protocol.
+export interface Metric { label: string; sub: string | null; note: string | null; source: string | null; blank: boolean; rank: number }
 export interface DetailsView {
   tvlNote: string | null;
   keyUse: { label: string; note: string | null } | null;
@@ -25,7 +29,9 @@ export interface DetailsView {
   programTimelock: 'read' | 'docs' | null;
   splitAuthority: boolean | null;
   rolesSource: string | null;
-  oracles: { names: string[]; note: string } | null;
+  oracles: { names: string[]; note: string; source?: string } | null;
+  audits: Metric;
+  bounty: Metric;
   token: TokenView | null;
   contacts: { programs: number; withTxt: number; withMeta: number; contact: string | null; policy: string | null } | null;
   stated: { compliance: string[]; complianceLink: string | null; custody: string | null; custodyNote: string | null; other: string | null; updatedAt: string | null } | null;
@@ -141,7 +147,41 @@ function oraclesOf(key: string, live: LiveDataResult): DetailsView['oracles'] {
     const extra = seen.filter(x => !cfg.networks!.some(c => c.toLowerCase().startsWith(x.toLowerCase()) || x.toLowerCase().startsWith(c.toLowerCase())));
     return { names: sources([...cfg.networks, ...extra]), note: `This was read on-chain from ${(cfg.marketsTotal ?? 0) > read ? `${read.toLocaleString('en-GB')} of its ${cfg.marketsTotal!.toLocaleString('en-GB')} market or reserve accounts and the sample can include markets no longer in use` : `${read} market or reserve account${read === 1 ? '' : 's'}`}.${extra.length ? ` ${joined(sources(extra))} ${extra.length === 1 ? 'was' : 'were'} seen in recent transactions but not in those accounts.` : ''}` };
   }
-  return seen.length ? { names: sources(seen), note: "This comes from recent transactions because the oracle accounts the protocol is set to use weren't read." } : null;
+  if (seen.length) return { names: sources(seen), note: "This comes from recent transactions because the oracle accounts the protocol is set to use weren't read." };
+  const f = FACTS[key]?.prices;
+  if (f) return { names: f.names, note: `${f.say} This was read on ${fmtDate(FACTS_READ)}.`, source: f.src };
+  if (f === null) return { names: ['None named'], note: `Its documents were searched on ${fmtDate(FACTS_READ)} and don't name an outside price source.` };
+  // The map's links were each checked, so a protocol with a price link there isn't left blank here.
+  const links = (CONNECTIONS[key] ?? []).filter(c => c.kind === 'prices');
+  if (!links.length) return null;
+  const docs = links.filter(c => c.basis === 'docs').map(c => c.on);
+  return {
+    names: links.map(c => c.on),
+    note: `${docs.length === links.length ? "This comes from the team's documents" : docs.length ? `${joined(docs)} ${docs.length === 1 ? 'comes' : 'come'} from the team's documents and the rest was read from the protocol itself` : 'This was read from the protocol itself'} and was checked on ${fmtDate(CONNECTIONS_CHECKED)}.${links.map(c => c.note).filter(Boolean).slice(0, 1).map(n => ` ${n}`).join('')}`,
+  };
+}
+
+const UNREAD: Metric = { label: 'Not checked', sub: null, note: "solgov couldn't open this team's documents or found none to check.", source: null, blank: true, rank: -2 };
+const MISSING: Metric = { label: 'Not found', sub: null, note: `solgov looked on ${fmtDate(FACTS_READ)} and found nothing public.`, source: null, blank: true, rank: -1 };
+
+function auditsOf(p: Protocol): Metric {
+  const a = FACTS[p.name]?.audits;
+  if (a === null) return MISSING;
+  if (!a || a === 'unread') return UNREAD;
+  const one = a.by.length === 1;
+  return {
+    label: one ? a.by[0] : `${a.by.length} firms`, sub: a.latest ? `latest ${a.latest.replace(/^([A-Z][a-z]{2})[a-z]+ /, '$1 ')}` : null,
+    note: one ? a.say ?? null : `These were done by ${joined(a.by)}.${a.say ? ` ${a.say}` : ''}`, source: a.src ?? p.publicDocs?.source ?? null, blank: false, rank: a.by.length,
+  };
+}
+
+const money = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
+
+function bountyOf(p: Protocol): Metric {
+  const b = FACTS[p.name]?.bounty;
+  if (b === null) return MISSING;
+  if (!b || b === 'unread') return UNREAD;
+  return { label: b.usd ? `Up to ${money(b.usd)}` : b.label!, sub: null, note: b.say ?? null, source: b.src ?? p.publicDocs?.source ?? null, blank: false, rank: b.usd ?? 0 };
 }
 
 const KEY_USE: Record<string, string> = { both: 'Program upgrades and treasury', 'program-upgrade': 'Program upgrades', treasury: 'Treasury', unknown: 'Not established' };
@@ -174,6 +214,8 @@ export function detailsOf(p: Protocol, live: LiveDataResult): DetailsView {
     splitAuthority: keys.length > 1 ? new Set(keys).size > 1 : null,
     rolesSource: p.governanceRolesSource ?? null,
     oracles: oraclesOf(p.name, live),
+    audits: auditsOf(p),
+    bounty: bountyOf(p),
     token: tokenOf(p, live),
     contacts: progs.length ? { programs: progs.length, withTxt: txt.length, withMeta: progs.filter(x => x.securityMetadata.exists).length, contact: txt.map(x => x.securityTxt.contacts).find(Boolean) ?? null, policy: txt.map(x => x.securityTxt.policy).find(Boolean) ?? null } : null,
     stated: d ? { compliance: d.compliance ?? [], complianceLink: d.complianceLink ?? null, custody: d.custodyModel ?? null, custodyNote: d.custodyNote ?? null, other: d.other ?? null, updatedAt: d.updatedAt ?? null } : null,

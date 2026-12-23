@@ -86,7 +86,7 @@ export function Scroll({ label, children }: { label: string; children: ReactNode
 }
 
 // `open` holds the rows whose quick view was open, so coming back finds the table as it was left.
-export const memory: { slug: string | null; picked: string | null; open: Set<string>; all: boolean } = { slug: null, picked: null, open: new Set(), all: false }
+export const memory: { slug: string | null; picked: string | null; open: Set<string>; all: boolean; view: 'control' | 'money' } = { slug: null, picked: null, open: new Set(), all: false, view: 'control' }
 
 const plainClick = (e: MouseEvent) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 

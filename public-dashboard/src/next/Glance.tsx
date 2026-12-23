@@ -48,7 +48,7 @@ const queued = (p: PView, none: (text: string) => string): string =>
   p.pending.length ? plural(p.pending.length, 'proposal') : p.kind === 'single-key' ? 'N/A' : none(p.pendingRead ? 'None' : 'Not read')
 
 // The protocol's own exploits with the largest to show first, or one elsewhere that affected it.
-function exploited(p: PView) {
+export function exploited(p: PView) {
   const own = p.exploits.filter((x) => x.role === 'exploited')
   return { own, hit: own.length ? own.reduce((a, b) => (b.amountUsd > a.amountUsd ? b : a)) : p.exploits[0] }
 }
@@ -74,6 +74,8 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
         [<Term k="adminKey">Admin keys</Term>, p.admin ? p.admin.short : none('Not read')],
         ['Price sources', p.details.oracles ? p.details.oracles.names.map((x) => x.replace(/ \(.*\)$/, '')).join(', ') : none('Not read')],
         ['Insurance', p.insurance.label],
+        ['Audits', <>{p.details.audits.label}{p.details.audits.sub ? `, ${p.details.audits.sub}` : ''}</>],
+        ['Bug bounty', p.details.bounty.label],
         ['Last code change', p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded'],
         ['Waiting to run', queued(p, none)],
         ['Exploits on record', hit ? (own.length > 1 ? `${own.length} with the largest ${usd(hit.amountUsd)}` : own.length ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : `Affected on ${fmtDate(hit.date)}`) : 'None recorded'],
@@ -112,6 +114,8 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
       { k: <Term k="adminKey">Admin keys</Term>, v: p.admin ? p.admin.short : none('Not read'), s: p.admin && p.admin.more > 0 ? `and ${plural(p.admin.more, 'more key')}` : undefined },
       { k: 'Price sources', v: d.oracles ? d.oracles.names.join(', ') : none('Not read') },
       { k: 'Insurance', v: p.insurance.label, s: p.insurance.label !== 'Not found' && p.insurance.detail ? first(p.insurance.detail) : undefined },
+      { k: 'Audits', v: d.audits.label, s: d.audits.sub ?? undefined },
+      { k: 'Bug bounty', v: d.bounty.label },
       { k: <Term k="verifiedBuild">Verified build</Term>, v: p.verifiedBuild === true ? 'Found' : p.verifiedBuild === 'partial' ? 'Some programs' : p.verifiedBuild === false ? 'None found' : none('Not checked') },
     ]],
     ['Activity', [

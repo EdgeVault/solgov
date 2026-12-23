@@ -20,6 +20,8 @@ import { getTvl } from './tvl-cache';
 import { currentRows, oldestRead } from './utils/live-rows';
 import { executableFor } from './utils/pending-reads';
 import { follows, sameProtocol } from './utils/protocol-names';
+import { broadcast } from './utils/broadcast';
+import { notePost } from './utils/broadcast-text';
 import * as crypto from 'crypto';
 
 const HELIUS_RPC_URL = process.env.HELIUS_RPC_URL || '';
@@ -464,28 +466,6 @@ async function sendTelegram(message: string, severity: keyof typeof TG_THREADS =
   }
 }
 
-async function sendPublic(message: string) {
-  if (!TG_TOKEN) { console.log('[PUBLIC]', message); return; }
-  const publicChannel = process.env.TELEGRAM_PUBLIC_CHANNEL_ID;
-  const body: any = { text: splitTelegramHtml(message)[0], parse_mode: 'HTML', disable_web_page_preview: true };
-  if (publicChannel) {
-    body.chat_id = publicChannel;
-  } else {
-    body.chat_id = TG_CHAT_ID;
-    body.message_thread_id = TG_THREADS.PUBLIC;
-  }
-  try {
-    const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!resp.ok) console.error('[PUBLIC] Send failed:', resp.status);
-  } catch (e: any) {
-    console.error('[PUBLIC] Error:', e.message);
-  }
-}
-
 async function fetchMultisigState(address: string): Promise<{ threshold: number; memberCount: number; timeLock: number; configAuthority: string } | null> {
   if (!conn) return null;
   try {
@@ -813,8 +793,7 @@ async function processWebhookEvent(event: any) {
     if (!isUpgradeEventCoveredByListener) {
       await sendTelegram(msg, 'HIGH');
       if (type.includes('VAULT') && protocol !== 'Unknown') {
-        const pub = `<b>${safeProtocol}</b>\n${niceTitle}${upgradeInfo}\n${ukTime} UTC\nsolgov.xyz`;
-        await sendPublic(pub);
+        await broadcast(notePost({ label: protocol, sub: 'Multisig activity', say: niceTitle, at: new Date(), link: { text: 'Transaction on Solscan', url: `https://solscan.io/tx/${sig}` } }));
       }
     } else {
       console.log(`[WEBHOOK] suppressing duplicate ${type} for ${protocol}; listener handles upgrade events`);

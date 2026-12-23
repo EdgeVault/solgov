@@ -9,6 +9,8 @@ import * as path from 'path';
 import { resolveIdentities, formatAddress, labelAddress } from './utils/identity';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { postTelegram } from './utils/telegram-post';
+import { broadcast, queueMultisigChange, resumeWaiting } from './utils/broadcast';
+import { adminSay, notePost } from './utils/broadcast-text';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { isTrackedName, listTracked } from './user-tracked-multisigs';
@@ -26,7 +28,6 @@ const TG_THREADS = {
   CRITICAL: 65,
   HIGH: 67,
   MONITOR: 69,
-  PUBLIC: 21,
 };
 
 const STATE_FILE = path.join(__dirname, '..', 'data', 'monitor-state.json');
@@ -139,27 +140,6 @@ async function sendToSubscribers(event: {
       console.error('[WEBHOOK] fanout error:', e.message);
     }
   }
-}
-
-async function sendPublic(message: string) {
-  if (!TG_TOKEN) {
-    console.log('[PUBLIC]', message);
-    return;
-  }
-  message = splitTelegramHtml(message)[0];
-  const publicChannel = process.env.TELEGRAM_PUBLIC_CHANNEL_ID;
-  const body: any = {
-    text: message,
-    parse_mode: 'HTML',
-    disable_web_page_preview: true,
-  };
-  if (publicChannel) {
-    body.chat_id = publicChannel;
-  } else {
-    body.chat_id = TG_CHAT_ID;
-    body.message_thread_id = TG_THREADS.PUBLIC;
-  }
-  await postTelegram(body, '[PUBLIC]');
 }
 
 function decodePerms(mask: number): string {
@@ -330,13 +310,13 @@ async function processState(name: string, snap: MultisigSnapshot, perms: Record<
         : changes;
 
       const safeName = escapeHtml(alertName(name));
-      const pub = `<b>${safeName}</b>\n${changesLabelled.join('\n')}${signerBlock}\n${timestamp} UTC\nsolgov.xyz`;
       const sevHeader = severity === 'CRITICAL' ? '🔴 <b>CRITICAL</b>' : severity === 'HIGH' ? '🟡 <b>HIGH ALERT</b>' : '📋 <b>MONITOR</b>';
       const alertMsg = `${sevHeader}\n\n<b>${safeName}</b>\n${changesLabelled.join('\n')}${signerBlock}\n📅 ${timestamp} UTC`;
       console.log(`[${severity}] ${name}:`, changes.join(', '));
       if (!tracked) {
         await sendTelegram(alertMsg, severity);
-        if (severity === 'CRITICAL' || severity === 'HIGH') await sendPublic(pub);
+        const named = Object.fromEntries(lookups.map(k => [k, formatAddress(k, identities[k])]));
+        queueMultisigChange({ label: name, address, before: prev, after: now, named, ...(older ? { older } : {}) });
       }
 
       await sendToSubscribers({
@@ -582,8 +562,11 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     if (severity === 'CRITICAL' || severity === 'HIGH') {
       await sendTelegram(msg, severity);
       if (isAuthorityChange) {
-        const pub = `<b>${escapeHtml(alertName(name))}</b>\nWho can upgrade this program changed.\nProgram: <code>${programId.slice(0, 12)}...</code>\n${authLine}\n${timestamp} UTC\nsolgov.xyz`;
-        await sendPublic(pub);
+        await broadcast(notePost({
+          label: name, sub: 'Upgrade key', at: eventDate,
+          say: authAddr === 'IMMUTABLE' ? 'This program can no longer be changed by anyone' : 'The key that can replace this program has changed',
+          lines: ['', `Program <a href="https://solscan.io/account/${programId}">${programId.slice(0, 6)}...${programId.slice(-4)}</a>`, `It was ${prevAuthLabel}`, `It's now ${authLabel}`],
+        }));
       }
     } else {
       await sendTelegram(msg, 'MONITOR');
@@ -632,7 +615,7 @@ async function dispatchAdminAlert(a: AdminAlert) {
   console.log(`[${a.severity}] ${a.target.name}: ${a.type} ${a.field}`);
   logActivity(a.target.protocol, a.type, a.detail, a.target.account);
   await sendTelegram(msg, a.severity);
-  if (a.public) await sendPublic(`<b>${safeName}</b>\n${detail}${link}\n${timestamp} UTC\nsolgov.xyz`);
+  if (a.public) await broadcast(notePost({ label: a.target.protocol, sub: 'Settings key', say: adminSay(a.detail), at: new Date(), ...(a.txLink ? { link: { text: 'Transaction on Solscan', url: a.txLink } } : {}) }));
   await sendToSubscribers({ protocol: a.target.protocol, severity: a.severity, type: 'AuthorityChange', message: msg });
 }
 
@@ -891,6 +874,7 @@ async function main() {
   const conn = new Connection(process.env.HELIUS_RPC_URL || '', 'confirmed');
 
   loadPrevState();
+  resumeWaiting();
 
   console.log('Loading initial state (batched)...');
   try {

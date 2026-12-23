@@ -42,7 +42,6 @@ const TG_THREADS = {
   CRITICAL: 65,
   HIGH: 67,
   MONITOR: 69,
-  PUBLIC: 21,
 };
 type Severity = 'CRITICAL' | 'HIGH' | 'MONITOR';
 
@@ -266,6 +265,13 @@ interface ProtocolState {
   lastChecked: string;
 }
 
+// A stored row in the shape the channel posts compare. A row without permissions counts every signer as a voter.
+function snapshotOfRow(r: ProtocolState): MultisigSnapshot {
+  const perms = r.memberPerms;
+  const voters = perms ? r.members.filter(m => /Full|Vote/.test(perms[m] ?? '')) : r.members;
+  return { threshold: r.threshold, memberCount: r.members.length, voterCount: voters.length, voterKeys: voters, timeLock: r.timeLock, configAuthority: 'autonomous', memberKeys: r.members };
+}
+
 interface MonitorState {
   [name: string]: ProtocolState;
 }
@@ -351,24 +357,6 @@ async function sendTelegram(message: string, severity: Severity = 'MONITOR') {
   }
 }
 
-async function sendPublic(message: string) {
-  if (!TG_TOKEN) {
-    console.log('[PUBLIC]', message);
-    return;
-  }
-  const publicChannel = process.env.TELEGRAM_PUBLIC_CHANNEL_ID;
-  for (const part of splitTelegramHtml(message)) {
-    const body: any = { text: part, parse_mode: 'HTML', disable_web_page_preview: true };
-    if (publicChannel) {
-      body.chat_id = publicChannel;
-    } else {
-      body.chat_id = TG_CHAT_ID;
-      body.message_thread_id = TG_THREADS.PUBLIC;
-    }
-    await postTelegram(body, 'PUBLIC');
-  }
-}
-
 import { appendActivity as logActivity } from './activity-log';
 import { scanRealmsDAOs, writeDaoRiskSnapshot } from './realms';
 import { writeOracleSnapshot } from './oracle-scan';
@@ -376,6 +364,9 @@ import { writeComposabilitySnapshot } from './composability-scan';
 import { runTriageAndPost } from './llm-triage';
 import { threatLabel, classifyChange, upgradeKeyChanged, upgradeKeyUnexpected } from './utils/event-labels';
 import { count } from './utils/count';
+import { broadcast } from './utils/broadcast';
+import { changePost, notePost, plainLine, type Post } from './utils/broadcast-text';
+import type { MultisigSnapshot } from './detectors/multisig-config';
 
 // A corrupt state file throws (readJsonStrict) and the run aborts: treating it as empty would make every
 // protocol look new, baseline real changes silently, and overwrite the file with a partial state.
@@ -935,6 +926,7 @@ async function main() {
   // often a stale or differently-parsed baseline than a real rotation, so it is held for review on the
   // internal thread rather than published.
   const publicEligible: boolean[] = [];
+  const publicPosts: Post[][] = [];
   const allWatching: string[] = [];
   let scanned = 0;
   let errors = 0;
@@ -1016,6 +1008,13 @@ async function main() {
           const wholesale = prev.members.length > 0 && state.members.length > 0 && !state.members.some(m => prev.members.includes(m));
           changeSeverities.push(dominantSev);
           publicEligible.push(!wholesale);
+          const at = new Date(), posts: Post[] = [];
+          if (p.ms && settingsDiffer(prev, state)) posts.push(changePost({ label: p.name, address: p.ms, before: snapshotOfRow(prev), after: snapshotOfRow(state), at, ...(p.type === 'v4' ? {} : { older: true }) }));
+          for (const c of changes) {
+            const { type, severity } = classifyChange(c);
+            if (type !== 'ConfigChange' && severity !== 'MONITOR') posts.push(notePost({ label: p.name, sub: 'Upgrade key', say: plainLine(c), at }));
+          }
+          publicPosts.push(posts);
           if (wholesale) allChanges[allChanges.length - 1] += '\n<i>Every previous signer differs; held for review, not published.</i>';
           await sendToSubscribers({ protocol: p.name, severity: dominantSev, type: [...types], message: changeBlock });
           for (const e of webhookEvents(changes, p.programs ?? [], watchedPrograms)) {
@@ -1056,6 +1055,7 @@ async function main() {
         allChanges.push(`<b>${escapeHtml(a.dao)}</b>\n${a.message}`);
         changeSeverities.push(a.severity as Severity);
         publicEligible.push(true);
+        publicPosts.push([notePost({ label: a.dao, sub: 'DAO', say: plainLine(a.message, a.dao), at: new Date() })]);
         await sendToSubscribers({ protocol: a.dao, severity: a.severity, type: a.type as any, message: a.message });
         await sendWebhook({ protocol: a.dao, severity: a.severity, type: a.type, message: a.message, authority: a.authority });
         // Significant governance flags auto-run the internal triage (posts to the risk-team thread).
@@ -1073,6 +1073,7 @@ async function main() {
         allChanges.push(`<b>${escapeHtml(alertName(c.protocol))}</b>\n${escapeHtml(c.detail)}`);
         changeSeverities.push(c.severity);
         publicEligible.push(true);
+        publicPosts.push([notePost({ label: c.protocol, sub: 'Spending limit', say: plainLine(c.detail), at: new Date() })]);
         await sendToSubscribers({ protocol: c.protocol, severity: c.severity, type: 'ConfigChange', message: c.detail });
         await sendWebhook({ protocol: c.protocol, severity: c.severity, type: c.type, message: c.detail });
       }
@@ -1113,12 +1114,8 @@ async function main() {
       `<i>${timestamp}</i>`;
     await sendTelegram(msg, runSeverity);
     // Only blocks that are HIGH or CRITICAL in this run go public.
-    const publicBlocks = allChanges.filter((_, i) => publicEligible[i] && (changeSeverities[i] === 'CRITICAL' || changeSeverities[i] === 'HIGH'));
-    if (publicBlocks.length > 0) {
-      const pubChanges = publicBlocks.map(c => c.replace(/🚨|⚠️|🔴|🟡/g, '').trim());
-      const heading = pubChanges.length === 1 ? '1 governance change' : `${pubChanges.length} governance changes`;
-      const pub = `<b>solgov scan</b>\n${heading}\n\n${pubChanges.join('\n\n')}\n\n<i>${timestamp}</i>\nsolgov.xyz`;
-      await sendPublic(pub);
+    for (const [i, posts] of publicPosts.entries()) {
+      if (publicEligible[i] && changeSeverities[i] !== 'MONITOR') for (const p of posts) await broadcast(p);
     }
     console.log('\nTelegram alert sent.');
   }
@@ -1234,7 +1231,6 @@ async function main() {
 
     msg += `\n<i>${timestamp}</i>`;
     await sendTelegram(msg, 'MONITOR');
-    await sendPublic(msg);
     console.log('\nReport sent.');
     return;
   }

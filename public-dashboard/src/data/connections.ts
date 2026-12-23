@@ -7,6 +7,8 @@
 // sentinel/src/exposure-scan.ts, which also found the links added on 22 December 2026.
 
 export const CONNECTIONS_CHECKED = '2026-12-17';
+// Protocols whose links were all checked after that.
+export const CHECKED_LATER: Record<string, string> = { 'Chainlink CCIP': '2026-12-23', 'Wormhole': '2026-12-23' };
 
 export type ConnectionKind = 'prices' | 'collateral' | 'deposits' | 'swaps' | 'built-on';
 export type ConnectionBasis = 'chain' | 'live' | 'docs' | 'news';
@@ -43,6 +45,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Meteora', kind: 'deposits', what: 'Some of its liquidity vaults put money into Meteora pools', basis: 'live' },
     { on: 'Wick', kind: 'collateral', what: 'Its lending accounts hold lanternSOL, the Wick staked SOL token', basis: 'chain' },
     { on: 'USDT', kind: 'collateral', what: 'Its lending accounts hold USDT', basis: 'chain' },
+    { on: 'Chainlink CCIP', kind: 'collateral', what: 'Its lending accounts hold syrupUSDC and other tokens that CCIP can create on Solana', basis: 'chain' },
+    { on: 'Wormhole', kind: 'collateral', what: 'Its lending accounts hold Bitcoin and Ether tokens created by Wormhole', basis: 'chain' },
   ],
   'Jupiter Lend': [
     { on: 'Chainlink', kind: 'prices', what: 'Prices for most of its vaults', basis: 'live' },
@@ -55,6 +59,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'SPL Stake Pool', kind: 'collateral', what: 'JitoSOL, which it accepts, runs on this program', basis: 'live' },
     { on: 'USDC', kind: 'collateral', what: 'Its main vault holds USDC that people have lent', basis: 'chain' },
     { on: 'USDT', kind: 'collateral', what: 'Its main vault holds USDT that people have lent', basis: 'chain' },
+    { on: 'Chainlink CCIP', kind: 'collateral', what: 'Its main vault holds syrupUSDC and other tokens that CCIP can create on Solana', basis: 'chain' },
+    { on: 'Wormhole', kind: 'collateral', what: 'Its main vault holds Bitcoin tokens created by Wormhole', basis: 'chain' },
   ],
   'Project 0': [
     { on: 'Pyth', kind: 'prices', what: 'Prices for most of what it lists', basis: 'live' },
@@ -70,6 +76,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'USDC', kind: 'collateral', what: 'People can lend, borrow and borrow against USDC', basis: 'live' },
     { on: 'USDT', kind: 'collateral', what: 'Its lending accounts hold USDT', basis: 'chain' },
     { on: 'Perena', kind: 'collateral', what: 'Its lending accounts hold USD*, the Perena token', basis: 'chain' },
+    { on: 'Wormhole', kind: 'collateral', what: 'Its lending accounts hold Bitcoin and Ether tokens created by Wormhole', basis: 'chain' },
   ],
   'Save (Solend)': [
     { on: 'Pyth', kind: 'prices', what: 'Main source of prices', basis: 'chain' },
@@ -82,6 +89,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'USDT', kind: 'collateral', what: 'Its lending accounts hold USDT', basis: 'chain' },
     { on: 'Solayer', kind: 'collateral', what: 'Its lending accounts hold sSOL, the Solayer staked SOL token', basis: 'chain' },
     { on: 'Jupiter Perps', kind: 'collateral', what: 'Its lending accounts hold JLP, the token for the pool behind Jupiter Perps', basis: 'chain' },
+    { on: 'Wormhole', kind: 'collateral', what: 'Its lending accounts hold tokens created by Wormhole, such as Ether', basis: 'chain' },
   ],
   'Loopscale': [
     { on: 'Pyth', kind: 'prices', what: 'Main source of prices', basis: 'chain' },
@@ -106,6 +114,8 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Raydium', kind: 'collateral', what: 'People can borrow against a share of a Raydium pool', basis: 'docs' },
     { on: 'Meteora', kind: 'collateral', what: 'People can borrow against a share of a Meteora pool', basis: 'docs' },
     { on: 'USDC', kind: 'collateral', what: 'People can lend and borrow USDC', basis: 'docs' },
+    { on: 'Chainlink CCIP', kind: 'collateral', what: 'Its loans hold syrupUSDC, which CCIP can create on Solana', basis: 'chain' },
+    { on: 'Wormhole', kind: 'collateral', what: 'Its loans hold Ether tokens created by Wormhole', basis: 'chain' },
   ],
   'Jupiter Perps': [
     { on: 'Chaos Labs (Edge)', kind: 'prices', what: 'Main source of prices', basis: 'chain' },
@@ -113,6 +123,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Pyth', kind: 'prices', what: 'Checks the main price, and stands in if it is late or too far out', basis: 'docs' },
     { on: 'USDC', kind: 'collateral', what: 'Part of the pool that traders trade against', basis: 'live' },
     { on: 'USDT', kind: 'collateral', what: 'A small part of the pool that traders trade against', basis: 'chain' },
+    { on: 'Wormhole', kind: 'collateral', what: 'All the Bitcoin and Ether in its pool are tokens created by Wormhole', basis: 'chain' },
   ],
   'Drift': [
     { on: 'Pyth', kind: 'prices', what: 'Prices for some of its markets', basis: 'chain' },
@@ -141,8 +152,18 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Bulk', kind: 'collateral', what: 'It holds BulkSOL, the Bulk staked SOL token, for its markets', basis: 'chain' },
     { on: 'Sanctum', kind: 'collateral', what: 'hyloSOL and BulkSOL, which it holds for its markets, run on Sanctum', basis: 'chain' },
   ],
+  'Hastra PRIME': [
+    { on: 'Wormhole', kind: 'deposits', what: 'PRIME is locked in a Wormhole bridge on Solana while copies of it are used on other chains', basis: 'chain' },
+    { on: 'Chainlink CCIP', kind: 'deposits', what: 'PRIME is locked in the CCIP bridge on Solana while copies of it are used on other chains', basis: 'chain' },
+  ],
+  'Wormhole': [
+    { on: 'USDC', kind: 'collateral', what: 'It locks USDC on Solana while copies of it are used on other chains', basis: 'chain' },
+    { on: 'USDT', kind: 'collateral', what: 'It locks USDT on Solana while copies of it are used on other chains', basis: 'chain' },
+    { on: 'Jito', kind: 'collateral', what: 'It locks a small amount of JitoSOL on Solana while copies of it are used on other chains', basis: 'chain' },
+  ],
   'Huma Finance': [
     { on: 'USDC', kind: 'collateral', what: 'People deposit USDC, which is lent to payment companies', basis: 'docs' },
+    { on: 'Chainlink CCIP', kind: 'deposits', what: 'PST is locked in the CCIP bridge on Solana while copies of it are used on other chains', basis: 'chain' },
   ],
   'Onre Finance': [
     { on: 'USDC', kind: 'collateral', what: 'One of the assets behind ONyc', basis: 'docs' },

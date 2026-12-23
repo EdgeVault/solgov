@@ -68,6 +68,7 @@ const LOGO_FILENAMES: Record<string, string> = {
   'Manifest': 'manifest',
   'Streamflow': 'streamflow.jpg',
   'Byreal': 'byreal.jpg',
+  'Chainlink CCIP': 'chainlink',
   'USDC': 'usdc',
   'JitoSOL': 'jito',
   'mSOL': 'marinade',
@@ -247,6 +248,10 @@ const NAMED: Record<string, string> = {
 const CHAINS_AND_TOKENS: Record<string, string> = {
   'Solana': 'solana',
   'BNB Chain': 'bnb.webp',
+  'WETH': 'ethereum.webp',
+  'Backpack Securities': 'backpack.webp',
+  'Ondo stocks': 'ondo.webp',
+  ...Object.fromEntries(['USDGO', 'SoFiUSD', 'USD1', 'USDe', 'BUIDL', 'OUSD', 'sUSDai', 'CASH', 'EURC', 'WBTC', 'syrupUSDC', 'PAXG', 'USDPT', 'FDUSD', 'XAUt0', 'USDY', 'xStocks', 'Binance', 'Bitget', 'Bybit', 'OKX', 'Gate', 'Backpack', 'MEXC', 'KuCoin', 'Bitfinex', 'BingX', 'Bitstamp', 'SwissBorg'].map((n) => [n, `${n.toLowerCase()}.webp`])),
   'INF': 'sanctum',
   'HUMA': 'huma',
   'JUP': 'jupiter',

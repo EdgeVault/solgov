@@ -120,6 +120,9 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg': 'Manifest',
   'CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf': 'Manifest (vault)',
   'F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D': 'Streamflow',
+  'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf': 'Chainlink CCIP',
+  'AC55QeQsieDErYdL2QwzksxA13XQTib2XNVV2iYLeHpv': 'Chainlink CCIP (PST limits)',
+  '2rCAC1VKz5YP1jZTHcVfWDhHMs2iEruUaATdeZe5Fjk5': 'Wormhole',
   '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7': 'Streamflow (vault)',
   'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK': 'Byreal',
   'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs': 'Byreal (vault)',
@@ -292,7 +295,7 @@ const HISTORICAL_NAME_MAP: Record<string, string> = {
   'Huma': 'Huma Finance',
 };
 
-type GovernanceModel = 'squads-v4' | 'squads-v3' | 'serum-multisig' | 'goki-smart-wallet' | 'realms-dao' | 'squads-mesh' | 'single-signer' | 'unknown';
+type GovernanceModel = 'squads-v4' | 'squads-v3' | 'serum-multisig' | 'goki-smart-wallet' | 'realms-dao' | 'squads-mesh' | 'single-signer' | 'signer-groups' | 'guardian-network' | 'unknown';
 const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Sanctum': 'squads-v3',
   'Jupiter Agg': 'squads-v3',
@@ -305,6 +308,8 @@ const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Parcl': 'squads-v3',
   'SPL Stake Pool': 'squads-v3',
   'Streamflow': 'squads-v3',
+  'Chainlink CCIP': 'signer-groups',
+  'Wormhole': 'guardian-network',
   'Marinade': 'serum-multisig',
   'Pyth': 'squads-mesh',
   'Save (Solend)': 'single-signer',
@@ -1124,7 +1129,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/state': {
         get: {
           summary: 'Full monitor state (heavy)',
-          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _spendingLimits, _exposure, _upgradeHoldings, _tokenHolders, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_spendingLimits.limits` lists the Squads V4 spending limits on tracked multisigs, read every 6 hours; `_exposure.links[user][source]` is the dollar amount that ties one protocol to another, read every 6 hours from the accounts that hold it (`kind` is `held` for one protocol\'s tokens in another\'s vaults, `placed` for a deposit and `behind` for everything staked on another\'s program; `least` marks a minimum and a link that is absent was not measured unless its user is in `read`), and `_exposure.tokens` lists where each protocol\'s own token sits; `_upgradeHoldings.protocols` is what each upgrade multisig holds, `_upgradeHoldings.multisigs` is the same for every multisig solgov watches, separate treasuries included, keyed by address, and `_tokenHolders` the largest holders of each governance token, both read daily; `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
+          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _spendingLimits, _exposure, _issuers, _upgradeHoldings, _tokenHolders, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_spendingLimits.limits` lists the Squads V4 spending limits on tracked multisigs, read every 6 hours; `_exposure.links[user][source]` is the dollar amount that ties one protocol to another, read every 6 hours from the accounts that hold it (`kind` is `held` for one protocol\'s tokens in another\'s vaults, `placed` for a deposit and `behind` for everything staked on another\'s program; `least` marks a minimum and a link that is absent was not measured unless its user is in `read`), and `_exposure.tokens` lists where each protocol\'s own token sits; `_issuers` lists tokens issued from outside Solana with who can create, freeze, take back or pause each one, and what the largest exchanges hold on Solana, read every 6 hours; `_upgradeHoldings.protocols` is what each upgrade multisig holds, `_upgradeHoldings.multisigs` is the same for every multisig solgov watches, separate treasuries included, keyed by address, and `_tokenHolders` the largest holders of each governance token, both read daily; `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
           responses: { '200': { description: 'Complete state object' } },
         },
       },
@@ -1370,6 +1375,8 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       attach('_spendingLimits', 'spending-limits.json');
       attach('_govActivity', 'gov-activity.json');
       attach('_exposure', 'exposure.json');
+      attach('_signerGroups', 'signer-groups.json');
+      attach('_issuers', 'issuers.json');
       attach('_upgradeHoldings', 'upgrade-holdings.json');
       attach('_tokenHolders', 'token-custody.json');
       if (raw._tokenHolders) delete raw._tokenHolders.known; // names kept for later reads
@@ -1903,6 +1910,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'composability', file: 'composability.json', expectedHours: 36, stampAt: stampOf(readJson('composability.json'), ['scannedAt']) },
       { name: 'spendingLimits', file: 'spending-limits.json', expectedHours: 14, stampAt: stampOf(readJson('spending-limits.json'), ['scannedAt']) },
       { name: 'exposure', file: 'exposure.json', expectedHours: 14, stampAt: stampOf(readJson('exposure.json'), ['scannedAt']) },
+      { name: 'issuers', file: 'issuers.json', expectedHours: 14, stampAt: stampOf(readJson('issuers.json'), ['scannedAt']) },
       { name: 'multisigBalances', file: 'upgrade-holdings.json', expectedHours: 50, stampAt: stampOf(readJson('upgrade-holdings.json'), ['readAt']) },
       { name: 'chainRisk', file: 'chain-risk.json', expectedHours: 50, stampAt: stampOf(readJson('chain-risk.json'), ['scannedAt']) },
       { name: 'tokenHolders', file: 'token-custody.json', expectedHours: 50, stampAt: stampOf(readJson('token-custody.json'), ['asOf']) },

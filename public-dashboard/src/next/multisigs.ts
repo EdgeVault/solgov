@@ -97,15 +97,17 @@ function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null 
   const said = parseThreshold(r.threshold);
   const dao = /dao/i.test(r.role) && !said;
   // A key listed without an address or a figure has nothing to draw. It stays in the table below.
-  if (!read && !said && !dao) return null;
+  if (!read && !said && !dao && !r.groups) return null;
   const n = read ?? said;
   const v3 = read?.version === 'V3';
   const secs = read ? read.timelockSeconds : parseDuration(r.timelock ?? '');
   const { name, rest } = split(r.role);
   return {
     id: id(name), name, scope: [rest && !r.scope.includes(rest) ? rest : null, r.scope].filter(Boolean).join('. ') || null, address: r.address, main: false,
-    basis: read ? 'read' : r.status === 'verified' ? 'recorded' : r.status,
-    path: dao
+    basis: read || r.readAt ? 'read' : r.status === 'verified' ? 'recorded' : r.status,
+    path: r.groups
+      ? { kind: 'groups', threshold: null, voters: null, members: null, timelockSeconds: parseDuration(r.timelock ?? ''), timelockText: r.timelock, version: null, groups: r.groups }
+      : dao
       ? { kind: 'dao', threshold: null, voters: null, members: null, timelockSeconds: null, timelockText: r.timelock, version: null, council: councilOf(r) }
       : {
           kind: 'multisig', threshold: n!.threshold, voters: n!.voters, members: n!.members,
@@ -113,7 +115,7 @@ function roleView(r: GovernanceRole, live: LiveDataResult): MultisigView | null 
           version: read ? VERSION[read.version] : null,
         },
     signers: state?.members.length ? state.members.map(signerView) : null,
-    readAt: read ? live.liveProgramDeploys?.scannedAt ?? null : null,
+    readAt: read ? live.liveProgramDeploys?.scannedAt ?? null : r.readAt ?? null,
     use: r.address && live.liveGovActivity?.entries[r.address]?.complete ? live.liveGovActivity.entries[r.address] : null,
     money: moneyOf(live, r.address),
   };
@@ -127,7 +129,7 @@ export function multisigsOf(p: Protocol, main: Pick<MultisigView, 'path' | 'sign
   const rest = roles.filter(r => r !== own).map(r => roleView(r, live)).filter((v): v is MultisigView => !!v);
   // A DAO protocol lists its vote as one of its roles, so that role stands in for the main entry.
   const head: MultisigView = {
-    ...main, id: name ? id(name.name) : 'main', name: name?.name ?? (main.path.kind === 'multisig' ? 'Main multisig' : 'Main setup'),
+    ...main, id: name ? id(name.name) : 'main', name: name?.name ?? (main.path.kind === 'multisig' ? 'Main multisig' : main.path.kind === 'guardians' ? 'Guardians' : 'Main setup'),
     scope: own ? [name!.rest && !own.scope.includes(name!.rest) ? name!.rest : null, own.scope].filter(Boolean).join('. ') : null,
     basis: 'read', main: true, use: entry?.complete ? entry : null, money: moneyOf(live, main.address),
   };
@@ -135,5 +137,7 @@ export function multisigsOf(p: Protocol, main: Pick<MultisigView, 'path' | 'sign
     const i = rest.findIndex(v => v.path.kind === 'dao');
     if (i >= 0) return [{ ...rest[i], path: main.path, main: true }, ...rest.filter((_, k) => k !== i)];
   }
+  // The bridge that uses signer groups lists its main route as a role as well.
+  if (main.path.kind === 'groups') return rest.map((v, i) => (i ? v : { ...v, path: { ...main.path, version: null }, main: true }));
   return [head, ...rest];
 }

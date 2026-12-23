@@ -1560,6 +1560,91 @@
     "role": "holds-funds"
   },
   {
+    "name": "Chainlink CCIP (Router)",
+    "programId": "Ccip842gzYHhvdDkSyi2YVCoAWPbYJoApMFzSxQroE9C",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Incoming messages, OffRamp)",
+    "programId": "offqSMQWgQud6WJz694LRzkeN5kMYpCHTpXQr3Rkcjm",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Incoming messages, newer version)",
+    "programId": "off43sBHBsmWTU6VbfwKYCNwyJ4rSDhunYvz3QL7bF9",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Message checks, Committee Verifier)",
+    "programId": "CV2s8jsYhx9th8pyZ4pN7apLELAB42e5j4XqWhqTdWCm",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Delivery fees, Executor)",
+    "programId": "Exex3nkLcxMFASH75gudot5ZSQXUMRc8BrYaYHTDJrt4",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Fees, Fee Quoter)",
+    "programId": "FeeQPGkKDeRV1MgoYfMH6L8o3KeuYjwUZrgn4LRKfjHi",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Pause switch, RMN Remote)",
+    "programId": "RmnXLft1mSEwDgMKu2okYuHkiazxntFFcZFrrcXxYg7",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Token pools, lock and release)",
+    "programId": "8eqh8wppT9c5rw4ERqNCffvU6cNFJWff9WmkcYtmGiqC",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Token pools, burn and mint)",
+    "programId": "41FGToCmdaWa1dgZLKFAjvmx6e6AjVTX7SVRibvsMGVB",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Token pool, USDC)",
+    "programId": "CCiTPESGEevd7TBU8EGBKrcxuRq7jx3YtW6tPidnscaZ",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Signer Registry)",
+    "programId": "S1GN4jus9XzKVVnoHqfkjo1GN8bX46gjXZQwsdGBPHE",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Signer groups, MCM)",
+    "programId": "5vNJx78mz7KVMjhuipyr9jKBKcMrKYGdjGkgE4LUmjKk",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Timelock)",
+    "programId": "DoajfR5tK24xVw51fWcawUZWhAXD8yrBJVacc13neVQA",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Chainlink CCIP (Access Controller)",
+    "programId": "6KsN58MTnRQ8FfPaXHiFPPFGDRioikj9CdPvPxZJdCjb",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Wormhole (Core)",
+    "programId": "worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Wormhole (Token Bridge)",
+    "programId": "wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Wormhole (NFT Bridge)",
+    "programId": "WnFt12ZrnzZrFZkt2xsNsaNWoQribnuQ5B5FrDbwDhD",
+    "role": "routes-funds"
+  },
+  {
     "name": "Parcl (Parcl Governance 1, 2GTq)",
     "programId": "2GTq96kiPYg2XbDwvcHha1gMTo2bjfiuCc72Z8bKq4HX",
     "role": "holds-funds"

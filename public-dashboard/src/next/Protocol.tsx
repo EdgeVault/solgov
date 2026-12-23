@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CONNECTIONS_CHECKED } from '../data/connections'
+import { CHECKED_LATER, CONNECTIONS_CHECKED } from '../data/connections'
 import { endedOf, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
 import { basisText, label, linkText, mapHref, setupOf } from './linkText'
@@ -54,7 +54,7 @@ function Connections({ p, site }: { p: PView; site: Site }) {
   return (
     <Fold id="sg-co" title="Every connection in words" sum={`Relies on ${uses(p.key)} and used by ${usedBy(p.key)}`}>
       <p>
-        This is what {p.shortName} uses and who uses it, with who can change each one underneath. It was checked on {fmtDate(CONNECTIONS_CHECKED)} and you can also <Link href={mapHref(p.key)}>see it on the map</Link>{by.length ? <> or <Link href={`${mapHref(p.key)}?play`}>play out what an exploit here would touch</Link></> : null}.
+        This is what {p.shortName} uses and who uses it, with who can change each one underneath. It was checked on {fmtDate(CHECKED_LATER[p.key] ?? CONNECTIONS_CHECKED)} and you can also <Link href={mapHref(p.key)}>see it on the map</Link>{by.length ? <> or <Link href={`${mapHref(p.key)}?play`}>play out what an exploit here would touch</Link></> : null}.
       </p>
       <div className="sg-links">
         <div className="l">
@@ -188,7 +188,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
             still={!!at?.byKey}
             style={{ viewTransitionName: 'sg-path' }}
             end={ms.main || ms.path.kind === 'dao' ? undefined : 'Then the change runs'}
-            note={!ms.main ? 'The change applies to what this multisig controls, which is listed above.' : p.lastUpgrade ? older ? `The code under this key was last updated on ${fmtDate(older)} and code under the team's other keys was updated on ${fmtDate(p.lastUpgrade)}.` : `The code was last updated on ${fmtDate(p.lastUpgrade)} and there ${p.upgradesLast30d === 1 ? 'was 1 update' : `were ${p.upgradesLast30d || 'no'} updates`} in the last 30 days.` : "There's no code update on record."}
+            note={!ms.main ? `The change applies to what this ${p.kind === 'groups' ? 'route' : 'multisig'} controls, which is listed above.` : p.lastUpgrade ? older ? `The code under this key was last updated on ${fmtDate(older)} and code under the team's other keys was updated on ${fmtDate(p.lastUpgrade)}.` : `The code was last updated on ${fmtDate(p.lastUpgrade)} and there ${p.upgradesLast30d === 1 ? 'was 1 update' : `were ${p.upgradesLast30d || 'no'} updates`} in the last 30 days.` : "There's no code update on record."}
           />
           {n > 1 ? <Scrubber states={h.states} index={index} onChange={(i, byKey) => setAt({ slug: drawn, i, byKey: !!byKey })} now={now} /> : null}
         </div>
@@ -202,7 +202,9 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   ? `Earlier settings are rebuilt from recorded changes going back to ${fmtDate(h.since)}.`
                   : ms.path.kind === 'multisig'
                     ? "There's no earlier setting in the change log."
-                    : `${setupText(p)}.`}
+                    : ms.path.kind === 'groups' || ms.path.kind === 'guardians'
+                      ? 'This is read on-chain every 3 hours.'
+                      : `${setupText(p)}.`}
           </span>
         </div>
       </figure>
@@ -346,7 +348,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 </dt>
                 <dd>
                   <Notes>
-                    <small>{p.admin ? p.admin.text : none("These haven't been read for this protocol.")}</small>
+                    <small>{p.admin ? p.admin.text : p.kind === 'groups' ? 'The key that upgrades the code also sets the options.' : p.kind === 'guardians' ? 'The guardians sign changes to the settings in the same way as changes to the code.' : none("These haven't been read for this protocol.")}</small>
                     {p.admin?.keys.length ? (
                       <details>
                         <summary className="sg-note">Each key</summary>
@@ -431,15 +433,20 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 <dd>
                   <Notes>
                     <small>
-                      The multisig is{' '}
-                      {p.multisigAddress ? (
-                        <a className="mono" href={explorer(p.multisigAddress)} title={p.multisigAddress}>
-                          {short(p.multisigAddress)}
-                        </a>
-                      ) : (
-                        'not recorded'
-                      )}
-                      {' '}and the <Term k="upgradeKey">upgrade key</Term> is{' '}
+                      {p.adminSame ? 'The' : (
+                        <>
+                          The multisig is{' '}
+                          {p.multisigAddress ? (
+                            <a className="mono" href={explorer(p.multisigAddress)} title={p.multisigAddress}>
+                              {short(p.multisigAddress)}
+                            </a>
+                          ) : (
+                            'not recorded'
+                          )}
+                          {' '}and the
+                        </>
+                      )}{' '}
+                      <Term k="upgradeKey">upgrade key</Term> is{' '}
                       {p.authorityAddress ? (
                         <a className="mono" href={explorer(p.authorityAddress)} title={p.authorityAddress}>
                           {short(p.authorityAddress)}

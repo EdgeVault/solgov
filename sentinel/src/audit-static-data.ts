@@ -33,6 +33,7 @@ import { protocolsSourcePath } from './utils/protocols-source';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { count } from './utils/count';
+import { readCcip, readWormhole } from './signer-groups';
 
 const OUT_FILE = path.join(__dirname, '..', 'data', 'static-drift.json');
 const RISK_TEAM_THREAD = 75;
@@ -50,6 +51,7 @@ export interface Entry {
   members: { key: string; role: string }[];
   roles: { role: string; threshold: number; total: number; timelock: string; address: string }[];
   daoRoles: { role: string; address: string; threshold: number; seats: number }[];
+  groupRoles: { role: string; address: string; timelock: string; sets: string }[];   // Signer Groups entries only
   programs: { name: string; id: string; authority: string | null }[];
 }
 
@@ -79,13 +81,21 @@ export function parseEntries(src: string): Entry[] {
       .map(m => ({ role: m[1], threshold: +m[2], total: +m[3], timelock: m[4], address: m[5] }));
     const daoRoles = [...e.matchAll(/\{\s*role:\s*'([^']+)'[^}]*?threshold:\s*null[^}]*?address:\s*'([1-9A-HJ-NP-Za-km-z]{32,44})'[^}]*?council:\s*'(\d+)\/(\d+)'/g)]
       .map(m => ({ role: m[1], address: m[2], threshold: +m[3], seats: +m[4] }));
+    const version = str('version');
+    // "2/16, 2/17, 2/6" from the groups on the row, or its plain threshold when it has one list of signers.
+    const groupRoles = version !== 'Signer Groups' ? [] : e.split('\n').filter(l => /^\s*\{ role: '/.test(l)).map(l => {
+      const at = (k: string) => new RegExp(`${k}: '([^']+)'`).exec(l)?.[1] ?? '';
+      const sets = [...l.matchAll(/\{ need: (\d+), of: (\d+)/g)].map(m => `${m[1]}/${m[2]}`).join(', ');
+      const need = /groups: \{ need: (\d+)/.exec(l)?.[1] ?? '1';
+      return { role: at('role'), address: at('address'), timelock: at('timelock'), sets: `${need} of ${sets || at('threshold')}` };
+    });
     const programsBlock = /^\s{4}programs:\s*\[([\s\S]*?)^\s{4}\]/m.exec(e)?.[1] || '';
     const programs = [...programsBlock.matchAll(/\{\s*name:\s*'([^']+)',\s*id:\s*'([^']+)'(?:,\s*authority:\s*'([^']+)')?/g)]
       .map(m => ({ name: m[1], id: m[2], authority: m[3] || null }));
     out.push({
-      name, version: str('version'), multisigAddress: str('multisigAddress'), authorityAddress: str('authorityAddress'),
+      name, version, multisigAddress: str('multisigAddress'), authorityAddress: str('authorityAddress'),
       threshold: num('threshold'), totalMembers: num('totalMembers'), activeVoters: num('activeVoters'), timelockSeconds: num('timelockSeconds'),
-      configAuthority: str('configAuthority'), members, roles, daoRoles, programs,
+      configAuthority: str('configAuthority'), members, roles, daoRoles, groupRoles, programs,
     });
   }
   return out;
@@ -178,6 +188,30 @@ async function main() {
       if (!on.communityVote) diffs.push('token holders can no longer vote');
       if (diffs.length) add(e.name, 'multisig-drift', `[role:${r.role}] ${r.address.slice(0, 8)}: ${diffs.join('; ')}`);
     } catch (err: any) { console.log(`  ${e.name} [role:${r.role}]: RPC read failed (${String(err?.message || err).slice(0, 100)}); not checked`); rpcErrors++; }
+  }
+  // The two bridges have no Squads multisig, so their signers are read the way the live scan reads them.
+  for (const e of entries) {
+    if (e.version !== 'Signer Groups' && e.version !== 'Guardian Network') continue;
+    try {
+      const diffs: string[] = [];
+      if (e.version === 'Guardian Network') {
+        const g = await readWormhole(conn);
+        if (e.threshold !== g.need || e.totalMembers !== g.of) diffs.push(`guardians ${e.threshold}/${e.totalMembers}->${g.need}/${g.of}`);
+      } else {
+        const { rules } = await readCcip(conn);
+        for (const [role, r] of Object.entries(rules)) {
+          const row = e.groupRoles.find(x => x.role === role), sets = `${r.need} of ${r.sets.map(s => `${s.need}/${s.of}`).join(', ')}`;
+          if (!row) { diffs.push(`${role} not listed`); continue; }
+          if (row.sets !== sets) diffs.push(`${role} ${row.sets}->${sets}`);
+          if (row.address !== r.address) diffs.push(`${role} signer list ${row.address.slice(0, 8)}->${r.address.slice(0, 8)}`);
+          if (row.timelock !== timelockLabel(r.waitSeconds)) diffs.push(`${role} wait ${row.timelock}->${timelockLabel(r.waitSeconds)}`);
+        }
+        const main = Object.values(rules)[0];
+        if (e.threshold !== main.least || e.totalMembers !== main.signers || e.timelockSeconds !== main.waitSeconds) diffs.push(`headline ${e.threshold}/${e.totalMembers}->${main.least}/${main.signers}`);
+        e.roles = e.roles.filter(r => !rules[r.role]);
+      }
+      if (diffs.length) add(e.name, 'multisig-drift', diffs.join('; '));
+    } catch (err: any) { console.log(`  ${e.name}: signers not read (${String(err?.message || err).replace(/api-key=[^&\s"]+/g, 'api-key=x').slice(0, 100)}); not checked`); rpcErrors++; }
   }
   for (const e of entries) {
     const checks: { label: string; addr: string; role?: Entry['roles'][number] }[] = [];

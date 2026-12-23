@@ -9,6 +9,7 @@ const from = {
   charts: () => import('./Charts'),
   use: () => import('./Use'),
   daos: () => import('./Daos'),
+  outside: () => import('./Outside'),
 }
 export type PartKey = keyof typeof from
 type Any = ComponentType<any>

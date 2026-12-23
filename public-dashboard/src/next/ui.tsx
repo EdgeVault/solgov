@@ -178,6 +178,11 @@ export function Rest({ onClick }: { onClick: () => void }) {
   )
 }
 
+export const LIST_NAV = [
+  { href: '/', label: 'Solana protocols' },
+  { href: '/outside', label: 'Money from outside' },
+]
+
 export const CHANGES_NAV = [
   { href: '/activity', label: 'Overview' },
   { href: '/changes', label: 'Full feed' },
@@ -205,6 +210,7 @@ export const pathOf = (p: PView): PathState => ({
   timelockText: p.timelockText,
   version: p.version,
   council: p.council,
+  groups: p.groups,
 })
 
 // "Squads V4 multisig", and never "Serum Multisig multisig".
@@ -214,6 +220,8 @@ export const KIND_LABEL: Record<PView['kind'], string> = {
   multisig: 'Multisig',
   'single-key': 'Single wallet',
   dao: 'DAO vote',
+  groups: 'Signer groups',
+  guardians: 'Guardians',
   appchain: 'Appchain',
   immutable: 'Immutable',
 }

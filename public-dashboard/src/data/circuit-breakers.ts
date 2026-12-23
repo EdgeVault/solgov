@@ -26,6 +26,7 @@ export interface CircuitBreaker {
   limits?: string[];
   controllers?: BreakerController[];
   note?: string;
+  offChain?: boolean; // the limit is applied by the people running it and isn't in the program
   readAt?: string;
   live?: boolean;    // set by breakerFor when the entry comes from the weekly on-chain scan
 }
@@ -195,6 +196,29 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   'Manifest': { kind: 'not-found', summary: 'No withdrawal limit, pause or admin instruction found in its published source.', readAt: '2026-12-22' },
   'Streamflow': { kind: 'not-found', summary: 'No protocol-wide limit or pause found. Individual streams can be paused and airdrops have a limit on claims.', readAt: '2026-12-22' },
   'Neutral Trade': { kind: 'not-checked', summary: 'No published program interface, so not read on-chain. Its documentation describes an emergency function that halts deposits and withdrawals.' },
+  // The figures of both bridges are replaced by the three-hourly read in sentinel/src/signer-groups.ts.
+  'Chainlink CCIP': {
+    kind: 'outflow-limit',
+    summary: 'The largest tokens have a limit on how much can cross in a set time, and any one of 7 keys can pause a chain straight away. Transfers with TON were paused when this was read.',
+    limits: [
+      'PST: up to 7.7M at once from each of 6 other chains, which refills over an hour',
+      'USD1: up to 55M at once from each of 2 other chains, which refills over 24 hours',
+      'syrupUSDC: up to 9.5M at once from one other chain, which refills over an hour',
+    ],
+    controllers: [
+      { role: 'Pause a chain', holder: '1 of 7 signers, no wait', address: '6NdJdwvKh57PwRMKVNYzqaZLp13S3J19x8rWu8DwgM4Z' },
+      { role: 'Lift a pause', holder: '2 of 3 signer groups, 3h wait', address: 'GoBVxeprHWtNjqRopZ4Z3CKsPji7NVsWgVZoQUK7muwg' },
+    ],
+    readAt: '2026-12-23',
+  },
+  'Wormhole': {
+    kind: 'outflow-limit',
+    offChain: true,
+    summary: 'The guardians let through $20M a day out of Solana and hold any single transfer above $1M for 24 hours. They apply this themselves and the Solana program has no limit or pause of its own.',
+    limits: ['All tokens: $20M a day out of Solana', 'One transfer: held for 24 hours above $1M'],
+    controllers: [{ role: 'Set and apply the limits', holder: 'The Wormhole guardians' }],
+    readAt: '2026-12-23',
+  },
   'Hylo': {
     kind: 'outflow-limit',
     summary: 'The Earn Pool lets at most 1M hyUSD be withdrawn in each Solana epoch, which is about two days. The pool also has its own pause which is currently on, and the exchange has a separate one which is currently off.',

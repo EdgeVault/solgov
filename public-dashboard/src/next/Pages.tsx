@@ -189,13 +189,13 @@ const SEAL_RUNBOOKS = 'https://frameworks.securityalliance.org/incident-manageme
 
 function StolenKey({ site }: { site: Site }) {
   const { cols, links, share, top } = useMemo(() => {
-    const with3 = site.list.filter((p) => (p.threshold ?? 0) >= 3), locks = site.list.filter((p) => p.timelockSeconds !== null)
+    const with3 = site.list.filter((p) => (p.groups?.least ?? p.threshold ?? 0) >= 3), locks = site.list.filter((p) => p.timelockSeconds !== null)
     const waits = locks.filter((p) => p.timelockSeconds! > 0), looked = site.list.filter((p) => p.breaker.kind !== 'not-checked'), brakes = looked.filter((p) => p.breaker.kind === 'outflow-limit' || p.breaker.kind === 'pause-only')
     const cols: FlowCol[] = [
       GOT_OUT,
       { boxes: [{ id: 'key', title: 'A stolen key', sub: 'Used like the real one', main: true, say: 'The chain can\u2019t tell who is holding a key, so what happens next depends on how the protocol is set up.' }] },
       { title: 'What can still slow it down', boxes: [
-        { id: 'more', title: 'More approvals', sub: `${with3.length} of ${site.list.length} protocols need 3 or more`, href: '/', say: 'When several signers have to approve a change one stolen key isn\u2019t enough to make it. The count is for the multisig that controls the code.' },
+        { id: 'more', title: 'More approvals', sub: `${with3.length} of ${site.list.length} protocols need 3 or more`, href: '/', say: 'When several signers have to approve a change one stolen key isn\u2019t enough to make it. The count is for whoever controls the code.' },
         { id: 'wait', title: 'A timelock', sub: `${waits.length} of ${locks.length} protocols have one`, href: '/', say: 'An approved change has to wait before it runs, which gives people time to notice it. The count leaves out protocols where a timelock doesn\u2019t apply or isn\u2019t recorded.' },
         { id: 'stop', title: 'A limit or a pause', sub: `${brakes.length} of ${looked.length} protocols have one`, href: '/', say: 'A withdrawal limit or a pause can stop money leaving. The rest had none switched on or none that solgov could find.' },
       ] },

@@ -61,11 +61,12 @@ export function holdersOf(p: PView, site: Site): Holder[] {
     }
   } else {
     const m = p.multisigs[0]
-    const own = p.programs.filter((x) => !x.authority || x.authority === p.authorityAddress).map((x) => x.name)
+    // The guardians reach each program through a key of its own, so all of them are theirs.
+    const own = p.programs.filter((x) => (p.kind === 'guardians' ? x.authority !== 'IMMUTABLE' : !x.authority || x.authority === p.authorityAddress)).map((x) => x.name)
     out.push({
       id: m.address ?? p.authorityAddress ?? 'main',
-      name: p.kind === 'single-key' ? 'One wallet' : p.kind === 'dao' ? 'DAO vote' : 'Main multisig',
-      path: m.path, sub: shortText(m.path), say: own.length ? `Can replace the code of ${own.join(', ')}.` : 'Can replace the code.', powers: ['code'],
+      name: p.kind === 'single-key' ? 'One wallet' : p.kind === 'dao' ? 'DAO vote' : p.kind === 'guardians' ? 'The guardians' : 'Main multisig',
+      path: m.path, sub: shortText(m.path), say: `Can replace the code${own.length ? ` of ${own.join(', ')}` : ''}${p.kind === 'guardians' ? ' and change the settings' : ''}.`, powers: p.kind === 'guardians' ? ['code', 'settings'] : ['code'],
     })
     if (p.details.splitAuthority) {
       const vaults = new Set(p.details.vaults.map((v) => v.address))
@@ -101,7 +102,7 @@ export function holdersOf(p: PView, site: Site): Holder[] {
   for (const c of p.breaker.controllers) {
     const powers: Power[] = /replace the pause key/i.test(c.role) ? ['settings'] : p.breaker.kind === 'pause-only' || /council|^pause|^halt/i.test(c.role) ? ['pause'] : /pause/i.test(c.role) ? ['limits', 'pause'] : ['limits']
     const say = stop(c.role)
-    const was = find(c.address) ?? find(same.get(c.address ?? ''))
+    const was = p.kind === 'guardians' && !c.address ? out[0] : find(c.address) ?? find(same.get(c.address ?? ''))
     if (was) { powers.forEach((x) => give(was, x, say)); continue }
     const path = /multisig/i.test(c.holder) ? pathFrom(c.holder) : null
     const config = /^Config of/i.test(c.role)

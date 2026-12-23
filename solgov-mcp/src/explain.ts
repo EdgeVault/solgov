@@ -101,6 +101,14 @@ export function plainEnglish(p: Protocol, label: string, extras: {
     case 'Single Signer':
       say('control', `One ordinary wallet address can change ${label}'s code and no multisig holds that key on-chain. Whether one person or a wider process controls the wallet can't be seen from outside.`);
       break;
+    case 'Signer Groups': {
+      const g = p.signerGroups;
+      say('control', `${label}'s signers are split into groups${g ? ` and ${g.need} of the ${g.sets.length} groups have to agree to each change, which takes at least ${g.least} of its ${g.signers} signatures` : ' and enough groups have to agree to each change'}. It isn't a Squads multisig so the Squads figure doesn't apply here.`);
+      break;
+    }
+    case 'Guardian Network':
+      say('control', `${label}'s code can only be changed when ${p.threshold} of its ${n} guardians sign the same change. The guardians also sign every message it carries. It isn't a Squads multisig so the Squads figure doesn't apply here.`);
+      break;
     case 'Immutable':
       say('control', `Nobody holds a key that can change ${label}'s code so it can't be changed.`);
       break;
@@ -124,6 +132,11 @@ export function plainEnglish(p: Protocol, label: string, extras: {
             ? `There's a ${p.timelockLabel} timelock, so once enough signers approve a change it has to wait that long before it can happen.`
       : `There's no timelock on the multisig so it adds no wait once enough signers approve a change.`);
   }
+  if (p.version === 'Signer Groups') {
+    const fast = p.governanceRoles?.find(r => r.role === 'Fast route');
+    say('wait', `${p.hasTimelock ? `There's a ${p.timelockLabel} timelock on that route and other signers can cancel the change while it waits.` : "There's no timelock on that route."}${fast ? ` A second route skips the wait${fast.groups ? ` and needs at least ${fast.groups.least} signatures from ${fast.groups.need === fast.groups.sets.length ? `all ${fast.groups.need}` : `${fast.groups.need} of ${fast.groups.sets.length}`} of its groups` : ''}.` : ''}`);
+  }
+  if (p.version === 'Guardian Network') say('wait', "There's no timelock so a change can run as soon as enough guardians have signed it.");
   if (p.programTimelock === 'verified') say('wait', 'The program also has a delay of its own that solgov read in its code.');
   else if (p.programTimelock === 'self-reported') say('wait', "The team says the program also has a delay of its own but solgov hasn't confirmed it on-chain.");
 
@@ -185,6 +198,8 @@ export const GLOSSARY: Record<string, string> = {
   'verified build': 'A check that the code running on Solana matches source code anyone can read, which solgov takes from the OtterSec verify registry.',
   'insurance fund': 'Money set aside to cover losses. A Stablecoin fund is held in stablecoins and its size varies, Losses shared means a group of depositors takes the loss between them and Token means it\'s held in the protocol\'s own token. Shortfall fund means a fund steps in when a trader\'s losses are bigger than their deposit, and One product only means the cover is for one of the team\'s products. Not found means solgov searched the team\'s documentation and it doesn\'t describe one, and Not checked means the documentation couldn\'t be read.',
   'realms dao': 'Token holders vote on changes here instead of a fixed group of signers, and Realms is the app most Solana DAOs vote on. The Squads figure doesn\'t apply to these.',
+  'guardian': 'One of the independent operators behind Wormhole. They watch other chains and sign what they see, and 13 of the 19 have to sign before Solana accepts a message or a code change. The Squads figure doesn\'t apply to these.',
+  'signer groups': 'A way of approving changes that Chainlink CCIP uses. The signers are split into groups, each group has its own number to reach and enough groups have to reach theirs. The Squads figure doesn\'t apply to these.',
   'signer independence': 'For teams with several multisigs this shows how many signers are on more than one of them, where 100% means none are shared.',
   'tvl': 'Total value locked, which is how much money is deposited in a protocol on Solana as reported by DefiLlama. It gives a sense of how much depends on the protocol\'s code and settings.',
   'vault': 'An account that a Squads multisig controls and where its money or keys sit. One multisig can have several vaults and they\'re all controlled by the same signers.',

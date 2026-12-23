@@ -173,5 +173,15 @@ export const FACTS: Record<string, Facts> = {
     audits: { by: ['OPCODES', 'FYEO'], say: "The help centre doesn't give dates.", src: 'https://docs.streamflow.finance/en/articles/9338573-has-streamflow-been-audited.md' }, bounty: null,
     prices: { names: ['Not named in its docs'], say: "Only vesting that depends on a price needs one. The docs mention trusted oracles and don't name them.", src: 'https://docs.streamflow.finance/en/articles/10751227-price-based-vesting.md' },
   },
+  'Chainlink CCIP': {
+    audits: { by: ['Firm not named'], say: "The docs say the token pool code was audited and don't name a firm for the Solana programs.", src: 'https://docs.chain.link/ccip/v1/svm/concepts/architecture/onchain/components' },
+    bounty: { usd: 3000000, say: 'It runs on Immunefi and covers Solana.', src: 'https://immunefi.com/bug-bounty/chainlink/' },
+    prices: { names: ['Chainlink'], say: 'Prices are only used to work out the fee for each transfer.', src: 'https://docs.chain.link/ccip/v1/svm/concepts/architecture/onchain/components' },
+  },
+  'Wormhole': {
+    audits: { by: ['OtterSec', 'Neodyme', 'Trail of Bits', 'Kudelski', 'Zellic', 'Halborn', 'Certik', 'Hacken', 'Coinspect', 'Cantina'], latest: 'August 2026', say: 'The docs list 29 reports across all chains and the date is the latest one for a Solana program.', src: 'https://wormhole.com/docs/protocol/security/' },
+    bounty: { usd: 500000, say: 'It runs on its own page and pays in USDC.', src: 'https://bounty.wormhole.com/' },
+    prices: { names: ['CoinGecko', 'Its own lowest price'], say: 'The guardians use whichever is higher to work out how much of the daily limit a transfer uses.', src: 'https://github.com/wormhole-foundation/wormhole/blob/main/whitepapers/0007_governor.md' },
+  },
   'Byreal': { audits: null, bounty: { label: LISTED, say: "Reports go through Bybit's page on HackerOne.", src: 'https://hackerone.com/bybit_fintech?type=team' }, prices: null },
 };

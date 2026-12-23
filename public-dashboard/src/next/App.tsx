@@ -90,7 +90,7 @@ export default function App({ route, go }: { route: Route; go: Go }) {
   }, [])
   const protocol = route.page === 'protocol' ? site.bySlug(route.slug) : null
   const nav: { href: string; label: string; on: boolean }[] = [
-    { href: '/', label: 'Protocols', on: page === 'home' || page === 'protocol' },
+    { href: '/', label: 'Protocols', on: page === 'home' || page === 'protocol' || page === 'outside' },
     { href: '/map', label: 'Map', on: page === 'map' },
     { href: '/activity', label: 'Activity', on: page === 'changes' || page === 'use' },
     { href: '/charts', label: 'Charts', on: page === 'charts' || page === 'drift' },
@@ -155,6 +155,8 @@ export default function App({ route, go }: { route: Route; go: Go }) {
               <Part key="use" k="use" site={site} />
             ) : page === 'daos' ? (
               <Part key="daos" k="daos" site={site} />
+            ) : page === 'outside' ? (
+              <Part key="outside" k="outside" site={site} />
             ) : page === 'about' ? (
               <About site={site} />
             ) : (

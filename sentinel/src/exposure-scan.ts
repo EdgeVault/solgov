@@ -78,11 +78,23 @@ export const ISSUED: Issued[] = [
 ];
 const STABLES: Issued[] = [{ symbol: 'USDC', mint: USDC, source: 'USDC' }, { symbol: 'USDT', mint: USDT, source: 'USDT' }];
 
-// Accounts that lock a token here while a copy of it moves on another chain.
-const BRIDGES: Record<string, string> = {
-  H932pwvBKgNEtBoikpTxspRr7pKx74vB8Cx1XvfVUGHe: 'Chainlink bridge',
-  XcVU4Nhzjzg69VRcpybnoFWT98oQANV58F7guE6mRza: 'Wormhole bridge',
-};
+// Tokens a bridge can create on Solana, read from the mint key of each one. Wormhole is the only one that can
+// create its own. A CCIP pool shares that power with the team behind the token.
+export const BRIDGED: Issued[] = [
+  { symbol: 'WETH', mint: '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs', source: 'Wormhole' },
+  { symbol: 'WBTC', mint: '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', source: 'Wormhole' },
+  { symbol: 'TRUNK', mint: '9mV4WUukVsva5wYcYW4veo34CNDiF44sh3Ji65JNdvh5', source: 'Wormhole' },
+  { symbol: 'syrupUSDC', mint: 'AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj', source: 'Chainlink CCIP' },
+  { symbol: 'USD1', mint: 'USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB', source: 'Chainlink CCIP' },
+  { symbol: 'reUSD', mint: '2uxaYT1fVrp6Fg2BrxQcyKSW91hefM6dG9krpbeDiirT', source: 'Chainlink CCIP' },
+  { symbol: 'apyUSD', mint: 'Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv', source: 'Chainlink CCIP' },
+  { symbol: 'apxUSD', mint: 'HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe', source: 'Chainlink CCIP' },
+];
+const BRIDGES = new Set(['Chainlink CCIP', 'Wormhole']);
+const CCIP_LOCK_POOLS = '8eqh8wppT9c5rw4ERqNCffvU6cNFJWff9WmkcYtmGiqC';
+const WORMHOLE_TOKENS = 'wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb';
+// PRIME moves through a Wormhole program of its own, whose transfers are checked by the Wormhole guardians.
+const PRIME_ON_WORMHOLE = 'XcVU4Nhzjzg69VRcpybnoFWT98oQANV58F7guE6mRza';
 // Pool authorities hold no data of their own, so they are worked out from the program they belong to.
 const pda = (seeds: string[], program: string) => PublicKey.findProgramAddressSync(seeds.map(s => Buffer.from(s)), new PublicKey(program))[0].toBase58();
 const POOL_AUTHORITIES: Record<string, string> = {
@@ -278,6 +290,19 @@ const READERS: Record<string, Reader> = {
     for (const v of vaults.values()) if (v.total) out.placed.push({ user: 'Neutral Trade', source: 'Voltr', mint: v.mint, raw: v.total });
     return out;
   },
+  // Everything locked here while a copy of it is used on another chain.
+  Wormhole: async conn => ({ ...empty(), held: await tokensOf(conn, 'Wormhole', pda(['custody_signer'], WORMHOLE_TOKENS)) }),
+  // Tokens a tracked protocol issues that are locked in a bridge.
+  Bridges: async conn => {
+    const programs = await readAccounts(conn, ISSUED.map(i => i.mint), { offset: 0, length: 0 });
+    const signer = (mint: string) => PublicKey.findProgramAddressSync([Buffer.from('ccip_tokenpool_signer'), new PublicKey(mint).toBuffer()], new PublicKey(CCIP_LOCK_POOLS))[0].toBase58();
+    const rows = ISSUED.flatMap(i => [
+      { i, source: 'Chainlink CCIP', owner: signer(i.mint) },
+      ...(i.symbol === 'PRIME' ? [{ i, source: 'Wormhole', owner: PRIME_ON_WORMHOLE }] : []),
+    ]).map(r => ({ ...r, account: tokenAccount(r.owner, r.i.mint, programs.get(r.i.mint)?.owner) }));
+    const held = await balances(conn, rows.map(r => r.account));
+    return { ...empty(), placed: rows.filter(r => held.get(r.account)).map(r => ({ user: r.i.source, source: r.source, mint: r.i.mint, raw: held.get(r.account)! })) };
+  },
   'Neutral Trade': async conn => {
     const rows = await programAccounts(conn, KAMINO_VAULTS, [{ memcmp: { offset: 8, bytes: NEUTRAL_VAULT_ADMIN } }], { offset: 80, length: 216 });
     return { ...empty(), placed: rows.map(r => ({ user: 'Neutral Trade', source: 'Kamino', mint: key(r.data, 0), raw: scaled60(r.data, 200) })) };
@@ -345,8 +370,8 @@ export function keepFailed(now: ExposureSnapshot['links'], before: ExposureSnaps
   return now;
 }
 
-const READ_IN_FULL = ['Kamino', 'Jupiter Lend', 'Project 0', 'Save (Solend)', 'Loopscale', 'Exponent', 'Sanctum', 'Hylo'];
-const READER_USER: Record<string, string[]> = { 'Kamino liquidity': ['Kamino'], Voltr: ['Voltr', 'Neutral Trade'] };
+const READ_IN_FULL = ['Wormhole', 'Kamino', 'Jupiter Lend', 'Project 0', 'Save (Solend)', 'Loopscale', 'Exponent', 'Sanctum', 'Hylo'];
+const READER_USER: Record<string, string[]> = { 'Kamino liquidity': ['Kamino'], Voltr: ['Voltr', 'Neutral Trade'], Bridges: ['Huma Finance', 'Hastra PRIME'] };
 
 export async function scanExposure(conn: Connection, before: ExposureSnapshot | null): Promise<ExposureSnapshot> {
   const scannedAt = new Date().toISOString();
@@ -355,8 +380,8 @@ export async function scanExposure(conn: Connection, before: ExposureSnapshot | 
 
   const sources = new Map<string, { source: string; label: string }[]>();
   const issue = (mint: string, source: string, label: string) => sources.set(mint, [...(sources.get(mint) ?? []), { source, label }]);
-  for (const t of [...ISSUED, ...STABLES]) issue(t.mint, t.source, t.symbol);
-  const symbolOf = new Map([...ISSUED, ...STABLES].map(t => [t.mint, t.symbol]));
+  for (const t of [...ISSUED, ...STABLES, ...BRIDGED]) issue(t.mint, t.source, t.symbol);
+  const symbolOf = new Map([...ISSUED, ...STABLES, ...BRIDGED].map(t => [t.mint, t.symbol]));
   for (const p of pools) issue(p.mint, p.source, symbolOf.get(p.mint) ?? '');
   for (const { data } of await programAccounts(conn, EXPONENT, [typeFilter('Vault')], { offset: 104, length: 32 })) issue(key(data, 0), 'Exponent', 'PT');
 
@@ -422,8 +447,9 @@ export async function scanExposure(conn: Connection, before: ExposureSnapshot | 
     const d = info.get(i.mint)?.data;
     const places = new Map<string, { name: string; kind: 'protocol' | 'bridge'; usd: number }>();
     const put = (name: string, kind: 'protocol' | 'bridge', usd: number) => { const p = places.get(name) ?? { name, kind, usd: 0 }; p.usd += usd; places.set(name, p); };
-    for (const h of all.held) if (h.mint === i.mint && h.user !== i.source) put(h.user, 'protocol', usdOf(h.mint, h.raw));
-    for (const h of holders.held) if (h.mint === i.mint && h.user !== i.source) put(h.user, h.bridge ? 'bridge' : 'protocol', usdOf(h.mint, h.raw));
+    for (const h of all.held) if (h.mint === i.mint && h.user !== i.source) put(h.user, BRIDGES.has(h.user) ? 'bridge' : 'protocol', usdOf(h.mint, h.raw));
+    for (const p of all.placed) if (p.mint === i.mint && p.user === i.source && BRIDGES.has(p.source)) put(p.source, 'bridge', usdOf(p.mint, p.raw));
+    for (const h of holders.held) if (h.mint === i.mint && h.user !== i.source) put(h.user, 'protocol', usdOf(h.mint, h.raw));
     if (holders.missed.has(i.mint)) for (const p of before?.tokens.find(t => t.symbol === i.symbol)?.places ?? []) if (!places.has(p.name)) places.set(p.name, p);
     return {
       symbol: i.symbol, source: i.source, supplyUsd: Math.round(d && d.length === 9 ? usdOf(i.mint, u64(d, 0)) : 0),
@@ -435,8 +461,8 @@ export async function scanExposure(conn: Connection, before: ExposureSnapshot | 
 }
 
 // The 20 largest accounts of each token, matched to a protocol by the program that owns the holder. This
-// finds pools, bridges and Lulo's deposits. A protocol whose balance the readers already have is skipped.
-async function topHolders(conn: Connection, ctx: Context, counted: Held[]): Promise<{ held: (Held & { bridge: boolean })[]; placed: Placed[]; missed: Set<string> }> {
+// finds pools and Lulo's deposits. A protocol whose balance the readers already have is skipped.
+async function topHolders(conn: Connection, ctx: Context, counted: Held[]): Promise<{ held: Held[]; placed: Placed[]; missed: Set<string> }> {
   const jupiter = await ctx.jupiter().catch(() => [] as JupiterReceipt[]);
   const skip = new Set(counted.map(h => `${h.user} ${h.mint}`));
   const seen = new Map<string, string>(); // token account -> mint
@@ -449,13 +475,12 @@ async function topHolders(conn: Connection, ctx: Context, counted: Held[]): Prom
   const rows = (await ownersOf(conn, [...seen.keys()])).map(r => ({ ...r, mint: seen.get(r.account)! }));
   const owners = await readAccounts(conn, rows.map(r => r.owner), { offset: 0, length: 0 });
   const receipt = new Map(jupiter.map(j => [j.receipt, j]));
-  const held: (Held & { bridge: boolean })[] = [], placed: Placed[] = [];
+  const held: Held[] = [], placed: Placed[] = [];
   for (const r of rows) {
-    const bridge = BRIDGES[r.owner];
-    const user = bridge ?? POOL_AUTHORITIES[r.owner] ?? ctx.programs.get(owners.get(r.owner)?.owner ?? '');
+    const user = POOL_AUTHORITIES[r.owner] ?? ctx.programs.get(owners.get(r.owner)?.owner ?? '');
     if (!user || skip.has(`${user} ${r.mint}`)) continue;
     const j = receipt.get(r.mint);
-    if (!j) held.push({ user, mint: r.mint, raw: r.raw, bridge: !!bridge });
+    if (!j) held.push({ user, mint: r.mint, raw: r.raw });
     else if (user === 'Lulo') placed.push({ user, source: 'Jupiter Lend', mint: j.mint, raw: r.raw * j.rate, least: true });
   }
   if (jupiter.some(j => missed.has(j.receipt)) || !jupiter.length) missed.add('Lulo');

@@ -211,7 +211,7 @@ export function detailsOf(p: Protocol, live: LiveDataResult): DetailsView {
     squadsPrivate: p.squadsProfilePublic === false,
     canAddTimelock: p.canAddTimelock,
     programTimelock: p.programTimelock === 'verified' ? 'read' : p.programTimelock === 'self-reported' ? 'docs' : null,
-    splitAuthority: keys.length > 1 ? new Set(keys).size > 1 : null,
+    splitAuthority: p.version === 'Guardian Network' ? null : keys.length > 1 ? new Set(keys).size > 1 : null,
     rolesSource: p.governanceRolesSource ?? null,
     oracles: oraclesOf(p.name, live),
     audits: auditsOf(p),

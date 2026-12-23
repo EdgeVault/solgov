@@ -28,6 +28,8 @@ function approvals(p: PView): Cell {
   if (p.kind === 'dao') return { k, v: 'Token holder vote', s: p.council ? `Or ${p.council.threshold}/${p.council.seats} council seats` : undefined }
   if (p.kind === 'appchain') return { k, v: 'Its own chain', s: 'No Solana multisig read' }
   if (p.kind === 'immutable') return { k, v: 'Nobody', s: 'The code is fixed' }
+  if (p.kind === 'groups' && p.groups) return { k, v: <Term k="signerGroups">{p.groups.need} of {p.groups.sets.length} signer groups</Term>, s: `At least ${p.groups.least} of ${p.groups.signers} signatures` }
+  if (p.kind === 'guardians') return { k, v: <Term k="guardian">{p.threshold} of {p.voters} guardians</Term>, s: `${Math.round((100 * (p.threshold ?? 0)) / (p.voters ?? 1))}% of them have to sign` }
   if (!p.threshold || !p.voters) return { k, v: 'Not recorded' }
   const extra = (p.members ?? 0) - p.voters
   return { k, v: `${p.threshold}/${p.voters}`, s: `${Math.round((100 * p.threshold) / p.voters)}% of voters${extra > 0 ? ` and ${extra} more can't vote` : ''}` }
@@ -71,7 +73,7 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
         [w.k, w.v],
         [<Term k="squads">Against Squads 4/6</Term>, <><Mark status={p.benchmark.label} />{/^Not app/.test(p.benchmark.label) ? 'N/A' : p.benchmark.label}</>],
         [<Term k="circuitBreaker">Circuit breaker</Term>, p.breaker.label],
-        [<Term k="adminKey">Admin keys</Term>, p.admin ? p.admin.short : none('Not read')],
+        [<Term k="adminKey">Admin keys</Term>, p.admin ? p.admin.short : p.adminSame ?? none('Not read')],
         ['Price sources', p.details.oracles ? p.details.oracles.names.map((x) => x.replace(/ \(.*\)$/, '')).join(', ') : none('Not read')],
         ['Insurance', p.insurance.label],
         ['Audits', <>{p.details.audits.label}{p.details.audits.sub ? `, ${p.details.audits.sub}` : ''}</>],
@@ -88,7 +90,7 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
 // What the team's multisigs hold between them, and which one most of it is in.
 function heldBy(p: PView): { k: string; v: string; s?: string } {
   const read = p.multisigs.filter((m) => m.money).sort((a, b) => b.money!.usd - a.money!.usd)
-  if (read.length < 2) return { k: 'Held by the multisig', v: p.holdings ? usd(p.holdings.usd) : 'Not read', s: p.holdings ? `Read on ${fmtDate(p.holdings.readAt)}` : undefined }
+  if (read.length < 2) return { k: 'Held by the multisig', v: p.holdings ? usd(p.holdings.usd) : p.kind === 'groups' || p.kind === 'guardians' ? 'N/A' : 'Not read', s: p.holdings ? `Read on ${fmtDate(p.holdings.readAt)}` : undefined }
   const [a, b] = read, total = read.reduce((n, m) => n + m.money!.usd, 0)
   return { k: 'Held by its multisigs', v: usd(total), s: total < 1 ? undefined : read.length === 2 ? `${a.name} has ${usd(a.money!.usd)} and ${b.name} has ${b.money!.usd < 1 ? 'nothing' : usd(b.money!.usd)}` : `Most of it is in ${a.name} and ${read.length} were read` }
 }
@@ -111,7 +113,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
     ]],
     ['Safeguards', [
       { k: <Term k="circuitBreaker">Circuit breaker</Term>, v: p.breaker.label, s: <>{first(p.breaker.summary)}{p.breaker.controllers[0] ? <small>{p.breaker.controllers[0].role}: {ratio(p.breaker.controllers[0].holder)}</small> : null}</> },
-      { k: <Term k="adminKey">Admin keys</Term>, v: p.admin ? p.admin.short : none('Not read'), s: p.admin && p.admin.more > 0 ? `and ${plural(p.admin.more, 'more key')}` : undefined },
+      { k: <Term k="adminKey">Admin keys</Term>, v: p.admin ? p.admin.short : p.adminSame ?? none('Not read'), s: p.admin && p.admin.more > 0 ? `and ${plural(p.admin.more, 'more key')}` : undefined },
       { k: 'Price sources', v: d.oracles ? d.oracles.names.join(', ') : none('Not read') },
       { k: 'Insurance', v: p.insurance.label, s: p.insurance.label !== 'Not found' && p.insurance.detail ? first(p.insurance.detail) : undefined },
       { k: 'Audits', v: d.audits.label, s: d.audits.sub ?? undefined },
@@ -126,7 +128,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
     ]],
     ['Reach', [
       { k: 'What the key is for', v: d.keyUse?.label ?? 'Not recorded' },
-      { k: 'Programs and multisigs', v: `${plural(p.programs.length, 'program')}${p.roles.length > 1 ? ` with ${p.roles.length} multisigs and keys` : ''}`, s: d.splitAuthority === true ? 'More than one upgrade key' : undefined },
+      { k: 'Programs and multisigs', v: `${plural(p.programs.length, 'program')}${p.roles.length > 1 ? ` with ${p.roles.length} ${p.kind === 'groups' ? 'routes' : 'multisigs'} and keys` : ''}`, s: d.splitAuthority === true ? 'More than one upgrade key' : undefined },
       heldBy(p),
       { k: 'Connections', v: n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded', s: worst ? <Link href={mapHref(p.key)}>{now ? `${now.least ? 'At least ' : ''}${usd(now.total)} is tied to it now and the worst` : 'Worst'} case by TVL is {fmtTvl(worst)}</Link> : undefined },
     ]],

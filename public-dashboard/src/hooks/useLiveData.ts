@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { withHoldings, type HoldingsRead, type Protocol } from '../data/protocols';
+import { withSignerGroups, type LiveSignerGroups } from '../lib/signerGroups';
+import { isIssuers, type LiveIssuers } from '../lib/issuers';
 import snapshot from '../data/live-snapshot.json';
 import deploysSnapshot from '../data/program-deploys.json';
 import { decodeRole, canVote } from '../lib/roles';
@@ -293,6 +295,8 @@ export interface LiveDataResult {
   liveAdminWatch: AdminWatch | null;
   liveCircuitBreakers: LiveCircuitBreakers | null;
   liveExposure: LiveExposure | null;
+  liveSignerGroups: LiveSignerGroups | null;
+  liveIssuers: LiveIssuers | null;
   liveMultisigMoney: Record<string, MultisigMoney> | null;
   liveTokenHolders: Record<string, unknown> | null; // by protocol, in the shape of data/token-custody.json
 }
@@ -406,7 +410,7 @@ export function mergeLiveState(
   now: number,
 ): LiveDataResult {
   if (!loaded) {
-    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveSpendingLimits: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null, liveExposure: null, liveMultisigMoney: null, liveTokenHolders: null };
+    return { protocols: staticProtocols, lastScan: null, newestScan: null, staleEntries: 0, trackedEntries: 0, isLive: false, dataSource: 'static', liveGovernanceNames: new Set(), liveStates: {}, liveMultisigs: {}, liveActivity: [], liveIntegrity: null, liveHistorical: {}, historicalAsOf: null, liveDaos: [], liveOracles: [], liveIndependence: null, livePendingUpgrades: null, liveSpendingLimits: null, liveVerifiedBuilds: null, liveTokenTransparency: null, liveMeta: null, liveOracleConfig: null, liveGovActivity: null, liveProgramDeploys: null, liveAdminWatch: null, liveCircuitBreakers: null, liveExposure: null, liveSignerGroups: null, liveIssuers: null, liveMultisigMoney: null, liveTokenHolders: null };
   }
 
   const liveState = loaded.data;
@@ -696,7 +700,12 @@ export function mergeLiveState(
   const liveMeta = isObj(ls._meta) && typeof ls._meta.generatedAt === 'string' ? ls._meta : null;
   const liveOracleConfig = isObj(ls._oracleConfig) && Array.isArray(ls._oracleConfig.results) ? ls._oracleConfig : null;
   const liveGovActivity = isObj(ls._govActivity) && isObj(ls._govActivity.entries) && typeof ls._govActivity.generatedAt === 'string' ? ls._govActivity as GovActivity : null;
-  const liveCircuitBreakers = isObj(ls._circuitBreakers) && typeof ls._circuitBreakers.scannedAt === 'string' && isObj(ls._circuitBreakers.protocols) ? ls._circuitBreakers as LiveCircuitBreakers : null;
+  const weeklyBreakers = isObj(ls._circuitBreakers) && typeof ls._circuitBreakers.scannedAt === 'string' && isObj(ls._circuitBreakers.protocols) ? ls._circuitBreakers as LiveCircuitBreakers : null;
+  const liveSignerGroups = isObj(ls._signerGroups) && isObj(ls._signerGroups.rules) && isObj(ls._signerGroups.guardians) && typeof ls._signerGroups.scannedAt === 'string' ? ls._signerGroups as LiveSignerGroups : null;
+  const liveIssuers = isIssuers(ls._issuers) ? ls._issuers : null;
+  const bridgeBreakers = isObj(liveSignerGroups?.breakers) ? liveSignerGroups!.breakers : null;
+  // The bridges' limits come with the three-hourly read of their signers rather than the weekly scan.
+  const liveCircuitBreakers = bridgeBreakers ? { ...(weeklyBreakers ?? { scannedAt: liveSignerGroups!.scannedAt, complete: false, failed: [], protocols: {} }), protocols: { ...weeklyBreakers?.protocols, ...bridgeBreakers } } : weeklyBreakers;
   const liveAdminWatch = isObj(ls._adminWatch) && Array.isArray(ls._adminWatch.targets) && ls._adminWatch.targets.length > 0 ? ls._adminWatch as AdminWatch : null;
   const liveExposure = isObj(ls._exposure) && isObj(ls._exposure.links) && isObj(ls._exposure.holds) && Array.isArray(ls._exposure.tokens) && Array.isArray(ls._exposure.read) ? ls._exposure as LiveExposure : null;
   const liveTokenHolders = isObj(ls._tokenHolders) && isObj(ls._tokenHolders.snapshots) ? ls._tokenHolders.snapshots : null;
@@ -704,9 +713,10 @@ export function mergeLiveState(
 
   const liveMultisigMoney = isObj(ls._upgradeHoldings) && isObj(ls._upgradeHoldings.multisigs) ? ls._upgradeHoldings.multisigs as Record<string, MultisigMoney> : null;
 
+  const held = holdings ? merged.map(p => withHoldings(p, holdings)) : merged;
   return {
-    protocols: holdings ? merged.map(p => withHoldings(p, holdings)) : merged, lastScan, newestScan, staleEntries, trackedEntries,
+    protocols: liveSignerGroups ? held.map(p => withSignerGroups(p, liveSignerGroups)) : held, lastScan, newestScan, staleEntries, trackedEntries,
     isLive, dataSource: loaded.source, liveGovernanceNames,
-    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveSpendingLimits, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers, liveExposure, liveMultisigMoney, liveTokenHolders,
+    liveStates, liveMultisigs, liveActivity, liveIntegrity, liveHistorical, historicalAsOf, liveDaos, liveOracles, liveIndependence, livePendingUpgrades, liveSpendingLimits, liveVerifiedBuilds, liveTokenTransparency, liveMeta, liveOracleConfig, liveGovActivity, liveProgramDeploys: programDeploys, liveAdminWatch, liveCircuitBreakers, liveExposure, liveSignerGroups, liveIssuers, liveMultisigMoney, liveTokenHolders,
   };
 }

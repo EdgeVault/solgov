@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import './next.css';
 import App from './App';
 import { transition } from './motion';
+import { newerIsLive, watchForNewer } from './newer';
 import { need } from './parts';
 
 export type Route =
@@ -19,6 +20,7 @@ export type Route =
   | { page: 'use' }
   | { page: 'charts'; view: ChartsView }
   | { page: 'daos' }
+  | { page: 'outside' }
   | { page: 'drift' }
   | { page: 'about' }
   | { page: 'not-found'; path: string };
@@ -28,7 +30,7 @@ export type ChartsView = 'exploits' | 'money' | 'governance' | 'chains';
 export type Go = (path: string, opts?: { replace?: boolean }) => void;
 
 // Tabs of one page swap in place. Anything else is a new page, which rises a little as it arrives.
-const group = (r: Route) => (r.page === 'use' || r.page === 'changes' ? 'activity' : r.page === 'charts' ? 'charts' : null);
+const group = (r: Route) => (r.page === 'use' || r.page === 'changes' ? 'activity' : r.page === 'charts' ? 'charts' : r.page === 'home' || r.page === 'outside' ? 'list' : null);
 const kindOf = (a: Route, b: Route) => (group(a) && group(a) === group(b) ? 'tab' : 'page');
 
 function parseRoute(pathname: string): Route {
@@ -48,7 +50,7 @@ function parseRoute(pathname: string): Route {
   if (parts.length === 1 && parts[0] === 'exploits') return { page: 'charts', view: 'exploits' };
   if (parts.length === 1 && parts[0] === 'activity') return { page: 'use' };
   if (parts.length === 1 && parts[0] === 'drift-2026') return { page: 'drift' };
-  if (parts.length === 1 && (parts[0] === 'changes' || parts[0] === 'about' || parts[0] === 'daos')) return { page: parts[0] };
+  if (parts.length === 1 && (parts[0] === 'changes' || parts[0] === 'about' || parts[0] === 'daos' || parts[0] === 'outside')) return { page: parts[0] };
   return { page: 'not-found', path: pathname };
 }
 
@@ -106,6 +108,8 @@ export default function NextEntry() {
     return () => { window.clearTimeout(timer); window.removeEventListener('scroll', onScroll); window.removeEventListener('popstate', onPop); window.history.scrollRestoration = before; };
   }, [change]);
 
+  useEffect(() => watchForNewer(), []);
+
   // index.html paints the first background inline; the stylesheet takes over from here.
   useLayoutEffect(() => {
     document.documentElement.style.removeProperty('background');
@@ -120,11 +124,12 @@ export default function NextEntry() {
     const from = window.location.pathname;
     const same = url.pathname === from;
     saveScroll();
+    const to = parseRoute(url.pathname);
+    if (!same && newerIsLive() && !(to.page === 'map' && shown.current.page === 'map') && kindOf(shown.current, to) === 'page') { window.location[opts?.replace ? 'replace' : 'assign'](url.href); return; }
     window.history[opts?.replace || (same && !url.hash) ? 'replaceState' : 'pushState']({ y: 0 }, '', url.pathname + url.search + url.hash);
     // The same link pressed twice, while the first press may still be waiting for its page.
-    if (same) { if (!need(parseRoute(url.pathname).page)) setRoute(parseRoute(url.pathname)); return; }
+    if (same) { if (!need(to.page)) setRoute(to); return; }
     // Moving around the map keeps the page where it is: the map itself moves.
-    const to = parseRoute(url.pathname);
     if (to.page === 'map' && shown.current.page === 'map') { turn.current++; setRoute(to); return; }
     change(to, () => { setRoute(to); setScroll(s => ({ y: 0, n: s.n + 1 })); }, kindOf(shown.current, to));
   }, [change]);

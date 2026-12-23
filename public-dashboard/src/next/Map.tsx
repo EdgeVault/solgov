@@ -37,9 +37,9 @@ function mix(names: string[]): string[] {
 }
 
 const OVERVIEW: Ring[] = [
-  { title: '7 links or more', short: '7 or more', names: mix(ENTITIES.filter((n) => links(n) >= 7)) },
-  { title: '2 to 6 links', short: '2 to 6', names: mix(ENTITIES.filter((n) => links(n) >= 2 && links(n) < 7)) },
-  { title: '0 or 1 link', short: '0 or 1', names: mix(ENTITIES.filter((n) => links(n) < 2)) },
+  { title: '8 links or more', short: '8 or more', names: mix(ENTITIES.filter((n) => links(n) >= 8)) },
+  { title: '3 to 7 links', short: '3 to 7', names: mix(ENTITIES.filter((n) => links(n) >= 3 && links(n) < 8)) },
+  { title: 'Up to 2 links', short: 'Up to 2', names: mix(ENTITIES.filter((n) => links(n) < 3)) },
 ]
 
 const stepText = (n: number) => (n === 1 ? '1 step away' : `${n} steps away`)
@@ -250,7 +250,7 @@ function Tokens({ site, name }: { site: Site; name: string }) {
               {[...rows, ...(rest ? [{ name: '', kind: 'other' as const, usd: rest }] : [])].map((p) => (
                 <tr key={p.name || 'rest'}>
                   <th scope="row">
-                    <span className="who">{p.kind === 'protocol' ? <><Logo name={p.name} /><Name name={p.name} /></> : p.kind === 'bridge' ? p.name : 'Wallets and places solgov has not named'}</span>
+                    <span className="who">{p.kind === 'protocol' || slugOf(p.name) ? <><Logo name={p.name} /><Name name={p.name} /></> : p.kind === 'bridge' ? p.name : 'Wallets and places solgov has not named'}</span>
                     {p.kind === 'bridge' ? <span className="psub">Locked here while a copy is used on another chain</span> : null}
                   </th>
                   <td className="num">{usd(p.usd)}</td>

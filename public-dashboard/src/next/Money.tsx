@@ -21,11 +21,14 @@ const LEFT = 10, RIGHT = 8
 const playHref = (n: string) => `${mapHref(n)}?play`
 const pct = (n: number) => (n >= 0.0995 ? `${Math.round(n * 100)}%` : `${(n * 100).toFixed(1)}%`)
 
+// What a protocol has placed in a bridge is its own token locked there, so the bridge is where it sits.
+const BRIDGES = new Set(['Chainlink CCIP', 'Wormhole'])
+
 // Tokens and deposits only. A staked token that already sits inside the pool behind it is left out of that pool.
 function bandsOf(site: Site): { bands: Band[]; total: number } {
   const x = exposureOf(site)
   if (!x) return { bands: [], total: 0 }
-  const all = Object.entries(x.links).flatMap(([to, l]) => Object.entries(l).filter(([, v]) => v.kind !== 'behind').map(([from, v]) => ({ from, to, usd: v.usd - (v.overlap ?? 0) }))).filter((b) => b.usd >= 1)
+  const all = Object.entries(x.links).flatMap(([to, l]) => Object.entries(l).filter(([, v]) => v.kind !== 'behind').map(([from, v]) => ({ ...(v.kind === 'placed' && BRIDGES.has(from) ? { from: to, to: from } : { from, to }), usd: v.usd - (v.overlap ?? 0) }))).filter((b) => b.usd >= 1)
   const biggest = (k: 'from' | 'to', n: number) => {
     const m = new Map<string, number>()
     for (const b of all) m.set(b[k], (m.get(b[k]) ?? 0) + b.usd)
@@ -168,7 +171,7 @@ function Tokens({ site }: { site: Site }) {
         <p className="sg-mapline" aria-live="polite">
           {at ? (
             <>
-              <strong>{at.t.symbol}</strong> comes from {label(at.t.source)} and {pct(at.by[0].usd / at.t.supplyUsd)} of it is {at.by[0].kind === 'bridge' ? `locked in the ${at.by[0].name} while a copy is used on another chain` : `in ${label(at.by[0].name)}`}. All of it is worth {usd(at.t.supplyUsd)}.
+              <strong>{at.t.symbol}</strong> comes from {label(at.t.source)} and {pct(at.by[0].usd / at.t.supplyUsd)} of it is {at.by[0].kind === 'bridge' ? `locked in the ${at.by[0].name.replace(/ bridge$/, '')} bridge while a copy is used on another chain` : `in ${label(at.by[0].name)}`}. All of it is worth {usd(at.t.supplyUsd)}.
               <span className="touch"><Link href={mapHref(at.t.source)}>See it on the map</Link></span>
             </>
           ) : phone ? 'The rest of each one is spread across other protocols and wallets.' : 'Elsewhere means wallets and places solgov has not named. Pick a block to read more.'}
@@ -266,7 +269,7 @@ export default function Money({ site }: { site: Site }) {
     <>
       <section className="sg-hero">
         <h1 className="sg-h1 small">Where the money sits</h1>
-        <p className="sg-lede">See how much of each protocol's tokens and deposits sit inside another, how much depends on each one and what the teams' own multisigs hold.</p>
+        <p className="sg-lede">See how much of each protocol's tokens and deposits sit inside another, how much depends on each one and what the teams' own multisigs hold. Dollars that companies and other chains issue here have <Link href="/outside">their own page</Link>.</p>
       </section>
       {x ? <><Lead site={site} /><Between site={site} /><Index site={site} /><Tokens site={site} /></> : <p className="sg-note gap2">The measured amounts haven't come through yet.</p>}
       <Treasuries site={site} />

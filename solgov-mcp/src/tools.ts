@@ -319,7 +319,7 @@ export function registerTools(server: McpServer): void {
     const label = displayLabel(p.name, m.stat.displayNames);
     const tvl = t.tvl[p.name] ?? null;
     const short = label.replace(/\s*\(formerly [^)]*\)\s*$/, '');
-    const signers = p.threshold > 0 && p.version !== 'Single Signer' ? `, changes approved by ${p.threshold} of ${effectiveVoters(p)} signers` : '';
+    const signers = p.signerGroups ? `, changes approved by ${p.signerGroups.need} of ${p.signerGroups.sets.length} signer groups` : p.threshold > 0 && p.version !== 'Single Signer' ? `, changes approved by ${p.threshold} of ${effectiveVoters(p)} ${p.version === 'Guardian Network' ? 'guardians' : 'signers'}` : '';
     return out({
       protocol: label,
       context: tvl != null ? `${short}: ${usd(tvl)} TVL on Solana (${t.source}, read ${t.readAt ?? 'unknown'})${signers}.` : null,

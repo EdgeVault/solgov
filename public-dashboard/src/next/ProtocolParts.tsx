@@ -13,13 +13,13 @@ import { Grow } from './Grow'
 import { fmtDate, hours, plain, plural, short } from './fmt'
 import { Copy, explorer, Link, Named, Notes, Scroll, useShortList } from './ui'
 
-const figure = (m: MultisigView) => (m.path.kind === 'dao' ? 'vote' : m.path.threshold && m.path.voters ? `${m.path.threshold}/${m.path.voters}` : '')
+const figure = (m: MultisigView) => (m.path.kind === 'dao' ? 'vote' : m.path.groups ? `${m.path.groups.need}/${m.path.groups.sets.length} groups` : m.path.threshold && m.path.voters ? `${m.path.threshold}/${m.path.voters}` : '')
 
 // One protocol can run several multisigs. The switch redraws the figure, its timeline and the signer list.
 export function MultisigSwitch({ list, shown, onPick }: { list: MultisigView[]; shown: MultisigView; onPick: (id: string) => void }) {
   return (
     <>
-      <div className={list.length > 3 ? 'sg-pick ms many' : 'sg-pick ms'} role="group" aria-label="Multisig shown in the drawing">
+      <div className={list.length > 3 ? 'sg-pick ms many' : 'sg-pick ms'} role="group" aria-label="Shown in the drawing">
         {list.map((m) => (
           <button key={m.id} type="button" aria-pressed={m.id === shown.id} onClick={() => onPick(m.id)}>
             {m.name} <span className="mono">{figure(m)}</span>
@@ -28,7 +28,7 @@ export function MultisigSwitch({ list, shown, onPick }: { list: MultisigView[]; 
       </div>
       {list.length > 3 ? (
         <label className="sg-picksel">
-          <span>Multisig shown</span>
+          <span>Shown</span>
           <select value={shown.id} onChange={(e) => onPick(e.target.value)}>
             {list.map((m) => (
               <option key={m.id} value={m.id}>
@@ -52,7 +52,7 @@ export function MultisigLine({ m, all }: { m: MultisigView; all: MultisigView[] 
         {m.scope ? `${plain(m.scope).replace(/\.?$/, '.')} ` : ''}
         {m.basis === 'disclosed' || m.basis === 'announced'
           ? "These figures are from the team's own disclosure and solgov hasn't read this multisig on-chain."
-          : m.basis === 'recorded' && m.path.kind === 'multisig'
+          : m.basis === 'recorded' && !m.readAt && (m.path.kind === 'multisig' || m.path.kind === 'groups')
             ? "This was read on-chain when the entry was last checked and isn't part of the regular live read."
             : m.readAt
               ? `This was read on-chain on ${fmtDate(m.readAt)}.`
@@ -208,7 +208,7 @@ export function UseFacts({ p, m, u }: { p: PView; m: MultisigView; u: GovActivit
 export function Use({ p, m, many, loading }: { p: PView; m: MultisigView; many: boolean; loading: boolean }) {
   const u = m.use
   if (!u) {
-    return many && m.address && !loading ? (
+    return many && m.address && m.path.kind === 'multisig' && !loading ? (
       <Fold id="sg-us" title="How it has been used" sum="Not counted for this multisig">
         <p>solgov only counts past activity for the main multisig so there's nothing counted for {m.name}.</p>
       </Fold>
@@ -288,7 +288,7 @@ export function AllMultisigs({ p, site, shown, onPick }: { p: PView; site: Site;
   const money = p.multisigs.some((m) => m.money)
   const viewOf = (address: string | null, role: string) => p.multisigs.find((m) => (address ? m.address === address : m.address === null && plain(role).startsWith(m.name)))
   return (
-    <Fold id="sg-om" title={p.roles.length > 1 ? 'Every multisig and key it lists' : 'What the multisig controls'} sum={p.roles.length > 1 ? `${p.roles.length} listed` : undefined}>
+    <Fold id="sg-om" title={p.roles.length > 1 ? `Every ${p.kind === 'groups' ? 'route' : 'multisig'} and key it lists` : 'What the multisig controls'} sum={p.roles.length > 1 ? `${p.roles.length} listed` : undefined}>
       <Scroll label="Multisigs table">
         <table className="sg-table wide roles stack">
           <caption>

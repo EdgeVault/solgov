@@ -2,7 +2,7 @@
 // Components only lay out what is here.
 
 import { useEffect, useMemo, useState } from 'react';
-import { PROTOCOLS, type GovernanceRole, type Protocol, type UpgradeHoldings } from '../data/protocols';
+import { PROTOCOLS, type GovernanceRole, type Protocol, type SignerGroups, type UpgradeHoldings } from '../data/protocols';
 import { GOV_PROFILES } from '../data/governance';
 import { programsUnderKeys, type FoundProgram as OtherProgram } from '../lib/keyPrograms';
 import { displayName } from '../data/displayNames';
@@ -32,7 +32,7 @@ export type { DetailsView, TokenView } from './details';
 export { GLOSSARY, usd } from '../../../solgov-mcp/src/explain';
 export { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN };
 
-type Kind = 'multisig' | 'single-key' | 'dao' | 'appchain' | 'immutable';
+type Kind = 'multisig' | 'groups' | 'guardians' | 'single-key' | 'dao' | 'appchain' | 'immutable';
 export type EventGroup = 'code' | 'settings' | 'activity';
 
 export interface EventView {
@@ -65,11 +65,13 @@ export interface PView {
   timelockSeconds: number | null;     // null where a multisig timelock does not apply
   timelockText: string;
   council: { threshold: number; seats: number } | null; // for a DAO, the council that can also approve a change
+  groups: SignerGroups | null; // signers split into groups, each with its own number to reach
   programTimelockNote: string | null;
   benchmark: { label: BenchmarkLabel; detail: string };
   rolesText: string;
   breaker: { kind: BreakerKind; label: string; summary: string; limits: string[]; controllers: BreakerController[]; note: string | null; readAt: string | null };
   admin: { text: string; short: string; more: number; keys: AdminKeyView[]; readAt: string | null } | null;
+  adminSame: string | null;           // for a bridge whose code and settings are under one set of signers
   configAuthority: string | null;     // 'autonomous', an address, or null when unknown
   multisigAddress: string | null; authorityAddress: string | null;
   lastUpgrade: string | null; upgradesLast30d: number;
@@ -131,6 +133,8 @@ const kindOf = (p: Protocol): Kind =>
   : p.version === 'Realms DAO' ? 'dao'
   : p.version === 'Appchain' ? 'appchain'
   : p.version === 'Immutable' ? 'immutable'
+  : p.version === 'Guardian Network' ? 'guardians'
+  : p.version === 'Signer Groups' ? 'groups'
   : 'single-key';
 
 // Page addresses are stable: the display name without "(formerly ...)", with the internal key and former
@@ -146,7 +150,7 @@ export const slugOf = (key: string): string | null => SLUG_OF.get(key) ?? null;
 
 // ---- Events ---------------------------------------------------------------------------------------
 
-const SETTINGS = /^(ConfigChange|Timelock|Threshold|Signer|Voters|ExternalAdmin|AdminKey|AdminHandover|AuthorityChange|MintAuthority|DVNConfig|OFTRoute|GovernanceConfig)/;
+const SETTINGS = /^(ConfigChange|Guardian|Pause|SignerGroups|Timelock|Threshold|Signer|Voters|ExternalAdmin|AdminKey|AdminHandover|AuthorityChange|MintAuthority|DVNConfig|OFTRoute|GovernanceConfig)/;
 const clean = (s: string) => s.replace(/\s*\([+-]\d+\)\s*$/, '');
 const dur = (s: string) => { const n = parseDuration(s); return n === null ? s.trim() : n === 0 ? 'none' : formatTimelock(n); };
 
@@ -345,9 +349,10 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
   const deploys = live.liveProgramDeploys?.programs ?? {};
   const builds = new Map((live.liveVerifiedBuilds?.programs ?? []).map(b => [b.programId, b]));
   const multisig = kind === 'multisig';
-  const threshold = multisig ? p.threshold : null, voters = multisig ? effectiveVoters(p) : null, members = multisig ? p.totalMembers : null;
+  const signed = multisig || kind === 'guardians';
+  const threshold = signed ? p.threshold : null, voters = signed ? effectiveVoters(p) : null, members = signed ? p.totalMembers : null;
   // A wallet that holds the upgrade key can use it at once, so its wait is none rather than unknown.
-  const timelockSeconds = kind === 'single-key' ? Math.max(0, p.timelockSeconds) : multisig && p.timelockSeconds >= 0 ? p.timelockSeconds : null;
+  const timelockSeconds = kind === 'single-key' ? Math.max(0, p.timelockSeconds) : (signed || kind === 'groups') && p.timelockSeconds >= 0 ? p.timelockSeconds : null;
   const council = kind === 'dao' ? councilOf(p.governanceRoles?.find(r => r.address === p.authorityAddress)) : null;
   const signers = multisig && p.members?.length ? p.members.map(signerView) : null;
   const readAt = live.liveStates[p.name]?.lastChecked ?? null;
@@ -356,7 +361,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
     tvl, volume24h: llama.volume24h[p.name] ?? null,
     kind, version: p.version,
     threshold, voters, members, signers, timelockSeconds,
-    timelockText: timelockText(p), council,
+    timelockText: timelockText(p), council, groups: p.signerGroups ?? null,
     programTimelockNote: p.programTimelock ? p.programTimelockNote ?? null : null,
     benchmark: benchmark(p),
     rolesText: rolesLabel(p),
@@ -367,6 +372,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
       keys: targets.flatMap(t => t.fields.map(f => ({ label: f.label, holder: f.holderText, value: f.value, pending: f.kind === 'pending', handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange?.at ?? null, since: f.watchingSince, account: t.account, accountName: t.name }))),
       readAt: live.liveAdminWatch?.generatedAt ?? null,
     } : null,
+    adminSame: kind === 'groups' ? 'Same key as the code' : kind === 'guardians' ? 'The guardians' : null,
     configAuthority: multisig ? (p.configAuthority ?? null) : null,
     multisigAddress: address(p.multisigAddress), authorityAddress: address(p.authorityAddress),
     lastUpgrade: p.lastUpgrade && /^\d{4}/.test(p.lastUpgrade) ? p.lastUpgrade : null, upgradesLast30d: p.upgradesLast30d,
@@ -387,7 +393,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
     programs: (p.programs ?? []).map(x => ({ name: x.name, id: x.id, authority: x.authority, lastDeploy: deploys[x.id]?.deployedAt ?? null, sizeKB: deploys[x.id]?.sizeKB ?? null, verified: builds.get(x.id)?.verified ?? null, source: builds.get(x.id)?.verified && /^https:\/\/(github|gitlab)\.com\//.test(builds.get(x.id)?.repo ?? '') ? builds.get(x.id)!.repo : null })),
     ...otherProgramsOf(p.name, live),
     multisigs: multisigsOf(p, {
-      path: { kind, threshold, voters, members, timelockSeconds, timelockText: timelockText(p), version: p.version, council },
+      path: { kind, threshold, voters, members, timelockSeconds, timelockText: timelockText(p), version: p.version, council, groups: p.signerGroups ?? null },
       signers, readAt, address: address(p.multisigAddress),
     }, live),
     roles: p.governanceRoles ?? [], rolesNote: p.governanceRolesNote ?? null,

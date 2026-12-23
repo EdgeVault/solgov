@@ -449,6 +449,15 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
         : 'Changes go through a token-holder vote (Realms DAO), not a multisig.';
       signers = council ? `DAO vote or ${council[0]}/${council[1]} council` : 'DAO vote';
       wait = null;
+    } else if (version === 'Signer Groups') {
+      const g = sp?.signerGroups, wait3 = sp?.hasTimelock ? sp.timelockLabel : null;
+      lead = `Its signers are split into groups${g ? ` and ${g.need} of the ${g.sets.length} groups have to agree to a change` : ''}${wait3 ? `, which then waits ${wait3}. A faster route with more signatures skips the wait` : ''}.`;
+      signers = g ? `${g.need} of ${g.sets.length} groups, at least ${g.least} signatures` : 'signer groups';
+      wait = wait3 ?? 'none';
+    } else if (version === 'Guardian Network') {
+      lead = `Changes need ${sp.threshold} of its ${sp.totalMembers} guardians to sign and can go live straight away.`;
+      signers = `${sp.threshold} of ${sp.totalMembers} guardians`;
+      wait = 'none';
     } else if (version === 'Appchain') {
       lead = 'Most of it runs outside Solana mainnet. solgov has not verified a multisig for it yet.';
       signers = 'not verified';

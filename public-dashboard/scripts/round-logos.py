@@ -15,14 +15,15 @@ WHITE, DARK = (255, 255, 255), (18, 22, 28)
 # the edge is carried outwards. The number is how far out the clean part of the picture reaches.
 ROUND = {**dict.fromkeys(['apechain', 'cashio', 'cetus', 'compound', 'cream', 'dforce', 'euler', 'jito', 'mango', 'nirvana',
                           'orbit', 'orca', 'penpie', 'playdapp', 'qubit', 'rhea', 'saber', 'thala', 'truebit', 'verus', 'volo', 'avalanche', 'sonic', 'bsol', 'cbbtc',
-                          'iot', 'jupsol', 'jupusd', 'mobile', 'pyusd', 'tbtc', 'usds', 'usdg', 'xbtc', 'zbtc', 'zenbtc'], .475),
+                          'iot', 'jupsol', 'jupusd', 'mobile', 'pyusd', 'tbtc', 'usds', 'usdg', 'xbtc', 'zbtc', 'zenbtc',
+                          'usdgo', 'usd1', 'usde', 'ousd', 'susdai', 'eurc', 'wbtc', 'syrupusdc', 'paxg', 'usdpt', 'fdusd', 'xaut0', 'usdy', 'ondo', 'sofiusd'], .475),
          'acala': .46, 'elephant': .46, 'platypus': .455, 'agave': .48, 'driftamm': .475, 'nosana': .47, 'bonq': .40}
 # Marks with nothing behind them: (how big, what they sit on).
 MARK = {'asgard': (.74, DARK), 'crema': (.8, WHITE), 'elemental': (.86, (0, 0, 0)), 'pickle': (.92, WHITE),
         'polynetwork': (.72, WHITE), 'pots': (.74, WHITE), 'tulip': (.74, WHITE), 'vulcanforged': (.8, DARK),
-        'abracadabra': (.8, WHITE), 'parity': (.76, WHITE), 'meter': (.84, WHITE), 'upcx': (.84, WHITE), 'curio': (.8, WHITE), 'wemix': (.8, WHITE), 'ethereum': (.86, WHITE), 'cronos': (.7, WHITE)}
+        'abracadabra': (.8, WHITE), 'parity': (.76, WHITE), 'meter': (.84, WHITE), 'upcx': (.84, WHITE), 'curio': (.8, WHITE), 'wemix': (.8, WHITE), 'ethereum': (.86, WHITE), 'buidl': (.86, (0, 0, 0)), 'okx': (.84, (0, 0, 0)), 'cronos': (.7, WHITE)}
 # Opaque pictures drawn larger so that the mark can be read when small.
-ZOOM = {'huma': 1.42, 'pyth': 1.55, 'flash': 1.1, 'usdt': 1.06, 'raydium': 1.1, 'hedgey': 1.06, 'wasabi': 1.1}
+ZOOM = {'bybit': 1.42, 'huma': 1.42, 'pyth': 1.55, 'flash': 1.1, 'usdt': 1.06, 'raydium': 1.1, 'hedgey': 1.06, 'wasabi': 1.1}
 
 
 def square(i):
@@ -54,7 +55,7 @@ def draw(name, path):
                     a[x, y] = (0, 0, 0, 0)
     if name == 'jito':  # only a small copy exists, so its steps are smoothed out
         i = i.convert('L').filter(ImageFilter.GaussianBlur(5)).point(lambda v: max(0, min(255, int((v - 128) * 5 + 128)))).convert('RGBA')
-    if name == 'bnb':  # yellow on white can't be read when small
+    if name in ('bnb', 'binance'):  # yellow on white can't be read when small
         g = i.convert('RGB').split()[2].point(lambda b: max(0, min(255, int((255 - b) * 255 / 200))))
         mark = Image.new('RGBA', (N, N), (240, 185, 11, 255))
         mark.putalpha(g)

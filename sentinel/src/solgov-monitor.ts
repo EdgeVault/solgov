@@ -16,6 +16,7 @@ import { readProgramData } from './detectors/program-upgrade';
 import { snapshotDue } from './utils/snapshot-due';
 import { updateSpendingLimits } from './spending-limits';
 import { writeExposureSnapshot } from './exposure-scan';
+import { writeIssuersSnapshot } from './issuers-scan';
 import { writeUpgradeHoldings } from './scan-upgrade-holdings';
 import { writeTokenHolders } from './refresh-token-holders';
 
@@ -23,6 +24,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SLOW_SNAPSHOTS: { file: string; hours: number; write: (conn: Connection) => Promise<unknown> }[] = [
   { file: 'exposure.json', hours: 6, write: writeExposureSnapshot },
+  { file: 'issuers.json', hours: 6, write: writeIssuersSnapshot },
   { file: 'upgrade-holdings.json', hours: 24, write: writeUpgradeHoldings },
   { file: 'token-custody.json', hours: 24, write: writeTokenHolders },
 ];
@@ -246,6 +248,27 @@ const PROTOCOLS: ProtocolDef[] = [
     programs: [
       { name: 'Pools (CLMM)', id: 'REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2', expectedAuth: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
       { name: 'Router', id: 'REALp6iMBDTctQqpmhBo4PumwJGcybbnDpxtax3ara3', expectedAuth: 'EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs' },
+    ] },
+  // Neither bridge uses a Squads multisig. Who can sign for them is read by signer-groups.ts.
+  { name: 'Chainlink CCIP', ms: '', type: 'other', tier: 1, active: 1,
+    programs: [
+      { name: 'Router', id: 'Ccip842gzYHhvdDkSyi2YVCoAWPbYJoApMFzSxQroE9C', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Incoming messages (OffRamp)', id: 'offqSMQWgQud6WJz694LRzkeN5kMYpCHTpXQr3Rkcjm', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Incoming messages, newer version', id: 'off43sBHBsmWTU6VbfwKYCNwyJ4rSDhunYvz3QL7bF9', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Message checks (Committee Verifier)', id: 'CV2s8jsYhx9th8pyZ4pN7apLELAB42e5j4XqWhqTdWCm', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Delivery fees (Executor)', id: 'Exex3nkLcxMFASH75gudot5ZSQXUMRc8BrYaYHTDJrt4', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Fees (Fee Quoter)', id: 'FeeQPGkKDeRV1MgoYfMH6L8o3KeuYjwUZrgn4LRKfjHi', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Pause switch (RMN Remote)', id: 'RmnXLft1mSEwDgMKu2okYuHkiazxntFFcZFrrcXxYg7', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Token pools (lock and release)', id: '8eqh8wppT9c5rw4ERqNCffvU6cNFJWff9WmkcYtmGiqC', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Token pools (burn and mint)', id: '41FGToCmdaWa1dgZLKFAjvmx6e6AjVTX7SVRibvsMGVB', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Signer groups (MCM)', id: '5vNJx78mz7KVMjhuipyr9jKBKcMrKYGdjGkgE4LUmjKk', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Timelock', id: 'DoajfR5tK24xVw51fWcawUZWhAXD8yrBJVacc13neVQA', expectedAuth: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+    ] },
+  { name: 'Wormhole', ms: '', type: 'other', tier: 1, active: 1,
+    programs: [
+      { name: 'Core', id: 'worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth', expectedAuth: '2rCAC1VKz5YP1jZTHcVfWDhHMs2iEruUaATdeZe5Fjk5' },
+      { name: 'Token Bridge', id: 'wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb', expectedAuth: 'DHyAcRbFpRWTkcsAsfwQpbABXvtjs6bQ1dq5ScNhRDoQ' },
+      { name: 'NFT Bridge', id: 'WnFt12ZrnzZrFZkt2xsNsaNWoQribnuQ5B5FrDbwDhD', expectedAuth: '3cVZHphy4QUYnU1hYFyvHF9joeZJ6ZTxpWx1nzavaUa8' },
     ] },
   { name: 'Bulk', ms: 'FXeV6LSDEdfoGivsNfaRMLupt6WmkWH9YuZhxomVDvBu', type: 'v4', tier: 2, active: 6,
     programs: [{ name: 'Custody', id: 'BULK2CNYn3mbgfYXEXiBBFxmmDChznpjQ4oRfce8w6R4', expectedAuth: 'CUzXE1fSqYVFMh4TnmVBE7q2y3MijrEVsw7zbanyfuAM' }] },

@@ -27,6 +27,16 @@ export interface GovernanceRole {
   council?: string;            // for a DAO role, the council seats that can also approve a change ("4/7")
   alsoSignsAs?: string[];      // other accounts of the DAO that the same council signs with
   roleSeparation?: boolean | null;
+  groups?: SignerGroups;
+  readAt?: string;             // set when a live read has replaced the figures above
+}
+
+// Approvals where the signers are split into groups. Enough groups have to reach their own number.
+export interface SignerGroups {
+  need: number;
+  sets: { need: number; of: number; groups?: boolean }[]; // groups: this one is made of smaller groups, not signers
+  signers: number;
+  least: number;               // the fewest signatures that can pass
 }
 
 export interface InsuranceFund {
@@ -43,7 +53,7 @@ export interface Protocol {
   name: string;
   tvl: string;
   category: 'DEX' | 'Lending' | 'Liquid Staking' | 'Perps' | 'Aggregator' | 'Oracle' | 'NFT' | 'DePIN' | 'Yield' | 'Stablecoin' | 'Infrastructure' | 'PayFi' | 'Governance' | 'Other';
-  version: 'Squads V4' | 'Squads V3' | 'Squads Mesh' | 'Serum Multisig' | 'Immutable' | 'Realms DAO' | 'Single Signer' | 'Appchain';
+  version: 'Squads V4' | 'Squads V3' | 'Squads Mesh' | 'Serum Multisig' | 'Immutable' | 'Realms DAO' | 'Single Signer' | 'Appchain' | 'Signer Groups' | 'Guardian Network';
   threshold: number;
   totalMembers: number;
   activeVoters: number;
@@ -60,6 +70,7 @@ export interface Protocol {
   upgradesLast30d: number;
   hasRoleSeparation: boolean | null;
   members: Member[] | null;
+  signerGroups?: SignerGroups;
   governanceRoles?: GovernanceRole[];
   governanceRolesNote?: string;
   governanceRolesSource?: string;
@@ -2520,8 +2531,8 @@ insuranceFund: {
     category: 'Infrastructure',
     version: 'Squads V3',
     threshold: 6,
-    totalMembers: 6,
-    activeVoters: 6,
+    totalMembers: 7,
+    activeVoters: 7,
     timelockSeconds: -1,
     timelockLabel: 'N/A (V3)',
     canAddTimelock: false,
@@ -2539,10 +2550,11 @@ insuranceFund: {
       { key: '8N2NFYQ5VMaoDGMAcUbfzdeJqvok6LQs2E9BxDK6mMAE', role: 'Full' },
       { key: 'GTzaBWhq6h4zQSsqVjsD14ABWosjXy5g9xrzrqsLUyar', role: 'Full' },
       { key: 'HS3MnMgZwS7gFZ2Rrx455kjvUv84u58eB2bwhgiccz2i', role: 'Full' },
+      { key: 'u3gouHeZRq7Wku9sNoFKsndrWVJ14DMEgfGnzhVur5H', role: 'Full' },
     ],
     governanceRolesNote: 'The multisig can upgrade the Endpoint V2 program, which LayerZero V2 messages on Solana pass through. The Executor and Price feed programs are upgraded by one ordinary wallet key instead. The other three programs listed have no upgrade key. Settings on the Endpoint are changed by a separate 5 of 9 multisig, described in the note from the documents.',
     governanceRoles: [
-      { role: 'Endpoint V2', scope: 'Upgrade key for the Endpoint V2 program', threshold: '6/6', timelock: 'N/A (V3)', address: 'DazbcrVYizBrecec7vHJnSrhinc6y3nMWtkPj76hudui', status: 'verified' },
+      { role: 'Endpoint V2', scope: 'Upgrade key for the Endpoint V2 program', threshold: '6/7', timelock: 'N/A (V3)', address: 'DazbcrVYizBrecec7vHJnSrhinc6y3nMWtkPj76hudui', status: 'verified' },
     ],
     sharedAuthority: false,
     programs: [
@@ -2560,7 +2572,7 @@ insuranceFund: {
     },
     verifiedBuild: false,
     authorityRole: 'program-upgrade',
-    authorityRoleNote: 'Vault 1 (4QMpxbFQ...) holds the upgrade authority for the Endpoint V2 program, read on-chain 2026-12-21. The multisig went from 4 of 5 to 6 of 6 signers between 17 and 18 December 2026.',
+    authorityRoleNote: 'Vault 1 (4QMpxbFQ...) holds the upgrade authority for the Endpoint V2 program, read on-chain 2026-12-21. The multisig went from 4 of 5 to 6 of 6 signers between 17 and 18 December 2026 and to 6 of 7 on 23 December.',
     insuranceFund: {
       hasInsuranceFund: false,
       fundType: 'none',
@@ -3287,6 +3299,121 @@ insuranceFund: {
       reimbursementPolicy: 'Byreal\'s documentation was searched in full on 23 December 2026 and doesn\'t describe an insurance fund or a way of paying users back.',
       historicalReimbursement: null,
       sourceUrl: 'https://docs.byreal.io',
+    },
+  },
+  {
+    name: 'Chainlink CCIP',
+    tvl: '$317M',
+    category: 'Infrastructure',
+    version: 'Signer Groups',
+    threshold: 4,
+    totalMembers: 39,
+    activeVoters: 39,
+    timelockSeconds: 10800,
+    timelockLabel: '3h',
+    canAddTimelock: false,
+    meetsMinThreshold: false,
+    hasTimelock: true,
+    multisigAddress: '',
+    authorityAddress: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf',
+    authorityRole: 'program-upgrade',
+    authorityRoleNote: 'It also sets the options of the programs and of the token pools that CCIP runs itself.',
+    lastUpgrade: '2026-12-01',
+    upgradesLast30d: 1,
+    hasRoleSeparation: null,
+    members: null,
+    signerGroups: { need: 2, sets: [{ need: 2, of: 16 }, { need: 2, of: 17 }, { need: 2, of: 6 }], signers: 39, least: 4 },
+    sharedAuthority: true,
+    governanceRolesNote: 'One key controls all the programs and it can be used in two ways. The main route needs 2 of 3 signer groups and then waits 3 hours, during which other signers can cancel the change. The fast route has no wait and needs all 4 of its groups. All of this was read on-chain on 23 December 2026.',
+    governanceRolesSource: 'https://docs.chain.link/ccip/v1/svm/concepts/architecture/onchain/upgradability',
+    governanceRoles: [
+      { role: 'Main route', scope: 'Upgrade authority for every program listed here and the key that sets their options', threshold: '2 of 3 signer groups', timelock: '3h', address: '3EmzQjuMvYkvTvCyN42exxDgvTK9HHZxBwLxVdVQRLq8', status: 'verified', groups: { need: 2, sets: [{ need: 2, of: 16 }, { need: 2, of: 17 }, { need: 2, of: 6 }], signers: 39, least: 4 } },
+      { role: 'Fast route', scope: 'Upgrade authority for the same programs and the key that sets their options, for changes that skip the wait', threshold: 'All 4 signer groups', timelock: 'None', address: 'EFiaui1EEQyGY1jQrzpmiyQP1LcVfrqNbwi1eoUEYYgT', status: 'verified', groups: { need: 4, sets: [{ need: 3, of: 16, groups: true }, { need: 1, of: 6 }, { need: 2, of: 15 }, { need: 2, of: 16 }], signers: 66, least: 8 } },
+      { role: 'Pause', scope: 'Can pause transfers with any one chain or with all of them', threshold: '1/7', timelock: 'None', address: '6NdJdwvKh57PwRMKVNYzqaZLp13S3J19x8rWu8DwgM4Z', status: 'verified' },
+      { role: 'Lift a pause', scope: 'Can lift a pause and choose who is able to pause', threshold: '2 of 3 signer groups', timelock: '3h', address: 'GoBVxeprHWtNjqRopZ4Z3CKsPji7NVsWgVZoQUK7muwg', status: 'verified', groups: { need: 2, sets: [{ need: 2, of: 15 }, { need: 2, of: 16 }, { need: 2, of: 6 }], signers: 37, least: 4 } },
+      { role: 'PST limits', scope: 'Named as the key that sets the transfer limits for PST, the token that makes up most of the money held here', threshold: '4/5', timelock: 'None', address: 'AC55QeQsieDErYdL2QwzksxA13XQTib2XNVV2iYLeHpv', status: 'verified' },
+    ],
+    programs: [
+      { name: 'Router', id: 'Ccip842gzYHhvdDkSyi2YVCoAWPbYJoApMFzSxQroE9C', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Incoming messages (OffRamp)', id: 'offqSMQWgQud6WJz694LRzkeN5kMYpCHTpXQr3Rkcjm', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Incoming messages, newer version', id: 'off43sBHBsmWTU6VbfwKYCNwyJ4rSDhunYvz3QL7bF9', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Message checks (Committee Verifier)', id: 'CV2s8jsYhx9th8pyZ4pN7apLELAB42e5j4XqWhqTdWCm', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Delivery fees (Executor)', id: 'Exex3nkLcxMFASH75gudot5ZSQXUMRc8BrYaYHTDJrt4', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Fees (Fee Quoter)', id: 'FeeQPGkKDeRV1MgoYfMH6L8o3KeuYjwUZrgn4LRKfjHi', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Pause switch (RMN Remote)', id: 'RmnXLft1mSEwDgMKu2okYuHkiazxntFFcZFrrcXxYg7', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Token pools (lock and release)', id: '8eqh8wppT9c5rw4ERqNCffvU6cNFJWff9WmkcYtmGiqC', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Token pools (burn and mint)', id: '41FGToCmdaWa1dgZLKFAjvmx6e6AjVTX7SVRibvsMGVB', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Token pool (USDC)', id: 'CCiTPESGEevd7TBU8EGBKrcxuRq7jx3YtW6tPidnscaZ', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Signer Registry', id: 'S1GN4jus9XzKVVnoHqfkjo1GN8bX46gjXZQwsdGBPHE', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Signer groups (MCM)', id: '5vNJx78mz7KVMjhuipyr9jKBKcMrKYGdjGkgE4LUmjKk', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Timelock', id: 'DoajfR5tK24xVw51fWcawUZWhAXD8yrBJVacc13neVQA', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+      { name: 'Access Controller', id: '6KsN58MTnRQ8FfPaXHiFPPFGDRioikj9CdPvPxZJdCjb', authority: 'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf' },
+    ],
+    verifiedBuild: 'partial',
+    verifiedBuildNote: 'Every program listed here matches its published source apart from the Signer Registry, which has no verified build.',
+    publicDocs: {
+      other: 'Moves tokens and messages between Solana and other chains. Each token has its own pool here and most of the pools are run by the team behind the token instead of Chainlink. On 23 December 2026 it held about $317M on Solana and $313M of that was PST, the Huma token. Some of its pools can also create tokens on Solana, such as USD1 and syrupUSDC, and those tokens aren\'t part of the amount it holds.',
+      source: 'https://docs.chain.link/ccip/v1/svm/concepts/architecture/onchain/components',
+      updatedAt: '2026-12-23',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'The CCIP documentation was searched in full on 23 December 2026 and doesn\'t describe an insurance fund or a way of paying users back.',
+      historicalReimbursement: null,
+      sourceUrl: 'https://docs.chain.link/ccip/v1/service-responsibility',
+    },
+  },
+  {
+    name: 'Wormhole',
+    tvl: '$33.5M',
+    category: 'Infrastructure',
+    version: 'Guardian Network',
+    threshold: 13,
+    totalMembers: 19,
+    activeVoters: 19,
+    timelockSeconds: 0,
+    timelockLabel: 'None',
+    canAddTimelock: false,
+    meetsMinThreshold: false,
+    hasTimelock: false,
+    multisigAddress: '',
+    authorityAddress: '2rCAC1VKz5YP1jZTHcVfWDhHMs2iEruUaATdeZe5Fjk5',
+    authorityRole: 'program-upgrade',
+    authorityRoleNote: 'The same signatures from the guardians change the settings too.',
+    tokenMint: '85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ',
+    tokenSymbol: 'W',
+    lastUpgrade: '2026-06-10',
+    upgradesLast30d: 0,
+    hasRoleSeparation: null,
+    members: null,
+    sharedAuthority: false,
+    programs: [
+      { name: 'Core', id: 'worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth', authority: '2rCAC1VKz5YP1jZTHcVfWDhHMs2iEruUaATdeZe5Fjk5' },
+      { name: 'Token Bridge', id: 'wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb', authority: 'DHyAcRbFpRWTkcsAsfwQpbABXvtjs6bQ1dq5ScNhRDoQ' },
+      { name: 'NFT Bridge', id: 'WnFt12ZrnzZrFZkt2xsNsaNWoQribnuQ5B5FrDbwDhD', authority: '3cVZHphy4QUYnU1hYFyvHF9joeZJ6ZTxpWx1nzavaUa8' },
+      { name: 'Guardian governance for other programs', id: 'NGoD1yTeq5KaURrZo7MnCTFzTA4g62ygakJCnzMLCfm', authority: 'IMMUTABLE' },
+      { name: 'Post Message Shim', id: 'EtZMZM22ViKMo4r5y4Anovs3wKQ2owUmDpjygnMMcdEX', authority: 'IMMUTABLE' },
+      { name: 'Verify VAA Shim', id: 'EFaNWErqAtVWufdNb7yofSHHfWFos843DFpu4JBw24at', authority: 'IMMUTABLE' },
+      { name: 'Executor', id: 'execXUrAsMnqMmTHj5m7N1YQgsDz3cwGLYCYyuDRciV', authority: 'IMMUTABLE' },
+    ],
+    verifiedBuild: 'partial',
+    verifiedBuildNote: 'The two shims and the Executor match their published source. The core program and both bridges have no verified build.',
+    publicDocs: {
+      other: 'Moves tokens and messages between Solana and other chains. A set of 19 guardians runs it and 13 of them have to sign each message and each code change. On 23 December 2026 they also held the upgrade key of 29 more programs through its governance program. Its security policy says it was built without an emergency off switch on purpose. The amount shown is what is locked on Solana, while tokens it has created here, such as wrapped Bitcoin and wrapped Ether, are held in other protocols and aren\'t part of it.',
+      source: 'https://wormhole.com/docs/protocol/security/',
+      updatedAt: '2026-12-23',
+    },
+    insuranceFund: {
+      hasInsuranceFund: false,
+      fundType: 'none',
+      fundSizeEstimate: null,
+      fundAssetType: null,
+      reimbursementPolicy: 'Wormhole\'s documentation was searched in full on 23 December 2026 and doesn\'t describe an insurance fund or a way of paying users back.',
+      historicalReimbursement: 'After the exploit of 2 February 2022 the missing 120,000 ETH was replaced by Jump Crypto.',
+      sourceUrl: 'https://wormhole.com/docs/protocol/security/',
     },
   },
 ];

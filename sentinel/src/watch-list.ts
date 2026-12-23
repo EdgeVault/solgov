@@ -111,6 +111,7 @@ export const WATCH_LIST: WatchItem[] = [
   { name: 'Jito (Steward blocklist)', address: '87zx3xqcWzP9DpGgbrNGnVsU6Dzci3XvaQvuTkgfWF5c', type: 'v4', stateRow: false },
   { name: 'Wick (protocol settings)', address: 'H9vPCx2rsgAzBhk45sFazvfi7haBoNXTzcA9YawucyPJ', type: 'v4', stateRow: false },
   { name: 'Helium (price oracles and vote proxies)', address: 'FftLLJWbQQhRDv72ihR4Q7259VdPa4AZ3zxJcsB3wjE9', type: 'v3', stateRow: false },
+  { name: 'Chainlink CCIP (PST limits)', address: 'AC55QeQsieDErYdL2QwzksxA13XQTib2XNVV2iYLeHpv', type: 'v4', stateRow: false },
   { name: 'Streamflow (fee settings)', address: '2RbUx8BaCx2ycGNePnrHZ3rrSxkFsjWDSDQ2YxnHXiM8', type: 'v4', stateRow: false },
   { name: 'Byreal (pool operations)', address: 'FARHmdCAd88pdaN6nsdMNDC6ZU8VHpJZwVnWxCm4bkGP', type: 'v4', stateRow: false },
   { name: 'Hylo (exchange settings)', address: '8CRxGZ3vJLsogg61tF7VHfpyMMaz4YVXX7qwxNDKciRt', type: 'v4', stateRow: false },

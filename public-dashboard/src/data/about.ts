@@ -64,6 +64,8 @@ export const ABOUT: Record<string, string> = {
   'Manifest': 'An open source exchange where orders sit in an order book on Solana.',
   'Streamflow': 'Teams use it to release tokens over time and to run airdrops and staking.',
   'Byreal': 'An exchange incubated by Bybit where people swap tokens and add money to pools.',
+  'Chainlink CCIP': 'A bridge that moves tokens and messages between Solana and other chains. Most of the money it holds here is PST, the Huma token.',
+  'Wormhole': 'A bridge that moves tokens and messages between Solana and other chains. Much of the Bitcoin and Ether used on Solana was brought over by it.',
 };
 
 // What a team has said about its own links, in its words or close to them.

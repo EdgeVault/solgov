@@ -72,7 +72,8 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
     out.push({ topic: 'Upgrade key on a multisig', onChain: 'No multisig found on the upgrade key', squads: cell('Below', 'Guide is written for multisig setups'), stride: cell('Below', 'G2.2 (critical): upgrade authority is multisig-controlled'), seal: cell('Below', 'Multisig setups') });
   } else {
     const dao = p.version === 'Realms DAO';
-    out.push({ topic: 'Upgrade key on a multisig', onChain: `Not a multisig (${p.version})`, squads: NA, stride: dao ? cell('Meets', 'G2.3: upgrade authority is governance-gated') : cell('Not assessed', 'G2.2 / G2.3'), seal: NA });
+    const own = p.version === 'Guardian Network' ? `${p.threshold} of ${p.totalMembers} guardians` : p.signerGroups ? `${p.signerGroups.need} of ${p.signerGroups.sets.length} signer groups` : `Not a multisig (${p.version})`;
+    out.push({ topic: 'Upgrade key on a multisig', onChain: own, squads: NA, stride: dao ? cell('Meets', 'G2.3: upgrade authority is governance-gated') : cell('Not assessed', 'G2.2 / G2.3'), seal: NA });
   }
 
   // 2. Approval threshold.
@@ -170,12 +171,12 @@ function topics({ p, tvl, breaker }: Ctx): Topic[] {
 
   // 8. Circuit breaker.
   const k = breaker.kind;
-  const cbStatus: Status = k === 'outflow-limit' ? 'Meets' : k === 'available-off' ? 'Partly' : k === 'pause-only' || k === 'not-found' ? 'Below' : k === 'winding-down' ? 'Not applicable' : 'Not assessed';
+  const cbStatus: Status = k === 'outflow-limit' ? (breaker.offChain ? 'Partly' : 'Meets') : k === 'available-off' ? 'Partly' : k === 'pause-only' || k === 'not-found' ? 'Below' : k === 'winding-down' ? 'Not applicable' : 'Not assessed';
   out.push({
     topic: 'Circuit breaker',
     onChain: BREAKER_LABEL[k],
     squads: NC,
-    stride: cell(cbStatus, 'M2.1: on-chain safeguards trigger automatically when thresholds are breached', k === 'pause-only' ? 'A pause switch needs someone to act; M2.1 asks for automatic triggers' : undefined),
+    stride: cell(cbStatus, 'M2.1: on-chain safeguards trigger automatically when thresholds are breached', k === 'pause-only' ? 'A pause switch needs someone to act; M2.1 asks for automatic triggers' : breaker.offChain ? 'The limit is applied by the people running it and is not in the program; M2.1 asks for on-chain safeguards' : undefined),
     seal: NC,
   });
 

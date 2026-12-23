@@ -11,7 +11,7 @@ import { exploited, Keys, QuickBrief, QuickView } from './Glance'
 import { mapHref } from './linkText'
 import { fmtDate, fmtDateTime, fmtTvl, isBlank, tvlSay } from './fmt'
 import { useSwipe } from './touch'
-import { KIND_LABEL, Link, Mark, memory, Named, pathOf, Rest, RowPlus, setupText, SOME, Strip, useNarrow, usePhone } from './ui'
+import { KIND_LABEL, Link, LIST_NAV, Mark, memory, Named, pathOf, Rest, RowPlus, setupText, SOME, Strip, SubNav, useNarrow, usePhone } from './ui'
 
 type SortKey = 'tvl' | 'name' | 'wait' | 'upgrade' | 'audits' | 'bounty'
 const SORTS: Record<SortKey, string> = {
@@ -190,6 +190,7 @@ export default function Home({ site }: { site: Site }) {
 
   return (
     <>
+      <SubNav items={LIST_NAV} at="/" label="Protocols" />
       <section className="sg-hero split">
         <div>
           <h1 className="sg-h1">See how Solana protocols manage their security</h1>
@@ -400,7 +401,7 @@ export default function Home({ site }: { site: Site }) {
                         <Pending p={p} mini={phone} />
                       </span>
                       <span className="psub">
-                        {compact ? <span className="tx">{shortText(s)}</span> : <>{p.name === p.shortName ? '' : 'Formerly Drift. '}{p.category}, {p.kind === 'single-key' ? 'single wallet' : p.version}</>}
+                        {compact ? <span className="tx">{shortText(s)}</span> : <>{p.name === p.shortName ? '' : 'Formerly Drift. '}{p.category}, {p.kind === 'multisig' || p.kind === 'dao' ? p.version : KIND_LABEL[p.kind].toLowerCase()}</>}
                       </span>
                     </th>
                     {compact ? (
@@ -448,8 +449,8 @@ export default function Home({ site }: { site: Site }) {
                       </span>
                     </td>
                     <td className={isBlank(p.breaker.label) ? 'c-x mut' : 'c-x'} data-l="Circuit breaker">{p.breaker.label}</td>
-                    <td className={p.admin ? 'c-x' : 'c-x mut'} data-l="Admin keys">
-                      {p.admin ? p.admin.short.replace('Not linked to', 'Not linked, to').split(', ').map((x, i) => (i ? <span key={x} className="psub">{x}</span> : x)) : none}
+                    <td className={p.admin || p.adminSame ? 'c-x' : 'c-x mut'} data-l="Admin keys">
+                      {p.admin ? p.admin.short.replace('Not linked to', 'Not linked, to').split(', ').map((x, i) => (i ? <span key={x} className="psub">{x}</span> : x)) : p.adminSame ?? none}
                       {p.admin && p.admin.more > 0 ? <span className="psub">and {p.admin.more} more</span> : null}
                     </td>
                     <td className={src.length && !isBlank(src[0]) ? 'c-y' : 'c-y mut'} data-l="Price sources">
@@ -471,7 +472,7 @@ export default function Home({ site }: { site: Site }) {
                       <td colSpan={9}>
                         <div className="roll">
                           <div className="in">
-                            {compact ? <p className="kind">{p.name === p.shortName ? '' : 'Formerly Drift. '}{p.category}, {p.kind === 'single-key' ? 'single wallet' : p.version}</p> : null}
+                            {compact ? <p className="kind">{p.name === p.shortName ? '' : 'Formerly Drift. '}{p.category}, {p.kind === 'multisig' || p.kind === 'dao' ? p.version : KIND_LABEL[p.kind].toLowerCase()}</p> : null}
                             {phone ? <QuickBrief p={p} site={site} /> : <QuickView p={p} site={site} />}
                             <div className="end">
                               <Link href={`/p/${p.slug}`} className="sg-btn solid" before={() => nameRow(p.slug)}>

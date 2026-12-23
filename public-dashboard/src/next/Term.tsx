@@ -33,6 +33,14 @@ const TERMS = {
     title: 'DAO vote',
     text: 'Token holders propose changes and vote on them through an on-chain governance program instead of a fixed list of signers.',
   },
+  guardian: {
+    title: 'Guardian',
+    text: 'One of the independent operators that watch other chains for Wormhole. Each one has a key, and 13 of the 19 have to sign before Solana accepts a message or a code change.',
+  },
+  signerGroups: {
+    title: 'Signer groups',
+    text: 'The signers are split into groups and each group has its own number to reach. Enough groups have to reach theirs before a change can go ahead.',
+  },
   appchain: {
     title: 'Appchain',
     text: 'The protocol runs on its own chain with its own validators so its code isn\u2019t changed through a Solana upgrade key.',

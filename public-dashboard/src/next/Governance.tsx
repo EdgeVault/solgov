@@ -18,7 +18,7 @@ import type { Site } from './model'
 import { Link, Named } from './ui'
 
 const ADOPTED: { key: string; title: string; note: string; now: (p: Protocol) => boolean }[] = [
-  { key: 'timelocks', title: 'A timelock is set', note: 'An approved change has to wait before it can run. Any length of wait counts and only Squads V4 has the setting.', now: (p) => p.hasTimelock },
+  { key: 'timelocks', title: 'A timelock is set', note: 'An approved change has to wait before it can run. Any length of wait counts, and Squads V4 is the only Squads version with the setting.', now: (p) => p.hasTimelock },
   {
     key: 'role-separation', title: 'Signer roles are split', note: 'Different signers suggest, approve and run a change. It needs at least two approvals to count and only Squads V4 has the setting.',
     now: (p) => p.hasRoleSeparation === true && (p.threshold ?? 0) >= 2,
@@ -70,7 +70,7 @@ export default function Governance({ site }: { site: Site }) {
   const last = past[past.length - 1]?.t ?? 0
   const recordEnd = last && now - last > 14 * 86400_000 ? last : 0 // only worth a sentence when the record is behind
   const external = (p: Protocol) => typeof p.configAuthority === 'string' && p.configAuthority.length > 20 && p.configAuthority !== '11111111111111111111111111111111'
-  const meets = (p: Protocol) => p.version !== 'Appchain' && !!p.threshold && !!p.totalMembers && meetsSquadsBenchmark(p.threshold, effectiveVoters(p))
+  const meets = (p: Protocol) => !['Appchain', 'Signer Groups', 'Guardian Network'].includes(p.version) && !!p.threshold && !!p.totalMembers && meetsSquadsBenchmark(p.threshold, effectiveVoters(p))
   const hubs = new Set(ENTITIES.filter((n) => slugOf(n) && links(n) >= 5))
   const traits = [
     trait('freeze', 'Has a freeze key', 'has a freeze key', (t) => !!t.freezeAuthority?.type && t.freezeAuthority.type !== 'null', 'It can stop transfers for an account to contain an incident or block a holder.'),

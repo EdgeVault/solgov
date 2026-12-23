@@ -47,7 +47,9 @@
     "Neutral Trade": ["neutral-trade"],
     "Manifest": ["manifest-trade"],
     "Streamflow": ["streamflow"],
-    "Byreal": ["byreal"]
+    "Byreal": ["byreal"],
+    "Chainlink CCIP": ["ccip"],
+    "Wormhole": ["portal"]
   },
   "dex": {
     "Orca": "orca",

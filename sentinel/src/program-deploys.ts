@@ -21,6 +21,7 @@ import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { protocolsSourcePath } from './utils/protocols-source';
 import { openConnection, readAccounts } from './utils/rpc-read';
+import { writeSignerGroups } from './signer-groups';
 import { KeyPrograms, isDue, readKeyPrograms, vaultsOf } from './utils/key-programs';
 
 const OUT_FILE = path.join(__dirname, '..', 'data', 'program-deploys.json');
@@ -175,6 +176,7 @@ async function main() {
 
   const snapshot: Snapshot = { scannedAt: new Date().toISOString(), complete, programs, protocols: latestByProtocol(programs), multisigs, keyPrograms, slotTimes };
   writeJsonAtomic(OUT_FILE, snapshot);
+  await writeSignerGroups(conn).catch(e => console.error(`Signer groups not written: ${String(e?.message).slice(0, 120)}`));
   console.log(`${tracked.length} programs, ${Object.keys(snapshot.protocols).length} protocols with a deploy date, ${Object.keys(multisigs).length}/${roleAddrs.length} role multisigs, ${Object.keys(keyPrograms?.programs ?? {}).length} other programs under the same keys, ${lookups} new slot lookup(s)${complete ? '' : ' (incomplete)'}. Wrote ${OUT_FILE}`);
 }
 

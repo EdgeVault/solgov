@@ -145,7 +145,7 @@ function oraclesOf(key: string, live: LiveDataResult): DetailsView['oracles'] {
 }
 
 const KEY_USE: Record<string, string> = { both: 'Program upgrades and treasury', 'program-upgrade': 'Program upgrades', treasury: 'Treasury', unknown: 'Not established' };
-const FUND: Record<string, string> = { none: 'Not found in public documents', socialized_loss: 'Losses are spread across users', stablecoin: 'Stablecoin fund', token_treasury: 'Token treasury' };
+const FUND: Record<string, string> = { none: 'Not found in public documents', socialized_loss: 'Losses are spread across users', stablecoin: 'Stablecoin fund', token_treasury: 'Token treasury', backstop: 'Shortfall fund', one_product: 'Covers one product only', unread: 'Documentation could not be read' };
 
 export function detailsOf(p: Protocol, live: LiveDataResult): DetailsView {
   const progs = live.liveTokenTransparency?.programs.filter(x => x.protocol === p.name || family(x.protocol) === p.name) ?? [];

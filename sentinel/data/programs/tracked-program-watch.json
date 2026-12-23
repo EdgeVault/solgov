@@ -1445,6 +1445,11 @@
     "role": "holds-funds"
   },
   {
+    "name": "Perena (Smart Borrow)",
+    "programId": "Hobbakk1LmW2DhE4nAKnCeU1iK7V7pKHTq3ihaE2i8qG",
+    "role": "holds-funds"
+  },
+  {
     "name": "Neutral Trade (Bundle Vaults)",
     "programId": "BUNDDh4P5XviMm1f3gCvnq2qKx6TGosAGnoUK12e7cXU",
     "role": "holds-funds"

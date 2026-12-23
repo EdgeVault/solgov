@@ -49,6 +49,9 @@ export function insuranceLabel(p: Protocol): string {
   if (f.fundType === 'stablecoin') return 'Stablecoin fund';
   if (f.fundType === 'socialized_loss') return 'Losses shared';
   if (f.fundType === 'token_treasury') return 'Token';
+  if (f.fundType === 'backstop') return 'Shortfall fund';
+  if (f.fundType === 'one_product') return 'One product only';
+  if (f.fundType === 'unread') return 'Not checked';
   return 'Mixed';
 }
 
@@ -153,9 +156,8 @@ export function plainEnglish(p: Protocol, label: string, extras: {
 
   // Insurance.
   const ins = insuranceLabel(p);
-  say('insurance', ins === 'Not found'
-    ? 'No insurance fund or reimbursement mechanism was found in public documentation.'
-    : `Its insurance is marked as "${ins}". ${p.insuranceFund?.reimbursementPolicy ?? ''}`.trim());
+  const cover = p.insuranceFund?.reimbursementPolicy ?? '';
+  say('insurance', cover && (ins === 'Not found' || ins === 'Not checked') ? cover : `Its insurance is marked as "${ins}". ${cover}`.trim());
 
   // Exploit history.
   for (const e of extras.exploits) {
@@ -181,7 +183,7 @@ export const GLOSSARY: Record<string, string> = {
   'circuit breaker': 'A limit or an off switch built into the protocol that can slow or stop money leaving. Outflow limit means there\'s a cap on how much can be withdrawn or borrowed, while Available, off means the protocol supports a cap but none is set. Pause only means it can be paused but no cap was found. Not found means solgov looked and found neither, and Not checked means the protocol doesn\'t publish what solgov needs to look. Winding down means the protocol is closing.',
   'admin keys': 'Keys that can change a protocol\'s settings, such as caps or fees, without replacing its code. They\'re separate from the upgrade key and solgov watches some of them live and reports who holds them.',
   'verified build': 'A check that the code running on Solana matches source code anyone can read, which solgov takes from the OtterSec verify registry.',
-  'insurance fund': 'Money set aside to cover losses. A Stablecoin fund is held in stablecoins and its size varies, Losses shared means a group of depositors takes the loss between them and Token means it\'s held in the protocol\'s own token. Not found means solgov didn\'t find one.',
+  'insurance fund': 'Money set aside to cover losses. A Stablecoin fund is held in stablecoins and its size varies, Losses shared means a group of depositors takes the loss between them and Token means it\'s held in the protocol\'s own token. Shortfall fund means a fund steps in when a trader\'s losses are bigger than their deposit, and One product only means the cover is for one of the team\'s products. Not found means solgov searched the team\'s documentation and it doesn\'t describe one, and Not checked means the documentation couldn\'t be read.',
   'realms dao': 'Token holders vote on changes here instead of a fixed group of signers, and Realms is the app most Solana DAOs vote on. The Squads figure doesn\'t apply to these.',
   'signer independence': 'For teams with several multisigs this shows how many signers are on more than one of them, where 100% means none are shared.',
   'tvl': 'Total value locked, which is how much money is deposited in a protocol on Solana as reported by DefiLlama. It gives a sense of how much depends on the protocol\'s code and settings.',

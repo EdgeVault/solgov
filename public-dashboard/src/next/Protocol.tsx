@@ -417,7 +417,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 <dd>
                   {p.insurance.label}
                   <Notes>
-                    {d.insurance?.size ? <small>The estimated size is {d.insurance.size}</small> : null}
+                    {d.insurance?.size ? <small>{plain(d.insurance.size)}</small> : null}
                     {p.insurance.detail ? <small>{plain(p.insurance.detail)}</small> : null}
                     {d.insurance?.record ? <small>{plain(d.insurance.record)}</small> : null}
                     {p.insurance.source ? (

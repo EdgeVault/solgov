@@ -111,6 +111,8 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY': 'Perena',
   '7Tn58JpSvBHeB5Mk1JEby3kCPMKTZaN9pUdhTFpKE5sh': 'Perena (vault)',
   'ExUAEwuQ4pmUWc1DLft2suQpFf8f3ShNrSPGkDwjJ2ne': 'Perena (Numeraire)',
+  'sr8qjeLq7nrBat1Jr41PE4c5FD5ugA2V6BPQnsoBUdP': 'Perena (Smart Borrow)',
+  'CEanjdLLHiYVjDiAUCiSwZtFwQciM3fK8qWbWDGHTVmm': 'Meteora (pool settings)',
   'CnZSXK6gtWVBnLtzyF6Fem4zrfPGAwwfdf28nvw3Au2o': 'Neutral Trade (second bundle program)',
   '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg': 'Manifest',
   'CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf': 'Manifest (vault)',

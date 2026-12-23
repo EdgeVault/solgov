@@ -60,7 +60,7 @@ export default function Home({ site }: { site: Site }) {
       multisigs: site.list.filter((p) => p.kind === 'multisig').length,
       locked: site.list.filter(hasWait).length,
       built: site.list.filter(hasBuild).length,
-      uninsured: site.list.filter((p) => p.insurance.label === 'Not found').length,
+      cover: tally((p) => p.insurance.label),
     }
   }, [site.list])
   const rows = useMemo(() => {
@@ -70,7 +70,7 @@ export default function Home({ site }: { site: Site }) {
         (setup === 'all' || p.kind === setup || (p.kind === 'multisig' && p.version === setup)) &&
         (wait === 'all' || hasWait(p) === (wait === 'yes')) &&
         (breaker === 'all' || p.breaker.label === breaker) &&
-        (insured === 'all' || (p.insurance.label !== 'Not found') === (insured === 'yes')) &&
+        (insured === 'all' || p.insurance.label === insured) &&
         (built === 'all' || hasBuild(p) === (built === 'yes')) &&
         (!needle ||
           p.name.toLowerCase().includes(needle) ||
@@ -258,8 +258,11 @@ export default function Home({ site }: { site: Site }) {
                 Insurance
                 <select value={insured} onChange={(e) => setInsured(e.target.value)}>
                   <option value="all">Any</option>
-                  <option value="yes">Found ({site.list.length - choices.uninsured})</option>
-                  <option value="no">Not found ({choices.uninsured})</option>
+                  {choices.cover.map(([label, n]) => (
+                    <option key={label} value={label}>
+                      {label} ({n})
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="f">

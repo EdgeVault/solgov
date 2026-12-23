@@ -142,8 +142,12 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   },
   'Meteora': {
     kind: 'pause-only',
-    summary: 'Pools and pairs can be disabled by their operator or admin, and farms can be paused. No outflow limit found. Controllers not read.',
-    readAt: READ,
+    summary: 'Pools can be disabled and farms can be paused. Meteora\'s docs say DLMM Pro also has one switch for the whole program that can stop withdrawals. No outflow limit found.',
+    controllers: [
+      { role: 'Operator keys for DLMM, DAMM v2 and DLMM Pro', holder: 'Four ordinary wallet keys, each with its own set of permissions' },
+      { role: 'Admin, which adds and removes operators', holder: 'Squads V4 multisig, 3 of 8, no timelock', address: 'CEanjdLLHiYVjDiAUCiSwZtFwQciM3fK8qWbWDGHTVmm' },
+    ],
+    readAt: '2026-12-23',
   },
   'Voltr': {
     kind: 'pause-only',
@@ -235,6 +239,8 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
     summary: 'A kill switch stops deposits, redemptions and swaps and is currently off. 2 other keys can switch it on but only the main key can switch it off. No outflow limit found.',
     controllers: [
       { role: 'Main settings key (switches it on and off)', holder: 'Squads V4 multisig, 3 of 6 voting members (10 in total), no timelock', address: '922xY8imV8NC1FXbaR9VFtNZV7RxQiq19gC42fQG5AfR' },
+      { role: 'First extra key (can only switch it on)', holder: 'Single wallet key', address: '69YoSiSLEAJrTbZGy7Ry3p4jvJBjJpwn8g8HKcXcCguJ' },
+      { role: 'Second extra key (can only switch it on)', holder: 'Single wallet key', address: 'DHcViDjSYyPaeSE8QzoasqbDeZHDVXGoC1ReM9FtRFCq' },
     ],
     readAt: '2026-12-23',
   },

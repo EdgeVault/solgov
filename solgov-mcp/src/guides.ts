@@ -216,7 +216,7 @@ function extras(p: Protocol, x: ExtraFacts): { item: string; onChain: string }[]
   out.push({ item: 'Circuit breaker', onChain: `${BREAKER_LABEL[cb.kind]}. ${cb.summary}${controllers}` });
   if (x.adminKeys) out.push({ item: 'Admin keys', onChain: x.adminKeys });
   const ins = insuranceLabel(p);
-  out.push({ item: 'Insurance fund (from public documentation)', onChain: ins === 'Not found' ? 'No insurance fund or reimbursement mechanism was found in public documentation.' : `${ins}. ${p.insuranceFund?.reimbursementPolicy ?? ''}`.trim() });
+  out.push({ item: 'Insurance fund (from public documentation)', onChain: `${ins}. ${p.insuranceFund?.reimbursementPolicy ?? ''}`.trim() });
   return out;
 }
 

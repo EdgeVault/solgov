@@ -75,6 +75,8 @@ export const WATCH_LIST: WatchItem[] = [
 
   { name: 'Perena', address: '5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY', type: 'v4' },
   { name: 'Perena (Numeraire)', address: 'ExUAEwuQ4pmUWc1DLft2suQpFf8f3ShNrSPGkDwjJ2ne', type: 'v4', stateRow: false },
+  { name: 'Perena (Smart Borrow upgrades)', address: 'sr8qjeLq7nrBat1Jr41PE4c5FD5ugA2V6BPQnsoBUdP', type: 'v4', stateRow: false },
+  { name: 'Meteora (pool settings)', address: 'CEanjdLLHiYVjDiAUCiSwZtFwQciM3fK8qWbWDGHTVmm', type: 'v4', stateRow: false },
   // The main Neutral Trade multisig is the Voltr one above, so only its second multisig is listed here.
   { name: 'Neutral Trade (second bundle program)', address: 'CnZSXK6gtWVBnLtzyF6Fem4zrfPGAwwfdf28nvw3Au2o', type: 'v4', stateRow: false },
   { name: 'Manifest', address: '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg', type: 'v4' },

@@ -69,7 +69,7 @@ export const FACTS: Record<string, Facts> = {
   'Lulo': { audits: { by: ['Certora', 'Halborn', 'OtterSec', 'Offside Labs', 'Sec3'], src: 'https://lulo.fi/docs/audits' }, bounty: null, prices: null },
   'Nosana': { audits: { by: ['Op Codes'], latest: 'August 2022', say: 'It covers the staking program.', src: 'https://learn.nosana.com/programs/start' }, bounty: null, prices: null },
   'Switchboard': { audits: 'unread', bounty: 'unread' },
-  'Stabble': { audits: { by: ['Sec3', 'Neodyme'], latest: 'September 2024', say: 'Both are older than the latest code change.' }, bounty: 'unread' },
+  'Stabble': { audits: { by: ['Sec3', 'Neodyme'], latest: 'September 2024', say: 'Both are older than the latest code change.' }, bounty: { label: 'Announced', say: 'The team posted on 20 May 2026 that a bug bounty was launching soon. solgov found no later post with an amount or a place to report.', src: 'https://x.com/stabbleorg/status/2057160142236352562' } },
   'Titan': {
     audits: null, bounty: null,
     prices: { names: ['Not named in its docs'], say: "The docs mention a price oracle for scheduled buys and stop-loss orders and don't name it.", src: 'https://titan-exchange.gitbook.io' },
@@ -120,13 +120,13 @@ export const FACTS: Record<string, Facts> = {
     audits: { by: ['Quantstamp', 'Ackee', 'OtterSec'], latest: 'August 2026', src: 'https://docs.onre.finance' },
     bounty: { usd: 100000, say: 'It runs on Immunefi.', src: 'https://docs.onre.finance' },
   },
-  'MetaDAO': { audits: { by: ['Accretion'], latest: '2026' }, bounty: 'unread' },
+  'MetaDAO': { audits: { by: ['Ackee', 'Zenith', 'Accretion', 'OtterSec', 'Offside Labs', 'Neodyme'], latest: 'June 2026', say: "Zenith's report is in its own repository and the rest are in MetaDAO's.", src: 'https://github.com/metaDAOproject/programs/tree/develop/audits' }, bounty: null },
   'Helium': { audits: { by: ['Sec3'], latest: 'May 2024' }, bounty: null },
   'Voltr': { audits: { by: ['FYEO', 'Certora'], say: 'Sec3 also ran its automated scanner on it.', src: 'https://docs.ranger.finance/security/audits' }, bounty: null },
   'Tessera V': { audits: null, bounty: 'unread' },
   'BisonFi': { audits: null, bounty: 'unread' },
   'HumidiFi': { audits: null, bounty: 'unread' },
-  'Photon': { audits: null, bounty: 'unread' },
+  'Photon': { audits: null, bounty: null },
   'deBridge': {
     audits: { by: ['Halborn', 'Neodyme', 'Zokyo', 'Ackee', 'Smart Security Consulting'], src: 'https://docs.debridge.com/home/security/security-overview' },
     bounty: { usd: 200000, say: "It runs on Immunefi and doesn't cover the Solana programs.", src: 'https://immunefi.com/bounty/debridge/' },
@@ -140,7 +140,10 @@ export const FACTS: Record<string, Facts> = {
   },
   'SolvBTC': { audits: { by: ['Quantstamp', 'Salus', 'OpenZeppelin', 'Paladin', 'Offside Labs'] }, bounty: null, prices: null },
   'GMSOL': { audits: { by: ['Sherlock', 'Zenith'], latest: 'November 2026', src: 'https://github.com/gmsol-labs/gmx-solana-audits' }, bounty: { usd: 100000, say: 'It runs on Immunefi.' } },
-  'Ore': { audits: 'unread', bounty: 'unread' },
+  'Ore': {
+    audits: { by: ['OtterSec', 'Fuzzland'], latest: 'July 2024', say: 'Both cover the 2024 version from before mining moved to the current grid.', src: 'https://github.com/regolith-labs/ore/tree/b280ebf743afb3440835ce0c24ce2cfb977b0ab7/security' },
+    bounty: { label: 'Reports on GitHub', say: "Its security policy asks for reports through GitHub and doesn't mention a payout.", src: 'https://github.com/regolith-labs/ore/blob/master/SECURITY.md' },
+  },
   'Carrot': { audits: { by: ['Sec3', 'MadShield', 'Adevar Labs'], latest: 'November 2025' }, bounty: 'unread' },
   'DefiTuna': { audits: { by: ['Torii Security', 'Sec3', 'OShield'], latest: 'July 2025', src: 'https://docs.defituna.com' }, bounty: null },
   'Phoenix Eternal': {

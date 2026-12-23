@@ -1385,6 +1385,16 @@
     "role": "routes-funds"
   },
   {
+    "name": "Ore (Staking)",
+    "programId": "stakecNP3FpiExZPCgZfqRgumVzi6dNqnfrjwXyTgeH",
+    "role": "routes-funds"
+  },
+  {
+    "name": "Ore (stORE)",
+    "programId": "storeD7bEkywTTMrje19WRoyrkEhbhrvyjVnLxWih6a",
+    "role": "routes-funds"
+  },
+  {
     "name": "Carrot (Carrot)",
     "programId": "CarrotwivhMpDnm27EHmRLeQ683Z1PufuqEmBZvD282s",
     "role": "holds-funds"

@@ -9,7 +9,7 @@ import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { snapshotFromOlder } from './detectors/older-multisig';
-import { mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
+import { alreadyReported, mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
 import { fanoutEvent } from './webhook-registry';
 import { openConnection, readAccounts, readTransaction, rpcCall, type ReadAccount } from './utils/rpc-read';
 import { readProgramData } from './detectors/program-upgrade';
@@ -278,39 +278,6 @@ interface MonitorState {
 
 type SubEventType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx' | '*';
 
-async function sendToSubscribers(event: {
-  protocol: string;
-  severity: Severity;
-  type?: SubEventType | SubEventType[];
-  message: string;
-}) {
-  if (!TG_TOKEN) return;
-  try {
-    const { matchSubscribersForAlert, touchNotified } = require('./subscriptions');
-    const matches = matchSubscribersForAlert(event);
-    for (const { userId, subscription } of matches) {
-      try {
-        const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: subscription.chatId,
-            text: splitTelegramHtml(`🔔 <b>Your subscription: ${escapeHtml(alertName(event.protocol))}</b>\n\n${event.message}`)[0],
-            parse_mode: 'HTML',
-          }),
-        });
-        if (resp.ok) touchNotified(userId);
-        else console.error(`[SUBS] DM to ${userId} failed: ${resp.status}`);
-      } catch (e: any) {
-        console.error(`[SUBS] DM to ${userId} failed:`, e.message);
-      }
-    }
-    if (matches.length > 0) console.log(`[SUBS] ${event.severity} ${event.protocol}: DM'd ${matches.length} subscriber(s)`);
-  } catch (e: any) {
-    console.error('[SUBS] routing error:', e.message);
-  }
-}
-
 async function sendWebhook(event: { protocol: string; severity: Severity; type: string; message: string; programId?: string; authority?: string }) {
   if (!TG_TOKEN) return;
   try { await fanoutEvent({ ...event, timestamp: new Date().toISOString() }); } catch (e: any) { console.error('[WEBHOOK] fanout error:', e.message); }
@@ -365,7 +332,8 @@ import { runTriageAndPost } from './llm-triage';
 import { threatLabel, classifyChange, upgradeKeyChanged, upgradeKeyUnexpected } from './utils/event-labels';
 import { count } from './utils/count';
 import { broadcast } from './utils/broadcast';
-import { changePost, notePost, plainLine, type Post } from './utils/broadcast-text';
+import { changePost, notePost, plainLine, scanPost, scanSay, type MultisigChange, type Post } from './utils/broadcast-text';
+import { sendToFollowers } from './utils/follower-alerts';
 import type { MultisigSnapshot } from './detectors/multisig-config';
 
 // A corrupt state file throws (readJsonStrict) and the run aborts: treating it as empty would make every
@@ -1009,14 +977,18 @@ async function main() {
           changeSeverities.push(dominantSev);
           publicEligible.push(!wholesale);
           const at = new Date(), posts: Post[] = [];
-          if (p.ms && settingsDiffer(prev, state)) posts.push(changePost({ label: p.name, address: p.ms, before: snapshotOfRow(prev), after: snapshotOfRow(state), at, ...(p.type === 'v4' ? {} : { older: true }) }));
-          for (const c of changes) {
-            const { type, severity } = classifyChange(c);
-            if (type !== 'ConfigChange' && severity !== 'MONITOR') posts.push(notePost({ label: p.name, sub: 'Upgrade key', say: plainLine(c), at }));
+          const change: MultisigChange | undefined = p.ms && settingsDiffer(prev, state)
+            ? { label: p.name, address: p.ms, before: snapshotOfRow(prev), after: snapshotOfRow(state), at, ...(p.type === 'v4' ? {} : { older: true }) } : undefined;
+          if (change) posts.push(changePost(change));
+          const told = changes.filter(c => !alreadyReported(c, p.programs ?? [], watchedPrograms));
+          // Signer activity is an internal signal, so only upgrade key changes join the settings here.
+          for (const c of told) {
+            if (classifyChange(c).type === 'AuthorityChange') posts.push(notePost({ label: p.name, sub: 'Upgrade key', say: scanSay(c)[0], at }));
           }
           publicPosts.push(posts);
           if (wholesale) allChanges[allChanges.length - 1] += '\n<i>Every previous signer differs; held for review, not published.</i>';
-          await sendToSubscribers({ protocol: p.name, severity: dominantSev, type: [...types], message: changeBlock });
+          const post = scanPost({ label: p.name, change, lines: told.filter(c => !change || classifyChange(c).type !== 'ConfigChange'), at });
+          if (post && told.length) await sendToFollowers({ protocol: p.name, severity: dominantSev, type: [...types] }, post);
           for (const e of webhookEvents(changes, p.programs ?? [], watchedPrograms)) {
             await sendWebhook({ protocol: p.name, severity: e.severity, type: e.type, message: `<b>${escapeHtml(alertName(p.name))}</b>\n${e.lines.join('\n')}`, programId: e.programId });
           }
@@ -1055,8 +1027,9 @@ async function main() {
         allChanges.push(`<b>${escapeHtml(a.dao)}</b>\n${a.message}`);
         changeSeverities.push(a.severity as Severity);
         publicEligible.push(true);
-        publicPosts.push([notePost({ label: a.dao, sub: 'DAO', say: plainLine(a.message, a.dao), at: new Date() })]);
-        await sendToSubscribers({ protocol: a.dao, severity: a.severity, type: a.type as any, message: a.message });
+        const post = notePost({ label: a.dao, sub: 'DAO', say: plainLine(a.message, a.dao), at: new Date() });
+        publicPosts.push([post]);
+        await sendToFollowers({ protocol: a.dao, severity: a.severity, type: a.type as any }, post);
         await sendWebhook({ protocol: a.dao, severity: a.severity, type: a.type, message: a.message, authority: a.authority });
         // Significant governance flags auto-run the internal triage (posts to the risk-team thread).
         if (a.severity === 'HIGH' || a.severity === 'CRITICAL') {
@@ -1073,8 +1046,9 @@ async function main() {
         allChanges.push(`<b>${escapeHtml(alertName(c.protocol))}</b>\n${escapeHtml(c.detail)}`);
         changeSeverities.push(c.severity);
         publicEligible.push(true);
-        publicPosts.push([notePost({ label: c.protocol, sub: 'Spending limit', say: plainLine(c.detail), at: new Date() })]);
-        await sendToSubscribers({ protocol: c.protocol, severity: c.severity, type: 'ConfigChange', message: c.detail });
+        const post = notePost({ label: c.protocol, sub: 'Spending limit', say: plainLine(c.detail), at: new Date() });
+        publicPosts.push([post]);
+        await sendToFollowers({ protocol: c.protocol, severity: c.severity, type: 'ConfigChange' }, post);
         await sendWebhook({ protocol: c.protocol, severity: c.severity, type: c.type, message: c.detail });
       }
     } catch (e: any) { console.log('  Spending limit scan failed:', e.message); }

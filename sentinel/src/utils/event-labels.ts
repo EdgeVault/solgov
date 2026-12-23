@@ -57,6 +57,12 @@ export const ROLE_LABELS: Record<string, string> = {
   'routes-funds': 'routes user funds',
   'peripheral': 'supporting program',
 };
+// The same, as the end of a sentence about the program.
+export const ROLE_SAY: Record<string, string> = {
+  'holds-funds': 'holds user funds',
+  'routes-funds': 'routes user funds',
+  'peripheral': 'is a supporting program',
+};
 
 // Anything without a label is split into words ("SomeNewEvent" -> "Some new event"), never shown raw.
 function humanise(code: string): string {

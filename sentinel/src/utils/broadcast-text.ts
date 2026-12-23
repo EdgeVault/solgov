@@ -1,4 +1,4 @@
-// Words for the posts in the public Telegram channel. Each post has one plain sentence that says what
+// Words for the posts in the public Telegram channel and for private alerts. Each post has one plain sentence that says what
 // changed, one that says how things stand now, and a picture card with the same facts (broadcast-card.ts).
 
 import * as fs from 'fs';
@@ -11,7 +11,7 @@ import { protocolOf } from './protocol-names';
 export const SITE = 'https://solgov.xyz';
 const NAMES_FILE = path.join(__dirname, '..', '..', 'data', 'broadcast', 'names.json');
 
-export interface Who { name: string; part: string | null; slug: string | null; logo: string | null }
+export interface Who { name: string; part: string | null; slug: string | null; logo: string | null; own?: boolean }
 export interface Tile { label: string; value: string; note: string; changed: boolean }
 export interface Card { title: string; sub: string | null; logo: string | null; tiles?: Tile[]; say?: string; logos?: string[]; foot: string }
 export interface Button { text: string; url: string }
@@ -24,11 +24,16 @@ function known(): Names {
   return names;
 }
 
-const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// Names such as kLend and mSOL keep their own first letter.
+const upperFirst = (s: string) => (/^[a-z][A-Z]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 export const joined = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
 // "Perena (Numeraire)" is the Numeraire part of Perena.
 export function whoIs(label: string): Who {
+  // A multisig someone asked solgov to track carries the name they typed, so it's never matched to a
+  // protocol's page or logo.
+  const own = /^Tracked: (.*?) \(([^()]*)\)$/.exec(label);
+  if (own) return { name: own[1] === 'multisig' ? 'Your multisig' : own[1], part: own[2], slug: null, logo: null, own: true };
   const all = known();
   const exact = all[label];
   if (exact) return { ...exact, part: null };
@@ -37,7 +42,7 @@ export function whoIs(label: string): Who {
   return { ...(hit ?? { name: label.replace(/\s*\(.*\)\s*$/, '') || label, slug: null, logo: null }), part: inner ? upperFirst(inner) : null };
 }
 const full = (w: Who) => (w.part ? `${w.name} (${w.part})` : w.name);
-const pageButton = (w: Who): Button[] => (w.slug ? [{ text: `${w.name} on solgov`, url: `${SITE}/p/${w.slug}` }] : [{ text: 'Open solgov', url: SITE }]);
+const pageButton = (w: Who): Button[] => (w.own ? [] : w.slug ? [{ text: `${w.name} on solgov`, url: `${SITE}/p/${w.slug}` }] : [{ text: 'Open solgov', url: SITE }]);
 const account = (key: string) => `https://solscan.io/account/${key}`;
 
 export function wait(seconds: number): string {
@@ -56,6 +61,7 @@ export interface MultisigChange {
   label: string; address: string; before: MultisigSnapshot; after: MultisigSnapshot; at: Date;
   older?: boolean;                    // an older multisig type, which has no timelock setting
   named?: Record<string, string>;     // signer key to its display text, already escaped
+  also?: string[];                    // other changes found at the same time, as HTML lines
 }
 
 const votersOf = (s: MultisigSnapshot) => s.voterCount ?? s.memberCount;
@@ -96,8 +102,8 @@ export function changePost(c: MultisigChange): Post {
     { label: 'Timelock', value: c.older ? 'N/A' : b.timeLock ? wait(b.timeLock) : 'None', note: c.older ? 'This type has none' : a.timeLock !== b.timeLock ? `It was ${a.timeLock ? wait(a.timeLock) : 'none'}` : 'No change', changed: a.timeLock !== b.timeLock },
   ];
   return {
-    html: [head(w), '', `<b>${lead}.</b>`, now, ...(lines.length ? ['', ...lines] : []), '', timeOf(c.at)].join('\n'),
-    card: { title: w.name, sub: w.part ? `${w.part} multisig` : 'Multisig settings', logo: w.logo, tiles, foot: timeOf(c.at) },
+    html: [head(w), '', `<b>${lead}.</b>`, now, ...(lines.length ? ['', ...lines] : []), ...(c.also?.length ? ['', ...c.also] : []), '', timeOf(c.at)].join('\n'),
+    card: { title: w.name, sub: w.own ? `Multisig ${w.part}` : w.part ? `${w.part} multisig` : 'Multisig settings', logo: w.logo, tiles, foot: timeOf(c.at) },
     buttons: [...pageButton(w), { text: 'Multisig on Solscan', url: account(c.address) }],
   };
 }
@@ -120,11 +126,57 @@ export function adminSay(detail: string): string {
 }
 
 /** A line written for the internal alerts as plain text, without its tags, symbols or the name it starts with. */
+const bareLine = (line: string) => line.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
 export function plainLine(line: string, name?: string): string {
-  let s = line.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  let s = bareLine(line);
   if (name && s.startsWith(name)) s = s.slice(name.length).trim();
-  return upperFirst(s.replace(/\s*\[(\w+)\]$/, (_m, state: string) => ` and it's marked ${state.toLowerCase()}`));
+  return upperFirst(s.replace(/\s*\[(\w+)\]$/, (_m, state: string) => ` (${state.toLowerCase()})`));
 }
+
+const program = (id: string) => `<a href="${account(id)}">${id.slice(0, 6)}...${id.slice(-4)}</a>`;
+
+/** A program's code or its upgrade key changed. The key names are HTML. */
+export function programPost(p: { label: string; programId: string; key: string; was?: string; nobody: boolean; keyChanged: boolean; does: string; at: Date }): Post {
+  const about = `Program ${program(p.programId)} ${escapeHtml(p.does)}`;
+  const link = { text: 'Program on Solscan', url: account(p.programId) };
+  if (!p.keyChanged) return notePost({ label: p.label, sub: 'Code update', say: 'The code of this program was updated', lines: ['', about, ...(p.nobody ? [] : [`It can be replaced by ${p.key}`])], at: p.at, link });
+  return notePost({
+    label: p.label, sub: 'Upgrade key', at: p.at, link,
+    say: p.nobody ? 'This program can no longer be changed by anyone' : 'The key that can replace this program has changed',
+    lines: ['', about, ...(p.was ? [`It was ${p.was}`] : []), ...(p.nobody ? [] : [`It's now ${p.key}`])],
+  });
+}
+
+// A line from the scan, as sentences. Most have one. Signer activity has a title and then its details.
+export function scanSay(line: string): string[] {
+  const rows = line.split('\n').map(bareLine).filter(Boolean);
+  const first = rows[0]
+    .replace(/^\[\w+\] /, '')
+    .replace(/^(.+) upgraded: (.+)$/, 'The code of $1 was updated at $2')
+    .replace(/^(.+): who can upgrade it changed from (.+) to (.+)$/, 'The key that can replace $1 went from $2 to $3')
+    .replace(/^(.+): upgrade key is not the expected one \(expected (.+), found (.+)\)$/, "The key that can replace $1 is $3 and solgov's record had $2");
+  return [first, ...rows.slice(1)].map(upperFirst);
+}
+
+/** Everything the scan found for one protocol in one post. `lines` leaves out the multisig settings when `change` has them. */
+export function scanPost(s: { label: string; change?: MultisigChange; lines: string[]; at: Date }): Post | null {
+  const rest = s.lines.map(scanSay);
+  if (s.change) return changePost({ ...s.change, also: rest.flat().map(escapeHtml) });
+  if (!rest.length) return null;
+  const [[say, ...details], ...others] = rest;
+  return notePost({ label: s.label, sub: 'Found by the scan', say, lines: [...details, ...(others.length ? ['', ...others.flat()] : [])].map(escapeHtml), at: s.at });
+}
+
+// What happened on a multisig, from the transaction type Helius reports.
+const MULTISIG_SAY: [RegExp, string][] = [
+  [/^EXECUTE_(VAULT_|BATCH_)?TRANSACTION$/, 'A transaction was sent from this multisig'],
+  [/^(CREATE|PROPOSE)_(VAULT_|BATCH_)?TRANSACTION$/, 'A new transaction was proposed on this multisig'],
+  [/^CREATE_CONFIG_TRANSACTION$/, 'A change to the settings of this multisig was proposed'],
+  [/^APPROVE_/, 'A signer approved a proposal on this multisig'],
+  [/^REJECT_/, 'A signer rejected a proposal on this multisig'],
+  [/^CANCEL_/, 'A signer voted to cancel a proposal on this multisig'],
+];
+export const multisigSay = (type: string, title: string): string => MULTISIG_SAY.find(([re]) => re.test(type))?.[1] ?? upperFirst(title);
 
 // ---- Round-ups ------------------------------------------------------------------------------------
 

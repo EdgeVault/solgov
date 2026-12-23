@@ -2,7 +2,8 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { escapeHtml } from './utils/telegram-html';
+import { notePost } from './utils/broadcast-text';
+import { sendToFollowers } from './utils/follower-alerts';
 import { writeJsonAtomic } from './utils/json-file';
 
 const YIELDBAY_BASE = 'https://api.yieldbay.fi';
@@ -177,14 +178,6 @@ function markSeen(id: string): void {
  * filter to CRITICAL only don't get warning-tier Yieldbay noise.
  */
 async function fanoutNewYieldbayEvents(events: YieldbayEvent[]): Promise<void> {
-  const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-  if (!TG_TOKEN) return;
-  let subscriptionsModule: any = null;
-  try { subscriptionsModule = require('./subscriptions'); } catch { return; }
-  const matchSubscribersForAlert = subscriptionsModule?.matchSubscribersForAlert;
-  const touchNotified = subscriptionsModule?.touchNotified;
-  if (!matchSubscribersForAlert) return;
-
   for (const e of events) {
     if (e.status !== 'open' && e.status !== 'detected') continue;
     if (seenAlertIds.has(e.id)) continue;
@@ -196,44 +189,9 @@ async function fanoutNewYieldbayEvents(events: YieldbayEvent[]): Promise<void> {
     const delta = e.values?.worst_delta_pct || e.values?.delta_pct || '';
     const summary = e.display?.summary || `${e.entity?.name || 'event'}: ${delta}`;
     const ybUrl = safeHttpUrl(e.links?.app);
-    // Every field below comes from Yieldbay's API, so it is escaped for parse_mode HTML.
-    const message =
-      `<b>${e.severity === 'critical' ? '🚨' : '⚠️'} Yieldbay: ${escapeHtml(e.protocol_name)}</b>\n` +
-      `${escapeHtml(summary)}\n` +
-      `<a href="${escapeHtml(ybUrl)}">View on Yieldbay</a>`;
-
-    for (const protocolName of solgovNames) {
-      try {
-        const matches = matchSubscribersForAlert({
-          protocol: protocolName,
-          severity,
-          type: 'YieldbayEvent' as any,
-        });
-        for (const { userId, subscription } of (matches || [])) {
-          try {
-            const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                chat_id: subscription.chatId,
-                text: `🔔 <b>Your subscription: ${escapeHtml(protocolName)}</b>\n\n${message}`,
-                parse_mode: 'HTML',
-                disable_web_page_preview: true,
-              }),
-            });
-            if (!resp.ok) {
-              const body = await resp.text().catch(() => '');
-              console.error(`[YIELDBAY-FANOUT] DM to ${userId} rejected: ${resp.status} ${body.slice(0, 120)}`);
-              continue;
-            }
-            if (touchNotified) touchNotified(userId);
-          } catch (err: any) {
-            console.error(`[YIELDBAY-FANOUT] DM to ${userId} failed:`, err.message?.slice(0, 80));
-          }
-        }
-      } catch (err: any) {
-        console.error('[YIELDBAY-FANOUT] match error:', err.message?.slice(0, 80));
-      }
+    for (const label of solgovNames) {
+      await sendToFollowers({ protocol: label, severity, type: 'YieldbayEvent' as any },
+        notePost({ label, sub: 'Reported by Yieldbay', say: String(summary), at: new Date(), link: { text: 'View on Yieldbay', url: ybUrl } }));
     }
   }
 }

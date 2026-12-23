@@ -10,11 +10,12 @@ import { resolveIdentities, formatAddress, labelAddress } from './utils/identity
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { postTelegram } from './utils/telegram-post';
 import { broadcast, queueMultisigChange, resumeWaiting } from './utils/broadcast';
-import { adminSay, notePost } from './utils/broadcast-text';
+import { adminSay, changePost, notePost, programPost, type Post } from './utils/broadcast-text';
+import { sendToFollowers } from './utils/follower-alerts';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { isTrackedName, listTracked } from './user-tracked-multisigs';
-import { authorityText, ROLE_LABELS } from './utils/event-labels';
+import { authorityText, ROLE_LABELS, ROLE_SAY } from './utils/event-labels';
 import { classifyV4Change, overallSeverity, snapshotFromV4, type Severity, type MultisigSnapshot } from './detectors/multisig-config';
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { readProgramData, decideProgramEvent, classifyProgramSeverity, type ProgramRole } from './detectors/program-upgrade';
@@ -98,31 +99,13 @@ async function sendToSubscribers(event: {
   protocol: string;
   severity: Severity;
   type?: 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx' | '*';
-  message: string;
+  message: string;         // the text partner webhooks receive
   programId?: string;
   authority?: string;
   trackedAddress?: string; // set for a multisig someone asked solgov to track
-}) {
+}, post: Post) {
   if (!TG_TOKEN) return;
-  try {
-    const { matchSubscribersForAlert, touchNotified } = require('./subscriptions');
-    const matches = matchSubscribersForAlert(event);
-    for (const { userId, subscription } of matches) {
-      try {
-        const sent = await postTelegram({
-          chat_id: subscription.chatId,
-          text: splitTelegramHtml(`🔔 <b>Your subscription: ${escapeHtml(alertName(event.protocol))}</b>\n\n${event.message}`)[0],
-          parse_mode: 'HTML',
-        }, `[SUBS] DM to ${userId}`);
-        if (sent) touchNotified(userId);
-      } catch (e: any) {
-        console.error(`[SUBS] DM to ${userId} failed:`, e.message);
-      }
-    }
-    if (matches.length > 0) console.log(`[SUBS] ${event.severity} ${event.protocol}: DM'd ${matches.length} subscriber(s)`);
-  } catch (e: any) {
-    console.error('[SUBS] routing error:', e.message);
-  }
+  await sendToFollowers(event, post);
   if (!isTrackedName(event.protocol) || event.trackedAddress) {
     try {
       const { fanoutEvent } = require('./webhook-registry');
@@ -313,10 +296,11 @@ async function processState(name: string, snap: MultisigSnapshot, perms: Record<
       const sevHeader = severity === 'CRITICAL' ? '🔴 <b>CRITICAL</b>' : severity === 'HIGH' ? '🟡 <b>HIGH ALERT</b>' : '📋 <b>MONITOR</b>';
       const alertMsg = `${sevHeader}\n\n<b>${safeName}</b>\n${changesLabelled.join('\n')}${signerBlock}\n📅 ${timestamp} UTC`;
       console.log(`[${severity}] ${name}:`, changes.join(', '));
+      const named = Object.fromEntries(lookups.map(k => [k, formatAddress(k, identities[k])]));
+      const change = { label: name, address, before: prev, after: now, named, ...(older ? { older } : {}) };
       if (!tracked) {
         await sendTelegram(alertMsg, severity);
-        const named = Object.fromEntries(lookups.map(k => [k, formatAddress(k, identities[k])]));
-        queueMultisigChange({ label: name, address, before: prev, after: now, named, ...(older ? { older } : {}) });
+        queueMultisigChange(change);
       }
 
       await sendToSubscribers({
@@ -325,7 +309,7 @@ async function processState(name: string, snap: MultisigSnapshot, perms: Record<
         type: 'ConfigChange',
         message: alertMsg,
         ...(tracked ? { trackedAddress: address } : {}),
-      });
+      }, changePost({ ...change, at: new Date() }));
     }
 
     prevState[name] = { address, threshold, memberCount, voterCount, voterKeys, timeLock, configAuthority, memberKeys };
@@ -559,15 +543,13 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const msg = `${header}\n\n<b>${escapeHtml(alertName(name))}</b>\nProgram: <code>${programId.slice(0, 12)}...</code>\n${authLine}\nWhat it does: ${escapeHtml(ROLE_LABELS[role] ?? role)}\n📅 ${timestamp} UTC`;
     console.log(`[${severity}] ${name}: ${isAuthorityChange ? 'auth change' : 'upgrade'} role=${role} (${authLabel})`);
 
+    const post = programPost({
+      label: name, programId, key: authLabel, nobody: authAddr === 'IMMUTABLE', keyChanged: isAuthorityChange, does: ROLE_SAY[role], at: eventDate,
+      ...(prevAuth && prevAuth !== 'IMMUTABLE' ? { was: prevAuthLabel } : {}),
+    });
     if (severity === 'CRITICAL' || severity === 'HIGH') {
       await sendTelegram(msg, severity);
-      if (isAuthorityChange) {
-        await broadcast(notePost({
-          label: name, sub: 'Upgrade key', at: eventDate,
-          say: authAddr === 'IMMUTABLE' ? 'This program can no longer be changed by anyone' : 'The key that can replace this program has changed',
-          lines: ['', `Program <a href="https://solscan.io/account/${programId}">${programId.slice(0, 6)}...${programId.slice(-4)}</a>`, `It was ${prevAuthLabel}`, `It's now ${authLabel}`],
-        }));
-      }
+      if (isAuthorityChange) await broadcast(post);
     } else {
       await sendTelegram(msg, 'MONITOR');
     }
@@ -578,7 +560,7 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
       message: msg,
       programId,
       authority: authAddr,
-    });
+    }, post);
     if (severity === 'CRITICAL') {
       try {
         const { runTriageAndPost } = require('./llm-triage');
@@ -615,8 +597,9 @@ async function dispatchAdminAlert(a: AdminAlert) {
   console.log(`[${a.severity}] ${a.target.name}: ${a.type} ${a.field}`);
   logActivity(a.target.protocol, a.type, a.detail, a.target.account);
   await sendTelegram(msg, a.severity);
-  if (a.public) await broadcast(notePost({ label: a.target.protocol, sub: 'Settings key', say: adminSay(a.detail), at: new Date(), ...(a.txLink ? { link: { text: 'Transaction on Solscan', url: a.txLink } } : {}) }));
-  await sendToSubscribers({ protocol: a.target.protocol, severity: a.severity, type: 'AuthorityChange', message: msg });
+  const post = notePost({ label: a.target.protocol, sub: 'Settings key', say: adminSay(a.detail), at: new Date(), ...(a.txLink ? { link: { text: 'Transaction on Solscan', url: a.txLink } } : {}) });
+  if (a.public) await broadcast(post);
+  await sendToSubscribers({ protocol: a.target.protocol, severity: a.severity, type: 'AuthorityChange', message: msg }, post);
 }
 
 async function handleAdminNotification(account: string, value: any) {

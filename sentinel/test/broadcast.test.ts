@@ -67,5 +67,5 @@ test('internal wording is made plain', () => {
   assert.deepEqual(settingChanges([{ protocol: 'x', looser: ['Approvals needed: 4 → 2'], stricter: [], neutral: ['Signers: 8 → 7'] }])[0].words, ['approvals needed went from 4 to 2', 'signers went from 8 to 7']);
   assert.equal(adminSay('Main admin: A → B'), 'Main admin went from A to B');
   assert.equal(adminSay('Main admin: handover proposed to B. It takes effect only once the new key claims it.'), 'Main admin is being handed over to B, which takes effect only once the new key claims it');
-  assert.equal(plainLine('<b>BonkDAO</b> new proposal: Fund &amp; build [Voting]', 'BonkDAO'), "New proposal: Fund & build and it's marked voting");
+  assert.equal(plainLine('<b>BonkDAO</b> new proposal: Fund &amp; build [Voting]', 'BonkDAO'), 'New proposal: Fund & build (voting)');
 });

@@ -33,6 +33,14 @@ export function mergeScanned<T extends SettingsRow>(stored: T | undefined, scann
 
 export interface ScanEvent { type: ChangeType; severity: ChangeSeverity; lines: string[]; programId?: string }
 
+// A code update or upgrade key change on a program the listener watches, which it has already sent.
+export function alreadyReported(line: string, programs: { name: string; id: string }[], listenerWatches: Set<string>): boolean {
+  const prog = programOf(line, programs);
+  return !!prog && listenerWatches.has(prog.id);
+}
+const programOf = (line: string, programs: { name: string; id: string }[]) =>
+  programs.find(p => [`🔄 ${p.name} upgraded: `, `⚠️ ${p.name}: who can upgrade it `, `🚨 ${p.name}: upgrade key is not `].some(s => line.startsWith(s)));
+
 // The webhook events for one protocol's change lines. Left out: code updates and upgrade key changes on
 // programs the listener watches, which it has already sent, the reminder that a key is not the expected
 // one, which is not a change, and signer activity, which is an internal signal.
@@ -44,8 +52,8 @@ export function webhookEvents(lines: string[], programs: { name: string; id: str
     if (type === 'ConfigChange') { settings.push(line); continue; }
     if (type !== 'ProgramUpgrade' && type !== 'AuthorityChange') continue;
     if (line.includes('upgrade key is not the expected one')) continue;
-    const prog = programs.find(p => line.startsWith(`🔄 ${p.name} upgraded: `) || line.startsWith(`⚠️ ${p.name}: who can upgrade it `));
-    if (prog && listenerWatches.has(prog.id)) continue;
+    if (alreadyReported(line, programs, listenerWatches)) continue;
+    const prog = programOf(line, programs);
     events.push({ type, severity, lines: [line], ...(prog ? { programId: prog.id } : {}) });
   }
   if (settings.length > 0) events.unshift({ type: 'ConfigChange', severity: 'HIGH', lines: settings });

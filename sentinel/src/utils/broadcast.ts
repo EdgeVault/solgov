@@ -1,4 +1,4 @@
-// Sends posts to the public Telegram channel: a picture card with a caption and buttons, or the same words
+// Sends a post to the public Telegram channel or to one person: a picture card with a caption and buttons, or the same words
 // as text when the card can't be drawn or sent.
 
 import * as path from 'path';
@@ -6,37 +6,51 @@ import type { MultisigSnapshot } from '../detectors/multisig-config';
 import { cardPng } from './broadcast-card';
 import { changePost, type Post } from './broadcast-text';
 import { readJsonStrict, writeJsonAtomic } from './json-file';
+import { splitTelegramHtml } from './telegram-html';
 import { postTelegram } from './telegram-post';
 
 const PUBLIC_THREAD = 21;
 
-function place(): Record<string, string | number> {
+function place(): Place {
   const channel = process.env.TELEGRAM_PUBLIC_CHANNEL_ID;
   return channel ? { chat_id: channel } : { chat_id: process.env.TELEGRAM_CHAT_ID || '', message_thread_id: PUBLIC_THREAD };
 }
 
-export async function broadcast(post: Post): Promise<'picture' | 'text' | 'failed'> {
+type Place = Record<string, string | number>;
+type Key = { text: string; url: string } | { text: string; callback_data: string };
+interface Ready { html: string; markup: { inline_keyboard: Key[][] }; photo: Buffer | string | null }
+
+/** A post with its card drawn. After the first send `photo` is Telegram's own id for the picture, so it's uploaded once. */
+export const ready = (post: Post, more: Key[][] = []): Ready => ({ html: post.html, markup: { inline_keyboard: [post.buttons, ...more].filter(r => r.length) }, photo: cardPng(post.card) });
+
+export async function sendPost(to: Place, m: Ready, tag: string): Promise<'picture' | 'text' | 'failed'> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) { console.log('[PUBLIC]', post.html); return 'failed'; }
-  const markup = { inline_keyboard: [post.buttons.map(b => ({ text: b.text, url: b.url }))] };
-  const png = cardPng(post.card);
-  if (png) {
+  if (!token) { console.log(tag, m.html); return 'failed'; }
+  for (let attempt = 1; m.photo && attempt <= 2; attempt++) {
     try {
       const form = new FormData();
-      for (const [k, v] of Object.entries({ ...place(), caption: post.html, parse_mode: 'HTML', reply_markup: JSON.stringify(markup) })) form.append(k, String(v));
-      form.append('photo', new Blob([new Uint8Array(png)], { type: 'image/png' }), 'solgov.png');
+      for (const [k, v] of Object.entries({ ...to, caption: m.html, parse_mode: 'HTML', reply_markup: JSON.stringify(m.markup) })) form.append(k, String(v));
+      if (typeof m.photo === 'string') form.append('photo', m.photo);
+      else form.append('photo', new Blob([new Uint8Array(m.photo)], { type: 'image/png' }), 'solgov.png');
       const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: 'POST', body: form, signal: AbortSignal.timeout(30_000) });
-      if (resp.ok) return 'picture';
-      console.error(`[PUBLIC] picture refused: ${resp.status} ${(await resp.text().catch(() => '')).slice(0, 160)}`);
+      const answer: any = await resp.json().catch(() => null);
+      if (resp.ok) { m.photo = answer?.result?.photo?.at(-1)?.file_id ?? m.photo; return 'picture'; }
+      console.error(`${tag} picture refused: ${resp.status} ${String(answer?.description ?? '').slice(0, 160)}`);
+      if (resp.status === 403) return 'failed';                   // the person has blocked the bot
+      if (resp.status !== 429 || attempt === 2) break;
+      await new Promise(r => setTimeout(r, Math.min(Number(answer?.parameters?.retry_after) || 1, 60) * 1000));
     } catch (e: any) {
       // The picture may have arrived even though the answer didn't, and a repeat is worse than a gap here.
-      if (e?.name === 'TimeoutError') { console.error('[PUBLIC] no answer to the picture post; not repeated'); return 'failed'; }
-      console.error('[PUBLIC] picture post failed:', String(e?.message).slice(0, 120));
+      if (e?.name === 'TimeoutError') { console.error(`${tag} no answer to the picture post; not repeated`); return 'failed'; }
+      console.error(`${tag} picture post failed:`, String(e?.message).slice(0, 120));
+      break;
     }
   }
-  const sent = await postTelegram({ ...place(), text: post.html, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: markup }, '[PUBLIC]');
+  const sent = await postTelegram({ ...to, text: splitTelegramHtml(m.html)[0], parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: m.markup }, tag);
   return sent ? 'text' : 'failed';
 }
+
+export const broadcast = (post: Post) => sendPost(place(), ready(post), '[PUBLIC]');
 
 // ---- Multisig changes -------------------------------------------------------------------------------
 

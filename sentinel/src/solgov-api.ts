@@ -21,7 +21,8 @@ import { currentRows, oldestRead } from './utils/live-rows';
 import { executableFor } from './utils/pending-reads';
 import { follows, sameProtocol } from './utils/protocol-names';
 import { broadcast } from './utils/broadcast';
-import { notePost } from './utils/broadcast-text';
+import { multisigSay, notePost } from './utils/broadcast-text';
+import { sendToFollowers } from './utils/follower-alerts';
 import * as crypto from 'crypto';
 
 const HELIUS_RPC_URL = process.env.HELIUS_RPC_URL || '';
@@ -414,39 +415,6 @@ import { appendActivity as logActivity, readActivityLog } from './activity-log';
 
 type SubEventType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx' | '*';
 
-async function sendToSubscribers(event: {
-  protocol: string;
-  severity: 'CRITICAL' | 'HIGH' | 'MONITOR';
-  type?: SubEventType;
-  message: string;
-}) {
-  if (!TG_TOKEN) return;
-  try {
-    const { matchSubscribersForAlert, touchNotified } = require('./subscriptions');
-    const matches = matchSubscribersForAlert(event);
-    for (const { userId, subscription } of matches) {
-      try {
-        const resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: subscription.chatId,
-            text: splitTelegramHtml(`🔔 <b>Your subscription: ${escapeHtml(alertName(event.protocol))}</b>\n\n${event.message}`)[0],
-            parse_mode: 'HTML',
-          }),
-        });
-        if (resp.ok) touchNotified(userId);
-        else console.error(`[SUBS] DM to ${userId} failed: ${resp.status}`);
-      } catch (e: any) {
-        console.error(`[SUBS] DM to ${userId} failed:`, e.message);
-      }
-    }
-    if (matches.length > 0) console.log(`[SUBS] ${event.severity} ${event.protocol}: DM'd ${matches.length} subscriber(s)`);
-  } catch (e: any) {
-    console.error('[SUBS] routing error:', e.message);
-  }
-}
-
 async function sendTelegram(message: string, severity: keyof typeof TG_THREADS = 'MONITOR') {
   if (!TG_TOKEN) { console.log('[TG]', message); return; }
   try {
@@ -778,6 +746,8 @@ async function processWebhookEvent(event: any) {
     type === 'EXECUTE_TRANSACTION' || type.includes('VAULT') ? 'VaultTx' :
     undefined;
 
+  const post = notePost({ label: protocol, sub: 'Multisig activity', say: multisigSay(type, niceTitle), at: new Date(timestamp), link: { text: 'Transaction on Solscan', url: `https://solscan.io/tx/${sig}` } });
+
   if (severity === 'CRITICAL') {
     const msg = `🔴 <b>CRITICAL: ${niceTitle}</b>\n\n<b>${safeProtocol}</b>${upgradeInfo}${diffText || '\n' + shortDesc}\n📅 ${ukTime}\n\n<code>${escapeHtml(sig.slice(0, 20))}...</code>`;
     if (!isUpgradeEventCoveredByListener) {
@@ -786,20 +756,20 @@ async function processWebhookEvent(event: any) {
       console.log(`[WEBHOOK] suppressing duplicate ${type} for ${protocol}; listener handles upgrade events`);
     }
     if (!isUpgradeEventCoveredByListener && !listenerCoversConfig) {
-      await sendToSubscribers({ protocol, severity: 'CRITICAL', type: subType, message: msg });
+      await sendToFollowers({ protocol, severity: 'CRITICAL', type: subType }, post);
     }
   } else if (severity === 'HIGH') {
     const msg = `🟡 <b>${niceTitle}</b>\n\n<b>${safeProtocol}</b>${upgradeInfo}${diffText || '\n' + shortDesc}\n📅 ${ukTime}`;
     if (!isUpgradeEventCoveredByListener) {
       await sendTelegram(msg, 'HIGH');
       if (type.includes('VAULT') && protocol !== 'Unknown') {
-        await broadcast(notePost({ label: protocol, sub: 'Multisig activity', say: niceTitle, at: new Date(), link: { text: 'Transaction on Solscan', url: `https://solscan.io/tx/${sig}` } }));
+        await broadcast(post);
       }
     } else {
       console.log(`[WEBHOOK] suppressing duplicate ${type} for ${protocol}; listener handles upgrade events`);
     }
     if (!isUpgradeEventCoveredByListener && !listenerCoversConfig) {
-      await sendToSubscribers({ protocol, severity: 'HIGH', type: subType, message: msg });
+      await sendToFollowers({ protocol, severity: 'HIGH', type: subType }, post);
     }
   } else if (alertMonitor) {
     const msg = diffChanges.length > 0
@@ -807,7 +777,7 @@ async function processWebhookEvent(event: any) {
       : `📋 <b>${safeProtocol}</b> ${niceTitle.toLowerCase()}${upgradeInfo}\n${ukTime}`;
     if (!isUpgradeEventCoveredByListener) {
       await sendTelegram(msg, 'MONITOR');
-      if (!listenerCoversConfig) await sendToSubscribers({ protocol, severity: 'MONITOR', type: subType, message: msg });
+      if (!listenerCoversConfig) await sendToFollowers({ protocol, severity: 'MONITOR', type: subType }, post);
     }
   }
 }

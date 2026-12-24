@@ -8,7 +8,7 @@
 
 export const CONNECTIONS_CHECKED = '2026-12-17';
 // Protocols whose links were all checked after that.
-export const CHECKED_LATER: Record<string, string> = { 'Chainlink CCIP': '2026-12-23', 'Wormhole': '2026-12-23' };
+export const CHECKED_LATER: Record<string, string> = { 'Chainlink CCIP': '2026-12-23', 'Wormhole': '2026-12-23', 'JupUSD': '2026-12-24', 'Jupiter Offerbook': '2026-12-24', 'Scorch': '2026-12-24', 'SolFi': '2026-12-24', 'GoonFi': '2026-12-24', 'ZeroFi': '2026-12-24', 'Deriverse': '2026-12-24', 'Archer': '2026-12-24', 'WhaleStreet': '2026-12-24' };
 
 export type ConnectionKind = 'prices' | 'collateral' | 'deposits' | 'swaps' | 'built-on';
 export type ConnectionBasis = 'chain' | 'live' | 'docs' | 'news';
@@ -57,6 +57,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Jito', kind: 'collateral', what: 'People can borrow against JitoSOL', basis: 'live' },
     { on: 'Marinade', kind: 'collateral', what: 'People can borrow against mSOL', basis: 'live' },
     { on: 'SPL Stake Pool', kind: 'collateral', what: 'JitoSOL, which it accepts, runs on this program', basis: 'live' },
+    { on: 'JupUSD', kind: 'collateral', what: 'People can lend and borrow JupUSD, and borrow against the token they get for lending it', basis: 'docs' },
     { on: 'USDC', kind: 'collateral', what: 'Its main vault holds USDC that people have lent', basis: 'chain' },
     { on: 'USDT', kind: 'collateral', what: 'Its main vault holds USDT that people have lent', basis: 'chain' },
     { on: 'Chainlink CCIP', kind: 'collateral', what: 'Its main vault holds syrupUSDC and other tokens that CCIP can create on Solana', basis: 'chain' },
@@ -123,6 +124,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Pyth', kind: 'prices', what: 'Checks the main price, and stands in if it is late or too far out', basis: 'docs' },
     { on: 'USDC', kind: 'collateral', what: 'Part of the pool that traders trade against', basis: 'live' },
     { on: 'USDT', kind: 'collateral', what: 'A small part of the pool that traders trade against', basis: 'chain' },
+    { on: 'JupUSD', kind: 'collateral', what: 'A small part of the pool that traders trade against', basis: 'chain' },
     { on: 'Wormhole', kind: 'collateral', what: 'All the Bitcoin and Ether in its pool are tokens created by Wormhole', basis: 'chain' },
   ],
   'Drift': [
@@ -256,6 +258,22 @@ export const CONNECTIONS: Record<string, Connection[]> = {
     { on: 'Jupiter Perps', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
     { on: 'Manifest', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
     { on: 'Byreal', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'Scorch', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'SolFi', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'GoonFi', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'ZeroFi', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'Deriverse', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'Archer', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+    { on: 'WhaleStreet', kind: 'swaps', what: 'On the list of places it can send a swap', basis: 'live' },
+  ],
+  'JupUSD': [
+    { on: 'Pyth', kind: 'prices', what: 'Checks the price of the coins behind it before any JupUSD is made or redeemed', basis: 'chain' },
+    { on: 'USDC', kind: 'collateral', what: 'Part of what stands behind it is USDC', basis: 'chain' },
+  ],
+  'Jupiter Offerbook': [
+    { on: 'Jupiter Lend', kind: 'deposits', what: 'Money that lenders have waiting can earn interest in Jupiter Lend', basis: 'chain' },
+    { on: 'USDC', kind: 'collateral', what: 'Loans can be made in USDC', basis: 'chain' },
+    { on: 'USDT', kind: 'collateral', what: 'Loans can be made in USDT', basis: 'chain' },
   ],
   'Titan': [
     { on: 'Meteora', kind: 'swaps', what: 'Sends swaps through Meteora pools', basis: 'chain' },

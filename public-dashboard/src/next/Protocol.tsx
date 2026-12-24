@@ -14,7 +14,7 @@ import { Ended } from './Ended'
 import { Fold } from './Fold'
 import { ProtocolActivity } from './ProtocolActivity'
 import { Glance, usedBy, uses } from './Glance'
-import { ConnectionFlow, ControlFlow, hasControl } from './Diagrams'
+import { BehindFlow, ConnectionFlow, ControlFlow, hasBehind, hasControl } from './Diagrams'
 import { SharedWallets } from './Wallets'
 import { groupFor } from './shared'
 import { fmtDate, fmtDateTime, fmtTvl, joined, noTimelockName, plain, short, spoken } from './fmt'
@@ -221,6 +221,15 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
         </section>
       ) : null}
 
+      {hasBehind(p, site) ? (
+        <section className="sg-sec" aria-labelledby="sg-bh">
+          <h2 className="sg-h2" id="sg-bh">
+            The money behind each key
+          </h2>
+          <BehindFlow p={p} site={site} />
+        </section>
+      ) : null}
+
       <ProtocolActivity key={`act-${p.slug}`} p={p} site={site} log={h} />
 
       {group ? (
@@ -348,7 +357,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 </dt>
                 <dd>
                   <Notes>
-                    <small>{p.admin ? p.admin.text : p.kind === 'groups' ? 'The key that upgrades the code also sets the options.' : p.kind === 'guardians' ? 'The guardians sign changes to the settings in the same way as changes to the code.' : none("These haven't been read for this protocol.")}</small>
+                    <small>{p.admin ? p.admin.text : p.adminNote ? p.adminNote.text : none("These haven't been read for this protocol.")}{!p.admin && p.adminNote?.source ? <> <a href={p.adminNote.source}>Source</a></> : null}</small>
                     {p.admin?.keys.length ? (
                       <details>
                         <summary className="sg-note">Each key</summary>
@@ -433,7 +442,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                 <dd>
                   <Notes>
                     <small>
-                      {p.adminSame ? 'The' : (
+                      {p.kind === 'groups' || p.kind === 'guardians' ? 'The' : (
                         <>
                           The multisig is{' '}
                           {p.multisigAddress ? (

@@ -17,6 +17,8 @@ import { snapshotDue } from './utils/snapshot-due';
 import { updateSpendingLimits } from './spending-limits';
 import { writeExposureSnapshot } from './exposure-scan';
 import { writeIssuersSnapshot } from './issuers-scan';
+import { writeProgramMoney } from './program-money';
+import { writeStakePools } from './stake-pools-scan';
 import { writeUpgradeHoldings } from './scan-upgrade-holdings';
 import { writeTokenHolders } from './refresh-token-holders';
 
@@ -25,6 +27,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SLOW_SNAPSHOTS: { file: string; hours: number; write: (conn: Connection) => Promise<unknown> }[] = [
   { file: 'exposure.json', hours: 6, write: writeExposureSnapshot },
   { file: 'issuers.json', hours: 6, write: writeIssuersSnapshot },
+  { file: 'stake-pools.json', hours: 6, write: writeStakePools },
+  { file: 'program-money.json', hours: 24, write: writeProgramMoney },
   { file: 'upgrade-holdings.json', hours: 24, write: writeUpgradeHoldings },
   { file: 'token-custody.json', hours: 24, write: writeTokenHolders },
 ];
@@ -150,8 +154,8 @@ const PROTOCOLS: ProtocolDef[] = [
 
   { name: 'deBridge', ms: 'FHebUVvpfPzfcaWdhwYMP5uHLpRG6zbN8LcExJYAt8Ap', type: 'v4', tier: 1, active: 3,
     programs: [
-      { name: 'Main', id: 'DEbrdGj3HsRsAzx6uH4MKyREKxVAfBydijLUF3ygsFfh', expectedAuth: 'BCTmawGzu1pMmaf9fdGaD1Mcfp8XQ6JiZ4jYaFzyeR1x' },
-      { name: 'Settings', id: 'DeSetTwWhjZq6Pz9Kfdo1KoS5NqtsM6G8ERbX4SSCSft', expectedAuth: 'BCTmawGzu1pMmaf9fdGaD1Mcfp8XQ6JiZ4jYaFzyeR1x' },
+      { name: 'Main', id: 'DEbrdGj3HsRsAzx6uH4MKyREKxVAfBydijLUF3ygsFfh', expectedAuth: '6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj' },
+      { name: 'Settings', id: 'DeSetTwWhjZq6Pz9Kfdo1KoS5NqtsM6G8ERbX4SSCSft', expectedAuth: '6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj' },
     ] },
   { name: 'BisonFi', ms: '', type: 'other', tier: 1, active: 1,
     programs: [{ name: 'AMM', id: 'BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi', expectedAuth: '6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS' }] },
@@ -270,6 +274,50 @@ const PROTOCOLS: ProtocolDef[] = [
       { name: 'Token Bridge', id: 'wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb', expectedAuth: 'DHyAcRbFpRWTkcsAsfwQpbABXvtjs6bQ1dq5ScNhRDoQ' },
       { name: 'NFT Bridge', id: 'WnFt12ZrnzZrFZkt2xsNsaNWoQribnuQ5B5FrDbwDhD', expectedAuth: '3cVZHphy4QUYnU1hYFyvHF9joeZJ6ZTxpWx1nzavaUa8' },
     ] },
+  { name: 'Scorch', ms: '', type: 'other', tier: 1, active: 1,
+    programs: [
+      { name: 'AMM', id: 'SCoRcH8c2dpjvcJD6FiPbCSQyQgu3PcUAWj2Xxx3mqn', expectedAuth: '6km771wAtWmH16R8fsRp8zEUduDFPF1vtEXWTx4buiWZ' },
+      { name: 'AMM, second program', id: 'ojh19ojaKduoJZuaJADhcVGp4xt1TcdAvZmpVsCorch', expectedAuth: 'F6qazjHEsMwHowDpLEVbwyJrtczPBecgYtFFTeptz862' },
+    ] },
+  { name: 'SolFi', ms: '4jPMPsMRcusQ8zh3TwywyrCPRhE8biKVYUkUdGvxUvoC', type: 'v4', tier: 1, active: 5,
+    programs: [
+      { name: 'AMM V2', id: 'SV2EYYJyRz2YhfXwXnhNAevDEui5Q6yrfyo13WtupPF', expectedAuth: 'BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm' },
+      { name: 'AMM V1', id: 'SoLFiHG9TfgtdUXUjWAxi3LtvYuFyDLVhBWxdMZxyCe', expectedAuth: 'BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm' },
+    ] },
+  { name: 'GoonFi', ms: '2D6zmpZbSFBWfV4auCcP4WvpxoJPXLhT5KZpN81srJ84', type: 'v4', tier: 1, active: 4,
+    programs: [
+      { name: 'AMM V2', id: 'goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE', expectedAuth: 'BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR' },
+      { name: 'AMM V1', id: 'goonERTdGsjnkZqWuVjs73BZ3Pb9qoCUdBUL17BnS5j', expectedAuth: 'BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR' },
+    ] },
+  { name: 'ZeroFi', ms: '', type: 'other', tier: 1, active: 1,
+    programs: [
+      { name: 'AMM', id: 'ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY', expectedAuth: 'UPgd1zNpfgYRRcudZyubhKPrrYKL7vKRmw25SR6qto5' },
+    ] },
+  { name: 'WhaleStreet', ms: '', type: 'other', tier: 1, active: 1,
+    programs: [
+      { name: 'AMM', id: 'FW6zUqn4iKRaeopwwhwsquTY6ABWLLgjxtrC3VPnaWBf', expectedAuth: 'DYAK4jpwhbScSpU9wCmDnUdWrK3zeNzefGYLqHQPzwEe' },
+    ] },
+  { name: 'JupUSD', ms: 'H4siPbdsgRDoNHyWb1UsTzNhDRAVNoV5MNKjxtL4chzX', type: 'v4', tier: 1, active: 10,
+    programs: [
+      { name: 'Mint and redeem', id: 'JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr', expectedAuth: '31wgH9Czzd3qgquTGxVxtxJuzBd8Fm4xEo8rPX7CNfhM' },
+    ] },
+  { name: 'Jupiter Offerbook', ms: 'HWM3LRYyVrBwvpdDQBPsTckDLPZDgtLL5AUTvhrFa4g5', type: 'v4', tier: 1, active: 3,
+    programs: [
+      { name: 'Offerbook', id: 'offerbkFMvVfpQhL8ZQ5iromnjct5rz3r52B9ewu3ie', expectedAuth: 'GpYnS3dPdR4Abj6pf3XbtU2kC8kgN6Lz5y6CuyFt4N79' },
+    ] },
+  { name: 'Deriverse', ms: '7wC3J1RREEZEcPmcBepj415D8miEZkJbk4NMCk69ED9Y', type: 'v4', tier: 1, active: 3,
+    programs: [
+      { name: 'Exchange', id: 'DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD', expectedAuth: '6wdzUdicUXrBKhAJpZtmYVNq1tvopU3i8zVG383Rw24g' },
+    ] },
+  { name: 'PancakeSwap', ms: 'DPCdAZRq6mmyTXdTsvk7GjqoEHLt4iosdnD3sTXjojUc', type: 'v4', tier: 2, active: 6,
+    programs: [
+      { name: 'V3 pools', id: 'HpNfyc2Saw7RKkQd8nEL4khUcuPhQ7WwY1B2qjx8jxFq', expectedAuth: 'Em3wKQYD83ph9LmSt6xBZeB9DpozT55AcGa61EYxHRVh' },
+      { name: 'Fees', id: 'PFeeGEsSaZCYyhPFQPwwBekbZAyZECXF2WLTvTX6yFE', expectedAuth: 'B8QbApqemf987jBEusvtc9vFnpsnDFNm1mQRmZtjv4wV' },
+    ] },
+  { name: 'Archer', ms: '2dmbEaXZCwNi3dVfVLpREqJZRLFdQw9LgFs9Nbt7D6uS', type: 'v4', tier: 2, active: 5,
+    programs: [
+      { name: 'Exchange', id: 'Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy', expectedAuth: 'Hfj4HDxLqdj4k9FB3eZeURf4sZtu3w9aJMRfctmXR66P' },
+    ] },
   { name: 'Bulk', ms: 'FXeV6LSDEdfoGivsNfaRMLupt6WmkWH9YuZhxomVDvBu', type: 'v4', tier: 2, active: 6,
     programs: [{ name: 'Custody', id: 'BULK2CNYn3mbgfYXEXiBBFxmmDChznpjQ4oRfce8w6R4', expectedAuth: 'CUzXE1fSqYVFMh4TnmVBE7q2y3MijrEVsw7zbanyfuAM' }] },
 ];
@@ -298,8 +346,6 @@ function snapshotOfRow(r: ProtocolState): MultisigSnapshot {
 interface MonitorState {
   [name: string]: ProtocolState;
 }
-
-type SubEventType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx' | '*';
 
 async function sendWebhook(event: { protocol: string; severity: Severity; type: string; message: string; programId?: string; authority?: string }) {
   if (!TG_TOKEN) return;
@@ -355,7 +401,9 @@ import { runTriageAndPost } from './llm-triage';
 import { threatLabel, classifyChange, upgradeKeyChanged, upgradeKeyUnexpected } from './utils/event-labels';
 import { count } from './utils/count';
 import { broadcast } from './utils/broadcast';
-import { changePost, notePost, plainLine, scanPost, scanSay, type MultisigChange, type Post } from './utils/broadcast-text';
+import { sayEvent } from './utils/event-words';
+import { keyNames } from './utils/key-names';
+import { changePost, daoLine, notePost, scanPost, scanSay, type MultisigChange, type Post } from './utils/broadcast-text';
 import { sendToFollowers } from './utils/follower-alerts';
 import type { MultisigSnapshot } from './detectors/multisig-config';
 
@@ -890,6 +938,7 @@ async function main() {
     process.exit(1);
   }
   const watchedPrograms = listenerPrograms();
+  const nameOf = keyNames();
   // The row as it is stored now, not as it was when the run began, so a change the listener reported and
   // stored in the meantime is not reported again. undefined means there is nothing to compare with.
   const previousRow = (name: string, state: ProtocolState): ProtocolState | undefined => {
@@ -987,14 +1036,14 @@ async function main() {
           const changeTime = p.ms ? await getChangeTimestamp(conn, p.ms) : null;
           const changeBlock = `<b>${escapeHtml(alertName(p.name))}</b>\n${changes.join('\n')}` + (changeTime ? `\n📅 Latest multisig transaction: ${changeTime}` : '');
           allChanges.push(changeBlock);
-          const types = new Set<SubEventType>();
           let dominantSev: Severity = 'MONITOR';
           const bump = (s: Severity) => { if (s === 'CRITICAL' || (s === 'HIGH' && dominantSev === 'MONITOR')) dominantSev = s; };
           for (const c of changes) {
             const { type, severity } = classifyChange(c);
             bump(severity);
+            // The listener has already logged it, with who holds the key now.
+            if (type === 'AuthorityChange' && alreadyReported(c, p.programs ?? [], watchedPrograms)) continue;
             logActivity(p.name, type, c.replace(/<[^>]+>/g, '').replace(/🚨|⚠️|🔄|📅/g, '').trim(), p.ms);
-            types.add(type);
           }
           const wholesale = prev.members.length > 0 && state.members.length > 0 && !state.members.some(m => prev.members.includes(m));
           changeSeverities.push(dominantSev);
@@ -1003,15 +1052,22 @@ async function main() {
           const change: MultisigChange | undefined = p.ms && settingsDiffer(prev, state)
             ? { label: p.name, address: p.ms, before: snapshotOfRow(prev), after: snapshotOfRow(state), at, ...(p.type === 'v4' ? {} : { older: true }) } : undefined;
           if (change) posts.push(changePost(change));
-          const told = changes.filter(c => !alreadyReported(c, p.programs ?? [], watchedPrograms));
-          // Signer activity is an internal signal, so only upgrade key changes join the settings here.
+          // Left out of every post: what the listener already sent, a key that differs from solgov's own
+          // record, which isn't a change, and what a signer's own wallet did, which is an internal signal.
+          const told = changes.filter(c => {
+            if (alreadyReported(c, p.programs ?? [], watchedPrograms) || c.includes('upgrade key is not the expected one')) return false;
+            const { type } = classifyChange(c);
+            return type !== 'VaultTx';
+          });
           for (const c of told) {
-            if (classifyChange(c).type === 'AuthorityChange') posts.push(notePost({ label: p.name, sub: 'Upgrade key', say: scanSay(c)[0], at }));
+            if (classifyChange(c).type === 'AuthorityChange') posts.push(notePost({ label: p.name, sub: 'Who controls the code', say: scanSay(c, p.name, nameOf)[0], at }));
           }
           publicPosts.push(posts);
           if (wholesale) allChanges[allChanges.length - 1] += '\n<i>Every previous signer differs; held for review, not published.</i>';
-          const post = scanPost({ label: p.name, change, lines: told.filter(c => !change || classifyChange(c).type !== 'ConfigChange'), at });
-          if (post && told.length) await sendToFollowers({ protocol: p.name, severity: dominantSev, type: [...types] }, post);
+          const post = scanPost({ label: p.name, change, lines: told.filter(c => !change || classifyChange(c).type !== 'ConfigChange'), at, nameOf });
+          const toldAs = told.map(classifyChange);
+          const toldSev: Severity = (['CRITICAL', 'HIGH'] as const).find(s => toldAs.some(t => t.severity === s)) ?? 'MONITOR';
+          if (post && told.length) await sendToFollowers({ protocol: p.name, severity: toldSev, type: [...new Set(toldAs.map(t => t.type))] }, post);
           for (const e of webhookEvents(changes, p.programs ?? [], watchedPrograms)) {
             await sendWebhook({ protocol: p.name, severity: e.severity, type: e.type, message: `<b>${escapeHtml(alertName(p.name))}</b>\n${e.lines.join('\n')}`, programId: e.programId });
           }
@@ -1050,7 +1106,7 @@ async function main() {
         allChanges.push(`<b>${escapeHtml(a.dao)}</b>\n${a.message}`);
         changeSeverities.push(a.severity as Severity);
         publicEligible.push(true);
-        const post = notePost({ label: a.dao, sub: 'DAO', say: plainLine(a.message, a.dao), at: new Date() });
+        const post = notePost({ label: a.dao, sub: 'DAO', say: daoLine(a.message, a.dao), at: new Date() });
         publicPosts.push([post]);
         await sendToFollowers({ protocol: a.dao, severity: a.severity, type: a.type as any }, post);
         await sendWebhook({ protocol: a.dao, severity: a.severity, type: a.type, message: a.message, authority: a.authority });
@@ -1069,7 +1125,7 @@ async function main() {
         allChanges.push(`<b>${escapeHtml(alertName(c.protocol))}</b>\n${escapeHtml(c.detail)}`);
         changeSeverities.push(c.severity);
         publicEligible.push(true);
-        const post = notePost({ label: c.protocol, sub: 'Spending limit', say: plainLine(c.detail), at: new Date() });
+        const post = notePost({ label: c.protocol, sub: 'Spending limit', say: sayEvent(c), at: new Date() });
         publicPosts.push([post]);
         await sendToFollowers({ protocol: c.protocol, severity: c.severity, type: 'ConfigChange' }, post);
         await sendWebhook({ protocol: c.protocol, severity: c.severity, type: c.type, message: c.detail });

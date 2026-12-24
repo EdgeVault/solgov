@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { pendingText, verifiedText, healthText } from '../src/bot-lookups';
+import { pendingText, recentText, verifiedText, healthText } from '../src/bot-lookups';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'solgov-bot-'));
 const now = new Date().toISOString();
@@ -74,7 +74,7 @@ test('adminText lists watched admin keys and resolves one protocol', async () =>
   assert.match(all, /• <b>Kamino Lend main market owner<\/b>/);
   assert.match(all, /Handover: none pending/);
   assert.match(all, /Orca pool fee authority &lt;x&gt;/);
-  assert.match(all, /Changed 10 Nov 2026: changed/);
+  assert.match(all, /On 10 Nov 2026: changed/);
   assert.match(all, /No change seen since watching began/);
   assert.match(all, /Watching since 9 Nov 2026\./);
   const one = adminText('orca', d);
@@ -97,4 +97,19 @@ test('adminText formats structured holders: multisig facts, untracked and unchec
   assert.match(t, /  Does a thing/);
   assert.match(t, /Held by: <code>CYXEgw\.\.\.RbEw<\/code> \(not linked to a multisig solgov tracks\)/);
   assert.match(t, /Held by: <code>CYXEgw\.\.\.RbEw<\/code>\n/);
+});
+
+test('What changed today tells each change once and in the shared words', () => {
+  const now = Date.parse('2026-12-24T13:00:00Z');
+  const e = (protocol: string, type: string, detail: string, time: string) => ({ protocol, type, detail, timestamp: `2026-12-24T${time}:00.000Z`, date: '2026-12-24' });
+  const text = recentText('24h', '/none', now, [
+    e('deBridge (Main)', 'AuthorityChange', 'Who can upgrade it: unknown → deBridge vault (2 of 3 signers, no timelock)', '12:01'),
+    e('deBridge (Settings)', 'AuthorityChange', 'Who can upgrade it: unknown → deBridge vault (2 of 3 signers, no timelock)', '12:01'),
+    e('PYUSD freeze authority', 'AuthorityActivity', 'Authority activity at 12:00 UTC', '12:02'),
+    e('Meteora', 'VaultTx', 'Account data changed', '12:03'),
+  ]);
+  assert.match(text, /^<b>What changed in the last 24 hours<\/b>/);
+  assert.equal(text.split('\n').filter(l => /deBridge/.test(l)).length, 1);
+  assert.doesNotMatch(text, /PYUSD|Meteora|authority|→/);
+  assert.match(recentText('24h', '/none', now, []), /Nothing was recorded/);
 });

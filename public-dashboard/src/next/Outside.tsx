@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { OUTSIDE, SHARES } from '../data/issuers'
 import type { OutsideFacts } from '../data/issuers'
 import SNAPSHOT from '../data/issuers-snapshot.json'
-import { keySay, oneKey, onExchanges } from '../lib/issuers'
+import { keySay, oneKey, onExchanges, sharedKeys } from '../lib/issuers'
 import type { IssuedToken, Key, LiveIssuers } from '../lib/issuers'
 import { Stats } from './Chart'
 import { Flow } from './Flow'
@@ -171,6 +171,36 @@ function Table({ s, rows }: { s: LiveIssuers; rows: Row[] }) {
   )
 }
 
+// The same company often makes several tokens, which nothing in one token's row would show.
+function Shared({ rows }: { rows: Row[] }) {
+  const groups = useMemo(() => sharedKeys(rows.map((r) => r.t)), [rows])
+  if (!groups.length) return null
+  const who = (symbol: string) => rows.find((r) => r.t.symbol === symbol)!.f.by
+  const maker = (l: IssuedToken[]) => { const all = l.map((t) => who(t.symbol)), first = all[0].split(/[ ,]/)[0]; return all.every((n) => n.split(/[ ,]/)[0] === first) ? first : all.every((n) => / through /.test(n)) ? all[0].split(' through ')[1] : 'Shared by several issuers' }
+  const say = (c: { what: string[]; tokens: IssuedToken[] }, all: number) => `${joined(c.what)}${c.tokens.length === all ? '' : ` ${joined(c.tokens.map((t) => t.symbol))}`}`.replace(/^./, (x) => x.toUpperCase()).replace(/create more (?=\S)/i, (x) => `${x}of `)
+  return (
+    <section className="sg-sec" aria-labelledby="ou-sh">
+      <h2 className="sg-h2" id="ou-sh">Keys that reach several tokens</h2>
+      <p>Some companies issue tokens for others and use the same ordinary keys for all of them, so one key can matter to more than one token.</p>
+      <Scroll label="Keys that reach several tokens">
+        <table className="sg-table money stack">
+          <thead><tr><th scope="col">Issued by</th><th scope="col">What they can do</th><th scope="col" className="num">In these tokens</th><th scope="col">Tokens</th></tr></thead>
+          <tbody>
+            {groups.map((g) => (
+              <tr key={g.keys[0]}>
+                <th scope="row">{maker(g.tokens)}<span className="psub">{g.keys.map((k, i) => <Fragment key={k}>{i ? ' and ' : ''}<a href={explorer(k)}>{k.slice(0, 4)}...{k.slice(-4)}</a></Fragment>)}</span></th>
+                <td data-l="Can">{g.can.map((c, i) => <span key={c.what[0]} className={i ? 'psub' : undefined}>{say(c, g.tokens.length)}</span>)}</td>
+                <td className="num" data-l="In these tokens">{usd(sum(g.tokens.map((t) => t.usd ?? 0)))}</td>
+                <td data-l="Tokens">{joined(g.tokens.map((t) => t.symbol))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Scroll>
+    </section>
+  )
+}
+
 function Circle({ s }: { s: LiveIssuers }) {
   const c = s.circle
   if (!c) return null
@@ -197,6 +227,7 @@ function Exchanges({ s }: { s: LiveIssuers }) {
   const narrow = useNarrow(860), phone = useNarrow(PHONE)
   const list = s.exchanges, all = sum(list.map((e) => e.usd)), at = list.find((e) => e.name === hot)
   if (!list.length) return null
+  const lent = list.filter((e) => !e.wallets && e.tokens.length)
   const parts = (e: (typeof list)[number]) => {
     const top = e.tokens.filter((t) => t.usd >= e.usd / 12).slice(0, 4), left = e.usd - sum(top.map((t) => t.usd))
     return top.length ? [...top.map((t) => ({ name: t.symbol, usd: t.usd })), ...(left > e.usd / 100 ? [{ name: 'Other', usd: left, empty: true }] : [])] : undefined
@@ -208,14 +239,14 @@ function Exchanges({ s }: { s: LiveIssuers }) {
       <figure className="sg-fig tight" aria-labelledby="ou-et">
         <div className="top">
           <h3 className="sg-k" id="ou-et">{usd(all)} at {plural(list.length, 'exchange')}</h3>
-          <span className="sg-note">{phone ? 'The largest ones and what they hold' : 'Each block is split by what is in the wallets the exchange has published'}</span>
+          <span className="sg-note">{phone ? 'The largest ones and what they hold' : 'Each block is split by what the exchange holds'}</span>
         </div>
         <div className="body"><Blocks tiles={list.map((e) => ({ key: e.name, logo: e.name, name: e.name, sub: e.wallets ? plural(e.wallets, 'published wallet') : undefined, usd: e.usd, tone: 1 as const, parts: parts(e) }))} w={narrow ? 580 : 1102} h={narrow ? 620 : 500} hot={hot} setHot={setHot} /></div>
         <p className="sg-mapline" aria-live="polite">
-          {at ? <><strong>{at.name}</strong> has {usd(at.usd)} on Solana{at.tokens.length ? ` and the most solgov can see in its wallets is ${joined(at.tokens.slice(0, 4).map((t) => `${usd(t.usd)} of ${t.symbol}`))}` : ', and solgov has not read its wallets one by one yet'}.</> : phone ? 'Tap one to read more.' : 'Pick an exchange to see its largest holdings.'}
+          {at ? <><strong>{at.name}</strong> has {usd(at.usd)} on Solana{at.tokens.length ? ` and its largest holdings are ${joined(at.tokens.slice(0, 4).map((t) => `${usd(t.usd)} of ${t.symbol}`))}` : ''}.</> : phone ? 'Tap one to read more.' : 'Pick an exchange to see its largest holdings.'}
         </p>
       </figure>
-      <p className="sg-note gap">The totals are from DefiLlama and leave out each exchange's own token. The split is read from {plural(sum(list.map((e) => e.wallets ?? 0)), 'wallet')} that the exchanges list themselves, so other holdings are shown as other. DefiLlama has no Solana figure for some large exchanges, including Coinbase, Kraken and Upbit, so the real total is higher.</p>
+      <p className="sg-note gap">The totals are from DefiLlama and leave out each exchange's own token. The split is read on-chain from {plural(sum(list.map((e) => e.wallets ?? 0)), 'wallet')} that the exchanges list themselves{lent.length ? `, and for ${joined(lent.map((e) => e.name))} it is DefiLlama's own split` : ''}. Anything that wasn't matched is shown as other. DefiLlama has no Solana figure for some large exchanges, including Coinbase, Kraken and Upbit, so the real total is higher.</p>
     </section>
   )
 }
@@ -266,6 +297,7 @@ export default function Outside({ site }: { site: Site }) {
       />
       <Tokens s={s} rows={rows} />
       <Table s={s} rows={rows} />
+      <Shared rows={rows} />
       <Routes rows={rows} s={s} />
       <Circle s={s} />
       <Exchanges s={s} />

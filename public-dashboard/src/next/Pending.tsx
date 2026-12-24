@@ -9,7 +9,7 @@ export function Pending({ p, mini }: { p: PView; mini?: boolean }) {
   const list = [...p.pending].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
   return (
     <Tip
-      title="Waiting to run"
+      title="Open proposals"
       className={mini ? 'sg-tag mini' : 'sg-tag'}
       text={
         <span className="sg-wait">

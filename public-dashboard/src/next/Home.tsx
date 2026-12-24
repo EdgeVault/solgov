@@ -449,8 +449,8 @@ export default function Home({ site }: { site: Site }) {
                       </span>
                     </td>
                     <td className={isBlank(p.breaker.label) ? 'c-x mut' : 'c-x'} data-l="Circuit breaker">{p.breaker.label}</td>
-                    <td className={p.admin || p.adminSame ? 'c-x' : 'c-x mut'} data-l="Admin keys">
-                      {p.admin ? p.admin.short.replace('Not linked to', 'Not linked, to').split(', ').map((x, i) => (i ? <span key={x} className="psub">{x}</span> : x)) : p.adminSame ?? none}
+                    <td className={p.admin || (p.adminNote && !isBlank(p.adminNote.short)) ? 'c-x' : 'c-x mut'} data-l="Admin keys">
+                      {p.admin ? p.admin.short.replace('Not linked to', 'Not linked, to').split(', ').map((x, i) => (i ? <span key={x} className="psub">{x}</span> : x)) : p.adminNote?.short ?? none}
                       {p.admin && p.admin.more > 0 ? <span className="psub">and {p.admin.more} more</span> : null}
                     </td>
                     <td className={src.length && !isBlank(src[0]) ? 'c-y' : 'c-y mut'} data-l="Price sources">

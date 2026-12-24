@@ -89,14 +89,14 @@ export function protocolsMultisigs(src: string): { name: string; address: string
 }
 
 // A program-owned address such as a multisig vault is never on the curve, so one that is on it is a key pair.
-const isWallet = (key: string) => { try { return PublicKey.isOnCurve(new PublicKey(key).toBytes()); } catch { return false; } };
+export const isWallet = (key: string) => { try { return PublicKey.isOnCurve(new PublicKey(key).toBytes()); } catch { return false; } };
 
 const V4_VAULTS = 8;
 const MESH_PROGRAM = new PublicKey(SQUADS_MESH); // an earlier Squads program with the V3 account layout
 
 // complete=false when protocols.ts could not be read: the registry then misses role-level multisigs,
 // so "not a vault of any multisig solgov tracks" must not be claimed.
-function buildHolderRegistry(): { reg: Map<string, { name: string; multisig: string }>; complete: boolean } {
+export function buildHolderRegistry(): { reg: Map<string, { name: string; multisig: string }>; complete: boolean } {
   const reg = new Map<string, { name: string; multisig: string }>();
   const add = (name: string, address: string) => {
     // V4 vault PDAs (the first eight) and the V3 default vault (index 1). Which program actually owns the
@@ -216,7 +216,8 @@ export class AdminWatcher {
     return council ? { by: 'council', council } : undefined;
   }
 
-  private async holder(key: string): Promise<HolderFacts> {
+  /** Who holds a key, read from the chain. */
+  async holder(key: string): Promise<HolderFacts> {
     const dao = this.daoHints.get(key);
     if (dao) {
       try {

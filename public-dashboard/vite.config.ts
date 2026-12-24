@@ -5,6 +5,10 @@ import react from '@vitejs/plugin-react'
 import { PROTOCOLS } from './src/data/protocols'
 import { CIRCUIT_BREAKERS } from './src/data/circuit-breakers'
 import { DISPLAY_NAMES } from './src/data/displayNames'
+import { FACTS, FACTS_READ } from './src/data/facts'
+import { OUTSIDE } from './src/data/issuers'
+import { SETTINGS_KEY_NOTES } from './src/data/settings-keys'
+import { POOL_NAMES } from './src/data/stake-pools'
 
 // Publishes the curated data the dashboard is built from at /data/solgov-static.json, so the solgov MCP
 // server (solgov-mcp) reads the same protocol entries, circuit breakers and exploit lists as the site and
@@ -23,6 +27,11 @@ function solgovStaticData(): Plugin {
           protocols: PROTOCOLS,
           displayNames: DISPLAY_NAMES,
           circuitBreakers: CIRCUIT_BREAKERS,
+          facts: FACTS,
+          factsRead: FACTS_READ,
+          outside: OUTSIDE,
+          stakePools: POOL_NAMES,
+          settingsKeyNotes: SETTINGS_KEY_NOTES,
           hacks: {
             solana: hacks('solana-hacks.json'),
             evm: hacks('evm-hacks.json'),

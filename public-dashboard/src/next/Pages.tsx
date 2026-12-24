@@ -14,8 +14,8 @@ import { YieldbayFeed } from './Yieldbay'
 type Pick = 'changes' | 'all' | 'yieldbay' | EventGroup
 const GROUPS: { k: Pick; label: string }[] = [
   { k: 'changes', label: 'Settings and code' },
-  { k: 'settings', label: 'Signers, approvals and timelocks' },
-  { k: 'code', label: 'Program upgrades' },
+  { k: 'settings', label: 'Signers, settings and keys' },
+  { k: 'code', label: 'Code updates' },
   { k: 'activity', label: 'Proposals' },
   { k: 'all', label: 'Everything' },
   { k: 'yieldbay', label: 'Yieldbay signals' },
@@ -84,7 +84,7 @@ export function Changes({ site }: { site: Site }) {
       <section className="sg-hero">
         <h1 className="sg-h1 small">Activity feed</h1>
         <p className="sg-lede">
-          See code updates and changes to signers, approvals and timelocks as they happen on-chain.
+          See code updates and changes to signers, approvals, timelocks and keys as they happen on-chain.
         </p>
         <Strip className="sg-chips" label="Kind of change" at={group}>
           {GROUPS.map((g) => (

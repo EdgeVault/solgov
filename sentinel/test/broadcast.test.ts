@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { MultisigSnapshot } from '../src/detectors/multisig-config';
-import { adminSay, changePost, changeWords, plainLine, roundUpPost, settingChanges, upgradesOf, wait } from '../src/utils/broadcast-text';
+import { adminSay, changePost, changeWords, daoLine, keyPost, roundUpPost, upgradesOf, wait } from '../src/utils/broadcast-text';
 import { addChange } from '../src/utils/broadcast';
 import { cardSvg } from '../src/utils/broadcast-card';
 
@@ -52,20 +52,54 @@ test('one upgrade logged under two names is counted once', () => {
 
 const span = { weekly: false, from: new Date('2026-12-22T08:00Z'), to: new Date('2026-12-23T08:00Z') };
 test('a day with nothing in it is not posted', () => {
-  assert.equal(roundUpPost([], [], new Set(), span), null);
-  assert.equal(roundUpPost([{ protocol: 'Unknown', type: 'Approval', detail: '' }, { protocol: 'PYUSD', type: 'AuthorityActivity', detail: '' }], [], new Set(), span), null);
+  assert.equal(roundUpPost([], new Set(), span), null);
+  assert.equal(roundUpPost([{ protocol: 'Unknown', type: 'Approval', detail: '' }, { protocol: 'PYUSD', type: 'AuthorityActivity', detail: '' }], new Set(), span), null);
+  // An older multisig's account changing isn't a transaction it sent.
+  assert.equal(roundUpPost([{ protocol: 'Meteora', type: 'VaultTx', detail: 'Account data changed' }], new Set(), span), null);
 });
 
 test('a long round-up stays within a picture caption and says what was left out', () => {
   const events = Array.from({ length: 90 }, (_, i) => ({ protocol: `Protocol number ${i}`, type: 'ProgramUpgrade', detail: '', timestamp: '2026-12-22T10:00:00Z' }));
-  const html = roundUpPost(events, [], new Set(), span)!.html;
+  const html = roundUpPost(events, new Set(), span)!.html;
   assert.ok(html.replace(/<[^>]+>/g, '').length <= 1024);
   assert.match(html, /There are \d+ more lines on solgov\./);
 });
 
-test('internal wording is made plain', () => {
-  assert.deepEqual(settingChanges([{ protocol: 'x', looser: ['Approvals needed: 4 → 2'], stricter: [], neutral: ['Signers: 8 → 7'] }])[0].words, ['approvals needed went from 4 to 2', 'signers went from 8 to 7']);
-  assert.equal(adminSay('Main admin: A → B'), 'Main admin went from A to B');
-  assert.equal(adminSay('Main admin: handover proposed to B. It takes effect only once the new key claims it.'), 'Main admin is being handed over to B, which takes effect only once the new key claims it');
-  assert.equal(plainLine('<b>BonkDAO</b> new proposal: Fund &amp; build [Voting]', 'BonkDAO'), 'New proposal: Fund & build (voting)');
+test('a settings key alert says who holds the key now', () => {
+  assert.equal(adminSay('Voltr admin (the key for settings): Voltr vault (3 of 4 signers, 12h timelock) → 7f11oe7N... (one ordinary wallet, not a multisig vault)', 'Voltr'), "Voltr admin is now held by one ordinary wallet (7f11oe...). Before this it was held by Voltr's own 3 of 4 multisig");
+  assert.equal(adminSay('Main admin: handover proposed to Kamino (Farms) vault (4 of 10 signers, no timelock). It takes effect only once the new key claims it.', 'Kamino'), "Main admin is being handed over to Kamino's own 4 of 10 multisig and stays where it is until the new holder accepts it");
+});
+
+test('a DAO proposal is never told as something that has happened', () => {
+  assert.equal(daoLine('<b>BonkDAO</b> new proposal: Fund &amp; build [Voting]', 'BonkDAO'), 'A proposal called "Fund & build" is open for voting');
+  assert.equal(daoLine('<b>BonkDAO</b> proposal sets realm config: "Update" [Voting]', 'BonkDAO'), `A proposal called "Update" would change the DAO's own settings and it was open for voting when it was read`);
+  assert.match(daoLine('<b>BonkDAO</b> proposal transfers 5.0M ~$120K, 3.2% of supply to Abcd..: "Grant"', 'BonkDAO'), /would send 5\.0M tokens worth about \$120K \(3\.2% of supply\) from the treasury to Abcd\.\.\./);
+});
+
+const id = '7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM';
+test('a key that moved is told by who holds it', () => {
+  const base = { protocol: 'deBridge', to: id, from: 'BCTmawGz...', programs: [{ id, name: 'Main', does: 'holds user funds' }, { id, name: 'Settings', does: 'is a supporting program' }], already: 4, at };
+  const own = keyPost({ ...base, holder: 'deBridge vault (2 of 3 signers, no timelock)' }).html;
+  assert.match(own, /<b>The code of Main and Settings is now controlled by deBridge's own 2 of 3 multisig\.<\/b>/);
+  assert.match(own, /needs 2 of 3 signers and there's no timelock\.\nThe same multisig already controlled 4 other deBridge programs\./);
+  assert.match(keyPost({ ...base, holder: 'deBridge vault (4 of 7 signers, 24h timelock)' }).html, /needs 4 of 7 signers and then waits 24h\./);
+  assert.match(keyPost({ ...base, to: 'IMMUTABLE', holder: 'nobody (it can no longer be changed)' }).html, /can no longer be changed by anyone/);
+});
+
+test('the round-up tells each change once', () => {
+  const t = (m: number) => `2026-12-22T12:${String(m).padStart(2, '0')}:00Z`;
+  const html = roundUpPost([
+    { protocol: 'deBridge (Main)', type: 'AuthorityChange', detail: 'Who can upgrade program DEbrdGj3HsRs... changed to 6EhmrJSgwCwR...', timestamp: t(1) },
+    { protocol: 'deBridge (Settings)', type: 'AuthorityChange', detail: 'Who can upgrade program DeSetTwWhjZq... changed to 6EhmrJSgwCwR...', timestamp: t(1) },
+    { protocol: 'deBridge', type: 'AuthorityChange', detail: 'Main: who can upgrade it changed from BCTmawGz... to 6EhmrJSg...', timestamp: t(30) },
+    { protocol: 'LayerZero', type: 'SignersAdded', detail: 'Total signers: 6 → 7 (+1)', timestamp: t(2) },
+    { protocol: 'LayerZero', type: 'VotersChanged', detail: 'Members who can vote on proposals: 6 → 7', timestamp: t(2) },
+    { protocol: 'Meteora', type: 'Approval', detail: 'Proposal approved', timestamp: t(3) },
+    { protocol: 'Meteora', type: 'Rejection', detail: 'Proposal rejected', timestamp: t(4) },
+  ], new Set(), span, k => ('6EhmrJSgwCwRrF6aBAQ3'.startsWith(k) ? 'deBridge vault (2 of 3 signers, no timelock)' : null))!.html;
+  assert.equal(html.match(/deBridge<\/a>|deBridge:/g)!.length, 1);
+  assert.match(html, /the code of Main and Settings is now controlled by deBridge's own 2 of 3 multisig/);
+  assert.match(html, /LayerZero(<\/a>)?: signers went from 6 to 7(\n|$)/);
+  assert.match(html, /Meteora: 1 approval and 1 vote against/);
+
 });

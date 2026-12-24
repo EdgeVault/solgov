@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { Keypair } from '@solana/web3.js';
-import { decodeMint, decodeTokenMultisig, OUTSIDE } from '../src/issuers-scan';
+import { decodeMint, decodeTokenMultisig, lastSplit, OUTSIDE } from '../src/issuers-scan';
 
 const key = () => Keypair.generate().publicKey;
 
@@ -27,4 +27,10 @@ test("the token program's own multisig gives its approvals and signers", () => {
 test('no token is listed twice', () => {
   assert.equal(new Set(OUTSIDE.map(t => t.mint)).size, OUTSIDE.length);
   assert.equal(new Set(OUTSIDE.map(t => t.symbol)).size, OUTSIDE.length);
+});
+
+test("an exchange's split takes the last day and writes names the way solgov does", () => {
+  const p = { chainTvls: { Solana: { tokensInUsd: [{ tokens: { SOL: 1 } }, { tokens: { SOL: 20.4, BBSOL: 7, ARX: 3 } }] } } };
+  assert.deepEqual(lastSplit(p, ['SOL', 'bbSOL']), [{ symbol: 'SOL', usd: 20 }, { symbol: 'bbSOL', usd: 7 }, { symbol: 'ARX', usd: 3 }]);
+  assert.throws(() => lastSplit({ chainTvls: {} }, []));
 });

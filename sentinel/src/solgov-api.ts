@@ -20,7 +20,8 @@ import { getTvl } from './tvl-cache';
 import { currentRows, oldestRead } from './utils/live-rows';
 import { executableFor } from './utils/pending-reads';
 import { follows, sameProtocol } from './utils/protocol-names';
-import { broadcast } from './utils/broadcast';
+import { internalOnly, sayEvent, stepSay } from './utils/event-words';
+import { keyNames } from './utils/key-names';
 import { multisigSay, notePost } from './utils/broadcast-text';
 import { sendToFollowers } from './utils/follower-alerts';
 import * as crypto from 'crypto';
@@ -119,9 +120,25 @@ const ADDRESS_TO_PROTOCOL: Record<string, string> = {
   'CnZSXK6gtWVBnLtzyF6Fem4zrfPGAwwfdf28nvw3Au2o': 'Neutral Trade (second bundle program)',
   '6o29zFofTxn8nM5o83JTY12G3cGgFy7mrtM2Cp3GQJXg': 'Manifest',
   'CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf': 'Manifest (vault)',
+  '4jPMPsMRcusQ8zh3TwywyrCPRhE8biKVYUkUdGvxUvoC': 'SolFi',
+  'BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm': 'SolFi (vault)',
+  '2D6zmpZbSFBWfV4auCcP4WvpxoJPXLhT5KZpN81srJ84': 'GoonFi',
+  'BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR': 'GoonFi (vault)',
+  'H4siPbdsgRDoNHyWb1UsTzNhDRAVNoV5MNKjxtL4chzX': 'JupUSD',
+  '31wgH9Czzd3qgquTGxVxtxJuzBd8Fm4xEo8rPX7CNfhM': 'JupUSD (vault)',
+  'HWM3LRYyVrBwvpdDQBPsTckDLPZDgtLL5AUTvhrFa4g5': 'Jupiter Offerbook',
+  'GpYnS3dPdR4Abj6pf3XbtU2kC8kgN6Lz5y6CuyFt4N79': 'Jupiter Offerbook (vault)',
+  '7wC3J1RREEZEcPmcBepj415D8miEZkJbk4NMCk69ED9Y': 'Deriverse',
+  '6wdzUdicUXrBKhAJpZtmYVNq1tvopU3i8zVG383Rw24g': 'Deriverse (vault)',
+  'DPCdAZRq6mmyTXdTsvk7GjqoEHLt4iosdnD3sTXjojUc': 'PancakeSwap',
+  'Em3wKQYD83ph9LmSt6xBZeB9DpozT55AcGa61EYxHRVh': 'PancakeSwap (vault)',
+  '2dmbEaXZCwNi3dVfVLpREqJZRLFdQw9LgFs9Nbt7D6uS': 'Archer',
+  'Hfj4HDxLqdj4k9FB3eZeURf4sZtu3w9aJMRfctmXR66P': 'Archer (vault)',
   'F8aHkn9zir2Yx2jQbm3QSvRKuibib1WDPKBmPuoXNP8D': 'Streamflow',
   'GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf': 'Chainlink CCIP',
   'AC55QeQsieDErYdL2QwzksxA13XQTib2XNVV2iYLeHpv': 'Chainlink CCIP (PST limits)',
+  'BGia6cEAXaSyT7yQvRWPTc1LmEF9bC7hh2Efo4JC1KN4': 'PancakeSwap (fee settings)',
+  'B8QbApqemf987jBEusvtc9vFnpsnDFNm1mQRmZtjv4wV': 'PancakeSwap (fee settings vault)',
   '2rCAC1VKz5YP1jZTHcVfWDhHMs2iEruUaATdeZe5Fjk5': 'Wormhole',
   '5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7': 'Streamflow (vault)',
   'dPjB4DUfpMLnboHZpnTvgfToG1qjtvDK3CFndJXMeEK': 'Byreal',
@@ -315,6 +332,9 @@ const GOVERNANCE_MODEL_MAP: Record<string, GovernanceModel> = {
   'Save (Solend)': 'single-signer',
   'BisonFi': 'single-signer',
   'HumidiFi': 'single-signer',
+  'Scorch': 'single-signer',
+  'ZeroFi': 'single-signer',
+  'WhaleStreet': 'single-signer',
   'Photon': 'single-signer',
   'Jito': 'realms-dao',
   'Adrena': 'realms-dao',
@@ -416,7 +436,16 @@ function addProcessedSig(sig: string) {
   }
 }
 
-import { appendActivity as logActivity, readActivityLog } from './activity-log';
+import { appendActivity as logActivity, readActivityLog, type ActivityEvent } from './activity-log';
+
+// Earlier rows called one signer's vote an approved or rejected proposal.
+const VOTE: Record<string, string> = { Approval: 'A signer approved a proposal', Rejection: 'A signer voted against a proposal', Cancellation: 'A signer voted to cancel a proposal' };
+/** The log as anyone may read it, without what solgov keeps as an internal signal. */
+const publicEvents = (): ActivityEvent[] => readActivityLog().filter(e => e && (e.type as string) !== 'Watching' && !internalOnly(e))
+  .map(e => (VOTE[e.type] && /^Proposal \w+$/.test(e.detail ?? '') ? { ...e, detail: VOTE[e.type] } : e));
+// Who holds each key, looked up again every ten minutes because a multisig's settings can change.
+let named = { at: 0, find: ((): string | null => null) as ReturnType<typeof keyNames> };
+const names = () => { if (Date.now() - named.at > 600_000) named = { at: Date.now(), find: keyNames() }; return named.find; };
 
 type SubEventType = 'ConfigChange' | 'AuthorityChange' | 'ProgramUpgrade' | 'NONCE' | 'VaultTx' | '*';
 
@@ -665,17 +694,7 @@ async function processWebhookEvent(event: any) {
 
   const shortDesc = escapeHtml(description.length > 120 ? description.slice(0, 120) + '...' : description);
 
-  const niceTypeLabel = (
-    type === 'EXECUTE_CONFIG_TRANSACTION' ? 'Config change' :
-    type === 'UPGRADE_PROGRAM_INSTRUCTION' ? 'Program upgrade' :
-    type === 'FINALIZE_PROGRAM_INSTRUCTION' ? 'Program finalised' :
-    type === 'EXECUTE_TRANSACTION' ? 'Vault transaction executed' :
-    type === 'APPROVE_TRANSACTION' ? 'Proposal approved' :
-    type === 'CREATE_TRANSACTION' ? 'Proposal created' :
-    type === 'REJECT_TRANSACTION' ? 'Proposal rejected' :
-    type === 'CANCEL_TRANSACTION' ? 'Proposal cancelled' :
-    type.replace(/_/g, ' ').toLowerCase()
-  );
+  const niceTypeLabel = type === 'UPGRADE_PROGRAM_INSTRUCTION' ? 'Program code updated' : type === 'FINALIZE_PROGRAM_INSTRUCTION' ? 'Program finalised' : stepSay(type) ?? type.replace(/_/g, ' ').toLowerCase();
   const programDetail = upgradedProgramId
     ? ` (program ${upgradedProgramId.slice(0, 12)}...)`
     : '';
@@ -730,15 +749,9 @@ async function processWebhookEvent(event: any) {
   const diffText = diffChanges.length > 0 ? '\n' + diffChanges.join('\n') : '';
 
   const niceTitle = (
-    type === 'EXECUTE_CONFIG_TRANSACTION' ? 'Config change' :
-    type === 'UPGRADE_PROGRAM_INSTRUCTION' ? 'Program upgrade' :
+    type === 'UPGRADE_PROGRAM_INSTRUCTION' ? 'Program code updated' :
     type === 'FINALIZE_PROGRAM_INSTRUCTION' ? 'Program finalised' :
-    type === 'EXECUTE_TRANSACTION' ? 'Vault transaction executed' :
-    type === 'APPROVE_TRANSACTION' ? 'Proposal approved' :
-    type === 'CREATE_TRANSACTION' ? 'Proposal created' :
-    type === 'REJECT_TRANSACTION' ? 'Proposal rejected' :
-    type === 'CANCEL_TRANSACTION' ? 'Proposal cancelled' :
-    escapeHtml(type.replace(/_/g, ' ').toLowerCase())
+    stepSay(type) ?? escapeHtml(type.replace(/_/g, ' ').toLowerCase())
   );
 
   const isUpgradeEventCoveredByListener =
@@ -767,9 +780,6 @@ async function processWebhookEvent(event: any) {
     const msg = `🟡 <b>${niceTitle}</b>\n\n<b>${safeProtocol}</b>${upgradeInfo}${diffText || '\n' + shortDesc}\n📅 ${ukTime}`;
     if (!isUpgradeEventCoveredByListener) {
       await sendTelegram(msg, 'HIGH');
-      if (type.includes('VAULT') && protocol !== 'Unknown') {
-        await broadcast(post);
-      }
     } else {
       console.log(`[WEBHOOK] suppressing duplicate ${type} for ${protocol}; listener handles upgrade events`);
     }
@@ -1108,7 +1118,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/alerts/recent': {
         get: {
           summary: 'Recent governance events feed (real-time)',
-          description: 'Append-only event log of every governance change observed across all tracked protocols. Events are produced in real time as on-chain transactions land. Newest first. Capped at 500 entries; rolls over.',
+          description: 'Append-only event log of every governance change observed across all tracked protocols. Events are produced in real time as on-chain transactions land. Newest first. Capped at 500 entries; rolls over. Each event carries `say`, a plain sentence that says what happened, and `detail`, the recorded values. An `Approval` or `Rejection` is one signer\'s vote, not the outcome of a proposal. A `VaultTx` with the detail `Account data changed` is any step taken on an older multisig, not necessarily a transaction it sent.',
           parameters: [
             { name: 'since', in: 'query', schema: { type: 'string', format: 'date-time' }, description: 'ISO 8601. Filter to events with timestamp >= this value.' },
             { name: 'protocol', in: 'query', schema: { type: 'string' }, description: 'Case-insensitive substring match against protocol name.' },
@@ -1129,7 +1139,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/state': {
         get: {
           summary: 'Full monitor state (heavy)',
-          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _spendingLimits, _exposure, _issuers, _upgradeHoldings, _tokenHolders, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_spendingLimits.limits` lists the Squads V4 spending limits on tracked multisigs, read every 6 hours; `_exposure.links[user][source]` is the dollar amount that ties one protocol to another, read every 6 hours from the accounts that hold it (`kind` is `held` for one protocol\'s tokens in another\'s vaults, `placed` for a deposit and `behind` for everything staked on another\'s program; `least` marks a minimum and a link that is absent was not measured unless its user is in `read`), and `_exposure.tokens` lists where each protocol\'s own token sits; `_issuers` lists tokens issued from outside Solana with who can create, freeze, take back or pause each one, and what the largest exchanges hold on Solana, read every 6 hours; `_upgradeHoldings.protocols` is what each upgrade multisig holds, `_upgradeHoldings.multisigs` is the same for every multisig solgov watches, separate treasuries included, keyed by address, and `_tokenHolders` the largest holders of each governance token, both read daily; `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
+          description: 'Complete state object: every tracked protocol\'s live multisig data, plus the recent activity log and optional scanner outputs under underscore keys (_daos, _oracles, _oracleConfig, _composability, _independence, _pendingUpgrades, _verifiedBuilds, _tokenTransparency, _adminPath, _adminWatch, _circuitBreakers, _spendingLimits, _exposure, _issuers, _stakePools, _programMoney, _upgradeHoldings, _tokenHolders, _publicCommitsAhead, _govActivity, _programDeploys, _integrity) and `_meta` provenance (generatedAt, stateFileWrittenAt). `_adminWatch` lists the admin keys held inside protocol state accounts, their current holder and the last change seen (written by the listener at start-up and on every change); `_circuitBreakers` is the weekly on-chain read of withdrawal limits and pause switches built into protocol programs, and who can change them (`protocols` keyed by protocol name, with `scannedAt`, `complete` and `failed`); `_spendingLimits.limits` lists the Squads V4 spending limits on tracked multisigs, read every 6 hours; `_exposure.links[user][source]` is the dollar amount that ties one protocol to another, read every 6 hours from the accounts that hold it (`kind` is `held` for one protocol\'s tokens in another\'s vaults, `placed` for a deposit and `behind` for everything staked on another\'s program; `least` marks a minimum and a link that is absent was not measured unless its user is in `read`), and `_exposure.tokens` lists where each protocol\'s own token sits; `_issuers` lists tokens issued from outside Solana with who can create, freeze, take back or pause each one, and what the largest exchanges hold on Solana, read every 6 hours; `_programMoney.programs` is the money inside each program of protocols with more than one upgrade key, keyed by program address and read daily; `_upgradeHoldings.protocols` is what each upgrade multisig holds, `_upgradeHoldings.multisigs` is the same for every multisig solgov watches, separate treasuries included, keyed by address, and `_tokenHolders` the largest holders of each governance token, both read daily; `_govActivity.entries` is keyed by multisig address; `_programDeploys` holds per-program deploy dates and authorities, latest deploy per protocol, and role-multisig configurations. Each protocol\'s `pendingProposals` is the count of proposals that can still execute (see `/governance`). ~150 KB response. Prefer `/governance` or `/governance/{protocol}` for normal use; `/state` is intended for the dashboard and bulk integrations.',
           responses: { '200': { description: 'Complete state object' } },
         },
       },
@@ -1158,7 +1168,7 @@ function buildOpenApiSpec(host: string): any {
       '/api/v1/changelog/{protocol}': {
         get: {
           summary: 'Permanent per-protocol change history',
-          description: 'Every governance event recorded for one protocol (config changes, signer changes, timelock changes, program upgrades, proposals), newest first. Matches the base protocol name and any program-suffixed variant such as "Raydium (LaunchLab)". Use `?limit=` up to 500. Each event is citable by its timestamp, type and detail.',
+          description: 'Every governance event recorded for one protocol (config changes, signer changes, timelock changes, program upgrades, proposals), newest first. Matches the base protocol name and any program-suffixed variant such as "Raydium (LaunchLab)". Use `?limit=` up to 500. Each event is citable by its timestamp, type and detail, and `say` puts it in a plain sentence. An `Approval` or `Rejection` is one signer\'s vote.',
           parameters: [{ name: 'protocol', in: 'path', required: true, schema: { type: 'string' } }, { name: 'limit', in: 'query', schema: { type: 'integer', default: 100, maximum: 500 } }],
           responses: { '200': { description: 'Events for the protocol' }, '400': { description: 'Missing protocol' } },
         },
@@ -1354,7 +1364,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
   if (url.pathname === '/api/state' && req.method === 'GET') {
     try {
       const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
-      raw._activityLog = readActivityLog().filter(e => e?.type !== 'Watching').slice(-500);
+      raw._activityLog = publicEvents().slice(-500);
       try { const daoPath = path.join(__dirname, '..', 'data', 'dao-risk.json'); if (fs.existsSync(daoPath)) raw._daos = JSON.parse(fs.readFileSync(daoPath, 'utf-8')).daos || []; } catch { /* optional */ }
       try { const oraclePath = path.join(__dirname, '..', 'data', 'oracle-sources.json'); if (fs.existsSync(oraclePath)) raw._oracles = JSON.parse(fs.readFileSync(oraclePath, 'utf-8')).results || []; } catch { /* optional */ }
       try { const compPath = path.join(__dirname, '..', 'data', 'composability.json'); if (fs.existsSync(compPath)) raw._composability = JSON.parse(fs.readFileSync(compPath, 'utf-8')).results || []; } catch { /* optional */ }
@@ -1377,6 +1387,8 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       attach('_exposure', 'exposure.json');
       attach('_signerGroups', 'signer-groups.json');
       attach('_issuers', 'issuers.json');
+      attach('_stakePools', 'stake-pools.json');
+      attach('_programMoney', 'program-money.json');
       attach('_upgradeHoldings', 'upgrade-holdings.json');
       attach('_tokenHolders', 'token-custody.json');
       if (raw._tokenHolders) delete raw._tokenHolders.known; // names kept for later reads
@@ -1747,7 +1759,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     }
   } else if (url.pathname === '/api/alerts/recent' && req.method === 'GET') {
     try {
-      let mergedLog: any[] = readActivityLog().filter(e => e.type !== 'Watching');
+      let mergedLog: any[] = publicEvents();
       const seen = new Set<string>();
       mergedLog = mergedLog.filter(e => {
         const key = `${e.timestamp || e.date}|${e.protocol}|${e.type}|${e.detail || ''}`;
@@ -1780,6 +1792,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         date: e.date,
         protocol: e.protocol,
         type: e.type,
+        say: sayEvent(e, names()),
         detail: e.detail,
       }));
       res.setHeader('Content-Type', 'application/json');
@@ -1814,11 +1827,11 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'public, s-maxage=60');
     if (!rawName) { res.writeHead(400); res.end(JSON.stringify({ error: 'Protocol name required: /api/changelog/<name>' })); return; }
-    const events = readActivityLog()
-      .filter(e => e && e.type !== 'Watching' && e.protocol && sameProtocol(e.protocol, rawName))
+    const events = publicEvents()
+      .filter(e => e.protocol && sameProtocol(e.protocol, rawName))
       .sort((a, b) => String(b.timestamp || b.date || '').localeCompare(String(a.timestamp || a.date || '')))
       .slice(0, limit)
-      .map(e => ({ date: e.date, timestamp: e.timestamp, protocol: e.protocol, type: e.type, detail: e.detail, ...(e.multisig ? { multisig: e.multisig } : {}) }));
+      .map(e => ({ date: e.date, timestamp: e.timestamp, protocol: e.protocol, type: e.type, say: sayEvent(e, names()), detail: e.detail, ...(e.multisig ? { multisig: e.multisig } : {}) }));
     res.writeHead(200);
     res.end(JSON.stringify({ protocol: rawName, count: events.length, events }));
   } else if (url.pathname === '/api/cadence' && req.method === 'GET') {
@@ -1869,14 +1882,13 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
   } else if (url.pathname === '/api/feed.xml' && req.method === 'GET') {
     // RSS 2.0 of the public activity feed, so Telegram, Discord and Farcaster relays can follow it.
     const esc = (v: any) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const items = readActivityLog()
-      .filter(e => e && e.type !== 'Watching')
+    const items = publicEvents()
       .sort((a, b) => String(b.timestamp || b.date || '').localeCompare(String(a.timestamp || a.date || '')))
       .slice(0, 50)
       .map(e => {
         const when = e.timestamp || e.date || new Date().toISOString();
         const link = `https://solgov.xyz/api/v1/changelog/${encodeURIComponent((e.protocol || '').replace(/\s*\(.*\)\s*$/, ''))}`;
-        return `    <item>\n      <title>${esc(e.protocol)}: ${esc(e.type)}</title>\n      <description>${esc(e.detail)}</description>\n      <pubDate>${new Date(when).toUTCString()}</pubDate>\n      <guid isPermaLink="false">${esc(`${when}|${e.protocol}|${e.type}`)}</guid>\n      <link>${esc(link)}</link>\n    </item>`;
+        return `    <item>\n      <title>${esc(e.protocol)}: ${esc(sayEvent(e, names()))}</title>\n      <description>${esc(sayEvent(e, names()))}</description>\n      <pubDate>${new Date(when).toUTCString()}</pubDate>\n      <guid isPermaLink="false">${esc(`${when}|${e.protocol}|${e.type}`)}</guid>\n      <link>${esc(link)}</link>\n    </item>`;
       }).join('\n');
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>solgov governance events</title>\n    <link>https://solgov.xyz</link>\n    <description>On-chain governance changes across tracked Solana protocols. Facts only.</description>\n    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${items}\n  </channel>\n</rss>\n`;
     res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
@@ -1911,6 +1923,8 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'spendingLimits', file: 'spending-limits.json', expectedHours: 14, stampAt: stampOf(readJson('spending-limits.json'), ['scannedAt']) },
       { name: 'exposure', file: 'exposure.json', expectedHours: 14, stampAt: stampOf(readJson('exposure.json'), ['scannedAt']) },
       { name: 'issuers', file: 'issuers.json', expectedHours: 14, stampAt: stampOf(readJson('issuers.json'), ['scannedAt']) },
+      { name: 'stakePools', file: 'stake-pools.json', expectedHours: 14, stampAt: stampOf(readJson('stake-pools.json'), ['scannedAt']) },
+      { name: 'programMoney', file: 'program-money.json', expectedHours: 48, stampAt: stampOf(readJson('program-money.json'), ['scannedAt']) },
       { name: 'multisigBalances', file: 'upgrade-holdings.json', expectedHours: 50, stampAt: stampOf(readJson('upgrade-holdings.json'), ['readAt']) },
       { name: 'chainRisk', file: 'chain-risk.json', expectedHours: 50, stampAt: stampOf(readJson('chain-risk.json'), ['scannedAt']) },
       { name: 'tokenHolders', file: 'token-custody.json', expectedHours: 50, stampAt: stampOf(readJson('token-custody.json'), ['asOf']) },

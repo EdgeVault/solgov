@@ -6,7 +6,7 @@ import { GOV_PROFILES, GOV_PROFILES_AS_OF } from '../data/governance';
 import custody from '../data/token-custody.json';
 import type { LiveDataResult } from '../hooks/useLiveData';
 import { CONNECTIONS, CONNECTIONS_CHECKED } from '../data/connections';
-import { FACTS, FACTS_READ } from '../data/facts';
+import { FACTS, FACTS_READ, type Facts } from '../data/facts';
 import { fmtDate, joined } from './fmt';
 
 interface HolderView { owner: string; name: string | null; tags: string[]; usd: number | null; pct: number; custody: string; linked: number | null }
@@ -163,11 +163,13 @@ function oraclesOf(key: string, live: LiveDataResult): DetailsView['oracles'] {
 
 const UNREAD: Metric = { label: 'Not checked', sub: null, note: "solgov couldn't open this team's documents or found none to check.", source: null, blank: true, rank: -2 };
 const MISSING: Metric = { label: 'Not found', sub: null, note: `solgov looked on ${fmtDate(FACTS_READ)} and found nothing public.`, source: null, blank: true, rank: -1 };
+const ELSEWHERE: Metric = { label: 'None for Solana', sub: null, note: null, source: null, blank: true, rank: -1 };
 
-function auditsOf(p: Protocol): Metric {
-  const a = FACTS[p.name]?.audits;
+export function auditsOf(p: Protocol, facts: Record<string, Facts> = FACTS): Metric {
+  const a = facts[p.name]?.audits;
   if (a === null) return MISSING;
   if (!a || a === 'unread') return UNREAD;
+  if (!a.by.length) return { ...ELSEWHERE, note: a.say ?? null, source: a.src ?? null };
   const one = a.by.length === 1;
   return {
     label: one ? a.by[0] : `${a.by.length} firms`, sub: a.latest ? `latest ${a.latest.replace(/^([A-Z][a-z]{2})[a-z]+ /, '$1 ')}` : null,
@@ -177,10 +179,11 @@ function auditsOf(p: Protocol): Metric {
 
 const money = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
 
-function bountyOf(p: Protocol): Metric {
-  const b = FACTS[p.name]?.bounty;
+export function bountyOf(p: Protocol, facts: Record<string, Facts> = FACTS): Metric {
+  const b = facts[p.name]?.bounty;
   if (b === null) return MISSING;
   if (!b || b === 'unread') return UNREAD;
+  if (b.elsewhere) return { ...ELSEWHERE, note: b.say ?? null, source: b.src ?? null };
   return { label: b.usd ? `Up to ${money(b.usd)}` : b.label!, sub: null, note: b.say ?? null, source: b.src ?? p.publicDocs?.source ?? null, blank: false, rank: b.usd ?? 0 };
 }
 

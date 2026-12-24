@@ -48,10 +48,18 @@ test('an account a council also signs with joins the row of that council', () =>
   const p = PROTOCOLS.find((x) => x.name === 'Marinade');
   const [a] = p.governanceRoles.find((r) => r.role === 'Marinade Council').alsoSignsAs;
   const field = (by) => ({ kind: 'active', label: 'Marinade settings admin', value: a, holderText: '', holder: { kind: 'dao-treasury', address: a, vote: { by, council: { threshold: 3, seats: 5 } } } });
-  const view = { key: 'Marinade', shortName: 'Marinade', kind: 'multisig', roles: p.governanceRoles, multisigs: [], breaker: { kind: 'none', controllers: [] } };
+  const view = { key: 'Marinade', shortName: 'Marinade', kind: 'multisig', roles: p.governanceRoles, programs: p.programs, multisigs: [], breaker: { kind: 'none', controllers: [] } };
   const rows = (by) => holdersOf(view, { live: { liveAdminWatch: { targets: [{ protocol: 'Marinade', fields: [field(by)] }] } } });
   assert.equal(rows('council').length, p.governanceRoles.length);
   assert.ok(rows('council').find((h) => h.name === 'Marinade Council').powers.includes('settings'));
   // If the rule changes so token holders can act too, the key gets its own row again.
   assert.equal(rows('either').length, p.governanceRoles.length + 1);
+});
+
+test('a program upgraded by an ordinary key pair gets its own row', () => {
+  const p = PROTOCOLS.find((x) => x.name === 'Orca');
+  const rows = holdersOf({ key: 'Orca', shortName: 'Orca', kind: 'multisig', authorityAddress: p.authorityAddress, roles: p.governanceRoles, programs: p.programs, multisigs: [], breaker: { kind: 'none', controllers: [] } }, { live: {} });
+  const old = p.programs.find((x) => x.name === 'Token Swap V2');
+  assert.deepEqual(rows.find((h) => h.id === old.authority)?.powers, ['code']);
+  assert.equal(rows.length, p.governanceRoles.length + 1);
 });

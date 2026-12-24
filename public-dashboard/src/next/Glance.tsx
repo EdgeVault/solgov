@@ -73,13 +73,13 @@ export function QuickBrief({ p, site }: { p: PView; site: Site }) {
         [w.k, w.v],
         [<Term k="squads">Against Squads 4/6</Term>, <><Mark status={p.benchmark.label} />{/^Not app/.test(p.benchmark.label) ? 'N/A' : p.benchmark.label}</>],
         [<Term k="circuitBreaker">Circuit breaker</Term>, p.breaker.label],
-        [<Term k="adminKey">Admin keys</Term>, p.admin ? p.admin.short : p.adminSame ?? none('Not read')],
+        [<Term k="adminKey">Admin keys</Term>, p.admin ? p.admin.short : p.adminNote?.short ?? none('Not read')],
         ['Price sources', p.details.oracles ? p.details.oracles.names.map((x) => x.replace(/ \(.*\)$/, '')).join(', ') : none('Not read')],
         ['Insurance', p.insurance.label],
         ['Audits', <>{p.details.audits.label}{p.details.audits.sub ? `, ${p.details.audits.sub}` : ''}</>],
         ['Bug bounty', p.details.bounty.label],
         ['Last code change', p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded'],
-        ['Waiting to run', queued(p, none)],
+        ['Open proposals', queued(p, none)],
         ['Exploits on record', hit ? (own.length > 1 ? `${own.length} with the largest ${usd(hit.amountUsd)}` : own.length ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : `Affected on ${fmtDate(hit.date)}`) : 'None recorded'],
         ['Connections', n || m ? `Relies on ${n} and used by ${m}` : endedOf(p.key).length ? 'Ended' : 'None recorded'],
       ]}
@@ -113,7 +113,7 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
     ]],
     ['Safeguards', [
       { k: <Term k="circuitBreaker">Circuit breaker</Term>, v: p.breaker.label, s: <>{first(p.breaker.summary)}{p.breaker.controllers[0] ? <small>{p.breaker.controllers[0].role}: {ratio(p.breaker.controllers[0].holder)}</small> : null}</> },
-      { k: <Term k="adminKey">Admin keys</Term>, v: p.admin ? p.admin.short : p.adminSame ?? none('Not read'), s: p.admin && p.admin.more > 0 ? `and ${plural(p.admin.more, 'more key')}` : undefined },
+      { k: <Term k="adminKey">Admin keys</Term>, v: p.admin ? p.admin.short : p.adminNote?.short ?? none('Not read'), s: p.admin ? (p.admin.more > 0 ? `and ${plural(p.admin.more, 'more key')}` : undefined) : p.adminNote ? first(p.adminNote.text) : undefined },
       { k: 'Price sources', v: d.oracles ? d.oracles.names.join(', ') : none('Not read') },
       { k: 'Insurance', v: p.insurance.label, s: p.insurance.label !== 'Not found' && p.insurance.detail ? first(p.insurance.detail) : undefined },
       { k: 'Audits', v: d.audits.label, s: d.audits.sub ?? undefined },
@@ -122,8 +122,8 @@ export function Glance({ p, site, log }: { p: PView; site: Site; log: History })
     ]],
     ['Activity', [
       { k: 'Last code change', v: p.lastUpgrade ? fmtDate(p.lastUpgrade) : 'Not recorded', s: p.lastUpgrade ? `${p.upgradesLast30d} in the last 30 days` : undefined },
-      { k: 'Last setting change', v: set ? fmtDate(set.at) : log.loading ? 'Loading' : log.failed ? 'Could not be loaded' : 'None recorded', s: set ? `${set.label}${set.part ? ` on ${set.part}` : ''}` : undefined },
-      { k: 'Waiting to run', v: queued(p, none), s: p.pending.length ? `${approved} approved` : undefined },
+      { k: 'Last signer, setting or key change', v: set ? fmtDate(set.at) : log.loading ? 'Loading' : log.failed ? 'Could not be loaded' : 'None recorded', s: set ? `${set.label}${set.part ? ` on ${set.part}` : ''}` : undefined },
+      { k: 'Open proposals', v: queued(p, none), s: p.pending.length ? `${approved} approved` : undefined },
       { k: 'Exploits on record', v: hit ? `${usd(hit.amountUsd)} on ${fmtDate(hit.date)}` : 'None recorded', s: hit ? [own.length ? null : `It happened at ${hit.name} and this one is listed as affected`, own.length > 1 && own[0] !== hit ? `The latest was ${usd(own[0].amountUsd)} on ${fmtDate(own[0].date)}` : null, p.exploits.length > 1 ? `There are ${p.exploits.length} in total` : null].filter(Boolean).join('. ') || undefined : undefined },
     ]],
     ['Reach', [

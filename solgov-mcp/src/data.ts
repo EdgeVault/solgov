@@ -10,6 +10,10 @@ import { mergeLiveState, sanitiseState, type LiveDataResult, type MonitorState }
 import { PROTOCOLS as BUNDLED_PROTOCOLS, type Protocol } from '../../public-dashboard/src/data/protocols';
 import { CIRCUIT_BREAKERS as BUNDLED_BREAKERS, type CircuitBreaker } from '../../public-dashboard/src/data/circuit-breakers';
 import { DISPLAY_NAMES as BUNDLED_DISPLAY_NAMES } from '../../public-dashboard/src/data/displayNames';
+import { FACTS as BUNDLED_FACTS, FACTS_READ as BUNDLED_FACTS_READ, type Facts } from '../../public-dashboard/src/data/facts';
+import { OUTSIDE as BUNDLED_OUTSIDE, type OutsideFacts } from '../../public-dashboard/src/data/issuers';
+import { POOL_NAMES as BUNDLED_POOLS, type PoolName } from '../../public-dashboard/src/data/stake-pools';
+import { SETTINGS_KEY_NOTES as BUNDLED_KEY_NOTES, type SettingsKeyNote } from '../../public-dashboard/src/data/settings-keys';
 import bundledSolanaHacks from '../../public-dashboard/src/data/solana-hacks.json';
 import bundledEvmHacks from '../../public-dashboard/src/data/evm-hacks.json';
 import bundledOtherHacks from '../../public-dashboard/src/data/other-chain-hacks.json';
@@ -70,6 +74,11 @@ interface StaticData {
   protocols: Protocol[];
   displayNames: Record<string, string>;
   circuitBreakers: Record<string, CircuitBreaker>;
+  facts: Record<string, Facts>;
+  factsRead: string;
+  outside: OutsideFacts[];
+  stakePools: PoolName[];
+  settingsKeyNotes: Record<string, SettingsKeyNote>;
   hacks: { solana: HackList; evm: HackList; other: HackList };
 }
 
@@ -79,6 +88,11 @@ const BUNDLED: StaticData = {
   protocols: BUNDLED_PROTOCOLS,
   displayNames: BUNDLED_DISPLAY_NAMES,
   circuitBreakers: BUNDLED_BREAKERS,
+  facts: BUNDLED_FACTS,
+  factsRead: BUNDLED_FACTS_READ,
+  outside: BUNDLED_OUTSIDE,
+  stakePools: BUNDLED_POOLS,
+  settingsKeyNotes: BUNDLED_KEY_NOTES,
   hacks: { solana: bundledSolanaHacks as HackList, evm: bundledEvmHacks as HackList, other: bundledOtherHacks as HackList },
 };
 
@@ -96,6 +110,12 @@ async function getStatic(): Promise<StaticData> {
         protocols: d.protocols as Protocol[],
         displayNames: isObj(d.displayNames) ? d.displayNames as Record<string, string> : BUNDLED_DISPLAY_NAMES,
         circuitBreakers: d.circuitBreakers as Record<string, CircuitBreaker>,
+        // Added later than the rest, so an older published copy without them uses the bundled ones.
+        facts: isObj(d.facts) ? d.facts as Record<string, Facts> : BUNDLED_FACTS,
+        factsRead: typeof d.factsRead === 'string' ? d.factsRead : BUNDLED_FACTS_READ,
+        outside: Array.isArray(d.outside) && d.outside.length ? d.outside as OutsideFacts[] : BUNDLED_OUTSIDE,
+        stakePools: Array.isArray(d.stakePools) && d.stakePools.length ? d.stakePools as PoolName[] : BUNDLED_POOLS,
+        settingsKeyNotes: d.settingsKeyNotes ?? BUNDLED_KEY_NOTES,
         hacks: d.hacks as StaticData['hacks'],
       };
     }

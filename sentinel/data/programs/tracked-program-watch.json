@@ -1645,6 +1645,76 @@
     "role": "routes-funds"
   },
   {
+    "name": "Scorch (AMM)",
+    "programId": "SCoRcH8c2dpjvcJD6FiPbCSQyQgu3PcUAWj2Xxx3mqn",
+    "role": "peripheral"
+  },
+  {
+    "name": "Scorch (AMM, second program)",
+    "programId": "ojh19ojaKduoJZuaJADhcVGp4xt1TcdAvZmpVsCorch",
+    "role": "peripheral"
+  },
+  {
+    "name": "SolFi (AMM V2)",
+    "programId": "SV2EYYJyRz2YhfXwXnhNAevDEui5Q6yrfyo13WtupPF",
+    "role": "peripheral"
+  },
+  {
+    "name": "SolFi (AMM V1)",
+    "programId": "SoLFiHG9TfgtdUXUjWAxi3LtvYuFyDLVhBWxdMZxyCe",
+    "role": "peripheral"
+  },
+  {
+    "name": "GoonFi (AMM V2)",
+    "programId": "goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE",
+    "role": "peripheral"
+  },
+  {
+    "name": "GoonFi (AMM V1)",
+    "programId": "goonERTdGsjnkZqWuVjs73BZ3Pb9qoCUdBUL17BnS5j",
+    "role": "peripheral"
+  },
+  {
+    "name": "ZeroFi (AMM)",
+    "programId": "ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY",
+    "role": "peripheral"
+  },
+  {
+    "name": "Deriverse (Exchange)",
+    "programId": "DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD",
+    "role": "holds-funds"
+  },
+  {
+    "name": "PancakeSwap (V3 pools)",
+    "programId": "HpNfyc2Saw7RKkQd8nEL4khUcuPhQ7WwY1B2qjx8jxFq",
+    "role": "holds-funds"
+  },
+  {
+    "name": "PancakeSwap (Fees)",
+    "programId": "PFeeGEsSaZCYyhPFQPwwBekbZAyZECXF2WLTvTX6yFE",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Archer (Exchange)",
+    "programId": "Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy",
+    "role": "holds-funds"
+  },
+  {
+    "name": "WhaleStreet (AMM)",
+    "programId": "FW6zUqn4iKRaeopwwhwsquTY6ABWLLgjxtrC3VPnaWBf",
+    "role": "peripheral"
+  },
+  {
+    "name": "JupUSD (Mint and redeem)",
+    "programId": "JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr",
+    "role": "holds-funds"
+  },
+  {
+    "name": "Jupiter Offerbook (Offerbook)",
+    "programId": "offerbkFMvVfpQhL8ZQ5iromnjct5rz3r52B9ewu3ie",
+    "role": "holds-funds"
+  },
+  {
     "name": "Parcl (Parcl Governance 1, 2GTq)",
     "programId": "2GTq96kiPYg2XbDwvcHha1gMTo2bjfiuCc72Z8bKq4HX",
     "role": "holds-funds"

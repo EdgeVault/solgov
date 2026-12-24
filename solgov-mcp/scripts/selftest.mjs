@@ -27,7 +27,7 @@ try {
 
   const list = await rpc('tools/list', {});
   const tools = list.json?.result?.tools || [];
-  ok(tools.length === 16,`tools/list -> ${tools.length} tools`);
+  ok(tools.length === 19, `tools/list -> ${tools.length} tools`);
   for (const t of tools) ok(t.title && t.annotations?.title && t.annotations?.readOnlyHint === true && t.name.length <= 64, `annotations on ${t.name}`);
 
   const calls = [
@@ -60,6 +60,13 @@ try {
     ['solgov_money_at_risk', { protocol: 'sanctum' }],
     ['solgov_money_at_risk', { protocol: 'USDC', lostPercent: 10 }],
     ['solgov_money_at_risk', { protocol: 'Pyth' }],
+    ['solgov_audits_and_bounties', {}],
+    ['solgov_audits_and_bounties', { protocol: 'Kamino' }],
+    ['solgov_outside_tokens', {}],
+    ['solgov_outside_tokens', { token: 'usdc' }],
+    ['solgov_outside_tokens', { token: 'WBTC' }],
+    ['solgov_staked_sol', {}],
+    ['solgov_staked_sol', { token: 'jitosol' }],
   ];
   const results = {};
   let id = 10;

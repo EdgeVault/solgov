@@ -105,6 +105,7 @@ const LANES: { title: string; stops: { id?: string; name: string; sub: string; m
 ]
 
 const HUB = 'Drift'
+const nameOf = (n: string) => (n === HUB ? HUB : label(n))
 const ALIAS: Record<string, string> = { Vectis: 'Vectis Finance' }
 const known = (n: string) => ALIAS[n] ?? n
 const millions = (t: string): number => {
@@ -136,7 +137,7 @@ function Affected({ list }: { list: AffectedProtocol[] }) {
           lines={list.filter((a) => a.chainDepth === 1).map((a) => ({ key: a.name, a: HUB, b: known(a.name), hot: known(a.name) === hot, step: 1 }))}
           hot={hot}
           setHot={setHot}
-          nameOf={(n) => (n === HUB ? HUB : label(n))}
+          nameOf={nameOf}
           view="drift"
         />
         <p className="sg-mapline" aria-live="polite">

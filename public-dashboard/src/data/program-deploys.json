@@ -1,5 +1,5 @@
 {
- "scannedAt": "2026-12-23T19:12:47.122Z",
+ "scannedAt": "2026-12-24T15:29:36.758Z",
  "complete": true,
  "programs": {
   "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc": {
@@ -1229,10 +1229,10 @@
   "MERLuDFBMmsHnsBPZw2sDQZHvXFMwp8EdjudcU2HKky": {
    "protocol": "Meteora",
    "name": "Mercurial Stable Swap",
-   "deploySlot": 100141975,
-   "deployedAt": "2021-10-07T04:55:28.000Z",
+   "deploySlot": 485408157,
+   "deployedAt": "2026-12-24T13:04:29.000Z",
    "authority": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
-   "sizeKB": 427
+   "sizeKB": 95
   },
   "PaRCLKPpkfHQfXTruT8yhEUx5oRNH8z8erBnzEerc8a": {
    "protocol": "Parcl",
@@ -2039,7 +2039,7 @@
    "name": "Main",
    "deploySlot": 304933432,
    "deployedAt": "2024-12-02T10:44:38.000Z",
-   "authority": "BCTmawGzu1pMmaf9fdGaD1Mcfp8XQ6JiZ4jYaFzyeR1x",
+   "authority": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
    "sizeKB": 1901
   },
   "DeSetTwWhjZq6Pz9Kfdo1KoS5NqtsM6G8ERbX4SSCSft": {
@@ -2047,7 +2047,7 @@
    "name": "Settings",
    "deploySlot": 304121464,
    "deployedAt": "2024-11-28T11:19:17.000Z",
-   "authority": "BCTmawGzu1pMmaf9fdGaD1Mcfp8XQ6JiZ4jYaFzyeR1x",
+   "authority": "6EhmrJSgwCwRrF6aBAQ3ZJV3fWcJJbZLwQwyk96azAhj",
    "sizeKB": 1598
   },
   "src5qyZHqTqecJV4aY6Cb6zDZLMDzrDKKezs22MPHr4": {
@@ -2173,18 +2173,18 @@
   "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo": {
    "protocol": "GMSOL",
    "name": "Core",
-   "deploySlot": 459556802,
-   "deployedAt": "2026-10-21T08:08:01.000Z",
+   "deploySlot": 485307311,
+   "deployedAt": "2026-12-24T07:00:11.000Z",
    "authority": "6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA",
-   "sizeKB": 4273
+   "sizeKB": 3991
   },
   "GTuvYD5SxkTq4FLG6JV1FQ5dkczr1AfgDcBHaFsBdtBg": {
    "protocol": "GMSOL",
    "name": "Exchange",
-   "deploySlot": 374632307,
-   "deployedAt": "2025-10-20T14:06:10.000Z",
+   "deploySlot": 485304059,
+   "deployedAt": "2026-12-24T06:48:33.000Z",
    "authority": "6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA",
-   "sizeKB": 823
+   "sizeKB": 730
   },
   "LPMWczEVgXyQ3979XaqqEttanCXmYGvtJqPVtw1PvC8": {
    "protocol": "GMSOL",
@@ -2705,6 +2705,118 @@
    "deployedAt": "2025-05-08T14:47:48.000Z",
    "authority": "IMMUTABLE",
    "sizeKB": 196
+  },
+  "SCoRcH8c2dpjvcJD6FiPbCSQyQgu3PcUAWj2Xxx3mqn": {
+   "protocol": "Scorch",
+   "name": "AMM",
+   "deploySlot": 464463313,
+   "deployedAt": "2026-11-02T10:33:58.000Z",
+   "authority": "6km771wAtWmH16R8fsRp8zEUduDFPF1vtEXWTx4buiWZ",
+   "sizeKB": 217
+  },
+  "ojh19ojaKduoJZuaJADhcVGp4xt1TcdAvZmpVsCorch": {
+   "protocol": "Scorch",
+   "name": "AMM, second program",
+   "deploySlot": 482630815,
+   "deployedAt": "2026-12-17T13:58:33.000Z",
+   "authority": "F6qazjHEsMwHowDpLEVbwyJrtczPBecgYtFFTeptz862",
+   "sizeKB": 129
+  },
+  "SV2EYYJyRz2YhfXwXnhNAevDEui5Q6yrfyo13WtupPF": {
+   "protocol": "SolFi",
+   "name": "AMM V2",
+   "deploySlot": 406030591,
+   "deployedAt": "2026-03-13T01:03:11.000Z",
+   "authority": "BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm",
+   "sizeKB": 242
+  },
+  "SoLFiHG9TfgtdUXUjWAxi3LtvYuFyDLVhBWxdMZxyCe": {
+   "protocol": "SolFi",
+   "name": "AMM V1",
+   "deploySlot": 343329392,
+   "deployedAt": "2025-05-29T21:56:53.000Z",
+   "authority": "BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm",
+   "sizeKB": 247
+  },
+  "goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE": {
+   "protocol": "GoonFi",
+   "name": "AMM V2",
+   "deploySlot": 484973730,
+   "deployedAt": "2026-12-23T10:58:13.000Z",
+   "authority": "BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR",
+   "sizeKB": 268
+  },
+  "goonERTdGsjnkZqWuVjs73BZ3Pb9qoCUdBUL17BnS5j": {
+   "protocol": "GoonFi",
+   "name": "AMM V1",
+   "deploySlot": 389267056,
+   "deployedAt": "2025-12-26T10:18:46.000Z",
+   "authority": "BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR",
+   "sizeKB": 127
+  },
+  "ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY": {
+   "protocol": "ZeroFi",
+   "name": "AMM",
+   "deploySlot": 482391857,
+   "deployedAt": "2026-12-16T23:44:49.000Z",
+   "authority": "UPgd1zNpfgYRRcudZyubhKPrrYKL7vKRmw25SR6qto5",
+   "sizeKB": 333
+  },
+  "DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD": {
+   "protocol": "Deriverse",
+   "name": "Exchange",
+   "deploySlot": 484280923,
+   "deployedAt": "2026-12-21T17:17:16.000Z",
+   "authority": "6wdzUdicUXrBKhAJpZtmYVNq1tvopU3i8zVG383Rw24g",
+   "sizeKB": 1570
+  },
+  "HpNfyc2Saw7RKkQd8nEL4khUcuPhQ7WwY1B2qjx8jxFq": {
+   "protocol": "PancakeSwap",
+   "name": "V3 pools",
+   "deploySlot": 432564695,
+   "deployedAt": "2026-07-13T03:30:41.000Z",
+   "authority": "Em3wKQYD83ph9LmSt6xBZeB9DpozT55AcGa61EYxHRVh",
+   "sizeKB": 1299
+  },
+  "PFeeGEsSaZCYyhPFQPwwBekbZAyZECXF2WLTvTX6yFE": {
+   "protocol": "PancakeSwap",
+   "name": "Fees",
+   "deploySlot": 366095830,
+   "deployedAt": "2025-09-11T10:49:28.000Z",
+   "authority": "B8QbApqemf987jBEusvtc9vFnpsnDFNm1mQRmZtjv4wV",
+   "sizeKB": 394
+  },
+  "Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy": {
+   "protocol": "Archer",
+   "name": "Exchange",
+   "deploySlot": 473788104,
+   "deployedAt": "2026-11-25T14:57:55.000Z",
+   "authority": "Hfj4HDxLqdj4k9FB3eZeURf4sZtu3w9aJMRfctmXR66P",
+   "sizeKB": 370
+  },
+  "FW6zUqn4iKRaeopwwhwsquTY6ABWLLgjxtrC3VPnaWBf": {
+   "protocol": "WhaleStreet",
+   "name": "AMM",
+   "deploySlot": 480257117,
+   "deployedAt": "2026-12-11T15:44:36.000Z",
+   "authority": "DYAK4jpwhbScSpU9wCmDnUdWrK3zeNzefGYLqHQPzwEe",
+   "sizeKB": 661
+  },
+  "JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr": {
+   "protocol": "JupUSD",
+   "name": "Mint and redeem",
+   "deploySlot": 405232560,
+   "deployedAt": "2026-03-09T10:12:28.000Z",
+   "authority": "31wgH9Czzd3qgquTGxVxtxJuzBd8Fm4xEo8rPX7CNfhM",
+   "sizeKB": 774
+  },
+  "offerbkFMvVfpQhL8ZQ5iromnjct5rz3r52B9ewu3ie": {
+   "protocol": "Jupiter Offerbook",
+   "name": "Offerbook",
+   "deploySlot": 467111496,
+   "deployedAt": "2026-11-09T00:11:09.000Z",
+   "authority": "GpYnS3dPdR4Abj6pf3XbtU2kC8kgN6Lz5y6CuyFt4N79",
+   "sizeKB": 1845
   }
  },
  "protocols": {
@@ -2809,8 +2921,8 @@
    "programId": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY"
   },
   "Meteora": {
-   "lastDeployAt": "2026-12-23T15:46:48.000Z",
-   "programId": "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB"
+   "lastDeployAt": "2026-12-24T13:04:29.000Z",
+   "programId": "MERLuDFBMmsHnsBPZw2sDQZHvXFMwp8EdjudcU2HKky"
   },
   "Parcl": {
    "lastDeployAt": "2026-11-12T20:08:34.000Z",
@@ -2889,7 +3001,7 @@
    "programId": "soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz"
   },
   "GMSOL": {
-   "lastDeployAt": "2026-10-21T08:08:01.000Z",
+   "lastDeployAt": "2026-12-24T07:00:11.000Z",
    "programId": "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo"
   },
   "Ore": {
@@ -2943,6 +3055,46 @@
   "Wormhole": {
    "lastDeployAt": "2026-06-10T16:36:37.000Z",
    "programId": "worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth"
+  },
+  "Scorch": {
+   "lastDeployAt": "2026-12-17T13:58:33.000Z",
+   "programId": "ojh19ojaKduoJZuaJADhcVGp4xt1TcdAvZmpVsCorch"
+  },
+  "SolFi": {
+   "lastDeployAt": "2026-03-13T01:03:11.000Z",
+   "programId": "SV2EYYJyRz2YhfXwXnhNAevDEui5Q6yrfyo13WtupPF"
+  },
+  "GoonFi": {
+   "lastDeployAt": "2026-12-23T10:58:13.000Z",
+   "programId": "goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE"
+  },
+  "ZeroFi": {
+   "lastDeployAt": "2026-12-16T23:44:49.000Z",
+   "programId": "ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY"
+  },
+  "Deriverse": {
+   "lastDeployAt": "2026-12-21T17:17:16.000Z",
+   "programId": "DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD"
+  },
+  "PancakeSwap": {
+   "lastDeployAt": "2026-07-13T03:30:41.000Z",
+   "programId": "HpNfyc2Saw7RKkQd8nEL4khUcuPhQ7WwY1B2qjx8jxFq"
+  },
+  "Archer": {
+   "lastDeployAt": "2026-11-25T14:57:55.000Z",
+   "programId": "Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy"
+  },
+  "WhaleStreet": {
+   "lastDeployAt": "2026-12-11T15:44:36.000Z",
+   "programId": "FW6zUqn4iKRaeopwwhwsquTY6ABWLLgjxtrC3VPnaWBf"
+  },
+  "JupUSD": {
+   "lastDeployAt": "2026-03-09T10:12:28.000Z",
+   "programId": "JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr"
+  },
+  "Jupiter Offerbook": {
+   "lastDeployAt": "2026-11-09T00:11:09.000Z",
+   "programId": "offerbkFMvVfpQhL8ZQ5iromnjct5rz3r52B9ewu3ie"
   }
  },
  "multisigs": {
@@ -3144,6 +3296,22 @@
    "voters": 4,
    "members": 4,
    "timelockSeconds": 21600,
+   "roleSeparation": false
+  },
+  "J2SasfUti5RffbeohWpBDMiGsYGCN11fgyQKTVeREKYE": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 5,
+   "members": 6,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
+  "E4QyLucff6LNHo2h8uMrxUnvRxt7vCbV6TqMxvQ3K7zp": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 5,
+   "members": 5,
+   "timelockSeconds": 0,
    "roleSeparation": false
   },
   "14Ajz35nKp4KUkHaLxucKfwCEKUeXaRCCuDYXqzK5NJm": {
@@ -3466,6 +3634,22 @@
    "timelockSeconds": 0,
    "roleSeparation": false
   },
+  "Eq2cke33VYoMpunvbMdeCi44PLX7RLzttgFibvvUjvpc": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 7,
+   "members": 9,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
+  "CfU6KJnoZMwC8NWsBir1J1uJR6HnnQaSCnWq8LNu29bg": {
+   "version": "V4",
+   "threshold": 2,
+   "voters": 6,
+   "members": 7,
+   "timelockSeconds": 0,
+   "roleSeparation": true
+  },
   "5FWrgA6kEPcfJEYAXnw8EYTmQN1VUpDvmY61Jj6vs9sY": {
    "version": "V4",
    "threshold": 4,
@@ -3553,10 +3737,26 @@
    "members": 5,
    "timelockSeconds": 0,
    "roleSeparation": false
+  },
+  "DPCdAZRq6mmyTXdTsvk7GjqoEHLt4iosdnD3sTXjojUc": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 6,
+   "members": 7,
+   "timelockSeconds": 172800,
+   "roleSeparation": true
+  },
+  "BGia6cEAXaSyT7yQvRWPTc1LmEF9bC7hh2Efo4JC1KN4": {
+   "version": "V4",
+   "threshold": 3,
+   "voters": 6,
+   "members": 9,
+   "timelockSeconds": 0,
+   "roleSeparation": true
   }
  },
  "keyPrograms": {
-  "readAt": "2026-12-23T18:57:44.338Z",
+  "readAt": "2026-12-24T15:27:40.634Z",
   "protocols": {
    "GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV": [
     "Orca"
@@ -3646,6 +3846,9 @@
    "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS": [
     "BisonFi"
    ],
+   "6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA": [
+    "GMSOL"
+   ],
    "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM": [
     "Carrot"
    ],
@@ -3667,6 +3870,27 @@
    "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf": [
     "Chainlink CCIP"
    ],
+   "6km771wAtWmH16R8fsRp8zEUduDFPF1vtEXWTx4buiWZ": [
+    "Scorch"
+   ],
+   "F6qazjHEsMwHowDpLEVbwyJrtczPBecgYtFFTeptz862": [
+    "Scorch"
+   ],
+   "BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm": [
+    "SolFi"
+   ],
+   "BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR": [
+    "GoonFi"
+   ],
+   "UPgd1zNpfgYRRcudZyubhKPrrYKL7vKRmw25SR6qto5": [
+    "ZeroFi"
+   ],
+   "B8QbApqemf987jBEusvtc9vFnpsnDFNm1mQRmZtjv4wV": [
+    "PancakeSwap"
+   ],
+   "DYAK4jpwhbScSpU9wCmDnUdWrK3zeNzefGYLqHQPzwEe": [
+    "WhaleStreet"
+   ],
    "Dv7TZA3MMEAkmwvnkhq9T6Rg7T2xWBSFDgwndJzCximb": [
     "Solstice"
    ],
@@ -3684,7 +3908,7 @@
     "name": null,
     "deploySlot": 481277021,
     "deployedAt": "2026-12-14T04:31:51.000Z",
-    "lastUsedAt": "2026-12-23T18:59:01.000Z"
+    "lastUsedAt": "2026-12-24T15:28:56.000Z"
    },
    "82yxjeMsvaURa4MbZZ7WZZHfobirZYkH1zF8fmeGtyaQ": {
     "key": "23zF9Azpe9CN4iPeTsQndD1mQpcb5Gz1qFREL5gPTZvG",
@@ -3700,7 +3924,7 @@
     "name": null,
     "deploySlot": 450276987,
     "deployedAt": "2026-09-25T06:51:41.000Z",
-    "lastUsedAt": "2026-12-23T00:00:15.000Z"
+    "lastUsedAt": "2026-12-24T00:00:07.000Z"
    },
    "rdemKHu2ueeKkhwmM2GfJFaqD3zsrj7s3oGMN3dQMJT": {
     "key": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
@@ -3708,7 +3932,7 @@
     "name": null,
     "deploySlot": 451496928,
     "deployedAt": "2026-09-29T01:43:06.000Z",
-    "lastUsedAt": "2026-12-23T10:19:49.000Z"
+    "lastUsedAt": "2026-12-24T04:23:38.000Z"
    },
    "burnhrRSRkbYBPbVWCVwMUxJMmVPtQqHBCUAVzkJ5tW": {
     "key": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
@@ -3724,7 +3948,7 @@
     "name": "merkle_distributor",
     "deploySlot": 451496965,
     "deployedAt": "2026-09-29T01:43:16.000Z",
-    "lastUsedAt": "2026-12-23T16:55:43.000Z"
+    "lastUsedAt": "2026-12-24T15:20:51.000Z"
    },
    "DraWMeQX9LfzQQSYoeBwHAgM5JcqFkgrX7GbTfjzVMVL": {
     "key": "Ad21qwCb3C98M6UNqjGsZgR48549Spp7W1UWETV29cZ9",
@@ -3780,7 +4004,7 @@
     "name": null,
     "deploySlot": 479052409,
     "deployedAt": "2026-12-08T16:04:05.000Z",
-    "lastUsedAt": "2026-12-23T18:59:04.000Z"
+    "lastUsedAt": "2026-12-24T15:28:46.000Z"
    },
    "jGVRF8aWvZQXoDdQFWiLe85CNQxnZha7uMmbCSUXnHz": {
     "key": "5myNNmEmPm3UAnJ2ggLEpnTFb9t9Gk8369wKw6n3uAKx",
@@ -3788,7 +4012,7 @@
     "name": null,
     "deploySlot": 456348275,
     "deployedAt": "2026-10-13T06:47:26.000Z",
-    "lastUsedAt": "2026-12-23T18:59:02.000Z"
+    "lastUsedAt": "2026-12-24T15:28:47.000Z"
    },
    "BRGv9mxfDeZWxJWPUfX687r9f4Kmg1Qhhq5C9cBSKaM": {
     "key": "D6GEJYVtQGVrLVj1QSZbxWW73NnKJyHEzMBDAtCzraaF",
@@ -3804,7 +4028,7 @@
     "name": null,
     "deploySlot": 342255132,
     "deployedAt": "2025-05-25T00:27:44.000Z",
-    "lastUsedAt": "2026-12-23T17:15:37.000Z"
+    "lastUsedAt": "2026-12-24T14:46:24.000Z"
    },
    "F5r7DM4BxBmMvJjttKzHKz3k4ZHSyrvUVjufvzmqk3Xp": {
     "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
@@ -3820,7 +4044,7 @@
     "name": null,
     "deploySlot": 485031792,
     "deployedAt": "2026-12-23T14:27:30.000Z",
-    "lastUsedAt": "2026-12-23T18:59:06.000Z"
+    "lastUsedAt": "2026-12-24T15:29:00.000Z"
    },
    "6Vo3245eszAb5wuqEMw8mGdbfRUdKbHhDHP5LcaGuTAB": {
     "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
@@ -3828,7 +4052,7 @@
     "name": null,
     "deploySlot": 485031825,
     "deployedAt": "2026-12-23T14:27:37.000Z",
-    "lastUsedAt": "2026-12-23T18:59:06.000Z"
+    "lastUsedAt": "2026-12-24T15:29:00.000Z"
    },
    "Dsug6JqUcLJaTJCx7ufPREeHjnMakmVEAYSi5oaAEnzK": {
     "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
@@ -3836,7 +4060,7 @@
     "name": null,
     "deploySlot": 453927078,
     "deployedAt": "2026-10-06T14:21:50.000Z",
-    "lastUsedAt": "2026-12-23T18:59:06.000Z"
+    "lastUsedAt": "2026-12-24T15:29:00.000Z"
    },
    "FXTNbxBSn2EPPTPHsfaxumbLm3svuryozwS5evdpWZFf": {
     "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
@@ -3860,7 +4084,7 @@
     "name": null,
     "deploySlot": 425869981,
     "deployedAt": "2026-06-12T00:12:12.000Z",
-    "lastUsedAt": "2026-12-23T18:41:48.000Z"
+    "lastUsedAt": "2026-12-24T14:58:27.000Z"
    },
    "AgenTMiC2hvxGebTsgmsD4HHBa8WEcqGFf87iwRRxLo7": {
     "key": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
@@ -3868,7 +4092,7 @@
     "name": null,
     "deploySlot": 429909554,
     "deployedAt": "2026-06-30T15:58:24.000Z",
-    "lastUsedAt": "2026-12-23T18:59:04.000Z"
+    "lastUsedAt": "2026-12-24T15:28:30.000Z"
    },
    "SLEXgbqJE5eJEr47ALQjbBHN1YdFCoXZRHn1AwRr3ME": {
     "key": "FP1AgtaWxArMHtJqDZkxqMSUCCTwGLC3xgt85by9a1zs",
@@ -3884,7 +4108,7 @@
     "name": null,
     "deploySlot": 459282789,
     "deployedAt": "2026-10-20T15:39:48.000Z",
-    "lastUsedAt": "2026-12-23T18:30:06.000Z"
+    "lastUsedAt": "2026-12-24T15:00:08.000Z"
    },
    "9c1RgzrK3UHbS1GHXiZf87Sp3n8f4EN9jsZXXc4ge8ac": {
     "key": "2NvGRFswVx3GXxURNSfjbsWY4iP1ufj8LvAKJWGXSm4D",
@@ -4084,7 +4308,7 @@
     "name": null,
     "deploySlot": 341519483,
     "deployedAt": "2025-05-21T15:47:07.000Z",
-    "lastUsedAt": "2026-12-22T21:32:12.000Z"
+    "lastUsedAt": "2026-12-24T15:02:33.000Z"
    },
    "un27kVAKYscfzvrkNeYkNZ74tW9o4txuArAweftjakw": {
     "key": "Bj7mTwp1LYnDNfQ2jxDXhcWChBBNXgBF4trLk23wk8ua",
@@ -4164,7 +4388,7 @@
     "name": "merkle_distributor",
     "deploySlot": 283095880,
     "deployedAt": "2024-08-12T07:09:40.000Z",
-    "lastUsedAt": "2026-12-23T18:29:45.000Z"
+    "lastUsedAt": "2026-12-24T15:28:13.000Z"
    },
    "smaK3fwkA7ubbxEhsimp1iqPTzfS4MBsNL77QLABZP6": {
     "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
@@ -4180,7 +4404,7 @@
     "name": "proxy",
     "deploySlot": 440019272,
     "deployedAt": "2026-08-18T08:03:07.000Z",
-    "lastUsedAt": "2026-12-23T18:35:12.000Z"
+    "lastUsedAt": "2026-12-24T13:41:36.000Z"
    },
    "DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R": {
     "key": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
@@ -4188,7 +4412,7 @@
     "name": "merkle_distributor",
     "deploySlot": 315163896,
     "deployedAt": "2025-01-20T06:52:54.000Z",
-    "lastUsedAt": "2026-12-23T18:54:28.000Z"
+    "lastUsedAt": "2026-12-24T15:23:31.000Z"
    },
    "VoteWPk9yyGmkX4U77nEWRJWpcc8kUfrPoghxENpstL": {
     "key": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
@@ -4212,7 +4436,7 @@
     "name": null,
     "deploySlot": 244933787,
     "deployedAt": "2024-01-29T22:04:59.000Z",
-    "lastUsedAt": "2026-12-23T00:34:11.000Z"
+    "lastUsedAt": "2026-12-24T14:11:07.000Z"
    },
    "refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht": {
     "key": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
@@ -4220,7 +4444,7 @@
     "name": null,
     "deploySlot": 432867830,
     "deployedAt": "2026-07-14T14:07:17.000Z",
-    "lastUsedAt": "2026-12-23T18:31:21.000Z"
+    "lastUsedAt": "2026-12-24T15:26:27.000Z"
    },
    "pFee3tb7qh5z53jRF4PbLwmNd148Q8ypLNZbqsMeinA": {
     "key": "JADaUV8kvDpDbJr55wxXJHVaBS3VCj8thZZHjfeuCVLd",
@@ -4228,7 +4452,7 @@
     "name": null,
     "deploySlot": 478829110,
     "deployedAt": "2026-12-08T02:49:42.000Z",
-    "lastUsedAt": "2026-12-23T18:03:11.000Z"
+    "lastUsedAt": "2026-12-24T15:02:23.000Z"
    },
    "2GTq96kiPYg2XbDwvcHha1gMTo2bjfiuCc72Z8bKq4HX": {
     "key": "GKKZmEPuhowYTQcAXBUZtRMn6tXN74t2c51RAvK3aYTL",
@@ -4252,7 +4476,7 @@
     "name": null,
     "deploySlot": 482162849,
     "deployedAt": "2026-12-16T09:55:28.000Z",
-    "lastUsedAt": "2026-12-23T15:00:00.000Z"
+    "lastUsedAt": "2026-12-24T15:11:56.000Z"
    },
    "rand4M2SB9tZmTz37p9yEhXC6LtWnBJhBRXkjX2YmNH": {
     "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
@@ -4268,7 +4492,7 @@
     "name": null,
     "deploySlot": 434478711,
     "deployedAt": "2026-07-22T08:54:18.000Z",
-    "lastUsedAt": "2026-12-22T16:31:25.000Z"
+    "lastUsedAt": "2026-12-24T02:07:40.000Z"
    },
    "meRdrpyDCAbQxunjZSLmJ78GxQcn4fJUvqU93GoHZr1": {
     "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
@@ -4276,7 +4500,7 @@
     "name": null,
     "deploySlot": 397804420,
     "deployedAt": "2026-02-03T14:45:02.000Z",
-    "lastUsedAt": "2026-12-23T05:02:13.000Z"
+    "lastUsedAt": "2026-12-24T05:02:25.000Z"
    },
    "AtoMXWZvgxPLRzG2s1KsN9UKFREXD15j6PuP9aMXth5": {
     "key": "6YAju4nd4t7kyuHV6NvVpMepMk11DgWyYjKVJUak2EEm",
@@ -4300,7 +4524,7 @@
     "name": null,
     "deploySlot": 473883523,
     "deployedAt": "2026-11-25T20:39:53.000Z",
-    "lastUsedAt": "2026-12-23T18:17:50.000Z"
+    "lastUsedAt": "2026-12-24T14:32:53.000Z"
    },
    "RouterBmuRBkPUbgEDMtdvTZ75GBdSREZR5uGUxxxpb": {
     "key": "8EP3VommYzMRSdnSn88GnQpxjRwxg6nroTeUNJoqu9b8",
@@ -4308,7 +4532,7 @@
     "name": null,
     "deploySlot": 475999029,
     "deployedAt": "2026-12-01T02:34:24.000Z",
-    "lastUsedAt": "2026-12-23T18:40:51.000Z"
+    "lastUsedAt": "2026-12-24T14:27:12.000Z"
    },
    "jtogvBNH3WBSWDYD5FJfQP2ZxNTuf82zL8GkEhPeaJx": {
     "key": "4ivLcnNLhe4cKdpV9b4jyEmxgbYWFgktHcTyyBvYavsD",
@@ -4340,7 +4564,7 @@
     "name": null,
     "deploySlot": 451246696,
     "deployedAt": "2026-09-28T07:05:34.000Z",
-    "lastUsedAt": "2026-12-23T18:29:49.000Z"
+    "lastUsedAt": "2026-12-24T15:19:08.000Z"
    },
    "migR87BnBEkJbbDECLzRxhmNsQ44WMzhDCpCJhfPvR1": {
     "key": "6awyHMshBGVjJ3ozdSJdyyDE1CTAXUwrpNMaRGMsb4sf",
@@ -4380,7 +4604,7 @@
     "name": null,
     "deploySlot": 472890276,
     "deployedAt": "2026-11-23T09:20:41.000Z",
-    "lastUsedAt": "2026-12-23T18:16:20.000Z"
+    "lastUsedAt": "2026-12-24T15:14:16.000Z"
    },
    "2DNbzPochEcyCcWMbL4d9S3u9QqQEj5bbe6cSZFvKsbh": {
     "key": "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS",
@@ -4388,7 +4612,7 @@
     "name": null,
     "deploySlot": 478720859,
     "deployedAt": "2026-12-07T20:24:28.000Z",
-    "lastUsedAt": "2026-12-23T18:59:23.000Z"
+    "lastUsedAt": "2026-12-24T15:29:18.000Z"
    },
    "8AaozPoht8jLRFLYGwch6j1qMRHRfncvFkgot6y1GEGE": {
     "key": "6dDjBZdpafRKe7WuVHYTF1HphW1BWiKqioMD5eBGYipS",
@@ -4405,6 +4629,14 @@
     "deploySlot": 413670858,
     "deployedAt": "2026-04-16T20:07:47.000Z",
     "lastUsedAt": "2026-07-28T13:43:27.000Z"
+   },
+   "4774dqHDHnUqscXaHCUqDbuTFbMX7PFQL3Nsbi9ndih4": {
+    "key": "6qp7veALWas5rxXJRQXUEbffRtDyhB8koxenBpS51SrA",
+    "programData": "HxtowMDaKf2tLvhsB1c3qpnrkdQwDS2anHChMPoazgd",
+    "name": "gmsol_evm_proxy",
+    "deploySlot": 485322795,
+    "deployedAt": "2026-12-24T07:55:59.000Z",
+    "lastUsedAt": "2026-12-24T09:00:22.000Z"
    },
    "CVAU7TAbdfv7s6rxSmcNKg2AGswZAChXaovoKdvxVs5Q": {
     "key": "3eUEKYy7bPqtZ3KyUvCgpXV55v8TfN4xE85NickX6SUM",
@@ -4428,7 +4660,7 @@
     "name": null,
     "deploySlot": 431677006,
     "deployedAt": "2026-07-08T22:27:15.000Z",
-    "lastUsedAt": "2026-12-23T18:42:23.000Z"
+    "lastUsedAt": "2026-12-24T15:25:10.000Z"
    },
    "MantRCCmk1RtTuLQZfJ7KVQhECoUsavXdhzQdWfd3QY": {
     "key": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
@@ -4436,7 +4668,7 @@
     "name": null,
     "deploySlot": 475871312,
     "deployedAt": "2026-11-30T18:58:41.000Z",
-    "lastUsedAt": "2026-12-23T18:59:25.000Z"
+    "lastUsedAt": "2026-12-24T15:29:19.000Z"
    },
    "PrtuqNtGg3ssmMP3mwj4cqzCm1yM69qdjexfgUQTqkL": {
     "key": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
@@ -4444,7 +4676,7 @@
     "name": null,
     "deploySlot": 460565184,
     "deployedAt": "2026-10-23T19:39:39.000Z",
-    "lastUsedAt": "2026-12-23T15:18:03.000Z"
+    "lastUsedAt": "2026-12-24T12:11:04.000Z"
    },
    "mLCzffjGP4UsUKEhfHND16dZUdJLwZv3LWAR55SwU6D": {
     "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
@@ -4460,7 +4692,7 @@
     "name": null,
     "deploySlot": 465817682,
     "deployedAt": "2026-11-05T19:08:17.000Z",
-    "lastUsedAt": "2026-12-23T18:46:34.000Z"
+    "lastUsedAt": "2026-12-24T15:26:06.000Z"
    },
    "SPURp82qAR9nvzy8j1gP31zmzGytrgDBKcpGzeGkka8": {
     "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
@@ -4476,7 +4708,7 @@
     "name": null,
     "deploySlot": 420361974,
     "deployedAt": "2026-05-17T15:18:09.000Z",
-    "lastUsedAt": "2026-12-23T18:46:34.000Z"
+    "lastUsedAt": "2026-12-24T15:17:12.000Z"
    },
    "FoRTUqpCaR3MYs2VFYuQNkzfJruzDWxxiJEGk9bFhib7": {
     "key": "CDFU8tEWsVU2ZMiek57Sgk3Huha2yBNcSHLAts3V3Cbf",
@@ -4492,7 +4724,7 @@
     "name": null,
     "deploySlot": 420381664,
     "deployedAt": "2026-05-17T17:28:44.000Z",
-    "lastUsedAt": "2026-12-23T18:25:02.000Z"
+    "lastUsedAt": "2026-12-24T14:53:17.000Z"
    },
    "UMnFStVeG1ecZFc2gc5K3vFy3sMpotq8C91mXBQDGwh": {
     "key": "B6dmr2UAn2wgjdm3T4N1Vjd8oPYRRTguByW7AEngkeL6",
@@ -4548,7 +4780,7 @@
     "name": null,
     "deploySlot": 468053942,
     "deployedAt": "2026-11-11T08:19:51.000Z",
-    "lastUsedAt": "2026-12-23T18:46:46.000Z"
+    "lastUsedAt": "2026-12-24T15:17:44.000Z"
    },
    "REALKVQcx2GMAyY46MUN3aTXG9xy1pXKRwPEC2swRpd": {
     "key": "EmEa9b4yGffixdeFQ9zoyB3V5D9PZAbcE79mfwXb3bhs",
@@ -4582,21 +4814,13 @@
     "deployedAt": "2025-08-27T19:07:54.000Z",
     "lastUsedAt": "2026-12-23T00:14:26.000Z"
    },
-   "Exex3nkLcxMFASH75gudot5ZSQXUMRc8BrYaYHTDJrt4": {
-    "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
-    "programData": "2h6s8pMk8gT2GMg1WMYqv4QvFhGriDbSodiVN9SyXs4A",
-    "name": null,
-    "deploySlot": 471894256,
-    "deployedAt": "2026-11-20T21:50:56.000Z",
-    "lastUsedAt": "2026-12-23T18:33:09.000Z"
-   },
    "7P6rUNQRi8aPCjn4iJXauWCYhrXCjdFhKveq8VnswUpg": {
     "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
     "programData": "2puhUhqiNvwomcBhmuX75PYU77SDN53fpbycjoD137pY",
     "name": null,
     "deploySlot": 362516351,
     "deployedAt": "2025-08-25T23:40:25.000Z",
-    "lastUsedAt": "2026-12-23T18:55:39.000Z"
+    "lastUsedAt": "2026-12-24T01:52:32.000Z"
    },
    "8Y8UQsHEvkJszdrgxh4rVPNPzr5gfY6HYtchBPeG46WN": {
     "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
@@ -4605,14 +4829,6 @@
     "deploySlot": 366360952,
     "deployedAt": "2025-09-12T16:07:50.000Z",
     "lastUsedAt": "2026-07-28T13:44:51.000Z"
-   },
-   "CV2s8jsYhx9th8pyZ4pN7apLELAB42e5j4XqWhqTdWCm": {
-    "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
-    "programData": "3dwWvBSYW9Puf6f8cWdr9EXKJNh4owt2tMkViMGmLQPS",
-    "name": null,
-    "deploySlot": 471894272,
-    "deployedAt": "2026-11-20T21:51:00.000Z",
-    "lastUsedAt": "2026-12-23T18:50:06.000Z"
    },
    "57qcS4gUFtDgLFJ44eycqBfQFoVgkKHM8UYHtaVK28wm": {
     "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
@@ -4693,14 +4909,6 @@
     "deploySlot": 362385354,
     "deployedAt": "2025-08-25T09:19:26.000Z",
     "lastUsedAt": "2026-07-28T13:44:09.000Z"
-   },
-   "off43sBHBsmWTU6VbfwKYCNwyJ4rSDhunYvz3QL7bF9": {
-    "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
-    "programData": "91mchtYz4fc6MhPq4ixK7dsz3MeGPTRYMEdu71HyZPgb",
-    "name": null,
-    "deploySlot": 476075220,
-    "deployedAt": "2026-12-01T07:06:06.000Z",
-    "lastUsedAt": "2026-12-23T18:50:06.000Z"
    },
    "EKyBTYcVaMGYocE7gTa1awNrnfxmzfa1LVjA6CfevsNd": {
     "key": "GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf",
@@ -4828,7 +5036,79 @@
     "name": null,
     "deploySlot": 358781452,
     "deployedAt": "2025-08-08T23:23:19.000Z",
-    "lastUsedAt": "2026-12-23T15:41:31.000Z"
+    "lastUsedAt": "2026-12-24T07:22:27.000Z"
+   },
+   "hydHwdP54fiTbJ5QXuKDLZFLY5m8pqx15RSmWcL1yAJ": {
+    "key": "6km771wAtWmH16R8fsRp8zEUduDFPF1vtEXWTx4buiWZ",
+    "programData": "HyNaFx5UqGrAJMdSdUvD3wWCAaeSupdsXqMxcPTLhDMn",
+    "name": null,
+    "deploySlot": 436144640,
+    "deployedAt": "2026-07-30T11:37:44.000Z",
+    "lastUsedAt": "2026-12-24T15:29:31.000Z"
+   },
+   "smakEnVFKFy2fZG25bESNBgWuR6ZRnW1697qFZk4RTF": {
+    "key": "F6qazjHEsMwHowDpLEVbwyJrtczPBecgYtFFTeptz862",
+    "programData": "ASPTTbMXiY9CR8BG9YpPcxdm7RnJ9a8bH3CX6CPQg2FW",
+    "name": null,
+    "deploySlot": 315625055,
+    "deployedAt": "2025-01-22T11:07:06.000Z",
+    "lastUsedAt": "2026-07-28T13:42:42.000Z"
+   },
+   "5yy9SoGXXE9gFqADQwn4Bafkq1aAUgqXpeuCF2ozSbwy": {
+    "key": "BQoUfnC2UGfzgv9joUhNZ9BoPaXbPifs3WDR7pV5DFXm",
+    "programData": "9phLXeiKVpFRYNj337ymVzKKERS8P6VdLxBHM54cbM4y",
+    "name": null,
+    "deploySlot": 306679296,
+    "deployedAt": "2024-12-10T22:01:58.000Z",
+    "lastUsedAt": "2026-07-28T13:42:21.000Z"
+   },
+   "dijkbkCAKfFTCxQg3u1pg82gVU1jJGHBBRcteD11mBu": {
+    "key": "BBvfpKqYovhzEjS4Ch1xZXFdxkaoUiXsujR9kgN1t8iR",
+    "programData": "7btzN5NEjnZqdQECwT88XhixeGnZjz5YKqjYGYKxKE5z",
+    "name": null,
+    "deploySlot": 466119099,
+    "deployedAt": "2026-11-06T13:02:40.000Z",
+    "lastUsedAt": "2026-12-24T15:29:32.000Z"
+   },
+   "W1LDCARDa67SPBG7TFpQivHnEZXRtxCFP13ysEd1bWR": {
+    "key": "UPgd1zNpfgYRRcudZyubhKPrrYKL7vKRmw25SR6qto5",
+    "programData": "ZPohBgEg9SHDM41zeaehnY64efUzDFfpNG7KV57EDis",
+    "name": null,
+    "deploySlot": 478776837,
+    "deployedAt": "2026-12-07T23:43:38.000Z",
+    "lastUsedAt": "2026-12-24T15:29:32.000Z"
+   },
+   "z1Ro6bPge2Wzm2piFqNVhTMuvqXDYWE8QrzRp6YDVBp": {
+    "key": "UPgd1zNpfgYRRcudZyubhKPrrYKL7vKRmw25SR6qto5",
+    "programData": "5dF3deQ2MvFa36pMQARiV7eoegnQ28kd22LnMzsZXmB7",
+    "name": null,
+    "deploySlot": 421418374,
+    "deployedAt": "2026-05-22T12:27:26.000Z",
+    "lastUsedAt": "2026-07-28T13:42:57.000Z"
+   },
+   "BFPExnB6J5ghu98dScxn8HZXP65mVapdZsR8iAM3arZF": {
+    "key": "UPgd1zNpfgYRRcudZyubhKPrrYKL7vKRmw25SR6qto5",
+    "programData": "GksXb4Yjyovvh94BnBDR7d1UQJYyTy68Asq7C4LCT12W",
+    "name": null,
+    "deploySlot": 315020068,
+    "deployedAt": "2025-01-19T14:38:53.000Z",
+    "lastUsedAt": "2026-07-28T13:43:38.000Z"
+   },
+   "4S4vn2PZubb8BukEJsXEGdcuTYCgnnwaaona6YMLM4dS": {
+    "key": "B8QbApqemf987jBEusvtc9vFnpsnDFNm1mQRmZtjv4wV",
+    "programData": "H9ji7qwWfT5EXwqkGMTPFBvYEZCui115FCDBFNkEQ1LZ",
+    "name": null,
+    "deploySlot": 347741992,
+    "deployedAt": "2025-06-19T04:06:56.000Z",
+    "lastUsedAt": "2026-12-24T13:34:01.000Z"
+   },
+   "QygzBTVkiqrY9JjSmaq2EVdeSMcp5fBdEWFnKBtQrRz": {
+    "key": "DYAK4jpwhbScSpU9wCmDnUdWrK3zeNzefGYLqHQPzwEe",
+    "programData": "DWN5VgyEJAKHnxTAURBKCa9iWedA8t24NWx1JfzcZrLD",
+    "name": null,
+    "deploySlot": 383105156,
+    "deployedAt": "2025-11-28T14:24:43.000Z",
+    "lastUsedAt": "2026-07-28T13:43:50.000Z"
    },
    "HARVSXaBpt1TuD4PvqnscCQLzAWgDzGpkDadr76a489L": {
     "key": "Dv7TZA3MMEAkmwvnkhq9T6Rg7T2xWBSFDgwndJzCximb",
@@ -4836,7 +5116,7 @@
     "name": null,
     "deploySlot": 351088718,
     "deployedAt": "2025-07-04T14:58:39.000Z",
-    "lastUsedAt": "2026-12-23T17:03:10.000Z"
+    "lastUsedAt": "2026-12-24T13:59:27.000Z"
    },
    "xRayKBTwoDMpH5dzAJF8cnsL81BHq7iEfVyscmw8GjC": {
     "key": "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ",

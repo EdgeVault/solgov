@@ -21,6 +21,7 @@ export type Route =
   | { page: 'charts'; view: ChartsView }
   | { page: 'daos' }
   | { page: 'outside' }
+  | { page: 'staked' }
   | { page: 'drift' }
   | { page: 'about' }
   | { page: 'not-found'; path: string };
@@ -30,7 +31,7 @@ export type ChartsView = 'exploits' | 'money' | 'governance' | 'chains';
 export type Go = (path: string, opts?: { replace?: boolean }) => void;
 
 // Tabs of one page swap in place. Anything else is a new page, which rises a little as it arrives.
-const group = (r: Route) => (r.page === 'use' || r.page === 'changes' ? 'activity' : r.page === 'charts' ? 'charts' : r.page === 'home' || r.page === 'outside' ? 'list' : null);
+const group = (r: Route) => (r.page === 'use' || r.page === 'changes' ? 'activity' : r.page === 'charts' ? 'charts' : r.page === 'home' || r.page === 'outside' || r.page === 'staked' ? 'list' : null);
 const kindOf = (a: Route, b: Route) => (group(a) && group(a) === group(b) ? 'tab' : 'page');
 
 function parseRoute(pathname: string): Route {
@@ -50,7 +51,7 @@ function parseRoute(pathname: string): Route {
   if (parts.length === 1 && parts[0] === 'exploits') return { page: 'charts', view: 'exploits' };
   if (parts.length === 1 && parts[0] === 'activity') return { page: 'use' };
   if (parts.length === 1 && parts[0] === 'drift-2026') return { page: 'drift' };
-  if (parts.length === 1 && (parts[0] === 'changes' || parts[0] === 'about' || parts[0] === 'daos' || parts[0] === 'outside')) return { page: parts[0] };
+  if (parts.length === 1 && (parts[0] === 'changes' || parts[0] === 'about' || parts[0] === 'daos' || parts[0] === 'outside' || parts[0] === 'staked')) return { page: parts[0] };
   return { page: 'not-found', path: pathname };
 }
 

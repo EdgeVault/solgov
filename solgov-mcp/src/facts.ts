@@ -1,6 +1,7 @@
 // Facts about one protocol, worked out from the live state. Shared by the MCP server and the website so
 // both always give the same answer. No network access and no server imports here.
 
+import { internalOnly } from '../../public-dashboard/src/lib/eventWords';
 import type { AdminWatch, LiveDataResult, PendingUpgrade, SpendingLimit } from '../../public-dashboard/src/hooks/useLiveData';
 
 // ---- Pending proposals ----------------------------------------------------------------------------
@@ -55,7 +56,7 @@ export const pendingKind = (x: PendingUpgrade): string =>
 // The daily check used to log a reminder whenever an authority differed from its own stored value. Those
 // rows are not changes, so they are left out of every change list.
 export const isChangeEvent = (e: { type?: string; detail?: string }): boolean =>
-  e.type !== 'Watching' && !/authority MISMATCH:|upgrade key is not the expected one/i.test(e.detail ?? '');
+  e.type !== 'Watching' && !internalOnly({ type: e.type ?? '', detail: e.detail }) && !/authority MISMATCH:|upgrade key is not the expected one/i.test(e.detail ?? '');
 
 // Newest first.
 export function exploitsFor<H extends { date: string; protocol: string; affectedProtocols?: string[] }>(name: string, solanaHacks: H[]): H[] {

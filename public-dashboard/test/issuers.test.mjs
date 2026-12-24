@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false, hmr: false }, appType: 'custom', logLevel: 'error' });
 test.after(() => vite.close());
-const { isIssuers, keySay, oneKey, onExchanges } = await vite.ssrLoadModule('/src/lib/issuers.ts');
+const { isIssuers, keySay, oneKey, onExchanges, sharedKeys } = await vite.ssrLoadModule('/src/lib/issuers.ts');
 const { OUTSIDE, SHARES } = await vite.ssrLoadModule('/src/data/issuers.ts');
 const { logoSrc } = await vite.ssrLoadModule('/src/lib/logos.ts');
 const saved = JSON.parse(readFileSync(new URL('../src/data/issuers-snapshot.json', import.meta.url), 'utf-8'));
@@ -40,4 +40,17 @@ test('one key counts only when an ordinary key is enough on its own', () => {
 test('where a token sits is added up from the exchanges, largest first', () => {
   const s = { exchanges: [{ name: 'A', tokens: [{ symbol: 'USDC', usd: 1 }] }, { name: 'B', tokens: [{ symbol: 'USDC', usd: 5 }, { symbol: 'SOL', usd: 9 }] }] };
   assert.deepEqual(onExchanges(s, 'USDC'), [{ name: 'B', usd: 5 }, { name: 'A', usd: 1 }]);
+});
+
+test('a key counts as shared when it reaches two tokens, and keys over the same tokens are one row', () => {
+  const k = (address) => ({ address, kind: 'key' }), t = (symbol, usd, o) => ({ symbol, mint: symbol, usd, create: null, freeze: null, takeBack: null, pause: null, ...o });
+  const rows = sharedKeys([
+    t('A', 5, { create: k('one'), freeze: k('two') }), t('B', 7, { freeze: k('two'), takeBack: k('one') }),
+    t('C', 1, { create: { address: 'p', kind: 'program', by: k('three') }, pause: k('alone') }), t('D', 2, { takeBack: k('three') }),
+    t('E', 9, { create: { address: 'm', kind: 'multisig', m: 2, n: 3 } }), t('F', 9, { create: { address: 'm', kind: 'multisig', m: 2, n: 3 } }),
+  ]);
+  assert.deepEqual(rows.map((r) => [r.keys, r.tokens.map((x) => x.symbol), r.can.map((c) => `${c.what.join('+')}: ${c.tokens.map((x) => x.symbol).join()}`)]), [
+    [['one', 'two'], ['B', 'A'], ['freeze: B,A', 'create more: A', 'take back: B']],
+    [['three'], ['D', 'C'], ['change the program: C', 'take back: D']],
+  ]);
 });

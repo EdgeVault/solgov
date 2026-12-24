@@ -17,6 +17,7 @@ import { readAccounts, type ReadAccount } from './utils/rpc-read';
 import { TOKEN_2022_PROGRAM, TOKEN_PROGRAM } from './utils/token-accounts';
 import { tokenPrices, WSOL } from './utils/token-prices';
 import { vaultPda } from './utils/vault-pda';
+import { WATCH_LIST } from './watch-list';
 
 export const ISSUERS_FILE = path.join(__dirname, '..', 'data', 'issuers.json');
 const SYSTEM = '11111111111111111111111111111111';
@@ -51,6 +52,20 @@ export const OUTSIDE: Outside[] = [
   { symbol: 'XAUt0', mint: 'AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P' },
   { symbol: 'USDY', mint: 'A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6' },
   { symbol: 'USDS', mint: 'USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA', llama: '209' },
+  { symbol: 'JAAA', mint: 'AAAJXeGjpKu7W3X4QTSU4pm1Wbj4G2LPcdg7A6xJLLyG' },
+  { symbol: 'SQUSD', mint: '8D9XrAWLNHYY3skSrpgkcwrr3zTp7Jr5pkiQyjfsiv7t', llama: '466' },
+  // USD.infra, XO and USDK are made by locking a token called M, which is left out so nothing counts twice.
+  { symbol: 'USD.infra', mint: 'dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL', llama: '497' },
+  { symbol: 'ZEC', mint: 'A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS' },
+  { symbol: 'HYPE', mint: '98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g' },
+  { symbol: 'CFUSD', mint: '9Qh5igeYVb9ZC6s6BfNaffycTiNTqv9KhL432LdqyT4Y', llama: '499' },
+  { symbol: 'USDB', mint: 'ENL66PGy8d8j5KNqLtCcg4uidDUac5ibt45wbjH9REzB', llama: '439' },
+  { symbol: 'USDtb', mint: '8yXrtJ54jZtE84xEBzTESKuegjcAkAuDrdAhRd8i8n3T', llama: '221' },
+  { symbol: 'nOPAL', mint: 'GArhnnDj3GYhmQeApKVXaRv4TQFwhPcs3SNF6FXsTeXq' },
+  { symbol: 'XO', mint: 'xoUSDq85Rjsb6SbUwJyreFgeWQvxdkT7R3c3g7s6p5Y', llama: '496' },
+  { symbol: 'USDK', mint: 'usdkbee86pkLyRmxfFCdkyySpxRb5ndCxVsK2BkRXwX', llama: '498' },
+  { symbol: 'TAKO', mint: 'He1ZD1o5WTUCHz5QoVMSdfhZjyqecVgYK75TUg95rnhL', llama: '470' },
+  { symbol: 'ACRED', mint: 'FubtUcvhSCr3VPXEcxouoQjKQ7NWTCzXyECe76B7L3f8' },
 ];
 // Families of tokenised shares. One token stands for the family, which shares its freeze and take-back keys.
 export const SHARES: Outside[] = [
@@ -58,16 +73,23 @@ export const SHARES: Outside[] = [
   { symbol: 'Ondo stocks', mint: 'Fz9edBpaURPPzpKVRR1A8PENYDEgHqwx5D5th28ondo' },
   { symbol: 'Backpack Securities', mint: 'SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb' },
 ];
-// Squads multisigs behind the keys above. The vault address is worked out again on every read, so a wrong
-// pairing is never shown.
+// Squads multisigs behind the keys above, beside every one solgov already watches. The vault addresses are
+// worked out again on every read, so a wrong pairing is never shown.
 const MULTISIGS = [
+  ...WATCH_LIST.filter(w => w.type === 'v4').map(w => w.address),
   'CrzPtmcfAGwkCsDfnoEbGHSRsWPiVEiPmryXShy9sfsz', 'Aht5ivj7NnZvAJVKshuMaoaC9hq2FiBiST4fccYaNAn5', '4kw74JZfQSg7wtvZc5h2Guozayb3UUzNiuy8eZUEcqPj', // USD.AI
   '7AyrFeSL72DCB98knQh33hHre1sUmBAQodwmHfX5qP7D', // Ethena
   'CDCCa8yPj9eyE57ZT4NJ1pbNdeFCcJEoTyy4UjNbC3pF', // Ondo
   'BiFqKEtVL9iv2ZYBw4oE7qFysftof69G6N5LTpQ7xitp', // Tether Gold
   '94dzESDV7TjWWmvbY8YLE5AS7LNWfcBELHtndtErQ7gg', // Backpack Securities
+  '2W6Gveri4NKVP9P7rczVQFa4b9xGQStmBwyewRbMBKmU', // USD.infra
+  'E57YnXh1LBFDiDh1TrqnfxrVLbzDHXbu5Nuu88zZsC5L', 'BKEgAKFUBAYee5JuTAf6HjMHAiFLqvNtAKxxZb5aay5F', // M0, which USD.infra and USDK are built on
+  'EyP54gErz7Z5t1ifLnr8DnKhxuK8zReKoS1bDVJPBe4W', // Omni Bridge, which makes ZEC
   'A43j4x8mTpJ1rNjCnNR7NRtKx98PHDnzT2rFZuzZn2RJ', // bbSOL
   '5c8Q4BUTauE4mw7M38ujniEk11Y8hHfAsGWMdhXnby6i', // BGSOL
+  '8PifZPW86wSNkoDrEm3n2DHLaekBNUUXYr1VXAPjtkDx', // PSOL
+  'EMg4PraoC3Wr4JPjpHzxoYved8YjZtKYQgZwv2BNonLZ', // vSOL
+  'GRe1iCBEeAMdEeFmEMavgXJE8Uk8tU82pyxZ4iXXAD1v', // pdSOL and hyloSOL
 ];
 // Program-held keys whose account has no data of its own, with the program that uses them.
 const RUN_BY: Record<string, string> = {
@@ -75,6 +97,16 @@ const RUN_BY: Record<string, string> = {
   H2UbwLLJAen1W2z6oRCYqZCFo6BidkU4QFDw2eWxL9W4: '8j1GB7MJ1xkbNnaHTboTGynzqQQbYfaRqKFh3NN67Q87',
   HJT2TXrhbWta2ax7V86vcnmX7ZmAVzua4v2yrGwchXB7: 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm',
   DtE4jDNfrKXmPs3ghBbdtZpP5CmYA5vaVDkZyZzgbr5f: 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm',
+  Hds6p3AKSNTNTD7G4GrJPcRus2uAcf7WLcPbD4rgKu88: 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm', // SQUSD
+  EsZgWUDCthE3qZfYN3UxRbwdDfq8JtHkiuXF5TMBn9Jx: 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm',
+  '9kLUd9q4PpfwJ6DvhX3Xxh3rpW3mjBq9GXVV8zMtzKy8': 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm', // USDB
+  ErBQLk8m3xXRkAUuGFFRfKLt9bCFusKH9nnhXdjbxMi9: 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm',
+  '4QS7Jm31ktDzZxxSinFrV7GhgzzxhigkE8vyqUqnDJjQ': 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm', // TAKO
+  CA868DLFPmF5ThXERwVmqHR1Z1DLgvZqSwvVDm1oNczt: 'BkP8vo1p69Wj1ZfduswNvyQvKEaMpRtXFY1bYdSmaQVm',
+  Am4facCvkQkHjwSArPX8Jqxs1ss14XMoC8JkTV3BDG95: 'mextzNVPUbLbvyBwqBqnC5J1SSwjDLjjR4yppf6EBzc', // USD.infra
+  C9eLDmptrnMxFb5QB3J4QuRFYjZFba7393ncm9cM7ot7: 'extaykYu5AQcDm3qZAbiDN3yp6skqn6Nssj7veUUGZw', // USDK
+  FvULawNPGBbuwYus74ECaQoV1oH9Tk6XPN7VPN51NYds: 'dahPEoZGXfyV58JqqH85okdHmpN8U2q8owgPUXSCPxe', // ZEC
+  '3X46pk5u5gLfppNRyPF5PcKyuHYrA2pHnyJK5HRLPzfi': 'NttMjdaP1RnzrqFMjspEBaqRv7N2X2JTbVmLMSXGHhK', // HYPE
 };
 // SOL that exchanges have staked for their customers through a stake pool.
 const POOLS = [
@@ -89,6 +121,8 @@ const ALSO: Record<string, string> = {
   RENDER: 'rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof', BONK: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', RAY: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R', PYTH: 'HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3',
 };
 const SLUGS: Record<string, string> = { 'binance-cex': 'Binance', bitget: 'Bitget', bybit: 'Bybit', okx: 'OKX', gate: 'Gate', 'backpack-exchange': 'Backpack', mexc: 'MEXC', kucoin: 'KuCoin', bitfinex: 'Bitfinex', bingx: 'BingX', bitstamp: 'Bitstamp', swissborg: 'SwissBorg' };
+// These publish no list of wallets that solgov can read, so DefiLlama's own split is used for them.
+const SPLIT: Record<string, string> = { Bybit: 'bybit', MEXC: 'mexc', BingX: 'bingx' };
 
 const CIRCLE = {
   code: { bridge: ['CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC', 'CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe'], gateway: ['GATEwy4YxeiEbRJLwB6dXgg7q61e6zBPrMzYj5h1pRXQ', 'GATEm5SoBJiSw1v2Pz1iPBgUYkXzCUJ27XSXhDfSyzVZ'] },
@@ -99,7 +133,7 @@ const circlePda = (seeds: (string | Buffer)[], program: string) => PublicKey.fin
 const LOCAL_USDC = circlePda(['local_token', new PublicKey(OUTSIDE[0].mint).toBuffer()], CIRCLE.code.bridge[1]);
 const MESSAGES = circlePda(['message_transmitter'], CIRCLE.code.bridge[0]);
 
-export interface Key { address: string; kind: 'multisig' | 'key' | 'program'; m?: number; n?: number; wait?: number; signers?: Partial<Record<'key' | 'program' | 'multisig', number>>; by?: Key | null } // by: null when the code can't be changed
+export interface Key { address: string; kind: 'multisig' | 'key' | 'program'; m?: number; n?: number; wait?: number; multisig?: string; signers?: Partial<Record<'key' | 'program' | 'multisig', number>>; by?: Key | null } // by: null when the code can't be changed
 export interface IssuedToken { symbol: string; mint: string; usd: number | null; everywhere: number | null; supply: number; create: Key | null; freeze: Key | null; takeBack: Key | null; pause: Key | null; paused: boolean; readAt: string }
 export interface ExchangeHeld { name: string; usd: number; wallets: number | null; tokens: { symbol: string; usd: number }[]; readAt: string }
 export interface ExchangePool { symbol: string; exchange: string; usd: number; manager: Key; readAt: string }
@@ -114,6 +148,7 @@ const ordinary = (a: string) => PublicKey.isOnCurve(new PublicKey(a).toBytes());
 const isToken = (owner: string) => owner === TOKEN_PROGRAM || owner === TOKEN_2022_PROGRAM;
 const EXT = { permanentDelegate: 12, pausable: 26 };
 const SPL_MULTISIG_SIZE = 355;
+const VAULTS = [0, 1, 2, 3];
 
 export function decodeMint(d: Buffer) {
   const out = { supply: Number(d.readBigUInt64LE(36)) / 10 ** d[44], decimals: d[44], create: d.readUInt32LE(0) ? keyAt(d, 4) : null, freeze: d.readUInt32LE(46) ? keyAt(d, 50) : null, takeBack: null as string | null, pause: null as string | null, paused: false };
@@ -137,8 +172,7 @@ export async function readKeys(conn: Connection, addresses: string[]): Promise<M
   for (const [address, v] of await need(conn, MULTISIGS)) {
     if (v?.owner !== SQUADS_V4) continue;
     const [ms] = multisig.accounts.Multisig.fromAccountInfo({ data: v.data } as any);
-    const vault = vaultPda(address);
-    squads.set(vault, { address: vault, kind: 'multisig', m: ms.threshold, n: ms.members.filter(x => x.permissions.mask & 2).length, wait: ms.timeLock });
+    for (const i of VAULTS) { const vault = vaultPda(address, i); squads.set(vault, { address: vault, kind: 'multisig', multisig: address, m: ms.threshold, n: ms.members.filter(x => x.permissions.mask & 2).length, wait: ms.timeLock }); }
   }
   const accounts = await need(conn, addresses);
   const signers = [...accounts.values()].flatMap(v => (v && isToken(v.owner) && v.space === SPL_MULTISIG_SIZE ? decodeTokenMultisig(v.data).signers : []));
@@ -162,7 +196,7 @@ export async function readKeys(conn: Connection, addresses: string[]): Promise<M
 }
 
 // Who can change the code of each program, or null when nobody can.
-async function codeOwners(conn: Connection, programs: string[]): Promise<Map<string, string | null>> {
+export async function codeOwners(conn: Connection, programs: string[]): Promise<Map<string, string | null>> {
   const heads = await need(conn, programs, 36);
   const data = new Map([...heads].flatMap(([p, v]) => (v?.owner === LOADER ? [[p, at(v.data, 4)] as const] : [])));
   const read = await need(conn, [...data.values()], 45);
@@ -212,7 +246,15 @@ async function readCircle(conn: Connection): Promise<IssuersSnapshot['circle']> 
 }
 
 const LEAST_SHOWN = 0.5e6, SHOWN = 8, LEAST_EXCHANGE = 25e6;
-async function readExchanges(conn: Connection, prices: Map<string, { price: number }>): Promise<ExchangeHeld[]> {
+// DefiLlama's latest split of what an exchange holds on Solana, with token names written the way they are here.
+export function lastSplit(protocol: any, known: string[]): { symbol: string; usd: number }[] {
+  const days = protocol?.chainTvls?.Solana?.tokensInUsd, last = Array.isArray(days) ? days[days.length - 1]?.tokens : null;
+  if (!last) throw new Error('no split for Solana');
+  const name = new Map([...known, 'mxSOL'].map(s => [s.toUpperCase(), s]));
+  return Object.entries<number>(last).map(([s, usd]) => ({ symbol: name.get(s.toUpperCase()) ?? s, usd: Math.round(usd) }));
+}
+
+async function readExchanges(conn: Connection, prices: Map<string, { price: number }>, before: ExchangeHeld[]): Promise<ExchangeHeld[]> {
   const book: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(__dirname, 'exchange-wallets.json'), 'utf-8'));
   const symbols = new Map([...[...OUTSIDE, ...POOLS].map(t => [t.mint, t.symbol] as const), ...Object.entries(ALSO).map(([s, m]) => [m, s] as const)]);
   const mints = [...symbols.keys()], info = await need(conn, mints), sol = prices.get(WSOL)?.price;
@@ -234,10 +276,16 @@ async function readExchanges(conn: Connection, prices: Map<string, { price: numb
   }
   const readAt = new Date().toISOString();
   const listed: any[] = await json('https://api.llama.fi/protocols');
+  const split = new Map<string, { symbol: string; usd: number }[]>();
+  for (const [name, slug] of Object.entries(SPLIT)) {
+    try { split.set(name, lastSplit(await json(`https://api.llama.fi/protocol/${slug}`), [...symbols.values()])); }
+    catch (e: any) { console.error(`  ${name} split not read: ${String(e?.message).slice(0, 80)}`); split.set(name, before.find(b => b.name === name)?.tokens ?? []); }
+  }
   return listed.flatMap(p => {
     const usd = Number(p.chainTvls?.Solana ?? 0), name = SLUGS[p.slug];
     if (!name || usd < LEAST_EXCHANGE) return [];
-    const tokens = [...(held.get(name) ?? [])].filter(([, v]) => v >= LEAST_SHOWN).map(([symbol, v]) => ({ symbol, usd: Math.round(v) })).sort((a, b) => b.usd - a.usd).slice(0, SHOWN);
+    const all = split.get(name) ?? [...(held.get(name) ?? [])].map(([symbol, v]) => ({ symbol, usd: Math.round(v) }));
+    const tokens = all.filter(t => t.usd >= LEAST_SHOWN).sort((a, b) => b.usd - a.usd).slice(0, SHOWN);
     return [{ name, usd: Math.round(usd), wallets: book[name]?.length ?? null, tokens, readAt }];
   }).sort((a, b) => b.usd - a.usd);
 }
@@ -265,7 +313,7 @@ export async function scanIssuers(conn: Connection, before: IssuersSnapshot | nu
   const t = await part('tokens', () => readTokens(conn, prices), { tokens: before?.tokens ?? [], shares: before?.shares ?? [], decimals: new Map() });
   const circle = await part('circle', () => readCircle(conn), before?.circle ?? null);
   const pools = await part('pools', () => readPools(conn, prices.get(WSOL)?.price ?? 0), before?.pools ?? []);
-  const exchanges = await part('exchanges', () => readExchanges(conn, prices), before?.exchanges ?? []);
+  const exchanges = await part('exchanges', () => readExchanges(conn, prices, before?.exchanges ?? []), before?.exchanges ?? []);
   // A price that didn't come through keeps the last amount.
   const tokens = t.tokens.map(x => (x.usd === null ? { ...x, usd: before?.tokens.find(b => b.mint === x.mint)?.usd ?? null } : x));
   return { scannedAt: new Date().toISOString(), tokens, shares: t.shares, circle, pools, exchanges, failed };

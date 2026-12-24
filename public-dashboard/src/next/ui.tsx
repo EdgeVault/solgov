@@ -181,6 +181,7 @@ export function Rest({ onClick }: { onClick: () => void }) {
 export const LIST_NAV = [
   { href: '/', label: 'Solana protocols' },
   { href: '/outside', label: 'Money from outside' },
+  { href: '/staked', label: 'Staked SOL' },
 ]
 
 export const CHANGES_NAV = [
@@ -245,8 +246,8 @@ export function EventText({ e, part }: { e: Pick<EventView, 'type' | 'label' | '
   }
   return (
     <>
-      <span className="t">{e.label}</span>
-      {on}
+      <span className="t">{e.label}{e.detail && !on ? '.' : ''}</span>
+      {on}{e.detail && on ? '.' : null}
       {e.detail ? <span className="x"> {e.detail}</span> : null}
     </>
   )

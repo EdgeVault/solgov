@@ -6,8 +6,8 @@ import { EventText, Strip } from './ui'
 
 const KINDS = [
   { k: 'all', label: 'Everything' },
-  { k: 'settings', label: 'Signers, approvals and timelocks' },
-  { k: 'code', label: 'Program upgrades' },
+  { k: 'settings', label: 'Signers, settings and keys' },
+  { k: 'code', label: 'Code updates' },
   { k: 'activity', label: 'Proposals' },
 ] as const
 const START = 6

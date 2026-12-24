@@ -1,8 +1,9 @@
-// Activity: what is waiting to run, what just changed, and how each multisig has been used. A row opens for
+// Activity: which proposals are open, what just changed, and how each multisig has been used. A row opens for
 // the rest of its counts. The signers that teams share between their own multisigs are drawn at the end.
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { GovActivityEntry, IndependenceGroup } from '../hooks/useLiveData'
-import { fmtDate, hours, plural } from './fmt'
+import { fmtDate, hours, joined, plural } from './fmt'
+import { times } from '../lib/eventWords'
 import { Fold } from './Fold'
 import { Logo } from './Logo'
 import { label } from './linkText'
@@ -48,7 +49,7 @@ function Waiting({ site }: { site: Site }) {
     <section className="sg-latest" aria-labelledby="us-pe">
       <div className="h">
         <h2 className="sg-k" id="us-pe">
-          Waiting to run
+          Open proposals
         </h2>
         {items.length > 6 ? (
           <button type="button" className="sg-clear" onClick={() => setAll(!all)}>
@@ -84,6 +85,14 @@ function Waiting({ site }: { site: Site }) {
   )
 }
 
+// "Code of DLMM and Zap updated". One program can be updated twice in a day, so each is named once.
+function codeUpdated(parts: string[]): string {
+  const names = [...new Set(parts)]
+  const n = names.length === 1 && parts.length > 1 ? ` ${times(parts.length)}` : ''
+  if (names.includes('')) return `Code updated${n}`
+  return names.length > 3 ? `Code of ${names.length} programs updated` : `Code of ${joined(names)} updated${n}`
+}
+
 export function Latest({ site, n = 5 }: { site: Site; n?: number }) {
   const list = useMemo(() => {
     const out: { e: EventView; parts: string[] }[] = []
@@ -91,7 +100,7 @@ export function Latest({ site, n = 5 }: { site: Site; n?: number }) {
       if (e.group === 'activity') continue
       const last = out[out.length - 1]
       // Several programs updated by one protocol on one day share a line.
-      if (last && e.group === 'code' && last.e.group === 'code' && e.slug && last.e.slug === e.slug && last.e.at.slice(0, 10) === e.at.slice(0, 10)) last.parts.push(e.part ?? e.name)
+      if (last && e.group === 'code' && last.e.group === 'code' && e.slug && last.e.slug === e.slug && last.e.at.slice(0, 10) === e.at.slice(0, 10)) last.parts.push(e.part ?? '')
       else if (out.length === n) break
       else out.push({ e, parts: [e.part ?? ''] })
     }
@@ -115,7 +124,7 @@ export function Latest({ site, n = 5 }: { site: Site; n?: number }) {
               <span>
                 {e.slug ? <Link href={`/p/${e.slug}`}>{site.bySlug(e.slug)?.shortName ?? e.name}</Link> : <strong>{e.name}</strong>}
                 <small>
-                  {parts.length > 1 ? `${parts.length} programs updated` : e.group === 'code' ? (e.part ? `${e.part} code updated` : 'Code updated') : `${e.label}${e.part ? ` on ${e.part}` : ''}`}
+                  {e.group === 'code' ? codeUpdated(parts) : `${e.label}${e.part ? ` on ${e.part}` : ''}`}
                 </small>
               </span>
             </li>
@@ -190,7 +199,7 @@ export default function UsePage({ site }: { site: Site }) {
       <SubNav items={CHANGES_NAV} at="/activity" label="Activity" />
       <section className="sg-hero">
         <h1 className="sg-h1 small">Activity</h1>
-        <p className="sg-lede">See which changes are waiting to run, what changed lately and how busy each multisig is.</p>
+        <p className="sg-lede">See which changes have been proposed, what changed lately and how busy each multisig is.</p>
         <p className="sg-note">This used to be called GovWatch</p>
       </section>
       <div className="sg-pair watch">

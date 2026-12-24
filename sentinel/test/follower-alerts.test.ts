@@ -5,6 +5,7 @@ import type { MultisigSnapshot } from '../src/detectors/multisig-config';
 import { cardSvg } from '../src/utils/broadcast-card';
 import { changePost, multisigSay, notePost, programPost, scanPost, scanSay, whoIs } from '../src/utils/broadcast-text';
 import { sendPost } from '../src/utils/broadcast';
+import { addMove } from '../src/utils/key-move-posts';
 import { upgradeKeyChanged, upgradeKeyUnexpected } from '../src/utils/event-labels';
 import { alreadyReported } from '../src/utils/scan-merge';
 
@@ -61,8 +62,8 @@ test('a multisig someone asked to track never takes a protocol page or logo from
 
 test('lines from the scan become sentences', () => {
   assert.deepEqual(scanSay('🔄 kLend upgraded: 2026-12-20 10:00 GMT'), ['The code of kLend was updated at 2026-12-20 10:00 GMT']);
-  assert.deepEqual(scanSay(upgradeKeyChanged('kLend', key, 'IMMUTABLE')), ['The key that can replace kLend went from 7qipzLR9... to nobody (it can no longer be changed)']);
-  assert.deepEqual(scanSay(upgradeKeyUnexpected('kLend', key, 'Examp1eKxxxxxxxx')), ["The key that can replace kLend is Examp1eK... and solgov's record had 7qipzLR9..."]);
+  assert.deepEqual(scanSay(upgradeKeyChanged('kLend', key, 'IMMUTABLE')), ['The code of kLend can no longer be changed by anyone']);
+  assert.deepEqual(scanSay(upgradeKeyChanged('kLend', key, 'Examp1eKxxxxxxxx'), 'Kamino', k => (k === 'Examp1eK' ? 'Kamino vault (5 of 10 signers, 12h timelock)' : null)), ["The code of kLend is now controlled by Kamino's own 5 of 10 multisig"]);
   assert.deepEqual(scanSay('🚨 [CRITICAL] Signer used a cross-chain bridge\nSigner interacted with X\nSigner: abc...\n📅 2026-12-20'), ['Signer used a cross-chain bridge', 'Signer interacted with X', 'Signer: abc...', '2026-12-20']);
 });
 
@@ -84,11 +85,17 @@ test('what the listener already sent is not sent again by the scan', () => {
   assert.equal(alreadyReported('Threshold: 3 → 2', programs, new Set(['K'])), false);
 });
 
-test('program posts say what happened and who holds the key', () => {
-  const base = { label: 'x', programId: key, key: '<a>K</a>', does: 'holds user funds', at };
-  assert.match(programPost({ ...base, nobody: false, keyChanged: false }).html, /code of this program was updated[^]*holds user funds\nIt can be replaced by <a>K<\/a>/);
-  assert.match(programPost({ ...base, nobody: true, keyChanged: true, was: 'W' }).html, /can no longer be changed by anyone[^]*It was W/);
-  assert.doesNotMatch(programPost({ ...base, nobody: false, keyChanged: true }).html, /It was/);
+test('a code update says who controls the code', () => {
+  const base = { label: 'Kamino (kLend)', programId: key, does: 'holds user funds', at };
+  assert.match(programPost({ ...base, holder: 'Kamino vault (5 of 10 signers, 12h timelock)' }).html, /code of this program was updated[^]*holds user funds\nIts code is controlled by Kamino's own 5 of 10 multisig with a 12h timelock/);
+  assert.match(programPost({ ...base, holder: '7f11oe7N... (one ordinary wallet, not a multisig vault)' }).html, /controlled by one ordinary wallet \(7f11oe\.\.\.\)/);
+});
+
+test('programs that move to the same key are told together', () => {
+  const move = (id: string, name: string, from: string | null) => ({ protocol: 'x', to: key, holder: 'x vault (2 of 3 signers, no timelock)', from, severity: 'HIGH' as const, programs: [{ id, name, does: 'holds user funds' }], already: 4 });
+  const both = addMove(addMove(undefined, move('A', 'Main', 'old'), at.toISOString()), move('B', 'Settings', 'old'), at.toISOString());
+  assert.deepEqual([both.programs.map(p => p.name), both.from], [['Main', 'Settings'], 'old']);
+  assert.equal(addMove(both, move('C', 'Third', 'another'), at.toISOString()).from, null);
 });
 
 test('multisig events have a plain sentence', () => {

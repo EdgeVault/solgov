@@ -230,7 +230,7 @@ export function shortText(s: PathState): string {
   if (s.kind === 'immutable') return 'No upgrade key'
   const who = s.kind === 'single-key' ? '1 wallet' : s.groups ? `${s.groups.need}/${s.groups.sets.length} groups` : s.threshold && s.voters ? `${s.threshold}/${s.voters}` : 'Not recorded'
   const secs = s.timelockSeconds
-  if (secs != null && secs > 0) return `${who}${s.groups ? ',' : ' with'} ${fmtDuration(secs)} wait`
+  if (secs != null && secs > 0) return `${who}${s.groups ? ',' : ' with'} ${fmtDuration(secs).replace(/ (day|week|hour|minute)s$/, ' $1')} wait`
   if (secs === 0) return `${who} with no wait`
   // Versions without a timelock setting: the dashed bar shows it, and the quick view says it.
     if (/^N\/A/i.test(s.timelockText ?? '')) return `${who} with no wait`

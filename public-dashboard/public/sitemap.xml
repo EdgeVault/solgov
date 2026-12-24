@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://solgov.xyz/</loc></url>
   <url><loc>https://solgov.xyz/outside</loc></url>
+  <url><loc>https://solgov.xyz/staked</loc></url>
   <url><loc>https://solgov.xyz/map</loc></url>
   <url><loc>https://solgov.xyz/activity</loc></url>
   <url><loc>https://solgov.xyz/charts</loc></url>

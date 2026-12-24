@@ -270,7 +270,8 @@ async function main() {
       const diffs: string[] = [];
       if (c.role) {
         if (c.role.threshold !== onT) diffs.push(`threshold ${c.role.threshold}->${onT}`);
-        if (c.role.total !== onN) diffs.push(`members ${c.role.total}->${onN}`);
+        // Written as "3/6" where 6 can be every member or only those able to vote.
+        if (c.role.total !== onN && c.role.total !== onV) diffs.push(`members ${c.role.total}->${onN}`);
         if (c.role.timelock !== timelockLabel(onTl) && !(c.role.timelock === '24h' && onTl === 86400)) diffs.push(`timelock ${c.role.timelock}->${timelockLabel(onTl)}`);
       } else {
         if (e.threshold !== onT) diffs.push(`threshold ${e.threshold}->${onT}`);

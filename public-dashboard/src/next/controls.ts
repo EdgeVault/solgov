@@ -6,6 +6,8 @@ import { shortText } from './ChangePath'
 import type { PathState } from './ChangePath'
 import { plain, short } from './fmt'
 import type { PView, Site } from './model'
+import type { LiveProgramMoney } from '../lib/programmoney'
+import SNAPSHOT from '../data/program-money.json'
 
 export type Power = 'code' | 'settings' | 'limits' | 'pause' | 'treasury'
 export const POWERS: Record<Power, { title: string; sub: string }> = {
@@ -16,6 +18,9 @@ export const POWERS: Record<Power, { title: string; sub: string }> = {
   treasury: { title: 'Move its own money', sub: 'Treasury and collected fees' },
 }
 const ORDER = Object.keys(POWERS) as Power[]
+
+// The bundled reading stands in until the live one arrives.
+export const moneyRead = (site: Site) => site.live.liveProgramMoney ?? (SNAPSHOT as unknown as LiveProgramMoney)
 
 export interface Holder { id: string; name: string; path: PathState | null; sub: string; say: string; powers: Power[] }
 
@@ -77,6 +82,16 @@ export function holdersOf(p: PView, site: Site): Holder[] {
         else out.push({ id: x.authority, name: 'Another upgrade key', path: null, sub: short(x.authority), say: `Can replace the code of ${x.name}.`, powers: ['code'] })
       }
     }
+  }
+
+  // A program upgraded by an ordinary key pair that the lists above don't mention.
+  const read = moneyRead(site).programs
+  for (const x of p.programs) {
+    const key = read[x.id]?.key
+    if (!key?.wallet || key.address === p.authorityAddress) continue
+    const was = find(key.address)
+    if (was) give(was, 'code', `Can replace the code of ${x.name}.`)
+    else out.push({ id: key.address, name: `${x.name} upgrades`, path: null, sub: 'One wallet', say: `Can replace the code of ${x.name}.`, powers: ['code'] })
   }
 
   for (const t of site.live.liveAdminWatch?.targets.filter((x) => x.protocol === p.key) ?? []) {

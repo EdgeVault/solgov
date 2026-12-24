@@ -168,7 +168,7 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
     ],
     readAt: '2026-12-23',
   },
-  'Orca': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the Whirlpools program interface. Other Orca programs publish no interface and were not read.', readAt: READ },
+  'Orca': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the interfaces of the Whirlpools, Wave and Stake programs. The older Token Swap program publishes no interface and was not read.', readAt: READ },
   'Jupiter Agg': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the aggregator, DCA or limit order program interfaces.', readAt: READ },
   'Magic Eden': { kind: 'not-found', summary: 'No withdrawal limit or protocol pause found in the published program interfaces.', readAt: READ },
   'Nosana': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the published program interfaces.', readAt: READ },
@@ -195,7 +195,32 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   },
   'Manifest': { kind: 'not-found', summary: 'No withdrawal limit, pause or admin instruction found in its published source.', readAt: '2026-12-22' },
   'Streamflow': { kind: 'not-found', summary: 'No protocol-wide limit or pause found. Individual streams can be paused and airdrops have a limit on claims.', readAt: '2026-12-22' },
-  'Neutral Trade': { kind: 'not-checked', summary: 'No published program interface, so not read on-chain. Its documentation describes an emergency function that halts deposits and withdrawals.' },
+  'Neutral Trade': {
+    kind: 'pause-only',
+    summary: "Deposits and withdrawals can be paused vault by vault by the key that runs each vault, and its docs describe the same emergency function. No outflow limit found. The keys of each vault weren't read.",
+    readAt: '2026-12-24',
+  },
+  'Phoenix Eternal': {
+    kind: 'outflow-limit',
+    summary: 'All withdrawals share one budget that takes about 30 minutes to refill once it has been used up. USDC withdrawals beyond it wait in a queue. Trading can also be paused.',
+    limits: ['Up to $2M at once for everyone together (about $29M USDC held)'],
+    controllers: [
+      { role: 'Risk key', holder: 'Squads V4 multisig, 2 of 6 voting members (7 in total), no timelock', address: 'CfU6KJnoZMwC8NWsBir1J1uJR6HnnQaSCnWq8LNu29bg' },
+      { role: 'Top key (chooses who holds the others)', holder: 'Squads V4 multisig, 3 of 7 voting members (9 in total), no timelock', address: 'Eq2cke33VYoMpunvbMdeCi44PLX7RLzttgFibvvUjvpc' },
+    ],
+    readAt: '2026-12-24',
+  },
+  'Jupiter Offerbook': {
+    kind: 'pause-only',
+    summary: 'The whole program can be paused and it is currently not paused. No outflow limit found.',
+    controllers: [{ role: 'Admin (can pause it)', holder: 'Squads V4 multisig, 2 of 3, 8h timelock', address: 'HWM3LRYyVrBwvpdDQBPsTckDLPZDgtLL5AUTvhrFa4g5' }],
+    readAt: '2026-12-24',
+  },
+  'PancakeSwap': {
+    kind: 'pause-only',
+    summary: "Each pool's functions can be switched off one pool at a time. No outflow limit found. solgov couldn't confirm which key can do it.",
+    readAt: '2026-12-24',
+  },
   // The figures of both bridges are replaced by the three-hourly read in sentinel/src/signer-groups.ts.
   'Chainlink CCIP': {
     kind: 'outflow-limit',
@@ -299,6 +324,16 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   },
   'Phoenix DEX': { kind: 'pause-only', summary: 'Each market can be paused and withdrawals stay open while it is, going by its published source. No outflow limit found. Market authorities not read.', readAt: '2026-12-23' },
   'SPL Stake Pool': { kind: 'not-found', summary: 'No withdrawal limit or pause found in its published source.', readAt: '2026-12-23' },
+  'JupUSD': {
+    kind: 'outflow-limit',
+    summary: 'At most 20M JupUSD can be redeemed a day through the program, and at most 60M can be made. The same limits apply again to USDC and USDtb on their own. Making and redeeming can also be paused.',
+    limits: ['Redeemed: 20M a day', 'Made: 60M a day'],
+    controllers: [
+      { role: 'Operator (changes the limits and can pause)', holder: 'JupUSD Squads V4 multisig, 4 of 10, no timelock', address: 'H4siPbdsgRDoNHyWb1UsTzNhDRAVNoV5MNKjxtL4chzX' },
+    ],
+    readAt: '2026-12-24',
+  },
+  'Archer': { kind: 'pause-only', summary: 'Its docs say a market can be paused, which leaves withdrawals open, or frozen, which stops them. They describe no withdrawal limit and the market settings were not read on-chain.', readAt: '2026-12-24' },
   'Ore': { kind: 'not-found', summary: 'No withdrawal limit or pause found in its published source.', readAt: '2026-12-23' },
   'Titan': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the swap program interface. Its other programs publish no interface and were not read.', readAt: '2026-12-23' },
   'Solayer': { kind: 'not-found', summary: 'No withdrawal limit or pause found in the sUSD program interface. Its other programs publish no interface and were not read.', readAt: '2026-12-23' },

@@ -25,7 +25,7 @@ test('every fact that was found has a source to link to', () => {
 
 test('a bounty has an amount or a label and an audit names a firm', () => {
   for (const [name, f] of Object.entries(FACTS)) {
-    if (f.bounty && f.bounty !== 'unread') assert.ok(f.bounty.usd || f.bounty.label, name);
-    if (f.audits && f.audits !== 'unread') assert.ok(f.audits.by.length && new Set(f.audits.by).size === f.audits.by.length, name);
+    if (f.bounty && f.bounty !== 'unread') assert.ok(f.bounty.usd || f.bounty.label || (f.bounty.elsewhere && f.bounty.say), name);
+    if (f.audits && f.audits !== 'unread') assert.ok((f.audits.by.length || f.audits.say) && new Set(f.audits.by).size === f.audits.by.length, name);
   }
 });

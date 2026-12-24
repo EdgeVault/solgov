@@ -1,6 +1,6 @@
 // The live read of tokens issued from outside Solana (sentinel/src/issuers-scan.ts), and how each key is put in words.
 
-export interface Key { address: string; kind: 'multisig' | 'key' | 'program'; m?: number; n?: number; wait?: number; signers?: { key?: number; program?: number; multisig?: number }; by?: Key | null }
+export interface Key { address: string; kind: 'multisig' | 'key' | 'program'; m?: number; n?: number; wait?: number; multisig?: string; signers?: { key?: number; program?: number; multisig?: number }; by?: Key | null }
 export interface IssuedToken { symbol: string; mint: string; usd: number | null; everywhere: number | null; supply: number; create: Key | null; freeze: Key | null; takeBack: Key | null; pause: Key | null; paused: boolean; readAt: string }
 export interface ExchangeHeld { name: string; usd: number; wallets: number | null; tokens: { symbol: string; usd: number }[]; readAt: string }
 export interface ExchangePool { symbol: string; exchange: string; usd: number; manager: Key; readAt: string }
@@ -39,3 +39,32 @@ export const oneKey = (k: Key | null): boolean => k?.kind === 'key' || (k?.kind 
 // How much of a token sits in the exchange wallets that were read, largest first.
 export const onExchanges = (s: LiveIssuers, symbol: string): { name: string; usd: number }[] =>
   s.exchanges.flatMap(e => { const t = e.tokens.find(x => x.symbol === symbol); return t ? [{ name: e.name, usd: t.usd }] : []; }).sort((a, b) => b.usd - a.usd);
+
+export interface SharedKey { keys: string[]; tokens: IssuedToken[]; can: { what: string[]; tokens: IssuedToken[] }[] }
+const POWERS: [keyof Pick<IssuedToken, 'create' | 'freeze' | 'takeBack' | 'pause'>, string][] = [['create', 'create more'], ['freeze', 'freeze'], ['takeBack', 'take back'], ['pause', 'pause']];
+
+// Ordinary keys that reach more than one token, the largest reach first. Keys over the same tokens are put together,
+// and each power says which of the tokens it covers.
+export function sharedKeys(tokens: IssuedToken[]): SharedKey[] {
+  const worth = (l: IssuedToken[]) => l.reduce((n, t) => n + (t.usd ?? 0), 0), bySize = (l: Iterable<IssuedToken>) => [...l].sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0)), idOf = (l: Iterable<IssuedToken>) => [...l].map(t => t.mint).sort().join();
+  const reach = new Map<string, Map<string, Set<IssuedToken>>>();
+  const add = (address: string, what: string, t: IssuedToken) => { const x = reach.get(address) ?? reach.set(address, new Map()).get(address)!; (x.get(what) ?? x.set(what, new Set()).get(what)!).add(t); };
+  for (const t of tokens) for (const [k, what] of POWERS) {
+    const key = t[k];
+    if (key?.kind === 'key') add(key.address, what, t);
+    if (key?.kind === 'program' && key.by?.kind === 'key') add(key.by.address, 'change the program', t);
+  }
+  const groups = new Map<string, { keys: string[]; all: Set<IssuedToken>; can: Map<string, Set<IssuedToken>> }>();
+  for (const [address, can] of reach) {
+    const all = new Set([...can.values()].flatMap(x => [...x]));
+    if (all.size < 2) continue;
+    const g = groups.get(idOf(all)) ?? groups.set(idOf(all), { keys: [], all, can: new Map() }).get(idOf(all))!;
+    g.keys.push(address);
+    for (const [what, l] of can) g.can.set(what, new Set([...(g.can.get(what) ?? []), ...l]));
+  }
+  return [...groups.values()].map(g => {
+    const sets = new Map<string, { what: string[]; tokens: IssuedToken[] }>();
+    for (const [what, l] of g.can) (sets.get(idOf(l)) ?? sets.set(idOf(l), { what: [], tokens: bySize(l) }).get(idOf(l))!).what.push(what);
+    return { keys: g.keys, tokens: bySize(g.all), can: [...sets.values()].sort((a, b) => b.tokens.length - a.tokens.length) };
+  }).sort((a, b) => worth(b.tokens) - worth(a.tokens));
+}

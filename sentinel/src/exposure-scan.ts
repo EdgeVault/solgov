@@ -63,6 +63,7 @@ export const ISSUED: Issued[] = [
   { symbol: 'PRIME', mint: '3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7', source: 'Hastra PRIME' },
   { symbol: 'PST', mint: '59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw', source: 'Huma Finance' },
   { symbol: 'JLP', mint: '27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4', source: 'Jupiter Perps' },
+  { symbol: 'JupUSD', mint: 'JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD', source: 'JupUSD' },
   { symbol: 'JitoSOL', mint: 'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn', source: 'Jito', pool: 'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn' },
   { symbol: 'mSOL', mint: 'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', source: 'Marinade' },
   { symbol: 'INF', mint: '5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm', source: 'Sanctum' },

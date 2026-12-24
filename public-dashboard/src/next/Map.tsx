@@ -37,8 +37,8 @@ function mix(names: string[]): string[] {
 }
 
 const OVERVIEW: Ring[] = [
-  { title: '8 links or more', short: '8 or more', names: mix(ENTITIES.filter((n) => links(n) >= 8)) },
-  { title: '3 to 7 links', short: '3 to 7', names: mix(ENTITIES.filter((n) => links(n) >= 3 && links(n) < 8)) },
+  { title: '10 links or more', short: '10 or more', names: mix(ENTITIES.filter((n) => links(n) >= 10)) },
+  { title: '3 to 9 links', short: '3 to 9', names: mix(ENTITIES.filter((n) => links(n) >= 3 && links(n) < 10)) },
   { title: 'Up to 2 links', short: 'Up to 2', names: mix(ENTITIES.filter((n) => links(n) < 3)) },
 ]
 

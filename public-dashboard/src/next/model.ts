@@ -12,8 +12,10 @@ import evmHacks from '../data/evm-hacks.json';
 import otherHacks from '../data/other-chain-hacks.json';
 import { useLiveData, type ActivityEvent, type AdminHolder, type LiveDataResult } from '../hooks/useLiveData';
 import { useDefiLlama, tvlSourceLabel, type DefiLlamaData } from '../hooks/useDefiLlama';
-import { ACTIVITY_TYPE_LABELS, humaniseEventType } from '../lib/activity';
+import { humaniseEventType } from '../lib/activity';
+import { eventName, isSetting, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, timesOver, type KeyMove, type KeyName } from '../lib/eventWords';
 import { adminKeysOf } from '../lib/adminKeys';
+import { SETTINGS_KEY_NOTES, type SettingsKeyNote } from '../data/settings-keys';
 import { effectiveVoters } from '../lib/benchmark';
 import { logoSrc } from '../lib/logos';
 import { formatTimelock } from '../lib/time';
@@ -22,7 +24,7 @@ import { benchmark, insuranceLabel, plainEnglish, rolesLabel, timelockText, type
 import { CORRECTIONS, GUIDES, guidesCheck, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, type Topic } from '../../../solgov-mcp/src/guides';
 import { EXPLOITS_PLAIN } from '../data/exploitsPlain';
 import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingFor, pendingKind, pendingRead, spendingLimitsFor } from '../../../solgov-mcp/src/facts';
-import { parseDuration, rebuildStates, type HistoryState, type RawChange } from './history';
+import { rebuildStates, type HistoryState, type RawChange } from './history';
 import { councilOf, multisigsOf, signerView, type MultisigView } from './multisigs';
 import { detailsOf, type DetailsView } from './details';
 
@@ -71,7 +73,7 @@ export interface PView {
   rolesText: string;
   breaker: { kind: BreakerKind; label: string; summary: string; limits: string[]; controllers: BreakerController[]; note: string | null; readAt: string | null };
   admin: { text: string; short: string; more: number; keys: AdminKeyView[]; readAt: string | null } | null;
-  adminSame: string | null;           // for a bridge whose code and settings are under one set of signers
+  adminNote: SettingsKeyNote | null;   // says who sets things when there's no key to follow in an account
   configAuthority: string | null;     // 'autonomous', an address, or null when unknown
   multisigAddress: string | null; authorityAddress: string | null;
   lastUpgrade: string | null; upgradesLast30d: number;
@@ -151,42 +153,25 @@ export const slugOf = (key: string): string | null => SLUG_OF.get(key) ?? null;
 // ---- Events ---------------------------------------------------------------------------------------
 
 const SETTINGS = /^(ConfigChange|Guardian|Pause|SignerGroups|Timelock|Threshold|Signer|Voters|ExternalAdmin|AdminKey|AdminHandover|AuthorityChange|MintAuthority|DVNConfig|OFTRoute|GovernanceConfig)/;
-const clean = (s: string) => s.replace(/\s*\([+-]\d+\)\s*$/, '');
-const dur = (s: string) => { const n = parseDuration(s); return n === null ? s.trim() : n === 0 ? 'none' : formatTimelock(n); };
 
-// A DAO proposal is logged as "Name [Voting] · what it sets", with the state it had when it was read.
-const PROPOSAL_STATE: Record<string, string> = {
-  Draft: 'was still a draft', SigningOff: 'was waiting to open for voting', Voting: 'was open for voting', Succeeded: 'had passed', Executing: 'was being carried out',
-  Completed: 'had been carried out', Cancelled: 'had been cancelled', Defeated: 'had been voted down', ExecutingWithErrors: 'was being carried out with errors', Vetoed: 'had been vetoed',
-};
+// Who holds an upgrade key, from the curated entries, for the changes the log only gives an address for.
+const HOLDER = new Map(PROTOCOLS.flatMap((p): [string, string][] => {
+  const a = p.authorityAddress;
+  if (!a) return [];
+  if (/^(Squads|Serum)/.test(p.version) && p.threshold > 0) return [[a, `${p.name} vault (${p.threshold} of ${p.activeVoters || p.totalMembers} signers, ${p.hasTimelock ? `${p.timelockLabel} timelock` : 'no timelock'})`]];
+  return p.version === 'Single Signer' ? [[a, `${a.slice(0, 8)}... (one ordinary wallet)`]] : p.version === 'Realms DAO' ? [[a, `${p.name} governance treasury (vote)`]] : [];
+}));
+const keyName: KeyName = start => { const hits = [...HOLDER].filter(([a]) => a.startsWith(start)); return hits.length === 1 ? hits[0][1] : null; };
 
-// "Total signers: 7 → 8 (+1)" reads as "Signers went from 7 to 8".
-export function describeEvent(e: { type: string; detail?: string }): { label: string; detail: string | null } {
+/** One event in the words every solgov surface uses. A second sentence goes in `detail`. */
+export function describeEvent(e: { type: string; detail?: string; protocol?: string }): { label: string; detail: string | null } {
   const d = e.detail ?? '';
-  let m: RegExpExecArray | null;
   if (e.type === 'ProgramUpgrade') {
-    if ((m = /^(.+?) upgraded:/.exec(d))) return { label: 'Program code updated', detail: m[1] };
-    m = /program ([1-9A-HJ-NP-Za-km-z]{8,44})/.exec(d);
-    return { label: 'Program code updated', detail: m ? `Program ${m[1].slice(0, 8)}...` : null };
+    const named = /^(.+?) upgraded:/.exec(d), id = /program ([1-9A-HJ-NP-Za-km-z]{8,44})/.exec(d);
+    return { label: 'Program code updated', detail: named ? named[1] : id ? `Program ${id[1].slice(0, 8)}...` : null };
   }
-  // "13 → 12 (-4)" is one half of a swap: four left while the total moved by one.
-  if ((m = /^Total signers:\s*(\d+)\s*→\s*(\d+)\s*\(([+-])(\d+)\)/.exec(d)) && Math.abs(+m[1] - +m[2]) !== +m[4]) return { label: `${m[4]} signer${m[4] === '1' ? '' : 's'} ${m[3] === '+' ? 'added' : 'removed'}`, detail: `The total went from ${m[1]} to ${m[2]}` };
-  if ((m = /^(?:Total signers|Members):\s*(\d+)\s*→\s*(\d+)/.exec(d))) return { label: m[1] === m[2] ? `Signers changed but there are still ${m[2]}` : `Signers went from ${m[1]} to ${m[2]}`, detail: null };
-  if ((m = /^Members (?:who can vote on proposals|with vote permission):\s*(\d+)\s*→\s*(\d+)/.exec(d))) return { label: `Voting signers went from ${m[1]} to ${m[2]}`, detail: null };
-  if ((m = /^Threshold:\s*(\d+)\s*→\s*(\d+)/.exec(d))) return { label: `Approvals needed went from ${m[1]} to ${m[2]}`, detail: null };
-  if ((m = /^Timelock:\s*(.+?)\s*→\s*(.+?)\s*$/.exec(d))) return { label: `Timelock went from ${dur(m[1])} to ${dur(m[2])}`, detail: null };
-  if ((m = /^Signer rotation:\s*(\d+) swapped \(total signers unchanged at (\d+)\)/.exec(d))) return { label: `${m[1]} signer${m[1] === '1' ? ' was' : 's were'} swapped and there are still ${m[2]}`, detail: null };
-  if ((m = /^(Added|Removed):\s*(.+)$/.exec(d))) return { label: `Signer${m[2].includes(',') ? 's' : ''} ${m[1].toLowerCase()}`, detail: m[2] };
-  if ((m = /^(.*?) authority CHANGED:\s*(\S+)\s*→\s*(\S+)/.exec(d))) return { label: 'Upgrade key moved', detail: `From ${m[2]} to ${m[3]}` };
-  if ((m = /who can upgrade it changed from (\S+) to (.+)$/.exec(d))) return { label: 'Upgrade key moved', detail: `From ${m[1]} to ${m[2]}` };
-  if ((m = /upgrade authority changed to (\S+)/.exec(d))) return { label: 'Upgrade key moved', detail: `To ${m[1].slice(0, 8)}...` };
-  const label = ACTIVITY_TYPE_LABELS[e.type] || humaniseEventType(e.type);
-  if ((m = /^(.+) \[(\w+)\](?: · (.+))?$/.exec(d)) && PROPOSAL_STATE[m[2]]) {
-    const more = m[3] && !/^sets (realm|governance) config$/.test(m[3]) ? ` (${m[3].replace(/^sets governance config: /, '').replace(/hold-up time/g, 'wait after passing').replace(/vote threshold/g, 'votes needed')})` : '';
-    return { label, detail: `"${m[1]}" ${PROPOSAL_STATE[m[2]]} when it was read${more}` };
-  }
-  const boilerplate = /^(Account data changed|Authority activity at .*|Multisig transaction|Proposal (approved|rejected|created|cancelled).*)$/i.test(d.trim());
-  return { label, detail: d && !boilerplate && clean(d) !== label ? clean(d) : null };
+  const [label, ...rest] = sayEvent({ ...e, protocol: e.protocol ?? '' }, keyName).split(/\. (?=Before this )/);
+  return { label, detail: rest.join('. ') || null };
 }
 
 const groupOf = (type: string): EventGroup => (type === 'ProgramUpgrade' ? 'code' : SETTINGS.test(type) ? 'settings' : 'activity');
@@ -208,14 +193,14 @@ function toEvent(e: ActivityEvent | RawChange & { protocol: string }, i: number)
   const base = key ? displayName(key).replace(/\s*\(formerly [^)]*\)\s*$/, '') : e.protocol;
   // "Mobile Fanout (mfan)" drops its short code, and a part that only repeats the start of the program
   // address already shown in the row is left out.
-  const named = inner?.replace(/\s+\([^()\s]*\)$/, '') ?? null;
+  const named = inner ? partName(inner) : null;
   // A program with no name is logged under the first four characters of its address.
   const on = named && !(named.length === 4 && detail?.startsWith(`Program ${named}`)) ? named : null;
   const part = on && on !== base && !detail?.startsWith(`Program ${on}`) ? on : null;
   return {
     id: `${at}|${e.protocol}|${e.type}|${i}`, at, slug: key ? slugOf(key) : null,
     name: key ? (part ? `${base} (${part})` : displayName(key)) : e.protocol, part, on,
-    type: e.type, label, detail, group: label === 'Upgrade key moved' ? 'settings' : groupOf(e.type),
+    type: e.type, label, detail, group: groupOf(e.type),
   };
 }
 
@@ -254,16 +239,24 @@ function dedupe(rows: Row[], deploys: Deploy[] = [], all = false) {
   });
 }
 
+// Control of a program's code moving to another key, once for each move however many programs went with it.
+function moveView(m: KeyMove, i: number): EventView {
+  const key = keyForLabel(m.protocol), at = new Date(m.at).toISOString(), from = movedFrom(m);
+  const name = key ? displayName(key) : m.protocol, own = (s: string) => s.replace(`${m.protocol}'s own`, `${name.replace(/\s*\(formerly [^)]*\)\s*$/, '')}'s own`);
+  return { id: `${at}|${m.protocol}|AuthorityChange|${i}`, at, slug: key ? slugOf(key) : null, name, part: null, on: null, type: 'AuthorityChange', label: own(moveSay(m)), detail: from ? `Before this it was held by ${own(from)}` : null, group: 'settings' };
+}
+
 // Several setting changes to one multisig on one day become one line with its parts, e.g. "Signers went from 8 to 5".
 // Repeated approvals and transactions on one day are counted on one line.
-function groupBursts(raw: (ActivityEvent | RawChange & { protocol: string })[]): EventView[] {
-  const sorted = [...raw].sort((a, b) => (b.timestamp || b.date).localeCompare(a.timestamp || a.date));
-  const out: EventView[] = [];
+export function groupBursts(raw: (ActivityEvent | RawChange & { protocol: string })[]): EventView[] {
+  const isMove = (e: Row) => !!keyMove({ ...e }, keyName);
+  const sorted = raw.filter(e => !isMove(e)).sort((a, b) => (b.timestamp || b.date).localeCompare(a.timestamp || a.date));
+  const out: EventView[] = keyMoves(raw.filter(isMove), keyName).map(moveView);
   const open = new Map<string, { view: EventView; raw: typeof raw }>();
   sorted.forEach((e, i) => {
     const v = toEvent(e, i);
-    if (v.group === 'code') { out.push(v); return; }
-    const k = `${e.protocol}|${v.group === 'activity' ? v.type : e.multisig ?? ''}|${v.at.slice(0, 10)}`;
+    if (v.group === 'code' || v.group === 'settings' && !isSetting(e)) { out.push(v); return; }
+    const k = `${e.protocol}|${v.group === 'activity' ? eventName(e) ?? v.type : e.multisig ?? ''}|${v.at.slice(0, 10)}`;
     const hit = open.get(k);
     if (!hit) { open.set(k, { view: v, raw: [e] }); out.push(v); return; }
     if (!hit.view.parts) hit.view.parts = [{ ...hit.view }];
@@ -272,32 +265,12 @@ function groupBursts(raw: (ActivityEvent | RawChange & { protocol: string })[]):
   });
   for (const { view, raw: rows } of open.values()) {
     if (!view.parts) continue;
-    if (view.group === 'activity') { view.label = `${view.label} ${view.parts.length} times`; view.detail = null; continue; }
-    const span = (re: RegExp) => {
-      const hits = rows.map(r => re.exec(r.detail ?? '')).filter((m): m is RegExpExecArray => !!m);
-      return hits.length ? [hits[hits.length - 1][1], hits[0][2]] : null;      // newest first: last row holds the starting value
-    };
-    const bits: string[] = [];
-    const signers = span(/(?:Total signers|Members):\s*(\d+)\s*→\s*(\d+)/);
-    const voters = span(/Members (?:who can vote on proposals|with vote permission):\s*(\d+)\s*→\s*(\d+)/);
-    const threshold = span(/Threshold:\s*(\d+)\s*→\s*(\d+)/);
-    const lock = span(/Timelock:\s*(.+?)\s*→\s*(.+?)\s*$/);
-    if (threshold) bits.push(`approvals needed went from ${threshold[0]} to ${threshold[1]}`);
-    if (lock) bits.push(`the timelock went from ${dur(lock[0])} to ${dur(lock[1])}`);
-    if (signers) bits.push(signers[0] === signers[1] ? `signers changed but there are still ${signers[1]}` : `signers went from ${signers[0]} to ${signers[1]}`);
-    const swap = (sign: string) => rows.reduce((n, r) => { const m = /Total signers:\s*(\d+)\s*→\s*(\d+)\s*\(([+-])(\d+)\)/.exec(r.detail ?? ''); return m && m[3] === sign ? n + +m[4] : n; }, 0);
-    const came = swap('+'), left = swap('-');
-    const swapped = signers && came && left ? `${came} added and ${left} removed` : null;
-    if (voters && voters[0] !== voters[1] && !(signers && signers[0] === voters[0] && signers[1] === voters[1])) bits.push(`voting signers went from ${voters[0]} to ${voters[1]}`);
-    if (!bits.length) {
-      const keys = (re: RegExp) => new Set(rows.flatMap(r => re.exec(r.detail ?? '')?.[1].split(/,\s*/) ?? [])).size;
-      const added = keys(/^Added:\s*(.+)$/), removed = keys(/^Removed:\s*(.+)$/);
-      if (added || removed) bits.push(`signers changed with ${[added && `${added} added`, removed && `${removed} removed`].filter(Boolean).join(' and ')}`);
-    }
-    if (bits.length) view.label = joined(bits).replace(/^the /, '').replace(/^./, (c) => c.toUpperCase());
-    view.detail = bits.length ? swapped : null;
+    view.detail = null;
+    if (view.group === 'activity') { view.label = timesOver(rows[0], rows.length); continue; }
+    const words = settingsFrom(rows.map(r => ({ ...r, protocol: view.name })))[0]?.words;
+    view.label = words ? joined(words).replace(/^./, c => c.toUpperCase()) : 'The settings of this multisig were changed and then set back';
   }
-  return out;
+  return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 
 // ---- Exploits -------------------------------------------------------------------------------------
@@ -372,7 +345,9 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
       keys: targets.flatMap(t => t.fields.map(f => ({ label: f.label, holder: f.holderText, value: f.value, pending: f.kind === 'pending', handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange?.at ?? null, since: f.watchingSince, account: t.account, accountName: t.name }))),
       readAt: live.liveAdminWatch?.generatedAt ?? null,
     } : null,
-    adminSame: kind === 'groups' ? 'Same key as the code' : kind === 'guardians' ? 'The guardians' : null,
+    adminNote: kind === 'groups' ? { short: 'Same key as the code', text: 'The key that upgrades the code also sets the options.' }
+      : kind === 'guardians' ? { short: 'The guardians', text: 'The guardians sign changes to the settings in the same way as changes to the code.' }
+      : SETTINGS_KEY_NOTES[p.name] ?? null,
     configAuthority: multisig ? (p.configAuthority ?? null) : null,
     multisigAddress: address(p.multisigAddress), authorityAddress: address(p.authorityAddress),
     lastUpgrade: p.lastUpgrade && /^\d{4}/.test(p.lastUpgrade) ? p.lastUpgrade : null, upgradesLast30d: p.upgradesLast30d,

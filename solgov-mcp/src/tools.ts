@@ -13,10 +13,17 @@ import { ENTITIES, inRange, LINK_LABEL, reach, usersOf, usesOf, type Edge } from
 import { adminKeysOf, adminKeysSummary } from '../../public-dashboard/src/lib/adminKeys';
 import { programsUnderKeys } from '../../public-dashboard/src/lib/keyPrograms';
 import { effectiveVoters } from '../../public-dashboard/src/lib/benchmark';
+// The last saved reads, used the way the site uses them when the live ones can't be reached. Each answer carries its own date.
+import ISSUERS from '../../public-dashboard/src/data/issuers-snapshot.json';
+import STAKE_POOLS from '../../public-dashboard/src/data/stake-pools-snapshot.json';
+import { keySay, oneKey, onExchanges, sharedKeys, type Key, type LiveIssuers } from '../../public-dashboard/src/lib/issuers';
+import { feeText, type LiveStakePools } from '../../public-dashboard/src/lib/stakepools';
+import { auditsOf, bountyOf } from '../../public-dashboard/src/next/details';
 import {
   api, displayLabel, freshness, getModel, getTvl, liveState, resolveProtocol, tvlFor,
   UpstreamError, VERSION, type Model,
 } from './data.js';
+import { sayEvent } from '../../public-dashboard/src/lib/eventWords';
 import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, pendingRead, spendingLimitsFor, withStaleMeaning } from './facts.js';
 import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
 import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
@@ -81,7 +88,8 @@ function filterName(query: string, m: Model): { name: string; unknown: Extract<R
 
 function changesOnly(rec: any) {
   if (!Array.isArray(rec?.events)) return rec;
-  const events = rec.events.filter(isChangeEvent);
+  // `say` comes from solgov's API, which can also name who holds a key. An answer without it gets the same sentence from here.
+  const events = rec.events.filter(isChangeEvent).map((e: any) => ({ ...e, say: e.say ?? sayEvent(e) }));
   return { ...rec, count: events.length, events };
 }
 
@@ -148,6 +156,15 @@ function reaction(m: Model, name: string, tvl: Record<string, number>, lost: num
   }));
 }
 
+// Who audited it and what its bug bounty pays, from the team's own documents.
+function checksOf(m: Model, p: Model['live']['protocols'][number]) {
+  const say = (x: ReturnType<typeof auditsOf>) => ({ found: x.label, ...(x.sub ? { when: x.sub } : {}), ...(x.note ? { detail: x.note } : {}), source: x.source });
+  return { audits: say(auditsOf(p, m.stat.facts)), bugBounty: say(bountyOf(p, m.stat.facts)), documentsReadOn: m.stat.factsRead };
+}
+
+const ONE_KEY = 'One key means a single ordinary key on-chain. How it is stored or shared inside a company cannot be seen on-chain.';
+const keyText = (k: Key | null) => { const x = keySay(k); return { who: x.s ? `${x.v}, ${x.s}` : x.v, address: k?.address ?? null }; };
+
 // Every tool name, for the request log (http.ts logs only names on this list).
 export const TOOL_NAMES = [
   'solgov_list_protocols',
@@ -166,6 +183,9 @@ export const TOOL_NAMES = [
   'solgov_health',
   'solgov_stride_mapping',
   'solgov_money_at_risk',
+  'solgov_audits_and_bounties',
+  'solgov_outside_tokens',
+  'solgov_staked_sol',
 ] as const;
 
 // Programs the listed keys can also replace, found by the daily on-chain scan.
@@ -212,7 +232,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_protocol_summary', {
     title: 'Protocol governance summary',
-    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, what each multisig or separate treasury holds, timelock, role separation, last upgrade, pending changes (proposals not yet executed, approved or still collecting approvals), circuit breaker, admin keys, insurance, recorded exploits, which protocols it relies on and which rely on it with the dollar amounts measured on-chain beside a worst case by TVL, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
+    description: 'Everything solgov shows for one protocol, with a plain-English explanation of each point: TVL on Solana (DefiLlama), who controls upgrades, signers and the Squads benchmark comparison, what each multisig or separate treasury holds, timelock, role separation, last upgrade, pending changes (proposals not yet executed, approved or still collecting approvals), circuit breaker, admin keys, audits, bug bounty, insurance, recorded exploits, which protocols it relies on and which rely on it with the dollar amounts measured on-chain beside a worst case by TVL, notes from public documentation and when the on-chain data was read. Accepts current or former names (e.g. "marginfi", "Solend", "Velocity").',
     inputSchema: { protocol: z.string().min(1).max(100).describe('Protocol name, e.g. "Kamino", "Jupiter Perps", "marginfi"') },
     annotations: { title: 'Protocol governance summary', ...READ_ONLY },
   }, safe(async ({ protocol }: { protocol: string }) => {
@@ -274,7 +294,8 @@ export function registerTools(server: McpServer): void {
         summary: adminKeys!.label,
         keys: target.fields.map(f => ({ key: f.label, account: f.account, kind: f.kind, holder: f.holderText, value: f.value, handoverProposed: f.handoverProposed ?? false, lastChange: f.lastChange })),
         readAt: m.live.liveAdminWatch?.generatedAt ?? null,
-      } : null,
+      } : m.stat.settingsKeyNotes[p.name] ? { summary: m.stat.settingsKeyNotes[p.name].short, note: m.stat.settingsKeyNotes[p.name].text } : null,
+      ...checksOf(m, p),
       insurance: { label: insuranceLabel(p), policy: p.insuranceFund?.reimbursementPolicy ?? null, source: p.insuranceFund?.sourceUrl ?? null },
       exploits: exploits.map(h => ({ date: h.date, protocol: h.protocol, amountUsd: h.amountUsd, category: h.category, recovered: h.pledged ? 'pledged by the team, not confirmed as paid' : h.recovered ?? null, summary: h.rootCause ?? null, link: h.link ?? null })),
       connections: connectionsOf(m, p.name, t.tvl),
@@ -425,7 +446,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_recent_events', {
     title: 'Recent governance events',
-    description: 'Recent governance events across all tracked protocols, newest first: config changes, signer changes, threshold and timelock changes, program upgrades and proposals. Optional filters: protocol and event type.',
+    description: 'Recent governance events across all tracked protocols, newest first: config changes, signer changes, threshold and timelock changes, program upgrades and proposals. Each one has `say`, a plain sentence that says what happened. Use that sentence. An Approval or Rejection is one signer\'s vote and not the outcome of a proposal. Optional filters: protocol and event type.',
     inputSchema: {
       protocol: z.string().min(1).max(100).optional().describe('Filter to one protocol'),
       type: z.string().min(1).max(60).optional().describe('Filter by event type, e.g. ConfigChange, ProgramUpgrade, SignersAdded, ThresholdLowered'),
@@ -445,7 +466,7 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_changelog', {
     title: 'Protocol change history',
-    description: 'Recorded change history for one protocol, newest first: config changes, signer changes, timelock changes, program upgrades and proposals, each with timestamp, type and detail.',
+    description: 'Recorded change history for one protocol, newest first: config changes, signer changes, timelock changes, program upgrades and proposals. Each one has a time and `say`, a plain sentence that says what happened. Use that sentence. An Approval or Rejection is one signer\'s vote and not the outcome of a proposal.',
     inputSchema: { protocol: z.string().min(1).max(100), limit: z.number().int().min(1).max(200).optional().describe('Maximum events, default 100') },
     annotations: { title: 'Protocol change history', ...READ_ONLY },
   }, safe(async ({ protocol, limit }: { protocol: string; limit?: number }) => {
@@ -579,5 +600,75 @@ export function registerTools(server: McpServer): void {
       page: ENTITIES.includes(name) ? `https://solgov.xyz/map/${mapSlug(name)}?play` : 'https://solgov.xyz/charts/money',
       sources: sources(m),
     });
+  }));
+
+  server.registerTool('solgov_audits_and_bounties', {
+    title: 'Audits, bug bounties and insurance',
+    description: 'Who has audited each protocol, what its bug bounty pays and what covers losses, taken from each team\'s own documents with a source link. Omit protocol to compare every tracked protocol side by side. "Not found" means the documents were searched and nothing public was found, and "None for Solana" means it exists only for the team\'s code on other chains.',
+    inputSchema: { protocol: z.string().min(1).max(100).optional().describe('Protocol name, e.g. "Kamino"; omit for all tracked protocols') },
+    annotations: { title: 'Audits, bug bounties and insurance', ...READ_ONLY },
+  }, safe(async ({ protocol }: { protocol?: string }) => {
+    const m = await getModel();
+    let list = m.live.protocols;
+    if (protocol) {
+      const r = resolveProtocol(protocol, list, m.stat.displayNames);
+      if (!r.ok) return fail(r.message, { candidates: r.candidates });
+      list = [r.protocol];
+    }
+    const rows = list.map(p => ({ protocol: displayLabel(p.name, m.stat.displayNames), ...checksOf(m, p), insurance: insuranceLabel(p) }));
+    if (protocol) return out({ ...rows[0], page: 'https://solgov.xyz', sources: sources(m) });
+    return out({
+      documentsReadOn: m.stat.factsRead, count: rows.length,
+      protocols: rows.map(r => ({ protocol: r.protocol, audits: [r.audits.found, r.audits.when].filter(Boolean).join(', '), bugBounty: r.bugBounty.found, insurance: r.insurance })),
+      note: 'Ask for one protocol to get the names of the firms, the detail and the source links.', sources: sources(m),
+    });
+  }));
+
+  server.registerTool('solgov_outside_tokens', {
+    title: 'Money from outside Solana',
+    description: 'Tokens on Solana that are issued from outside it, such as USDC, USDT, PYUSD, wrapped bitcoin and tokenised funds: how much is on Solana, who issues it, what stands behind it, who can create, freeze, take back or pause it, and which exchanges hold it. Also gives the ordinary keys that reach more than one token and what the largest exchanges keep on Solana. Omit token for the full list.',
+    inputSchema: { token: z.string().min(1).max(40).optional().describe('Token symbol, e.g. "USDC" or "PYUSD"') },
+    annotations: { title: 'Money from outside Solana', ...READ_ONLY },
+  }, safe(async ({ token }: { token?: string }) => {
+    const m = await getModel(), s = m.live.liveIssuers ?? (ISSUERS as unknown as LiveIssuers);
+    const rows = s.tokens.map(t => ({ t, f: m.stat.outside.find(x => x.symbol === t.symbol) })).sort((a, b) => (b.t.usd ?? 0) - (a.t.usd ?? 0));
+    const brief = ({ t, f }: (typeof rows)[number]) => ({ token: t.symbol, onSolanaUsd: t.usd, issuedBy: f?.by ?? null, standsBehindIt: f?.behind ?? null, heldBy: f ? (f.home === 'company' ? 'a company off-chain' : 'another blockchain') : null, createMore: keyText(t.create).who, freeze: keyText(t.freeze).who, takeBack: keyText(t.takeBack).who, pause: keyText(t.pause).who });
+    const base = { readAt: s.scannedAt, meaning: ONE_KEY, page: 'https://solgov.xyz/outside' };
+    if (token) {
+      const row = rows.find(r => r.t.symbol.toLowerCase() === token.trim().toLowerCase());
+      if (!row) return fail(`"${token}" is not on solgov's list of tokens from outside Solana.`, { tokens: rows.map(r => r.t.symbol) });
+      const { t, f } = row;
+      return out({
+        ...brief(row), mint: t.mint, onEveryChainUsd: t.everywhere, howItGetsHere: f?.how ?? null, bridge: f?.bridge ?? null, transfersPausedNow: t.paused,
+        keys: { createMore: keyText(t.create), freeze: keyText(t.freeze), takeBack: keyText(t.takeBack), pause: keyText(t.pause) },
+        atLeastOnExchanges: onExchanges(s, t.symbol), source: f ? { name: f.source[0], url: f.source[1] } : null, ...base, sources: sources(m),
+      });
+    }
+    return out({
+      totalUsd: rows.reduce((n, r) => n + (r.t.usd ?? 0), 0), count: rows.length, canBeMadeByOneKey: rows.filter(r => oneKey(r.t.create)).map(r => r.t.symbol),
+      tokens: rows.map(brief),
+      keysThatReachSeveralTokens: sharedKeys(s.tokens).map(g => ({ keys: g.keys, tokens: g.tokens.map(t => t.symbol), can: g.can.map(c => `${c.what.join(' and ')}: ${c.tokens.map(t => t.symbol).join(', ')}`), inThemUsd: g.tokens.reduce((n, t) => n + (t.usd ?? 0), 0) })),
+      exchanges: s.exchanges.map(e => ({ name: e.name, onSolanaUsd: e.usd, largest: e.tokens.slice(0, 5) })),
+      ...base, sources: sources(m),
+    });
+  }));
+
+  server.registerTool('solgov_staked_sol', {
+    title: 'Staked SOL',
+    description: 'The stake pools behind tokens such as JitoSOL, mSOL and JupSOL: how much SOL each holds, what it keeps from rewards, what it charges to unstake, and who can change those fees or choose the validators. Omit token for every pool over 30,000 SOL.',
+    inputSchema: { token: z.string().min(1).max(40).optional().describe('Token symbol, e.g. "JitoSOL" or "mSOL"') },
+    annotations: { title: 'Staked SOL', ...READ_ONLY },
+  }, safe(async ({ token }: { token?: string }) => {
+    const m = await getModel(), s = m.live.liveStakePools ?? (STAKE_POOLS as unknown as LiveStakePools);
+    const rows = s.pools.map(p => ({ p, f: m.stat.stakePools.find(x => x.mint === p.mint) })).sort((a, b) => b.p.usd - a.p.usd);
+    const show = ({ p, f }: (typeof rows)[number]) => ({ token: f?.symbol ?? p.mint, team: f?.name ?? null, sol: Math.round(p.sol), usd: Math.round(p.usd), keptFromRewards: feeText(p.fees.rewards), feeToUnstake: feeText(p.fees.delayed), changesTheFees: keyText(p.manager).who, choosesTheValidators: p.staker ? keyText(p.staker).who : 'Its own program' });
+    const base = { readAt: s.scannedAt, meaning: `${ONE_KEY} Neither key can take the staked SOL out of a pool.`, page: 'https://solgov.xyz/staked' };
+    if (token) {
+      const row = rows.find(r => r.f?.symbol.toLowerCase() === token.trim().toLowerCase());
+      if (!row) return fail(`"${token}" is not on solgov's list of stake pools.`, { tokens: rows.map(r => r.f?.symbol ?? r.p.mint) });
+      const { p, f } = row;
+      return out({ ...show(row), mint: p.mint, pool: p.pool, feeToTakeSolStraightOut: feeText(p.fees.instant), feeToDeposit: feeText(p.fees.deposit), feesOnTheirWay: p.fees.next ?? null, keys: { manager: keyText(p.manager), staker: p.staker ? keyText(p.staker) : null }, note: f?.note ?? null, source: f?.source ? { name: f.source[0], url: f.source[1] } : null, ...base, sources: sources(m) });
+    }
+    return out({ count: rows.length, pools: rows.map(show), smallerPools: s.small, ...base, sources: sources(m) });
   }));
 }

@@ -1454,5 +1454,379 @@
     "historyFrom": [],
     "verified": "2026-12-23",
     "discriminator": "6500000000000000"
+  },
+  {
+    "name": "JupUSD operator",
+    "protocol": "JupUSD",
+    "programId": "JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr",
+    "account": "6QuKaxnGx28dCysEX6cUKbrNDLCPBDXKF9xfkWr9kHmM",
+    "accountType": "Operator",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "operator_authority",
+        "label": "JupUSD operator (can pause it and change its limits, prices and reserve wallet)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "db1fbc91458bcc75"
+  },
+  {
+    "name": "JupUSD USDC reserves",
+    "protocol": "JupUSD",
+    "programId": "JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr",
+    "account": "7JnALHo2bFuKsgkNymiqJwt228jy3my99CnfF75QD9oj",
+    "accountType": "Vault",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "custodian",
+        "label": "JupUSD reserve wallet for USDC",
+        "kind": "active",
+        "offset": 40
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "d308e82b02987577"
+  },
+  {
+    "name": "JupUSD USDtb reserves",
+    "protocol": "JupUSD",
+    "programId": "JUPUSDecMzAVgztLe6eGhwUBj1Pn3j9WAXwmtHmfbRr",
+    "account": "Dovefwy9NrmrBavLrKuvB2YqDFfXSpdXD4vFKtxkyKHJ",
+    "accountType": "Vault",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "custodian",
+        "label": "JupUSD reserve wallet for USDtb",
+        "kind": "active",
+        "offset": 40
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "d308e82b02987577"
+  },
+  {
+    "name": "Jupiter Offerbook settings",
+    "protocol": "Jupiter Offerbook",
+    "programId": "offerbkFMvVfpQhL8ZQ5iromnjct5rz3r52B9ewu3ie",
+    "account": "5bjsMDacvtuRjtSD4j4ARsfP6Ras3dywyyuvsbbnXNQk",
+    "accountType": "Config",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Jupiter Offerbook settings key",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "9b0caae01efacc82"
+  },
+  {
+    "name": "Phoenix Perpetuals settings",
+    "protocol": "Phoenix Eternal",
+    "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+    "account": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+    "accountType": "GlobalConfiguration",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "rootAuthority",
+        "label": "Phoenix Perpetuals top key (chooses the other keys)",
+        "kind": "active",
+        "offset": 40
+      },
+      {
+        "name": "riskAuthority",
+        "label": "Phoenix Perpetuals risk key",
+        "kind": "active",
+        "offset": 72
+      },
+      {
+        "name": "marketAuthority",
+        "label": "Phoenix Perpetuals market key",
+        "kind": "active",
+        "offset": 104
+      },
+      {
+        "name": "oracleAuthority",
+        "label": "Phoenix Perpetuals price key",
+        "kind": "active",
+        "offset": 136
+      },
+      {
+        "name": "adlAuthority",
+        "label": "Phoenix Perpetuals auto-deleveraging key",
+        "kind": "active",
+        "offset": 200
+      },
+      {
+        "name": "cancelAuthority",
+        "label": "Phoenix Perpetuals key that can cancel open orders",
+        "kind": "active",
+        "offset": 232
+      },
+      {
+        "name": "backstopAuthority",
+        "label": "Phoenix Perpetuals backstop key",
+        "kind": "active",
+        "offset": 264
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "2592d4d22f886f14"
+  },
+  {
+    "name": "Phoenix Flight settings",
+    "protocol": "Phoenix Eternal",
+    "programId": "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+    "account": "8nccjm9jfLCCLvwEsuWy9N6Afanv32FkCBSvryuZeQc5",
+    "accountType": "GlobalState",
+    "role": "peripheral",
+    "fields": [
+      {
+        "name": "currentAuthority",
+        "label": "Phoenix Flight settings key (approves the apps that can connect and caps their fees)",
+        "kind": "active",
+        "offset": 40
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "c5ae267678e01aa8"
+  },
+  {
+    "name": "Phoenix Flicker settings",
+    "protocol": "Phoenix Eternal",
+    "programId": "FLickryJ5sBSyBRj7sSzMnsP93jvPxEqNKjvG49q9CEU",
+    "account": "Fvbuum8mWf4vNKbeFw1N4yZcUYSJE8SPxTx12K4Luh1b",
+    "accountType": "GlobalState",
+    "role": "peripheral",
+    "fields": [
+      {
+        "name": "currentAuthority",
+        "label": "Phoenix Flicker settings key (for orders split over time)",
+        "kind": "active",
+        "offset": 72
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "c5ae267678e01aa8"
+  },
+  {
+    "name": "Neutral Trade bundle vault admin",
+    "protocol": "Neutral Trade",
+    "programId": "BUNDDh4P5XviMm1f3gCvnq2qKx6TGosAGnoUK12e7cXU",
+    "account": "41opF3Q1uuXRcpKovKpocffQJ3VzyLy5ozQ1F4YbNanH",
+    "accountType": "BundleMasterAccount",
+    "role": "peripheral",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Neutral Trade key that chooses who can open new bundle vaults",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "fc3294fcb2e70495"
+  },
+  {
+    "name": "Stabble vault admin",
+    "protocol": "Stabble",
+    "programId": "vo1tWgqZMjG61Z2T9qUaMYKqZ75CYzMuaZ2LZP1n7HV",
+    "account": "stab1io8dHvK26KoHmTwwHyYmHRbUWbyEJx6CdrGabC",
+    "accountType": "Vault",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Stabble stable pools vault admin (can pause it and change its fee)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "d308e82b02987577"
+  },
+  {
+    "name": "Stabble second vault admin",
+    "protocol": "Stabble",
+    "programId": "vo1tWgqZMjG61Z2T9qUaMYKqZ75CYzMuaZ2LZP1n7HV",
+    "account": "w8edo9a9TDw52c1rBmVbP6dNakaAuFiPjDd52ZJwwVi",
+    "accountType": "Vault",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "Stabble weighted pools vault admin (can pause it and change its fee)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "d308e82b02987577"
+  },
+  {
+    "name": "Flash Trade admin signers",
+    "protocol": "Flash Trade",
+    "programId": "FLASH6Lo6h3iasJKWDs2F8TkW2UKf3s15C8PMGuVfgBn",
+    "account": "3FqKnAQrvr6G6AqCAWKdqg9fVe6ceAk3A5Y1ibeQqV2V",
+    "accountType": "Multisig",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "signer1",
+        "label": "Flash Trade admin signer 1 of 4 (any one of the four can sign alone)",
+        "kind": "active",
+        "offset": 22
+      },
+      {
+        "name": "signer2",
+        "label": "Flash Trade admin signer 2 of 4 (any one of the four can sign alone)",
+        "kind": "active",
+        "offset": 54
+      },
+      {
+        "name": "signer3",
+        "label": "Flash Trade admin signer 3 of 4 (any one of the four can sign alone)",
+        "kind": "active",
+        "offset": 86
+      },
+      {
+        "name": "signer4",
+        "label": "Flash Trade admin signer 4 of 4 (any one of the four can sign alone)",
+        "kind": "active",
+        "offset": 118
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "e07479ba44a14fec",
+    "dataSize": 221
+  },
+  {
+    "name": "SolvBTC vault settings",
+    "protocol": "SolvBTC",
+    "programId": "soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz",
+    "account": "EZzXKHYjpKgXaZ3vy3zqBzr2TsVHNWbJ3N4daTxNdfUQ",
+    "accountType": "Vault",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "admin",
+        "label": "SolvBTC vault admin (sets fees, accepted tokens and who approves withdrawals)",
+        "kind": "active",
+        "offset": 1
+      },
+      {
+        "name": "oracle_manager",
+        "label": "SolvBTC key that sets the exchange rate used by the vault",
+        "kind": "active",
+        "offset": 541
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "01",
+    "dataSize": 584
+  },
+  {
+    "name": "Zebec card settings",
+    "protocol": "Zebec",
+    "programId": "zicGngoCtNKYSnLQhdiaAJdmZHN6SmM7CANsBomV4SY",
+    "account": "DMHcpNv2za6Jyy2LSHTzUBTLs65kZL1KsRczyHRtDVvh",
+    "accountType": "Card",
+    "role": "peripheral",
+    "fields": [
+      {
+        "name": "zic_owner",
+        "label": "Zebec card program owner (sets card fees and limits)",
+        "kind": "active",
+        "offset": 16
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "a6fa2ee6983f8cb6"
+  },
+  {
+    "name": "Nosana staking settings",
+    "protocol": "Nosana",
+    "programId": "nosScmHY2uR24Zh751PmGj9ww9QRNHewh9H59AfrTJE",
+    "account": "HHt4ZXNMZb3eftbgPNjJvxCYGGitZmqJQXFgudV8dMcd",
+    "accountType": "SettingsAccount",
+    "role": "holds-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Nosana slashing key (can take tokens from stakers who break its rules)",
+        "kind": "active",
+        "offset": 8
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "3f59cb9b4ced733a"
+  },
+  {
+    "name": "Magic Eden marketplace settings",
+    "protocol": "Magic Eden",
+    "programId": "M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K",
+    "account": "E8cU1WiRWjanGxmn96ewBgk9vPTcL6AEZ1t6F6fkgUWe",
+    "accountType": "AuctionHouse",
+    "role": "routes-funds",
+    "fields": [
+      {
+        "name": "authority",
+        "label": "Magic Eden marketplace settings key",
+        "kind": "active",
+        "offset": 72
+      },
+      {
+        "name": "notary",
+        "label": "Magic Eden key that co-signs trades",
+        "kind": "active",
+        "offset": 136
+      },
+      {
+        "name": "treasuryWithdrawalDestination",
+        "label": "Magic Eden address that receives marketplace fees",
+        "kind": "active",
+        "offset": 40
+      }
+    ],
+    "setters": [],
+    "historyFrom": [],
+    "verified": "2026-12-24",
+    "discriminator": "286cd76bd555f530"
   }
 ]

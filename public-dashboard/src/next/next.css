@@ -1717,6 +1717,7 @@ html[data-vt='theme'] .sg * { view-transition-name: none !important; }
 /* The four figures at the top of the money page. */
 .sg-stats.lead { margin-top: 24px; margin-bottom: 8px; }
 .sg-table.money td, .sg-table.money th { white-space: nowrap; }
+@media (max-width: 760px) { .sg-table.money.stack td, .sg-table.money.stack tbody th { white-space: normal; } }
 
 /* Tokens from outside Solana. */
 .sg-table.home.out thead th { width: auto; } .sg-table.home.out thead th:first-child { width: 23%; } .sg-table.home.out thead th.num { width: 12%; } .sg-table.home.out thead th:nth-child(3) { width: 19%; } .sg-table.home.out thead th.c-pm { width: 44px; }

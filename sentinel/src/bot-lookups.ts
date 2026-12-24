@@ -9,7 +9,10 @@ import { escapeHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { resolveName } from './llm-tools';
 import { readActivityLog } from './activity-log';
-import { eventLabel } from './utils/event-labels';
+import { holderWords, settingsKeySay } from './utils/event-words';
+import { keyNames } from './utils/key-names';
+import { roundUpPost, timeOf } from './utils/broadcast-text';
+import { follows } from './utils/protocol-names';
 import { currentRows, oldestRead } from './utils/live-rows';
 import { executableFor } from './utils/pending-reads';
 
@@ -145,14 +148,14 @@ export function adminText(query: string, dataDir = DATA_DIR): string {
     if (!query) lines.push(`<b>${escapeHtml(alertName(t.protocol))}</b>`);
     for (const f of t.fields || []) {
       if (f.watchingSince && (!since || f.watchingSince < since)) since = f.watchingSince;
-      if (f.kind === 'pending') { lines.push(f.handoverProposed ? `  ⚠️ Handover proposed to ${held(f)}. It takes effect only once the new key claims it.` : '  Handover: none pending'); continue; }
+      if (f.kind === 'pending') { lines.push(f.handoverProposed ? `  Being handed over to ${held(f)} and stays where it is until the new holder accepts it` : '  Handover: none pending'); continue; }
       const i = String(f.label).indexOf(' (');
       const title = i > 0 ? f.label.slice(0, i) : f.label;
       const note = i > 0 && f.label.endsWith(')') ? f.label.slice(i + 2, -1) : null;
       lines.push(`• <b>${escapeHtml(title)}</b>`);
       if (note) lines.push(`  ${escapeHtml(note.charAt(0).toUpperCase() + note.slice(1))}`);
       lines.push(`  Held by: ${held(f)}`);
-      lines.push(f.lastChange ? `  Changed ${escapeHtml(day(f.lastChange.at))}: ${escapeHtml(f.lastChange.detail)}` : '  No change seen since watching began');
+      lines.push(f.lastChange ? `  On ${escapeHtml(day(f.lastChange.at))}: ${escapeHtml(settingsKeySay(f.lastChange.detail, t.protocol))}` : '  No change seen since watching began');
     }
     lines.push('');
   }
@@ -161,23 +164,32 @@ export function adminText(query: string, dataDir = DATA_DIR): string {
   return lines.join('\n');
 }
 
-// Governance changes across every tracked protocol in a window, newest first.
-const CHANGE_TYPES = /^(Threshold|Signers|SignerRotation|Timelock|ExternalAdminKey|VotersChanged|SpendingLimit(?:Added|Removed)|ConfigChange|AuthorityChange|ProgramUpgrade|GovernanceConfigProposal|RealmAuthority|NONCE)/;
+const SPAN = { '24h': { ms: 86_400_000, title: 'What changed in the last 24 hours' }, '7d': { ms: 7 * 86_400_000, title: 'What changed in the last 7 days' } } as const;
 
-export function recentText(window: '24h' | '7d'): string {
-  const cutoff = Date.now() - (window === '24h' ? 86400000 : 7 * 86400000);
-  const events = readActivityLog()
-    .filter(e => e && CHANGE_TYPES.test(String(e.type)) && Date.parse(e.timestamp || e.date) >= cutoff)
-    .sort((a, b) => String(b.timestamp || b.date).localeCompare(String(a.timestamp || a.date)));
-  if (events.length === 0) return `No governance changes recorded in the last ${window}.`;
-  const lines = [`<b>Governance changes, last ${window}</b>`, ''];
-  for (const e of events.slice(0, 25)) {
-    const when = String(e.timestamp || e.date).replace('T', ' ').slice(0, 16);
-    const detail = e.detail ? `: ${escapeHtml(String(e.detail).slice(0, 140))}` : '';
-    lines.push(`• ${escapeHtml(when)} <b>${escapeHtml(alertName(e.protocol))}</b> ${escapeHtml(eventLabel(String(e.type)))}${detail}`);
+const changesIn = (window: '24h' | '7d', dataDir: string, now: number, want: (protocol: string) => boolean = () => true, log = readActivityLog()): string | null => {
+  const from = new Date(now - SPAN[window].ms);
+  const events = log.filter(e => { const t = Date.parse(e?.timestamp || e?.date); return t >= +from && t <= now && !!e.protocol && want(e.protocol); });
+  const daos = new Set<string>((readJsonLoose<any>(path.join(dataDir, 'dao-risk.json'), null)?.daos ?? []).map((d: any) => d.name));
+  return roundUpPost(events, daos, { weekly: false, from, to: new Date(now), title: SPAN[window].title, when: `Up to ${timeOf(new Date(now))}`, max: 3500 }, keyNames(dataDir))?.html ?? null;
+};
+
+/** Everything that changed across the tracked protocols, each change once, in the words the channel uses. */
+export const recentText = (window: '24h' | '7d', dataDir = DATA_DIR, now = Date.now(), log?: ReturnType<typeof readActivityLog>): string =>
+  changesIn(window, dataDir, now, undefined, log) ?? `<b>${SPAN[window].title}</b>\n\nNothing was recorded on any protocol solgov tracks.`;
+
+/** The same for one protocol, without the title. */
+export const recentOn = (protocol: string, window: '24h' | '7d', dataDir = DATA_DIR, now = Date.now()): string | null =>
+  changesIn(window, dataDir, now, p => follows(p, protocol))?.split('\n').slice(3).join('\n') ?? null;
+
+/** Who controls the code of each program, with programs under one holder on one line. */
+export function codeHolders(protocol: string, authorities: Record<string, string>, dataDir = DATA_DIR): string[] {
+  const nameOf = keyNames(dataDir), by = new Map<string, string[]>();
+  for (const [prog, auth] of Object.entries(authorities)) {
+    const { who, wait } = holderWords(auth === 'IMMUTABLE' ? 'nobody' : nameOf(auth) ?? auth, protocol.replace(/\s*\(.*\)\s*$/, ''));
+    const say = who === 'nobody' ? 'nobody, because it can no longer be changed' : `${who}${wait ? ` with ${/^no /.test(wait) ? wait : `a ${wait}`}` : ''}`;
+    by.set(say, [...(by.get(say) ?? []), prog]);
   }
-  if (events.length > 25) lines.push(`<i>...and ${events.length - 25} more</i>`);
-  return lines.join('\n');
+  return [...by].map(([say, progs]) => `${escapeHtml(progs.join(', '))} · ${escapeHtml(say)}`);
 }
 
 // Freshness of each data file the bot and API serve, against the cadence its producer runs on.

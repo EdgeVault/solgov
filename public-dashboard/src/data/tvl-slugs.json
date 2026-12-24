@@ -49,7 +49,17 @@
     "Streamflow": ["streamflow"],
     "Byreal": ["byreal"],
     "Chainlink CCIP": ["ccip"],
-    "Wormhole": ["portal"]
+    "Wormhole": ["portal"],
+    "Scorch": ["scorch"],
+    "SolFi": ["solfi-v2"],
+    "GoonFi": ["goonfi"],
+    "ZeroFi": ["zerofi"],
+    "JupUSD": ["jupusd"],
+    "Jupiter Offerbook": ["jupiter-offerbook"],
+    "Deriverse": ["deriverse"],
+    "PancakeSwap": ["pancakeswap-amm-v3"],
+    "Archer": ["archer-exchange"],
+    "WhaleStreet": ["whalestreet"]
   },
   "dex": {
     "Orca": "orca",

@@ -21,8 +21,7 @@ import { currentRows } from './utils/live-rows';
 import { followableName } from './utils/followable';
 import { Connection } from '@solana/web3.js';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
-import { pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
-import { eventLabel, threatLabel, authorityText } from './utils/event-labels';
+import { codeHolders, recentOn, pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
 import { alertName } from './utils/display-names';
 
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
@@ -233,8 +232,15 @@ function alertsLabel(sevs: string[]): string {
   return sevs.map(x => x.toLowerCase()).join(', ');
 }
 
+// The kinds of alert someone can choose.
+const KINDS: Record<string, string> = {
+  AuthorityChange: 'who controls the code or a settings key', ProgramUpgrade: 'code updates', ConfigChange: 'multisig settings',
+  NONCE: 'transactions signed now and sent later', VaultTx: 'transactions sent from the multisig',
+};
+const kindName = (t: string) => KINDS[t] ?? t;
+
 function subscriptionText(sub: { protocols: string[]; severities: string[]; types: string[]; createdAt: string }): string {
-  const kinds = sub.types.includes('*') ? 'all kinds' : sub.types.map(t => eventLabel(t).toLowerCase()).join(', ');
+  const kinds = sub.types.includes('*') ? 'all kinds' : sub.types.map(kindName).join(', ');
   return `📂 <b>Your alerts</b>\n` +
     `Following · ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || 'nothing yet'}\n` +
     `Which alerts · ${alertsLabel(sub.severities)}\n` +
@@ -344,23 +350,16 @@ function getStatus(): string {
     let latest = '';
     let withTimelock = 0;
     let noTimelock = 0;
-    let threatCount = 0;
-    let criticalCount = 0;
     for (const p of byCanonical.values()) {
       if (p.lastChecked > latest) latest = p.lastChecked;
       if (typeof p.timeLock === 'number' && p.timeLock > 0) withTimelock++;
       else noTimelock++;
-      if (p.threatAlerts?.length > 0) {
-        threatCount += p.threatAlerts.length;
-        criticalCount += p.threatAlerts.filter((t: any) => t.severity === 'CRITICAL').length;
-      }
     }
 
     return `📊 <b>solgov status</b>\n` +
       `Tracking · ${byCanonical.size} protocols\n` +
       `With a waiting time on changes (timelock) · ${withTimelock}\n` +
       `Without one · ${noTimelock}\n` +
-      `Signer flags · ${threatCount === 0 ? 'none' : `${threatCount}, ${criticalCount === 0 ? 'none critical' : `${criticalCount} critical`}`}\n` +
       `Last read on-chain · ${latest.split('T')[0]} ${latest.split('T')[1]?.slice(0, 5)} UTC`;
   } catch {
     return 'Error reading state.';
@@ -476,7 +475,6 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
 
     const last = shortDate(latestDeploy(new Set([match])) ?? (sp?.lastUpgrade !== 'Unknown' ? sp?.lastUpgrade : null));
     const open = executableProposalCount(match);
-    const threats: any[] = p.threatAlerts || [];
 
     let msg = `<b>${escapeHtml(alertName(match))}</b>\n${escapeHtml(lead)}\n\n`;
     msg += `Signers · ${escapeHtml(signers)}\n`;
@@ -484,34 +482,10 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
     if (last) msg += `Last code change · ${escapeHtml(last)}\n`;
     if (open === null) msg += 'Open proposals · not read\n';
     else msg += `Open proposals · ${open === 0 ? 'none' : `${open}, see /pending ${escapeHtml(match.toLowerCase())}`}\n`;
-    if (threats.length === 0) {
-      msg += `Signer flags · none\n`;
-    } else {
-      const bySev = new Map<string, number>();
-      for (const x of threats) bySev.set(String(x.severity || 'unknown').toLowerCase(), (bySev.get(String(x.severity || 'unknown').toLowerCase()) || 0) + 1);
-      msg += `Signer flags · ${[...bySev].map(([s, n]) => `${n} ${s}`).join(', ')}\n`;
-      for (const x of threats.slice(0, 5)) {
-        msg += `  • ${escapeHtml(threatLabel(x.category))} · ${escapeHtml(x.detail)} · ${escapeHtml(String(x.signer || '').slice(0, 8))}... · ${escapeHtml(x.detectedAt)}\n`;
-      }
-      if (threats.length > 5) msg += `  • and ${threats.length - 5} more\n`;
-    }
     msg += `Read on-chain · ${escapeHtml(p.lastChecked ? `${p.lastChecked.replace('T', ' ').slice(0, 16)} UTC` : 'unknown')}`;
 
-    if (p.programAuthorities) {
-      const auths = Object.entries(p.programAuthorities) as [string, string][];
-      if (auths.length > 0) {
-        msg += `\n\n<b>Who can upgrade the code</b>\n`;
-        const byAuth = new Map<string, string[]>();
-        for (const [prog, auth] of auths) {
-          const list = byAuth.get(auth) || [];
-          list.push(prog);
-          byAuth.set(auth, list);
-        }
-        for (const [auth, progs] of byAuth) {
-          const holder = auth === 'IMMUTABLE' ? escapeHtml(authorityText(auth)) : `key ${escapeHtml(String(auth).slice(0, 8))}...`;
-          msg += `${progs.map(escapeHtml).join(', ')} · ${holder}\n`;
-        }
-      }
+    if (p.programAuthorities && Object.keys(p.programAuthorities).length) {
+      msg += `\n\n<b>Who controls the code</b>\n${codeHolders(match, p.programAuthorities).join('\n')}`;
     }
     return { text: msg, key: match };
   } catch {
@@ -679,7 +653,7 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     const displayName = escapeHtml(alertName(protocolName || protocol));
 
     if (!protocolState) {
-      const miss = `<b>${displayName} - ${window} briefing</b>\n\nNot tracked in monitor-state. Try /status for the full list.`;
+      const miss = `<b>${displayName}</b>\n\nsolgov doesn't have a live read of this one. Try the name as it appears on solgov.xyz.`;
       reportCache.set(cacheKey, { text: miss, createdAt: Date.now() });
       return miss;
     }
@@ -703,52 +677,17 @@ async function generateReport(protocol: string, window: '24h' | '7d', userId?: n
     const thresh = protocolState.threshold ?? '?';
     const tlSec = protocolState.timeLock ?? 0;
     const tlLabel = timelockShort(tlSec);
-    const threats = (protocolState.threatAlerts || []) as Array<any>;
     // Proposals that can still execute, from the pending-upgrades scan (not monitor-state's activity count).
     const pendingProposals = executableProposalCount(protocolName || protocol);
 
     const lines: string[] = [];
-    lines.push(`<b>${displayName} - ${window} briefing</b>`);
-    lines.push('');
-    lines.push(`<b>Governance</b>`);
-    lines.push(`• Multisig: ${escapeHtml(thresh)} of ${voterCount} voting signers${memberCount > voterCount ? ` (${memberCount} in total)` : ''}`);
-    lines.push(`• Timelock: ${tlLabel}`);
-    lines.push(`• State freshness: ${freshness}`);
-    if (pendingProposals === null) lines.push('• Pending proposals: not read, this check covers Squads V4 multisigs only');
-    else if (pendingProposals > 0) {
-      lines.push(`• <b>Pending proposals</b>: ${pendingProposals} queued in the multisig (not yet executed)`);
-    }
-    if (threats.length > 0) {
-      lines.push('');
-      lines.push(`<b>Signer flags (${threats.length})</b>`);
-      for (const t of threats.slice(0, 6)) {
-        const icon = t.severity === 'CRITICAL' ? '🚨' : t.severity === 'HIGH' ? '⚠️' : 'ℹ️';
-        const signer = t.signer ? ` · ${escapeHtml(String(t.signer).slice(0, 8))}…` : '';
-        lines.push(`${icon} ${escapeHtml(threatLabel(t.category))} · ${escapeHtml(t.detail)}${signer}`);
-      }
-      if (threats.length > 6) lines.push(`<i>…and ${threats.length - 6} more</i>`);
-    }
-
-    lines.push('');
-    if (deduped.length === 0) {
-      lines.push(`<b>Activity (${window})</b>`);
-      lines.push(`No on-chain events recorded in this window.`);
-    } else {
-      lines.push(`<b>Activity (${window}) - ${deduped.length} event${deduped.length === 1 ? '' : 's'}</b>`);
-      const shown = deduped.slice(0, 15);
-      for (const e of shown) {
-        const when = e.date || (e.timestamp ? e.timestamp.slice(0, 10) : '?');
-        // Truncate before escaping so the cut never lands inside an entity.
-        const detail = e.detail ? ` · ${escapeHtml(String(e.detail).slice(0, 160))}` : '';
-        lines.push(`• ${escapeHtml(when)} - <b>${escapeHtml(eventLabel(e.type))}</b>${detail}`);
-      }
-      if (deduped.length > shown.length) lines.push(`<i>…and ${deduped.length - shown.length} more</i>`);
-    }
-
-    if (deduped.length === 0 && threats.length === 0 && !pendingProposals) {
-      lines.push('');
-      lines.push(`<i>Nothing changed in this window, with no signer flags${pendingProposals === null ? '' : ' and no open proposals'}.</i>`);
-    }
+    const changes = recentOn(protocolName || protocol, window);
+    lines.push(`<b>${displayName}</b>`, window === '7d' ? 'The last 7 days' : 'The last 24 hours', '');
+    if (protocolState.threshold > 0) lines.push(`Signers · ${escapeHtml(thresh)} of ${voterCount} voting${memberCount > voterCount ? `, ${memberCount} in total` : ''}`);
+    if (protocolState.threshold > 0) lines.push(`Waiting time · ${tlSec > 0 ? tlLabel : 'none'}`);
+    lines.push(`Open proposals · ${pendingProposals === null ? 'not read' : pendingProposals === 0 ? 'none' : `${pendingProposals}, see /pending ${escapeHtml((protocolName || protocol).toLowerCase())}`}`);
+    lines.push(`Read on-chain · ${freshness}`, '');
+    lines.push(changes ?? 'Nothing changed in this time.');
 
     const final = lines.join('\n');
     reportCache.set(cacheKey, { text: final, createdAt: Date.now() });
@@ -1107,7 +1046,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
       await sendMessage(
         `Usage: /filters severity:CRITICAL,HIGH types:AuthorityChange,ProgramUpgrade\n` +
         `Severity options: CRITICAL, HIGH, MONITOR, or omit for all.\n` +
-        `Type options: AuthorityChange (who can upgrade a program changed, or a protocol admin key changed),ProgramUpgrade (program code updated), ConfigChange (multisig settings changed), NONCE (pre-signed transaction activity), VaultTx (transaction sent from the multisig), or * for all.`,
+        `Type options: ${Object.entries(KINDS).map(([k, v]) => `${k} (${v})`).join(', ')}, or * for all.`,
         replyTo,
         replyThread
       );
@@ -1128,7 +1067,7 @@ export async function handleCommand(text: string, ctx: { userId: number; chatId:
     if (types.length === 0) types = sub.types;
     upsertSubscription(ctx.userId, { chatId: ctx.chatId, severities, types });
     await sendMessage(
-      `Saved.\nWhich alerts · ${alertsLabel(severities)}\nKinds · ${types.includes('*') || types.length === 0 ? 'all kinds' : types.map(t => eventLabel(t).toLowerCase()).join(', ')}`,
+      `Saved.\nWhich alerts · ${alertsLabel(severities)}\nKinds · ${types.includes('*') || types.length === 0 ? 'all kinds' : types.map(kindName).join(', ')}`,
       replyTo,
       replyThread
     );

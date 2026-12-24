@@ -1,11 +1,12 @@
 // Short, comparable facts taken from each team's own documents: who audited it, what its bug bounty pays and
 // where its prices come from. Read on the date below. An entry says 'unread' when the documents didn't open,
 // and null only when they were searched and nothing was found. A missing 'prices' means it wasn't looked up.
+// An empty 'by', or 'elsewhere' on a bounty, means there is one for its code on other chains but not on Solana.
 
 export const FACTS_READ = '2026-12-23';
 
 export interface Audits { by: string[]; latest?: string; say?: string; src?: string }
-export interface Bounty { usd?: number; label?: string; say?: string; src?: string }
+export interface Bounty { usd?: number; label?: string; elsewhere?: boolean; say?: string; src?: string }
 export interface Prices { names: string[]; say: string; src: string }
 export interface Facts { audits: Audits | null | 'unread'; bounty: Bounty | null | 'unread'; prices?: Prices | null }
 
@@ -41,6 +42,7 @@ export const FACTS: Record<string, Facts> = {
   'Jupiter Agg': {
     audits: { by: ['Offside Labs'], latest: 'October 2025', src: 'https://developers.jup.ag/docs/resources/audits' },
     bounty: { label: EMAIL, say: 'The docs give an email address for reports.', src: 'https://developers.jup.ag/docs/resources/security' },
+    prices: { names: ['Wherever it routes'], say: "Jupiter's docs say several routing engines compete to find the best price across on-chain venues and market makers.", src: 'https://developers.jup.ag/docs/swap' },
   },
   'Magic Eden': {
     audits: null,
@@ -68,7 +70,7 @@ export const FACTS: Record<string, Facts> = {
   },
   'Lulo': { audits: { by: ['Certora', 'Halborn', 'OtterSec', 'Offside Labs', 'Sec3'], src: 'https://lulo.fi/docs/audits' }, bounty: null, prices: null },
   'Nosana': { audits: { by: ['Op Codes'], latest: 'August 2022', say: 'It covers the staking program.', src: 'https://learn.nosana.com/programs/start' }, bounty: null, prices: null },
-  'Switchboard': { audits: 'unread', bounty: 'unread' },
+  'Switchboard': { audits: 'unread', bounty: 'unread', prices: { names: ['It supplied them'], say: "Switchboard was a price source for other protocols and said its support would end on 25 September 2026.", src: 'https://x.com/SwitchboardFDN/status/2101088966640611478' } },
   'Stabble': { audits: { by: ['Sec3', 'Neodyme'], latest: 'September 2024', say: 'Both are older than the latest code change.' }, bounty: { label: 'Announced', say: 'The team posted on 20 May 2026 that a bug bounty was launching soon. solgov found no later post with an amount or a place to report.', src: 'https://x.com/stabbleorg/status/2057160142236352562' } },
   'Titan': {
     audits: null, bounty: null,
@@ -89,7 +91,7 @@ export const FACTS: Record<string, Facts> = {
     prices: { names: ['Its own pools'], say: "Raydium's docs say its pools never read an outside price. Raydium Perps uses Orderly's prices.", src: 'https://docs.raydium.io/security/oracle-and-token-risks' },
   },
   'Tensor': { audits: { by: ['OtterSec', 'Neodyme'], say: 'The docs say the reports are available on request.', src: 'https://docs.tensor.foundation' }, bounty: null, prices: null },
-  'Phoenix DEX': { audits: { by: ['OtterSec'] }, bounty: { usd: 200000, say: 'Ellipsis Labs and OtterSec run it.', src: 'https://github.com/Ellipsis-Labs/phoenix-v1/blob/master/SECURITY.md' } },
+  'Phoenix DEX': { prices: { names: ['Its own order book'], say: "It describes itself as an on-chain order book so prices are set by the orders traders place.", src: 'https://github.com/Ellipsis-Labs/phoenix-v1' }, audits: { by: ['OtterSec'] }, bounty: { usd: 200000, say: 'Ellipsis Labs and OtterSec run it.', src: 'https://github.com/Ellipsis-Labs/phoenix-v1/blob/master/SECURITY.md' } },
   'Meteora': {
     audits: { by: ['Offside Labs', 'OtterSec', 'Zenith', 'Sec3', 'Sherlock'], src: 'https://docs.meteora.ag/resources/audits/dlmm' },
     bounty: { label: EMAIL, say: 'The docs give an email address for reports.', src: 'https://docs.meteora.ag/resources/security/overview' },
@@ -106,7 +108,7 @@ export const FACTS: Record<string, Facts> = {
     bounty: { label: LISTED, say: 'The docs link to a bug bounty for issues with the deployed code.', src: 'https://docs.pyth.network/security' },
     prices: { names: ['It supplies them'], say: 'Pyth is a price source for other protocols.', src: 'https://docs.pyth.network' },
   },
-  'Jito': { audits: { by: ['OtterSec', 'Offside Labs', 'Certora', 'Neodyme', 'Halborn'] }, bounty: { usd: 250000, say: 'It was announced on Immunefi in 2024.' } },
+  'Jito': { audits: { by: ['OtterSec', 'Offside Labs', 'Certora', 'Neodyme', 'Halborn'] }, bounty: { usd: 250000, say: 'It was announced on Immunefi in 2024.' }, prices: { names: ['Its own stake'], say: "Jito's docs say rewards build up in the price of JitoSOL which started at 1 SOL.", src: 'https://www.jito.network/docs/jitosol/faqs/general-faqs/' } },
   'Save (Solend)': {
     audits: { by: ['Kudelski', 'Neodyme', 'OtterSec'] },
     bounty: { usd: 1000000, say: 'It pays 10% of the money at risk in SLND tokens that unlock over time.' },
@@ -119,20 +121,46 @@ export const FACTS: Record<string, Facts> = {
   'Onre Finance': {
     audits: { by: ['Quantstamp', 'Ackee', 'OtterSec'], latest: 'August 2026', src: 'https://docs.onre.finance' },
     bounty: { usd: 100000, say: 'It runs on Immunefi.', src: 'https://docs.onre.finance' },
+    prices: { names: ['Its own daily price'], say: "OnRe's docs say the price used to create and redeem ONyc is worked out from settings stored in its contract and that Chainlink and Pyth support other apps but don't control it.", src: 'https://docs.onre.finance' },
   },
-  'MetaDAO': { audits: { by: ['Ackee', 'Zenith', 'Accretion', 'OtterSec', 'Offside Labs', 'Neodyme'], latest: 'June 2026', say: "Zenith's report is in its own repository and the rest are in MetaDAO's.", src: 'https://github.com/metaDAOproject/programs/tree/develop/audits' }, bounty: null },
+  'MetaDAO': { audits: { by: ['Ackee', 'Zenith', 'Accretion', 'OtterSec', 'Offside Labs', 'Neodyme'], latest: 'June 2026', say: "Zenith's report is in its own repository and the rest are in MetaDAO's.", src: 'https://github.com/metaDAOproject/programs/tree/develop/audits' }, bounty: null, prices: { names: ['Its own markets'], say: "MetaDAO's code averages the prices in its own markets over time and limits how far each reading can move.", src: 'https://github.com/metaDAOproject/programs/blob/develop/programs/futarchy/src/state/futarchy_amm.rs' } },
   'Helium': { audits: { by: ['Sec3'], latest: 'May 2024' }, bounty: null },
   'Voltr': { audits: { by: ['FYEO', 'Certora'], say: 'Sec3 also ran its automated scanner on it.', src: 'https://docs.ranger.finance/security/audits' }, bounty: null },
   'Tessera V': { audits: null, bounty: 'unread' },
   'BisonFi': { audits: null, bounty: 'unread' },
   'HumidiFi': { audits: null, bounty: 'unread' },
-  'Photon': { audits: null, bounty: null },
-  'deBridge': {
-    audits: { by: ['Halborn', 'Neodyme', 'Zokyo', 'Ackee', 'Smart Security Consulting'], src: 'https://docs.debridge.com/home/security/security-overview' },
-    bounty: { usd: 200000, say: "It runs on Immunefi and doesn't cover the Solana programs.", src: 'https://immunefi.com/bounty/debridge/' },
+  'Scorch': { audits: null, bounty: 'unread' },
+  'SolFi': { audits: null, bounty: 'unread' },
+  'GoonFi': { audits: null, bounty: 'unread' },
+  'ZeroFi': { audits: null, bounty: 'unread' },
+  'WhaleStreet': { audits: null, bounty: 'unread' },
+  'JupUSD': {
+    audits: { by: ['Offside Labs', 'Guardian', 'Pashov'], latest: 'December 2025', src: 'https://developers.jup.ag/docs/resources/audits' },
+    bounty: { label: EMAIL, say: 'The docs give an email address for reports.', src: 'https://developers.jup.ag/docs/resources/security' },
+    prices: { names: ['Pyth'], say: "Jupiter's docs say Pyth is used to check the coins behind JupUSD and that there is no second source, so minting and redeeming can stop if it isn't available.", src: 'https://developers.jup.ag/docs/jupusd' },
+  },
+  'Jupiter Offerbook': {
+    audits: { by: ['Cantina', 'Guardian'], latest: 'July 2026', src: 'https://developers.jup.ag/docs/resources/audits' },
+    bounty: { label: EMAIL, say: 'The docs give an email address for reports.', src: 'https://developers.jup.ag/docs/resources/security' },
+    prices: { names: ['None needed'], say: "Jupiter's docs say its loans don't rely on a price and can't be closed early when prices move.", src: 'https://docs.jup.ag/user-docs/earn/offerbook/security-and-risks' },
+  },
+  'Deriverse': {
+    audits: { by: ['Cyfrin'], latest: 'December 2025', say: 'It took 25 days and the public summary says every finding from low to high was resolved.', src: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2025-12-15-cyfrin-deriverse-dex-v2.0.pdf' },
+    bounty: null, prices: null,
+  },
+  'PancakeSwap': {
+    audits: { by: [], say: "Its audits page lists reports for its EVM and Aptos code and doesn't mention the Solana program.", src: 'https://docs.pancake.xyz/welcome-to-pancake/audits.md' },
+    bounty: { elsewhere: true, say: "It runs a bounty of up to $1M on Immunefi and the code it lists doesn't include the Solana program.", src: 'https://immunefi.com/bug-bounty/pancakeswap/scope' },
     prices: null,
   },
-  'SPL Stake Pool': { audits: { by: ['Quantstamp', 'Neodyme', 'Kudelski', 'OtterSec', 'Halborn', 'Certora'], latest: 'September 2025' }, bounty: 'unread' },
+  'Archer': { audits: null, bounty: null, prices: { names: ['Its market makers'], say: "Archer's docs say each market maker has its own book and keeps updating the middle price its orders are set around.", src: 'https://docs.archer.exchange/architecture/maker-book' } },
+  'Photon': { audits: null, bounty: null, prices: null },
+  'deBridge': {
+    audits: { by: ['Halborn', 'Neodyme', 'Zokyo', 'Ackee', 'Smart Security Consulting'], src: 'https://docs.debridge.com/home/security/security-overview' },
+    bounty: { elsewhere: true, say: "It runs a bounty of up to $200K on Immunefi that doesn't cover the Solana programs.", src: 'https://immunefi.com/bounty/debridge/' },
+    prices: null,
+  },
+  'SPL Stake Pool': { audits: { by: ['Quantstamp', 'Neodyme', 'Kudelski', 'OtterSec', 'Halborn', 'Certora'], latest: 'September 2025' }, bounty: { label: 'Up to 10,000 SOL', say: 'The Solana Foundation may pay this for a flaw that loses funds and the SOL stays locked for 12 months.', src: 'https://github.com/solana-program/stake-pool/blob/main/SECURITY.md' }, prices: { names: ['The stake in each pool'], say: "Its docs say pool tokens stand for a share of the pool and are worth more as staking rewards build up.", src: 'https://www.solana-program.com/docs/stake-pool/overview' } },
   'LayerZero': {
     audits: { by: ['Halborn', 'Pashov', 'OtterSec', 'Zellic'], latest: 'September 2026', say: 'These reviewed its Solana programs.' },
     bounty: { usd: 3500000, say: 'This is the maximum on Immunefi. The docs say up to $15M.', src: 'https://docs.layerzero.network/community/bug-bounty-support' },
@@ -168,7 +196,7 @@ export const FACTS: Record<string, Facts> = {
     audits: { by: ['Halborn', 'Quantstamp', 'Offside Labs', 'Adevar Labs'], latest: 'October 2026' }, bounty: null,
     prices: { names: ['Its own daily price'], say: "The docs say the value of a vault is worked out and published on-chain each day.", src: 'https://docs.neutral.trade' },
   },
-  'Manifest': { audits: { by: ['Certora', 'Harmonic'], say: 'Both checked the code with mathematical proofs. Its repository also lists a STRIDE review from August 2026.', src: 'https://github.com/Bonasa-Tech/manifest' }, bounty: null },
+  'Manifest': { audits: { by: ['Certora', 'Harmonic'], say: 'Both checked the code with mathematical proofs. Its repository also lists a STRIDE review from August 2026.', src: 'https://github.com/Bonasa-Tech/manifest' }, bounty: null, prices: { names: ['Its own order book'], say: "Its docs describe a full on-chain order book so prices are set by the orders traders place.", src: 'https://github.com/Bonasa-Tech/manifest' } },
   'Streamflow': {
     audits: { by: ['OPCODES', 'FYEO'], say: "The help centre doesn't give dates.", src: 'https://docs.streamflow.finance/en/articles/9338573-has-streamflow-been-audited.md' }, bounty: null,
     prices: { names: ['Not named in its docs'], say: "Only vesting that depends on a price needs one. The docs mention trusted oracles and don't name them.", src: 'https://docs.streamflow.finance/en/articles/10751227-price-based-vesting.md' },

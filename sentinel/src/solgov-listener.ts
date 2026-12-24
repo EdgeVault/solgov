@@ -11,6 +11,8 @@ import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { postTelegram } from './utils/telegram-post';
 import { broadcast, queueMultisigChange, resumeWaiting } from './utils/broadcast';
 import { adminSay, changePost, notePost, programPost, type Post } from './utils/broadcast-text';
+import { keyNote } from './utils/event-words';
+import { queueKeyMove, resumeKeyMoves } from './utils/key-move-posts';
 import { sendToFollowers } from './utils/follower-alerts';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
@@ -20,6 +22,7 @@ import { classifyV4Change, overallSeverity, snapshotFromV4, type Severity, type 
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { readProgramData, decideProgramEvent, classifyProgramSeverity, type ProgramRole } from './detectors/program-upgrade';
 import { AdminWatcher, type AdminAlert } from './admin-watch';
+import { describeHolder } from './detectors/holder';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -103,9 +106,9 @@ async function sendToSubscribers(event: {
   programId?: string;
   authority?: string;
   trackedAddress?: string; // set for a multisig someone asked solgov to track
-}, post: Post) {
+}, post: Post | null) {
   if (!TG_TOKEN) return;
-  await sendToFollowers(event, post);
+  if (post) await sendToFollowers(event, post);
   if (!isTrackedName(event.protocol) || event.trackedAddress) {
     try {
       const { fanoutEvent } = require('./webhook-registry');
@@ -463,6 +466,13 @@ async function recheckPrograms(conn: Connection, watched: { name: string; addres
   }
 }
 
+// Who holds an upgrade key now, such as "deBridge vault (2 of 3 signers, no timelock)".
+async function holderText(key: string): Promise<string> {
+  if (key === 'IMMUTABLE') return describeHolder({ kind: 'immutable' });
+  try { if (adminWatcher) return describeHolder(await adminWatcher.holder(key)); } catch { /* named by its address below */ }
+  return describeHolder({ kind: 'untracked', address: key, scope: 'unchecked' });
+}
+
 // `programData` is the start of the ProgramData account when the caller already has it. Reading it again
 // could reach a node that has not seen the change yet, and the upgrade would then be missed.
 async function handleProgramUpgrade(name: string, conn: Connection, programId: string, programData?: Buffer) {
@@ -517,8 +527,9 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const timestamp = eventDate.toISOString().replace('T', ' ').slice(0, 19);
     const hour = eventDate.getUTCHours();
     const kind = isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade';
+    const holder = await holderText(authAddr), before = isAuthorityChange && prevAuth ? await holderText(prevAuth) : null;
     logActivity(name, kind, isAuthorityChange
-      ? `Who can upgrade program ${programId.slice(0, 12)}... changed to ${authAddr === 'IMMUTABLE' ? 'nobody (it can no longer be changed)' : `${authAddr.slice(0, 12)}...`}`
+      ? `Who can upgrade it: ${before ?? 'unknown'} → ${holder}`
       : `Program code updated at ${hour}:00 UTC (program ${programId.slice(0, 12)}...)`, undefined, eventDate.toISOString());
 
     recentAlerts.set(`protocol-upgrade:${protocolFamily(name)}`, Date.now() + ALERT_DEDUPE_MS);
@@ -538,20 +549,20 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const { severity, header } = classifyProgramSeverity({ name, role, isAuthorityChange, hourUtc: hour });
 
     const authLine = isAuthorityChange
-      ? `Who can upgrade it: <code>${prevAuthLabel}</code> → <code>${authLabel}</code>`
-      : `Who can upgrade it: <code>${authLabel}</code>`;
+      ? `Who can upgrade it now: ${escapeHtml(holder)} <code>${authLabel}</code>\nBefore: ${escapeHtml(before ?? 'unknown')} <code>${prevAuthLabel}</code>`
+      : `Who can upgrade it: ${escapeHtml(holder)} <code>${authLabel}</code>`;
     const msg = `${header}\n\n<b>${escapeHtml(alertName(name))}</b>\nProgram: <code>${programId.slice(0, 12)}...</code>\n${authLine}\nWhat it does: ${escapeHtml(ROLE_LABELS[role] ?? role)}\n📅 ${timestamp} UTC`;
     console.log(`[${severity}] ${name}: ${isAuthorityChange ? 'auth change' : 'upgrade'} role=${role} (${authLabel})`);
 
-    const post = programPost({
-      label: name, programId, key: authLabel, nobody: authAddr === 'IMMUTABLE', keyChanged: isAuthorityChange, does: ROLE_SAY[role], at: eventDate,
-      ...(prevAuth && prevAuth !== 'IMMUTABLE' ? { was: prevAuthLabel } : {}),
-    });
-    if (severity === 'CRITICAL' || severity === 'HIGH') {
-      await sendTelegram(msg, severity);
-      if (isAuthorityChange) await broadcast(post);
-    } else {
-      await sendTelegram(msg, 'MONITOR');
+    await sendTelegram(msg, severity);
+    // A key that moved goes to the channel and to followers together with any other program that moved with it.
+    if (isAuthorityChange) {
+      const family = protocolFamily(name);
+      queueKeyMove({
+        protocol: family, to: authAddr, holder, from: before, severity,
+        programs: [{ id: programId, name: name === family ? null : name.slice(family.length).trim().replace(/^\((.*)\)$/, '$1'), does: ROLE_SAY[role] }],
+        already: PROGRAM_DATA_WATCH.filter(p => p.programId !== programId && protocolFamily(p.name) === family && lastUpgradeAuthority[p.programId] === authAddr).length,
+      }, eventDate);
     }
     await sendToSubscribers({
       protocol: name,
@@ -560,7 +571,7 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
       message: msg,
       programId,
       authority: authAddr,
-    }, post);
+    }, isAuthorityChange ? null : programPost({ label: name, programId, holder, does: ROLE_SAY[role], at: eventDate }));
     if (severity === 'CRITICAL') {
       try {
         const { runTriageAndPost } = require('./llm-triage');
@@ -597,7 +608,8 @@ async function dispatchAdminAlert(a: AdminAlert) {
   console.log(`[${a.severity}] ${a.target.name}: ${a.type} ${a.field}`);
   logActivity(a.target.protocol, a.type, a.detail, a.target.account);
   await sendTelegram(msg, a.severity);
-  const post = notePost({ label: a.target.protocol, sub: 'Settings key', say: adminSay(a.detail), at: new Date(), ...(a.txLink ? { link: { text: 'Transaction on Solscan', url: a.txLink } } : {}) });
+  const can = keyNote(a.detail);
+  const post = notePost({ label: a.target.protocol, sub: 'Settings key', say: adminSay(a.detail, a.target.protocol), ...(can ? { lines: ['', escapeHtml(can.charAt(0).toUpperCase() + can.slice(1))] } : {}), at: new Date(), ...(a.txLink ? { link: { text: 'Transaction on Solscan', url: a.txLink } } : {}) });
   if (a.public) await broadcast(post);
   await sendToSubscribers({ protocol: a.target.protocol, severity: a.severity, type: 'AuthorityChange', message: msg }, post);
 }
@@ -858,6 +870,7 @@ async function main() {
 
   loadPrevState();
   resumeWaiting();
+  resumeKeyMoves();
 
   console.log('Loading initial state (batched)...');
   try {
@@ -881,6 +894,9 @@ async function main() {
     console.error('Initial state batch fetch failed:', e.message?.slice(0, 60));
   }
   savePrevState();
+
+  // Made before the programs are compared, because naming who holds an upgrade key goes through it.
+  try { adminWatcher = new AdminWatcher(conn); } catch (e: any) { console.error('[ADMIN] not ready:', e.message); }
 
   console.log('\nResolving program data accounts...');
   const hadBaseline = loadProgramState();
@@ -928,7 +944,7 @@ async function main() {
   }
 
   try {
-    adminWatcher = new AdminWatcher(conn);
+    adminWatcher ??= new AdminWatcher(conn);
     console.log(`[ADMIN] Watching ${adminWatcher.targets.length} protocol admin account(s)`);
     const changedWhileDownAdmin = await adminWatcher.initialRead();
     for (const a of changedWhileDownAdmin) await dispatchAdminAlert(a);

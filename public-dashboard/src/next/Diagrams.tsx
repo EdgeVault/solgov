@@ -1,14 +1,16 @@
 // The two flow charts of a protocol: who can change what, and how it connects to other protocols.
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
+import { behindOf } from './behind'
+import type { Behind } from './behind'
 import { PathGlyph } from './ChangePath'
-import { holdersOf, POWERS, powersHeld } from './controls'
+import { holdersOf, moneyRead, POWERS, powersHeld } from './controls'
 import type { Holder } from './controls'
 import { Flow } from './Flow'
 import type { FlowCol, FlowItem } from './Flow'
 import { LINK_LABEL, LINK_ORDER, reach, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
-import { joined } from './fmt'
+import { fmtDate, joined, plural } from './fmt'
 import { basisText, label, linkText, mapHref, setupSay } from './linkText'
 import { isEntity } from './graph'
 import { Named } from './ui'
@@ -41,6 +43,60 @@ export function ControlFlow({ p, site }: { p: PView; site: Site }) {
   }, [p, site])
   if (n < 2) return null
   return <Flow className="ctl" cols={cols} links={links} label={`Who can change what at ${p.shortName}`} say="Pick a key to see what it can do." />
+}
+
+export const hasBehind = (p: PView, site: Site) => !!behindOf(p, site, moneyRead(site))
+
+// Where DefiLlama gives one figure for a whole protocol, or where one program holds tokens issued by another.
+const MONEY_NOTE: Record<string, string> = {
+  Orca: " DefiLlama gives one figure for all of Orca's pools so the older ones can be counted twice.",
+  Perena: ' DefiLlama gives one figure for the whole of Perena.',
+  Kamino: ' Tokens staked in KFarms can stand for money already counted in another program here.',
+}
+
+const inside = (x: Behind['programs'][number]) => (x.money.how === 'none' ? 'Holds no money itself' : x.money.usd < 1 ? 'Nothing with a price inside' : `${usd(x.money.usd)} inside`)
+
+// The keys that can replace code, the programs each one reaches, and the money those programs hold.
+export function BehindFlow({ p, site }: { p: PView; site: Site }) {
+  const { cols, links, at, llama } = useMemo(() => {
+    const read = moneyRead(site), list = behindOf(p, site, read) ?? []
+    const cols: FlowCol[] = [
+      {
+        title: 'Who can replace the code',
+        boxes: list.map((b) => {
+          const own = moneyOf(site.live, b.holder.id)
+          const rich = b.programs.filter((x) => x.money.usd >= 1)
+          return {
+            id: b.holder.id, title: b.holder.name, sub: b.holder.sub, art: b.holder.path ? <PathGlyph s={b.holder.path} /> : undefined,
+            say: (
+              <>
+                <strong>{b.holder.name}</strong> can replace {b.programs.length === 1 ? b.programs[0].name : `${b.programs.length} programs`} {rich.length ? <>with <strong>{usd(b.usd)}</strong> inside</> : `that ${b.programs.length === 1 ? 'holds' : 'hold'} no money`}
+                {own && own.usd >= 1 ? ` while its own vaults hold ${usd(own.usd)}` : ''}.
+                {b.shared.length ? ` ${joined(b.shared.map((s) => `${s.n} of its ${b.voters} voting signers can also vote on ${s.name}`))}.` : ''}
+              </>
+            ),
+          }
+        }),
+      },
+      {
+        title: 'What sits behind them',
+        boxes: list.map((b) => ({
+          id: `b-${b.holder.id}`, title: b.usd >= 1 ? usd(b.usd) : 'No money inside', main: true,
+          items: b.programs.map((x) => ({ id: x.id, name: x.money.usd >= 1 && b.programs.length > 1 ? `${x.name} ${usd(x.money.usd)}` : x.name, say: <><strong>{x.name}</strong> {inside(x).replace(/^./, (c) => c.toLowerCase()).replace(/^(\$.*) inside$/i, 'has $1 inside')}{x.money.how === 'llama' ? ' according to DefiLlama' : ''}.{x.money.unpriced ? ` ${plural(x.money.unpriced, 'token')} in it ${x.money.unpriced === 1 ? "doesn't" : "don't"} have a reliable price and ${x.money.unpriced === 1 ? "isn't" : "aren't"} counted.` : ''}</> })),
+          say: <>{b.usd >= 1 ? <>There&apos;s <strong>{usd(b.usd)}</strong> inside</> : 'There is no money inside'} {b.programs.length === 1 ? b.programs[0].name : `these ${b.programs.length} programs`}.</>,
+        })),
+      },
+    ]
+    return { cols, links: list.map((b) => ({ a: b.holder.id, b: `b-${b.holder.id}` })), at: read.scannedAt, llama: list.some((b) => b.programs.some((x) => x.money.how === 'llama')) }
+  }, [p, site])
+  return (
+    <>
+      <Flow className="ctl beh" cols={cols} links={links} label={`The money behind each key at ${p.shortName}`} say="Pick a key to see what it could reach." />
+      <p className="sg-note gap">
+        A key can hold very little itself and still control a program with millions inside. {llama ? 'These amounts come from the accounts of each program and from DefiLlama' : 'These amounts were read from the accounts of each program'} on {fmtDate(at)}.{MONEY_NOTE[p.key] ?? ''}
+      </p>
+    </>
+  )
 }
 
 const hasControl = (p: PView, site: Site) => holdersOf(p, site).length > 1

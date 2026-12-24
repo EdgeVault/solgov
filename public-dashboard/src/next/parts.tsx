@@ -10,6 +10,7 @@ const from = {
   use: () => import('./Use'),
   daos: () => import('./Daos'),
   outside: () => import('./Outside'),
+  staked: () => import('./Staked'),
 }
 export type PartKey = keyof typeof from
 type Any = ComponentType<any>

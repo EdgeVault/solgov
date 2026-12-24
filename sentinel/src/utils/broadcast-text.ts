@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { MultisigSnapshot } from '../detectors/multisig-config';
 import { count } from './count';
+import { accountOnly, daoSay, holderWords, internalOnly, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, settingsKeySay, times, type KeyName } from './event-words';
 import { escapeHtml } from './telegram-html';
 import { protocolOf } from './protocol-names';
 
@@ -39,7 +40,7 @@ export function whoIs(label: string): Who {
   if (exact) return { ...exact, part: null };
   const hit = all[label.replace(/\s*\(.*\)\s*$/, '')] ?? all[protocolOf(label)];
   const inner = /\((.*)\)\s*$/.exec(label)?.[1].trim();
-  return { ...(hit ?? { name: label.replace(/\s*\(.*\)\s*$/, '') || label, slug: null, logo: null }), part: inner ? upperFirst(inner) : null };
+  return { ...(hit ?? { name: label.replace(/\s*\(.*\)\s*$/, '') || label, slug: null, logo: null }), part: inner ? upperFirst(partName(inner)) : null };
 }
 const full = (w: Who) => (w.part ? `${w.name} (${w.part})` : w.name);
 const pageButton = (w: Who): Button[] => (w.own ? [] : w.slug ? [{ text: `${w.name} on solgov`, url: `${SITE}/p/${w.slug}` }] : [{ text: 'Open solgov', url: SITE }]);
@@ -89,7 +90,8 @@ export function changePost(c: MultisigChange): Post {
   const { before: a, after: b } = c, w = whoIs(c.label);
   const words = changeWords(a, b);
   const lead = words.length ? upperFirst(joined(words)) : 'The settings of this multisig were changed and then set back';
-  const now = `A change now needs ${b.threshold} of ${votersOf(b)} voting signers${c.older ? '' : b.timeLock ? ` and then waits ${wait(b.timeLock)}` : " and there's no timelock"}.`;
+  const same = a.threshold === b.threshold && votersOf(a) === votersOf(b) && a.timeLock === b.timeLock;
+  const now = `A change ${same ? 'still' : 'now'} needs ${b.threshold} of ${votersOf(b)} voting signers${c.older ? '' : b.timeLock ? ` and then waits ${wait(b.timeLock)}` : " and there's no timelock"}.`;
   const show = (k: string) => `<a href="${account(k)}">${c.named?.[k] ?? `${k.slice(0, 6)}...${k.slice(-4)}`}</a>`;
   const keys = (what: string, ks: string[]) => (ks.length ? [`${what} ${joined(ks.slice(0, 6).map(show))}${ks.length > 6 ? ` and ${ks.length - 6} more` : ''}`] : []);
   const came = b.memberKeys.filter(k => !a.memberKeys.includes(k)), left = a.memberKeys.filter(k => !b.memberKeys.includes(k));
@@ -118,12 +120,15 @@ export function notePost(n: { label: string; sub: string; say: string; lines?: s
   };
 }
 
-/** Says an admin watch record in a sentence: "Main admin: A → B" becomes "Main admin went from A to B". */
-export function adminSay(detail: string): string {
-  return detail
-    .replace(/^(.+?): handover proposed to (.+?)\. It takes effect only once the new key claims it\.?$/, '$1 is being handed over to $2, which takes effect only once the new key claims it')
-    .replace(/^(.+?): (.+) → (.+)$/, '$1 went from $2 to $3');
-}
+const familyOf = (label: string) => label.replace(/\s*\(.*\)\s*$/, '').trim() || label;
+// The holder's own name is compared as the scanner writes it and shown as the site does.
+const shown = (label: string, s: string) => s.replace(`${familyOf(label)}'s own`, `${whoIs(label).name}'s own`);
+
+/** An admin watch record as a sentence, with who holds the key now. */
+export const adminSay = (detail: string, label: string): string => shown(label, settingsKeySay(detail, familyOf(label)));
+
+/** A DAO alert as a sentence. */
+export const daoLine = (message: string, dao: string): string => { const d = bareLine(message); return daoSay(d.startsWith(dao) ? d.slice(dao.length) : d) ?? plainLine(message, dao); };
 
 /** A line written for the internal alerts as plain text, without its tags, symbols or the name it starts with. */
 const bareLine = (line: string) => line.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
@@ -133,34 +138,55 @@ export function plainLine(line: string, name?: string): string {
   return upperFirst(s.replace(/\s*\[(\w+)\]$/, (_m, state: string) => ` (${state.toLowerCase()})`));
 }
 
-const program = (id: string) => `<a href="${account(id)}">${id.slice(0, 6)}...${id.slice(-4)}</a>`;
+const program = (id: string, text = `${id.slice(0, 6)}...${id.slice(-4)}`) => `<a href="${account(id)}">${escapeHtml(text)}</a>`;
 
-/** A program's code or its upgrade key changed. The key names are HTML. */
-export function programPost(p: { label: string; programId: string; key: string; was?: string; nobody: boolean; keyChanged: boolean; does: string; at: Date }): Post {
-  const about = `Program ${program(p.programId)} ${escapeHtml(p.does)}`;
-  const link = { text: 'Program on Solscan', url: account(p.programId) };
-  if (!p.keyChanged) return notePost({ label: p.label, sub: 'Code update', say: 'The code of this program was updated', lines: ['', about, ...(p.nobody ? [] : [`It can be replaced by ${p.key}`])], at: p.at, link });
+/** A program's code was updated. `holder` is who controls it, in the words of detectors/holder.ts. */
+export function programPost(p: { label: string; programId: string; holder: string; does: string; at: Date }): Post {
+  const { who, wait: lock } = holderWords(p.holder, familyOf(p.label));
   return notePost({
-    label: p.label, sub: 'Upgrade key', at: p.at, link,
-    say: p.nobody ? 'This program can no longer be changed by anyone' : 'The key that can replace this program has changed',
-    lines: ['', about, ...(p.was ? [`It was ${p.was}`] : []), ...(p.nobody ? [] : [`It's now ${p.key}`])],
+    label: p.label, sub: 'Code update', say: 'The code of this program was updated', at: p.at, link: { text: 'Program on Solscan', url: account(p.programId) },
+    lines: ['', `Program ${program(p.programId)} ${escapeHtml(p.does)}`, ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : `a ${lock}`}` : ''}`])],
   });
 }
 
-// A line from the scan, as sentences. Most have one. Signer activity has a title and then its details.
-export function scanSay(line: string): string[] {
+export interface KeyMoved {
+  protocol: string;                                       // without a program's name
+  to: string; holder: string;                             // the key and who holds it, in the words of detectors/holder.ts
+  from: string | null;                                    // who held it before, in the same words
+  programs: { id: string; name: string | null; does: string }[];
+  already: number;                                        // other programs of the protocol the same key controlled before this
+  at: Date;
+}
+/** Control of one or more programs moved to another key. */
+export function keyPost(k: KeyMoved): Post {
+  const move = { protocol: k.protocol, parts: k.programs.flatMap(p => (p.name ? [partName(p.name)] : [])), from: k.from, to: k.holder, at: +k.at };
+  const say = shown(k.protocol, moveSay(move)), before = movedFrom(move), w = whoIs(k.protocol);
+  const rule = /\((\d+ of \d+) signers, (?:(no timelock)|(\S+) timelock)/.exec(k.holder);
+  const immutable = k.to === 'IMMUTABLE';
+  return notePost({
+    label: k.protocol, sub: 'Who controls the code', say, at: k.at, link: immutable ? { text: 'Program on Solscan', url: account(k.programs[0].id) } : { text: 'New holder on Solscan', url: account(k.to) },
+    lines: ['',
+      ...(rule ? [`A change to the code now needs ${rule[1]} signers${rule[2] ? " and there's no timelock" : ` and then waits ${rule[3]}`}.`] : []),
+      ...(k.already && !immutable ? [`The same ${rule ? 'multisig' : 'holder'} already controlled ${k.already} other ${escapeHtml(w.name)} program${k.already === 1 ? '' : 's'}.`] : []),
+      ...(before ? [`Before this it was held by ${escapeHtml(shown(k.protocol, before))}.`] : []),
+      '', ...k.programs.slice(0, 6).map(p => `${program(p.id, p.name ? partName(p.name) : undefined)} ${escapeHtml(p.does)}`), ...(k.programs.length > 6 ? [`and ${k.programs.length - 6} more`] : []),
+    ],
+  });
+}
+
+// A line from the scan, as sentences.
+export function scanSay(line: string, label = '', nameOf?: KeyName): string[] {
   const rows = line.split('\n').map(bareLine).filter(Boolean);
-  const first = rows[0]
-    .replace(/^\[\w+\] /, '')
-    .replace(/^(.+) upgraded: (.+)$/, 'The code of $1 was updated at $2')
-    .replace(/^(.+): who can upgrade it changed from (.+) to (.+)$/, 'The key that can replace $1 went from $2 to $3')
-    .replace(/^(.+): upgrade key is not the expected one \(expected (.+), found (.+)\)$/, "The key that can replace $1 is $3 and solgov's record had $2");
-  return [first, ...rows.slice(1)].map(upperFirst);
+  const first = rows[0].replace(/^\[\w+\] /, '');
+  const move = keyMove({ type: 'AuthorityChange', protocol: familyOf(label), detail: first }, nameOf);
+  if (move) return [shown(label, moveSay(move))];
+  if (/^Pre-signed transaction activity/.test(first)) return ['One of its signers used a wallet feature that lets a transaction be signed now and sent later', 'Custody tools also use it for everyday transactions', ...rows.slice(2)].map(upperFirst);
+  return [first.replace(/^(.+) upgraded: (.+)$/, 'The code of $1 was updated at $2'), ...rows.slice(1)].map(upperFirst);
 }
 
 /** Everything the scan found for one protocol in one post. `lines` leaves out the multisig settings when `change` has them. */
-export function scanPost(s: { label: string; change?: MultisigChange; lines: string[]; at: Date }): Post | null {
-  const rest = s.lines.map(scanSay);
+export function scanPost(s: { label: string; change?: MultisigChange; lines: string[]; at: Date; nameOf?: KeyName }): Post | null {
+  const rest = s.lines.map(l => scanSay(l, s.label, s.nameOf));
   if (s.change) return changePost({ ...s.change, also: rest.flat().map(escapeHtml) });
   if (!rest.length) return null;
   const [[say, ...details], ...others] = rest;
@@ -173,7 +199,7 @@ const MULTISIG_SAY: [RegExp, string][] = [
   [/^(CREATE|PROPOSE)_(VAULT_|BATCH_)?TRANSACTION$/, 'A new transaction was proposed on this multisig'],
   [/^CREATE_CONFIG_TRANSACTION$/, 'A change to the settings of this multisig was proposed'],
   [/^APPROVE_/, 'A signer approved a proposal on this multisig'],
-  [/^REJECT_/, 'A signer rejected a proposal on this multisig'],
+  [/^REJECT_/, 'A signer voted against a proposal on this multisig'],
   [/^CANCEL_/, 'A signer voted to cancel a proposal on this multisig'],
 ];
 export const multisigSay = (type: string, title: string): string => MULTISIG_SAY.find(([re]) => re.test(type))?.[1] ?? upperFirst(title);
@@ -181,26 +207,6 @@ export const multisigSay = (type: string, title: string): string => MULTISIG_SAY
 // ---- Round-ups ------------------------------------------------------------------------------------
 
 export interface LogEvent { protocol: string; type: string; detail: string; timestamp?: string; multisig?: string }
-export interface SettingChange { protocol: string; words: string[] }
-
-// The summary's own lines read "Signers: 8 → 7", which here becomes "signers went from 8 to 7".
-const SAY: [RegExp, string][] = [
-  [/^Approvals needed: (.+) → (.+)$/, 'approvals needed went from $1 to $2'],
-  [/^Delay before changes take effect: none → (.+)$/, 'a timelock of $1 was added'],
-  [/^Delay before changes take effect: (.+) → none$/, 'the timelock of $1 was removed'],
-  [/^Delay before changes take effect: (.+) → (.+)$/, 'the timelock went from $1 to $2'],
-  [/^Signers: (.+) → (.+)$/, 'signers went from $1 to $2'],
-  [/^Members who can vote: (.+) → (.+)$/, 'voting signers went from $1 to $2'],
-  [/^Signers swapped, total unchanged at (.+)$/, 'signers were swapped and there are still $1'],
-  [/^Signer list changed$/, 'the signers changed'],
-];
-export function settingChanges(all: { protocol: string; stricter: string[]; looser: string[]; neutral: string[] }[]): SettingChange[] {
-  return all.map(s => ({ protocol: s.protocol, words: [...s.looser, ...s.stricter, ...s.neutral].map(l => {
-    const hit = SAY.find(([re]) => re.test(l));
-    return hit ? l.replace(hit[0], hit[1]) : l.charAt(0).toLowerCase() + l.slice(1);
-  }) }));
-}
-
 const CAPTION_MAX = 1000;             // Telegram allows 1,024 characters under a picture, counted without tags
 const plainLength = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, 'x').length;
 
@@ -219,65 +225,78 @@ export function upgradesOf(events: LogEvent[]): { label: string; n: number }[] {
 
 const link = (w: Who) => (w.slug ? `<a href="${SITE}/p/${w.slug}">${escapeHtml(w.name)}</a>` : escapeHtml(w.name));
 
-// Shown under "Other changes", with the words the event already carries.
-const OTHER = /^(AdminKeyChanged|AdminHandover|MintAuthorityChange|AuthorityChange|DVNConfigChange|OFTRouteChange|SpendingLimitAdded|SpendingLimitRemoved)/;
+// Shown under "Other changes", each as its own sentence.
+const OTHER = /^(AdminKeyChanged|AdminHandoverProposed|MintAuthorityChange|DVNConfigChange|OFTRouteChange|SpendingLimitAdded|SpendingLimitRemoved|SignerGroupsChange|GuardianChange|PauseChange)$/;
+const SENT = /^(Vault transaction executed|Multisig transaction|A transaction was sent from the multisig)$/i;
 
-export function roundUpPost(events: LogEvent[], settings: SettingChange[], daos: ReadonlySet<string>, span: { weekly: boolean; from: Date; to: Date }): Post | null {
-  const own = events.filter(e => !daos.has(e.protocol) && e.protocol !== 'Unknown');
-  const upgrades = upgradesOf(own);
-  const others = own.filter(e => OTHER.test(e.type));
-  const acts = new Map<string, { ok: number; tx: number }>();
+export interface Span { weekly: boolean; from: Date; to: Date; title?: string; when?: string; max?: number }
+
+/** What changed in a period, each change once. The bot sends the same text under its own title and with more room. */
+export function roundUpPost(events: LogEvent[], daos: ReadonlySet<string>, span: Span, nameOf?: KeyName): Post | null {
+  const own = events.filter(e => !daos.has(e.protocol) && e.protocol !== 'Unknown' && !internalOnly(e));
+  const settings = settingsFrom(own), moves = keyMoves(own, nameOf), upgrades = upgradesOf(own);
+  const seenLines = new Set<string>();
+  const others = own.filter(e => OTHER.test(e.type)).map(e => ({ protocol: e.protocol, say: shown(e.protocol, sayEvent(e, nameOf)) }))
+    .filter(o => { const k = `${o.protocol}|${o.say}`; if (seenLines.has(k)) return false; seenLines.add(k); return true; });
+  const acts = new Map<string, { ok: number; no: number; tx: number; made: number }>();
   for (const e of own) {
-    if (e.type !== 'Approval' && e.type !== 'VaultTx') continue;
-    const k = whoIs(e.protocol).name, v = acts.get(k) ?? { ok: 0, tx: 0 };
-    if (e.type === 'Approval') v.ok++; else v.tx++;
+    const kind = e.type === 'Approval' ? 'ok' : e.type === 'Rejection' ? 'no' : e.type === 'ProposalCreated' ? 'made' : e.type === 'VaultTx' && !accountOnly(e) && SENT.test(e.detail) ? 'tx' : null;
+    if (!kind) continue;
+    const k = whoIs(e.protocol).name, v = acts.get(k) ?? { ok: 0, no: 0, tx: 0, made: 0 };
+    v[kind]++;
     acts.set(k, v);
   }
   const daoRows = new Map<string, LogEvent[]>();
   for (const e of events) if (daos.has(e.protocol)) daoRows.set(e.protocol, [...(daoRows.get(e.protocol) ?? []), e]);
-  if (!settings.length && !upgrades.length && !others.length && !acts.size && !daoRows.size) return null;
+  if (!settings.length && !moves.length && !upgrades.length && !others.length && !acts.size && !daoRows.size) return null;
 
   const sections: { title: string; rows: string[] }[] = [];
   const add = (title: string, rows: string[]) => { if (rows.length) sections.push({ title, rows }); };
-  add('Settings', settings.map(s => { const w = whoIs(s.protocol); return `${link(w)}${w.part ? ` (${escapeHtml(w.part)})` : ''}: ${escapeHtml(joined(s.words))}`; }));
-  add('Other changes', others.map(e => `${link(whoIs(e.protocol))}: ${escapeHtml(e.detail)}`));
+  add('Multisig settings', settings.map(s => { const w = whoIs(s.protocol); return `${link(w)}${w.part ? ` (${escapeHtml(w.part)})` : ''}: ${escapeHtml(joined(s.words))}`; }));
+  const lowerFirst = (s: string) => (/^(The|A|An|One|Any|Control|Nobody|Signers) /.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+  add('Who controls the code', moves.map(m => `${link(whoIs(m.protocol))}: ${escapeHtml(lowerFirst(shown(m.protocol, moveSay(m))))}`));
+  add('Other changes', others.map(o => `${link(whoIs(o.protocol))}: ${escapeHtml(lowerFirst(o.say))}`));
   const code = new Map<string, { w: Who; parts: string[]; n: number }>();
   for (const u of upgrades) {
     const w = whoIs(u.label), v = code.get(w.name) ?? { w, parts: [], n: 0 };
-    v.n += u.n; if (w.part) v.parts.push(u.n > 1 ? `${w.part} (${u.n})` : w.part);
+    v.n += u.n; if (w.part) v.parts.push(u.n > 1 ? `${w.part} ${times(u.n)}` : w.part);
     code.set(w.name, v);
   }
   add('Code updates', [...code.values()].sort((a, b) => b.n - a.n).map(v => `${link(v.w)}: ${v.parts.length ? escapeHtml(joined(v.parts)) : count(v.n, 'update')}`));
-  add('Multisig activity', [...acts].sort((a, b) => b[1].ok + b[1].tx - a[1].ok - a[1].tx).map(([k, v]) => `${escapeHtml(k)}: ${joined([v.ok ? count(v.ok, 'approval') : '', v.tx ? `${count(v.tx, 'transaction')} sent` : ''].filter(Boolean))}`));
+  const total = (v: { ok: number; no: number; tx: number; made: number }) => v.ok + v.no + v.tx + v.made;
+  add('Votes and transactions', [...acts].sort((a, b) => total(b[1]) - total(a[1])).map(([k, v]) => `${escapeHtml(k)}: ${joined([v.made ? count(v.made, 'new proposal') : '', v.ok ? count(v.ok, 'approval') : '', v.no ? count(v.no, 'vote against', 'votes against') : '', v.tx ? `${count(v.tx, 'transaction')} sent` : ''].filter(Boolean))}`));
   add('DAOs', [...daoRows].map(([k, es]) => {
     const n = (t: string) => es.filter(e => e.type === t).length;
-    const p = n('ProposalCreated') + n('TreasuryProposal'), s = n('ConfigChange') + n('GovernanceConfigProposal');
-    return `${escapeHtml(k)}: ${joined([p ? `${count(p, 'new proposal')}${n('TreasuryProposal') ? ` with ${n('TreasuryProposal')} moving treasury funds` : ''}` : '', s ? count(s, 'setting change') : ''].filter(Boolean)) || count(es.length, 'event')}`;
+    const money = n('TreasuryProposal'), rules = n('GovernanceConfigProposal'), p = n('ProposalCreated') + money + rules, set = n('ConfigChange');
+    const would = joined([money ? `${money} that would move treasury funds` : '', rules ? `${rules} that would change its settings` : ''].filter(Boolean));
+    const only = p === 1 && would ? would.replace(/^1 /, '') : null;
+    return `${escapeHtml(k)}: ${joined([p ? `${count(p, 'new proposal')}${only ? ` ${only}` : would ? ` with ${would}` : ''}` : '', set ? 'its voting rules changed' : ''].filter(Boolean)) || count(es.length, 'event')}`;
   }));
 
-  const title = span.weekly ? 'Weekly round-up' : 'Daily round-up';
-  const when = span.weekly ? `${span.from.toLocaleDateString('en-GB', { day: 'numeric', ...(span.from.getUTCMonth() === span.to.getUTCMonth() ? {} : { month: 'long' }), timeZone: 'UTC' })} to ${dayOf(span.to)}` : `The 24 hours to ${timeOf(span.to)}`;
+  const title = span.title ?? (span.weekly ? 'Weekly round-up' : 'Daily round-up');
+  const when = span.when ?? (span.weekly ? `${span.from.toLocaleDateString('en-GB', { day: 'numeric', ...(span.from.getUTCMonth() === span.to.getUTCMonth() ? {} : { month: 'long' }), timeZone: 'UTC' })} to ${dayOf(span.to)}` : `The 24 hours to ${timeOf(span.to)}`);
   let html = `<b>${title}</b>\n${when}`, left = 0;
   for (const s of sections) {
     let open = false;
     for (const r of s.rows) {
       const next = `${html}${open ? '' : `\n\n<b>${s.title}</b>`}\n${r}`;
-      if (left || plainLength(next) > CAPTION_MAX - 40) { left++; continue; }
+      if (left || plainLength(next) > (span.max ?? CAPTION_MAX) - 40) { left++; continue; }
       html = next; open = true;
     }
   }
   if (left) html += `\n\nThere ${left === 1 ? 'is 1 more line' : `are ${left} more lines`} on solgov.`;
 
   const codeCount = upgrades.reduce((n, u) => n + u.n, 0), okCount = [...acts.values()].reduce((n, v) => n + v.ok, 0);
-  const seen = [...settings.map(s => s.protocol), ...others.map(e => e.protocol), ...upgrades.map(u => u.label), ...own.filter(e => e.type === 'Approval' || e.type === 'VaultTx').map(e => e.protocol), ...daoRows.keys()];
+  const changed = settings.length + moves.length + others.length;
+  const seen = [...settings.map(s => s.protocol), ...moves.map(m => m.protocol), ...others.map(e => e.protocol), ...upgrades.map(u => u.label), ...own.filter(e => acts.has(whoIs(e.protocol).name)).map(e => e.protocol), ...daoRows.keys()];
   return {
     html,
     card: {
       title, sub: when, logo: null,
       tiles: [
-        { label: 'Settings changed', value: String(settings.length + others.length), note: settings.length + others.length === 1 ? 'multisig or key' : 'multisigs or keys', changed: settings.length + others.length > 0 },
+        { label: 'Settings and keys', value: String(changed), note: changed === 1 ? 'change' : 'changes', changed: changed > 0 },
         { label: 'Code updates', value: String(codeCount), note: `across ${count(code.size, 'protocol')}`, changed: false },
-        { label: 'Approvals', value: String(okCount), note: 'on proposals', changed: false },
+        { label: 'Approvals', value: String(okCount), note: 'by signers', changed: false },
       ],
       logos: [...new Set(seen.map(s => whoIs(s).logo).filter((x): x is string => !!x))], foot: 'Read on-chain by solgov',
     },

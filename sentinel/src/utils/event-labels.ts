@@ -1,46 +1,7 @@
-// Plain-English labels for event types, threat categories and program roles, used in bot replies and
-// alerts so users never see internal code names. Keep in step with public-dashboard/src/lib/activity.ts.
+// Plain-English labels for threat categories and program roles, used in bot replies and alerts so users never
+// see internal code names. The words for events themselves are in event-words.ts.
 
-const EVENT_LABELS: Record<string, string> = {
-  ConfigChange: 'Multisig settings changed',
-  VaultTx: 'Transaction sent from the multisig',
-  SpendingLimit: 'Spending limit used',
-  SpendingLimitAdded: 'Spending limit added',
-  SpendingLimitRemoved: 'Spending limit removed',
-  ProgramUpgrade: 'Program code updated',
-  Approval: 'Proposal approved',
-  Rejection: 'Proposal rejected',
-  Cancellation: 'Proposal cancelled',
-  ProposalCreated: 'Proposal created',
-  TreasuryProposal: 'Proposal to move treasury funds',
-  AuthorityActivity: 'Activity by a controlling wallet',
-  AuthorityChange: 'Program control changed',
-  ProposalPending: 'Proposal waiting',
-  GovernanceActivity: 'Governance activity',
-  MintAuthorityChange: 'Token minting control changed',
-  DVNConfigChange: 'Cross-chain message checks changed',
-  OFTRouteChange: 'Cross-chain token route changed',
-  IntegrityChange: 'Daily check found a change',
-  NONCE: 'Pre-signed transaction activity',
-  GovernanceConfigProposal: 'DAO voting rules change proposed',
-  TimelockAdded: 'Timelock added',
-  TimelockRemoved: 'Timelock removed',
-  TimelockChanged: 'Timelock changed',
-  ThresholdRaised: 'Threshold raised',
-  ThresholdLowered: 'Threshold lowered',
-  SignersAdded: 'Signers added',
-  SignersRemoved: 'Signers removed',
-  SignerRotation: 'Signers swapped',
-  ExternalAdminKeyAdded: 'External admin key set',
-  ExternalAdminKeyCleared: 'External admin key cleared',
-  ExternalAdminKeyChanged: 'External admin key changed',
-  AdminKeyChanged: 'Protocol admin key changed',
-  AdminHandoverProposed: 'Protocol admin handover proposed',
-  AdminHandoverCleared: 'Proposed admin handover cleared',
-  VotersChanged: 'Voting members changed',
-  VoteConcentration: 'Voting power concentrated',
-  Composability: 'Protocol connection changed',
-};
+import { EVENT_LABELS } from './event-words';
 
 // Signer risk categories recorded by the monitor.
 const THREAT_LABELS: Record<string, string> = {
@@ -51,7 +12,7 @@ const THREAT_LABELS: Record<string, string> = {
   GAS_FUNDING: 'Signer wallet topped up with SOL',
 };
 
-// What a program does, used when its upgrade key changes.
+// What a program does.
 export const ROLE_LABELS: Record<string, string> = {
   'holds-funds': 'holds user funds',
   'routes-funds': 'routes user funds',

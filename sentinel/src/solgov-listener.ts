@@ -36,6 +36,7 @@ const TG_THREADS = {
 
 const STATE_FILE = path.join(__dirname, '..', 'data', 'monitor-state.json');
 const PREV_STATE_FILE = path.join(__dirname, '..', 'data', 'listener-prev-state.json');
+const LISTENER_STATUS_FILE = path.join(__dirname, '..', 'data', 'listener-status.json');
 // Last seen deploy slot and upgrade authority per watched program. Persisted so a restart neither
 // loses the baseline (a SetAuthority arriving first after restart would otherwise look like no change)
 // nor misses a change made while the process was down.
@@ -675,6 +676,15 @@ function subscribeParams(address: string, type: string) {
   return [address, { encoding: 'base64', commitment: 'confirmed', ...slice }];
 }
 
+// The health check reads this file, so a listener that stops or can't stay connected shows up there.
+let lastNoted = 0;
+function noteConnected() {
+  if (Date.now() - lastNoted < 60000) return;
+  lastNoted = Date.now();
+  try { writeJsonAtomic(LISTENER_STATUS_FILE, { connectedAt: new Date().toISOString() }); }
+  catch (e: any) { console.error(`[WS] status file not written: ${e.message?.slice(0, 80)}`); }
+}
+
 // Set while a socket is open: starts and stops watching tracked multisigs without reconnecting.
 let syncTracked: (() => void) | null = null;
 
@@ -835,7 +845,7 @@ function connectWebSocket(conn: Connection, programDataWatch: { name: string; ad
   // A half-open socket never fires 'close', so monitoring would stop silently. Terminate when pongs
   // stop arriving; the close handler then reconnects and resubscribes.
   let lastPong = Date.now();
-  ws.on('pong', () => { lastPong = Date.now(); });
+  ws.on('pong', () => { lastPong = Date.now(); noteConnected(); });
   const heartbeat = setInterval(() => {
     if (ws.readyState !== WebSocket.OPEN) {
       clearInterval(heartbeat);

@@ -1907,6 +1907,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     const oldest = oldestRead(state ?? {});
     const surfaces: { name: string; file: string; expectedHours: number; stampAt: string | null; oldestEntry?: string }[] = [
       { name: 'monitorState', file: 'monitor-state.json', expectedHours: 3, stampAt: oldest?.at ?? null, ...(oldest ? { oldestEntry: oldest.name } : {}) },
+      { name: 'listener', file: 'listener-status.json', expectedHours: 0.5, stampAt: stampOf(readJson('listener-status.json'), ['connectedAt']) },
       { name: 'adminWatch', file: 'admin-watch.json', expectedHours: 14, stampAt: stampOf(readJson('admin-watch.json'), ['generatedAt']) },
       { name: 'integrity', file: 'monitor-state.json#_integrity', expectedHours: 36, stampAt: state?._integrity?.scannedAt || null },
       { name: 'activityLog', file: 'activity-log.jsonl', expectedHours: 48, stampAt: (() => { try { return new Date(fs.statSync(path.join(dataDir, 'activity-log.jsonl')).mtimeMs).toISOString(); } catch { return null; } })() },
@@ -1930,11 +1931,14 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'tokenHolders', file: 'token-custody.json', expectedHours: 50, stampAt: stampOf(readJson('token-custody.json'), ['asOf']) },
       { name: 'adminPath', file: 'admin-path.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('admin-path.json'), ['scannedAt']) },
       { name: 'circuitBreakers', file: 'circuit-breakers.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('circuit-breakers.json'), ['scannedAt']) },
+      { name: 'staleWatch', file: 'stale-watch.json', expectedHours: 1, stampAt: stampOf(readJson('stale-watch.json'), ['checkedAt']) },
       { name: 'publicFixWatch', file: 'public-fix-watch.json', expectedHours: 48, stampAt: stampOf(readJson('public-fix-watch.json'), ['scannedAt']) },
     ];
     const report = surfaces.map(sf => {
       const ageHours = sf.stampAt ? Math.round((now - new Date(sf.stampAt).getTime()) / 3600000) : null;
-      return { ...sf, ageHours, present: sf.stampAt !== null, stale: sf.stampAt === null || (ageHours !== null && ageHours > sf.expectedHours) };
+      // The activity log only grows when something changes, so its age says nothing about whether solgov is working.
+      const late = sf.name !== 'activityLog' && ageHours !== null && ageHours > sf.expectedHours;
+      return { ...sf, ageHours, present: sf.stampAt !== null, stale: sf.stampAt === null || late };
     });
     const staleSurfaces = report.filter(r => r.stale).map(r => r.name);
     res.setHeader('Content-Type', 'application/json');

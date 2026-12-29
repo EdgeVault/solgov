@@ -58,9 +58,15 @@ export const pendingKind = (x: PendingUpgrade): string =>
 export const isChangeEvent = (e: { type?: string; detail?: string }): boolean =>
   e.type !== 'Watching' && !internalOnly({ type: e.type ?? '', detail: e.detail }) && !/authority MISMATCH:|upgrade key is not the expected one/i.test(e.detail ?? '');
 
+// Names the exploit list uses for a protocol that is listed here under another one.
+const OTHER_NAMES: Record<string, string> = { Solend: 'Save (Solend)', 'Pump.fun': 'Pumpfun + PumpSwap' };
+
+// Whether an exploit happened at this protocol itself, not somewhere that affected it.
+export const happenedAt = (name: string, at: string): boolean => (OTHER_NAMES[at] ?? at) === name || at.startsWith(`${name} `);
+
 // Newest first.
 export function exploitsFor<H extends { date: string; protocol: string; affectedProtocols?: string[] }>(name: string, solanaHacks: H[]): H[] {
-  return solanaHacks.filter(h => h.protocol === name || h.protocol.startsWith(`${name} `) || (h.affectedProtocols || []).includes(name))
+  return solanaHacks.filter(h => happenedAt(name, h.protocol) || (h.affectedProtocols || []).includes(name))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 

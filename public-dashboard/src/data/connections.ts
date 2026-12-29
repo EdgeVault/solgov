@@ -21,6 +21,7 @@ export interface Connection {
   note?: string;
 }
 
+const SAVE_END = 'Save said on 29 December 2026 that it was shutting down, with its website going offline on 1 March 2027.';
 const SWITCHBOARD_END = 'Switchboard said on 18 September 2026 that it was closing, with support ending on 25 September.';
 
 // Written from the side that relies on the other: CONNECTIONS.Kamino lists what Kamino relies on.
@@ -195,7 +196,7 @@ export const CONNECTIONS: Record<string, Connection[]> = {
   ],
   'Voltr': [
     { on: 'Kamino', kind: 'deposits', what: 'Its vaults put money into Kamino', basis: 'chain' },
-    { on: 'Save (Solend)', kind: 'deposits', what: 'Its vaults put money into Save', basis: 'chain' },
+    { on: 'Save (Solend)', kind: 'deposits', what: 'Its vaults put money into Save', basis: 'chain', note: SAVE_END },
     { on: 'Project 0', kind: 'deposits', what: 'Its vaults put money into Project 0', basis: 'chain' },
     { on: 'Pyth', kind: 'prices', what: 'Read when its vaults move money', basis: 'chain' },
   ],

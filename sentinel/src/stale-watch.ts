@@ -9,11 +9,10 @@ import 'dotenv/config';
 import * as path from 'path';
 import { readJsonLoose, writeJsonAtomic } from './utils/json-file';
 import { escapeHtml } from './utils/telegram-html';
-import { postTelegram } from './utils/telegram-post';
+import { tellAdmins } from './utils/admin-message';
 
 const STATE_FILE = path.join(__dirname, '..', 'data', 'stale-watch.json');
 const HEALTH_URL = process.env.SOLGOV_HEALTH_URL || 'http://localhost:3847/api/v1/health';
-const RISK_TEAM_THREAD = 75;
 const HOUR = 3_600_000;
 const REPEAT_AFTER = 24 * HOUR - 5 * 60_000; // a little under a day, so the same check a day later sends it
 export const API_DOWN = 'api';
@@ -49,6 +48,7 @@ const LABELS: Record<string, string> = {
   adminPath: 'Who controls the settings keys',
   circuitBreakers: 'Pause switches and limits',
   publicFixWatch: 'Public code fixes',
+  earlyWatch: 'The early warnings',
 };
 const label = (name: string) => LABELS[name] ?? name;
 
@@ -117,16 +117,6 @@ async function readHealth(): Promise<Surface[] | null> {
   return null;
 }
 
-// To each admin's own chat with the bot, or to the risk team thread when no admin is set.
-async function send(text: string): Promise<boolean> {
-  const ids = (process.env.SOLGOV_BOT_ADMIN_IDS || '').split(',').map(s => s.trim()).filter(s => /^\d+$/.test(s));
-  const rest = { text, parse_mode: 'HTML', disable_web_page_preview: true };
-  const sent = await Promise.all(ids.map(chat_id => postTelegram({ chat_id, ...rest }, '[stale-watch]')));
-  if (sent.some(Boolean)) return true;
-  const chat = process.env.TELEGRAM_CHAT_ID;
-  return !!chat && postTelegram({ chat_id: chat, message_thread_id: RISK_TEAM_THREAD, ...rest }, '[stale-watch]');
-}
-
 async function main() {
   const dry = process.argv.includes('--dry');
   const surfaces = (await readHealth())?.filter(s => s.name !== 'staleWatch') ?? null;
@@ -140,7 +130,7 @@ async function main() {
 
   let failed = false;
   if (text) {
-    if (await send(text)) for (const n of tell) next[n].toldAt = new Date(now).toISOString();
+    if (await tellAdmins(text, '[stale-watch]')) for (const n of tell) next[n].toldAt = new Date(now).toISOString();
     else { failed = true; for (const n of back) next[n] = before[n]; } // both are tried again next time
   }
   writeJsonAtomic(STATE_FILE, { checkedAt: new Date(now).toISOString(), problems: next });

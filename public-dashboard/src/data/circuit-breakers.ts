@@ -265,11 +265,11 @@ export const CIRCUIT_BREAKERS: Record<string, CircuitBreaker> = {
   },
   'Save (Solend)': {
     kind: 'outflow-limit',
-    summary: 'The main pool lets about $10M leave in total within 28,800 Solana slots, which is roughly 3.2 hours. Its reserves can each have a limit of their own too and none is set.',
+    summary: 'The main pool lets about $1M leave in total within 28,800 Solana slots, which is roughly 3.2 hours. Its reserves can each have a limit of their own too and none is set.',
     controllers: [
       { role: 'Main pool owner (changes the withdrawal limit)', holder: 'Single wallet key', address: '5pHk2TmnqQzRF9L6egy5FfiyBgS7G9cMZ5RFaJAvghzw' },
     ],
-    readAt: '2026-12-23',
+    readAt: '2026-12-29',
   },
   'Exponent': {
     kind: 'available-off',

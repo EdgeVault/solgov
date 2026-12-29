@@ -24,7 +24,7 @@ import {
   UpstreamError, VERSION, type Model,
 } from './data.js';
 import { sayEvent } from '../../public-dashboard/src/lib/eventWords';
-import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingKind, pendingRead, spendingLimitsFor, withStaleMeaning } from './facts.js';
+import { adminKeysPlain, exploitsFor, happenedAt, isChangeEvent, pendingCounts, pendingDate, pendingKind, pendingRead, spendingLimitsFor, withStaleMeaning } from './facts.js';
 import { benchmark, GLOSSARY, insuranceLabel, plainEnglish, rolesLabel, timelockText, usd } from './explain.js';
 import { CORRECTIONS, GUIDES, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, SHARED_MINIMUM, STRONGEST, guidesCheck, guidesRow } from './guides.js';
 
@@ -264,7 +264,7 @@ export function registerTools(server: McpServer): void {
         breaker: cb,
         adminKeys: target ? adminKeysPlain(target) : null,
         pending: counts,
-        exploits: exploits.map(h => ({ date: h.date, amountUsd: h.amountUsd, protocol: h.protocol, affected: h.protocol !== p.name && !h.protocol.startsWith(`${p.name} `) })),
+        exploits: exploits.map(h => ({ date: h.date, amountUsd: h.amountUsd, protocol: h.protocol, affected: !happenedAt(p.name, h.protocol) })),
       }),
       governance: {
         model: p.version,
@@ -395,8 +395,8 @@ export function registerTools(server: McpServer): void {
       const f = filterName(protocol, m);
       const names = [...new Set([protocol.trim().toLowerCase(), f.name.toLowerCase()])].filter(Boolean);
       const hit = (v: string) => names.some(n => v.toLowerCase().includes(n));
-      rows = rows.filter(h => hit(h.protocol) || (h.affectedProtocols || []).some(hit));
-      direct = rows.filter(h => hit(h.protocol));
+      rows = rows.filter(h => hit(h.protocol) || happenedAt(f.name, h.protocol) || (h.affectedProtocols || []).some(hit));
+      direct = rows.filter(h => hit(h.protocol) || happenedAt(f.name, h.protocol));
     }
     rows.sort((a, b) => b.date.localeCompare(a.date));
     const total = direct.reduce((s, h) => s + (h.amountUsd || 0), 0);

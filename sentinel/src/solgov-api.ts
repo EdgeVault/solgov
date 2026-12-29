@@ -1931,6 +1931,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       { name: 'tokenHolders', file: 'token-custody.json', expectedHours: 50, stampAt: stampOf(readJson('token-custody.json'), ['asOf']) },
       { name: 'adminPath', file: 'admin-path.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('admin-path.json'), ['scannedAt']) },
       { name: 'circuitBreakers', file: 'circuit-breakers.json', expectedHours: 24 * 9, stampAt: stampOf(readJson('circuit-breakers.json'), ['scannedAt']) },
+      { name: 'earlyWatch', file: 'early-watch.json', expectedHours: 1, stampAt: stampOf(readJson('early-watch.json'), ['checkedAt']) },
       { name: 'staleWatch', file: 'stale-watch.json', expectedHours: 1, stampAt: stampOf(readJson('stale-watch.json'), ['checkedAt']) },
       { name: 'publicFixWatch', file: 'public-fix-watch.json', expectedHours: 48, stampAt: stampOf(readJson('public-fix-watch.json'), ['scannedAt']) },
     ];

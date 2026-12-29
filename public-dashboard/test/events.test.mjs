@@ -36,3 +36,10 @@ test('steps on one multisig in a day are one row', () => {
   assert.equal(v.label, 'Approvals needed went from 4 to 2 and signers went from 8 to 7');
   assert.equal(v.parts.length, 2);
 });
+
+test('a name with its own brackets still finds its protocol and part', () => {
+  const [e] = groupBursts([{ type: 'ProgramUpgrade', protocol: 'Save (Solend) (Lending)', detail: 'Program So1endDq... upgraded', timestamp: '2026-12-28T17:43:59.000Z' }]);
+  assert.equal(e.slug, 'save-solend');
+  assert.equal(e.part, 'Lending');
+  assert.ok(!/\) \(.*\(/.test(e.name), e.name);
+});

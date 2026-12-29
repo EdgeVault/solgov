@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CHECKED_LATER, CONNECTIONS_CHECKED } from '../data/connections'
-import { endedOf, usersOf, usesOf } from './graph'
+import { closing, endedOf, usersOf, usesOf } from './graph'
 import type { Edge } from './graph'
 import { basisText, label, linkText, mapHref, setupOf } from './linkText'
 import { GUIDES, slugOf, usd, useHistory } from './model'
@@ -167,6 +167,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
         <p className="sg-pmeta">
           {p.category} with {p.tvl ? <>{fmtTvl(p.tvl)} in <Term k="tvl">TVL</Term></> : <>no <Term k="tvl">TVL</Term> reported</>}.{d.tvlNote ? ` ${d.tvlNote}` : ''}
         </p>
+        {closing(p.key) ? <p className="sg-closing">{closing(p.key)}</p> : null}
         {many ? null : <p className="sg-sentence">{sentence(base)}</p>}
       </header>
 

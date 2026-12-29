@@ -1860,7 +1860,7 @@ insuranceFund: {
   },
   {
     name: 'Save (Solend)',
-    tvl: '$100M+',
+    tvl: '$49M',
     category: 'Lending',
     version: 'Single Signer',
     threshold: 1,
@@ -1875,8 +1875,8 @@ insuranceFund: {
     authorityAddress: 'RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh',
     tokenMint: 'SLNDpmoWTVADgEdndyvWzroNL7zSi1dF9PC3xHGtPwp',
     tokenSymbol: 'SLND',
-    lastUpgrade: '2025-07-02',
-    upgradesLast30d: 0,
+    lastUpgrade: '2026-12-28',
+    upgradesLast30d: 1,
     hasRoleSeparation: false,
     members: null,
     sharedAuthority: true,
@@ -1888,9 +1888,9 @@ insuranceFund: {
       { label: 'Liquidity mining (LM)', address: '5QbRL9MU5QakL5Fx2He9YaiUzB3TQpVAUBR2ARKN1NrM', note: 'Vault of Squads V3 multisig 5Jo7THDi (4 of 6 signers). Not the program upgrade authority.' },
     ],
     publicDocs: {
-      other: 'Open-source (built on spl-token-lending). Save\'s risks page states that Solend has been audited by Kudelski, Neodyme and OSEC. Bug bounty programme up to $1M (10% of value at risk), paid in vesting SLND. Program upgrade authority is RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh, an ordinary wallet key that signs transactions directly. Save documents three operational addresses it labels as "msigs". Read on-chain on 2026-12-16: the treasury address EaFPY9LTQeFR7SEyfbKKFuVMtYvUBbYiiK7WvBJJ7iBU is a vault of Squads V3 multisig BRtRjAsgRgQ7vrw4riyrueiqotwH9VaKjQ1vYrNo7YLB (4 of 6 signers), and the LM address 5QbRL9MU5QakL5Fx2He9YaiUzB3TQpVAUBR2ARKN1NrM is a vault of Squads V3 multisig 5Jo7THDiPxLgyBPndheb5DmyaD3c1bjzncTUTGbDReGu (4 of 6 signers). The deprecated treasury address BX1VZoS4sDyBeXWuLzfbngYtdJGEEBK39PzUGfWYpFNu has no account on chain. Squads V3 has no timelock. The multisigs cover treasury operations; program upgrades are signed by the single key. The settings of the main pool, including the limit on how much can leave in total, are held by a different ordinary wallet key 5pHk2TmnqQzRF9L6egy5FfiyBgS7G9cMZ5RFaJAvghzw which is also the pool\'s risk authority (read on-chain 2026-12-23).',
+      other: 'Winding down. On 29 December 2026 Save announced that it is shutting down after more than five years. It paused deposits and borrowing, asked people to repay loans before 12 January 2027 when any still open will be closed, and asked them to withdraw at save.finance by 1 March 2027 when its website goes offline. It said withdrawals will still work directly on-chain after that. Save gave the reason that AI has made finding and exploiting vulnerabilities faster and cheaper and that a team of its size can\'t keep up. Save also said it was exploited on 28 December for about $10,000 across its Main, Turbo SOL and JLP/SOL/USDC pools and that it has since mitigated the issue, with withdrawals and repayments still open. The shutdown announcement doesn\'t mention that incident. The lending program was updated on 28 December 2026 at 17:43 UTC, and the main pool\'s limit on how much can leave in roughly 3.2 hours was $1M when read on-chain on 29 December 2026, down from about $10M on 23 December. Open-source (built on spl-token-lending). Save\'s risks page states that Solend has been audited by Kudelski, Neodyme and OSEC. Bug bounty programme up to $1M (10% of value at risk), paid in vesting SLND. Program upgrade authority is RY93CZYe5g6drtG7W9PmHRPzaBLZ1uwihTzayQTmJfh, an ordinary wallet key that signs transactions directly. Save documents three operational addresses it labels as "msigs". Read on-chain on 2026-12-16: the treasury address EaFPY9LTQeFR7SEyfbKKFuVMtYvUBbYiiK7WvBJJ7iBU is a vault of Squads V3 multisig BRtRjAsgRgQ7vrw4riyrueiqotwH9VaKjQ1vYrNo7YLB (4 of 6 signers), and the LM address 5QbRL9MU5QakL5Fx2He9YaiUzB3TQpVAUBR2ARKN1NrM is a vault of Squads V3 multisig 5Jo7THDiPxLgyBPndheb5DmyaD3c1bjzncTUTGbDReGu (4 of 6 signers). The deprecated treasury address BX1VZoS4sDyBeXWuLzfbngYtdJGEEBK39PzUGfWYpFNu has no account on chain. Squads V3 has no timelock. The multisigs cover treasury operations; program upgrades are signed by the single key. The settings of the main pool, including the limit on how much can leave in total, are held by a different ordinary wallet key 5pHk2TmnqQzRF9L6egy5FfiyBgS7G9cMZ5RFaJAvghzw which is also the pool\'s risk authority (read on-chain 2026-12-23).',
       source: 'https://docs.save.finance/getting-started/risks',
-      updatedAt: '2026-12-23',
+      updatedAt: '2026-12-29',
     },
     verifiedBuild: false,
     insuranceFund: {

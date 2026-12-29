@@ -33,7 +33,7 @@ export const ABOUT: Record<string, string> = {
   'Marinade': 'People stake SOL here and get mSOL back, which they can use elsewhere.',
   'Pyth': 'An oracle network that puts prices on-chain for other protocols. Its documents call the multisig that upgrades its Solana programs the Pythian Multisig Wallet.',
   'Jito': 'People stake SOL here and get JitoSOL back, and it also makes tools for validators. Its programs are upgraded by its DAO, by its Security Council or by a separate multisig depending on which one it is.',
-  'Save (Solend)': 'A lending protocol that used to be called Solend, where people lend tokens or borrow against what they hold.',
+  'Save (Solend)': 'A lending protocol that used to be called Solend. It said on 29 December 2026 that it was shutting down and asked people to repay loans before 12 January 2027 and withdraw by 1 March 2027.',
   'Zebec': 'Sends payments a little at a time, such as salaries.',
   'BisonFi': "A proprietary AMM, which is a trading firm that fills swaps with its own money. solgov hasn't found who runs it.",
   'Tessera V': 'A proprietary AMM run by Wintermute, which is a trading firm that fills swaps with its own money.',
@@ -75,6 +75,17 @@ export const ABOUT: Record<string, string> = {
   'Byreal': 'An exchange incubated by Bybit where people swap tokens and add money to pools.',
   'Chainlink CCIP': 'A bridge that moves tokens and messages between Solana and other chains. Most of the money it holds here is PST, the Huma token.',
   'Wormhole': 'A bridge that moves tokens and messages between Solana and other chains. Much of the Bitcoin and Ether used on Solana was brought over by it.',
+};
+
+// Shown at the top of a protocol's page when it is shutting down or already has.
+export const CLOSING: Record<string, string> = {
+  'Save (Solend)': 'Save is shutting down. Loans still open on 12 January 2027 will be closed and its website goes offline on 1 March 2027.',
+  'Drift': 'Velocity is closing and its app goes offline on 31 December 2026.',
+  'DefiTuna': 'DefiTuna is winding down and asked people to withdraw by 31 December 2026.',
+  'Flash Trade': 'Flash Trade has been winding down since August 2026.',
+  'Switchboard': 'Switchboard is winding down and its support ended on 25 September 2026.',
+  'Carrot': 'Carrot announced on 30 April 2026 that it was shutting down for good.',
+  'Adrena': 'Adrena said in August 2026 that it would close and its website no longer loaded on 15 December 2026.',
 };
 
 // What a team has said about its own links, in its words or close to them.

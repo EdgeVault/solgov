@@ -8,6 +8,7 @@ import { count } from './count';
 import { accountOnly, daoSay, holderWords, internalOnly, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, settingsKeySay, times, type KeyName } from './event-words';
 import { escapeHtml } from './telegram-html';
 import { protocolOf } from './protocol-names';
+import { CODE_KEY_MEANS, CODE_MEANS, multisigMeans } from './what-it-means';
 
 export const SITE = 'https://solgov.xyz';
 const NAMES_FILE = path.join(__dirname, '..', '..', 'data', 'broadcast', 'names.json');
@@ -39,7 +40,8 @@ export function whoIs(label: string): Who {
   const exact = all[label];
   if (exact) return { ...exact, part: null };
   const hit = all[label.replace(/\s*\(.*\)\s*$/, '')] ?? all[protocolOf(label)];
-  const inner = /\((.*)\)\s*$/.exec(label)?.[1].trim();
+  // Only the last pair of brackets, because a name can have its own: "Save (Solend) (Lending)".
+  const inner = /\(((?:[^()]|\([^()]*\))*)\)\s*$/.exec(label)?.[1].trim();
   return { ...(hit ?? { name: label.replace(/\s*\(.*\)\s*$/, '') || label, slug: null, logo: null }), part: inner ? upperFirst(partName(inner)) : null };
 }
 const full = (w: Who) => (w.part ? `${w.name} (${w.part})` : w.name);
@@ -90,6 +92,7 @@ export function changePost(c: MultisigChange): Post {
   const { before: a, after: b } = c, w = whoIs(c.label);
   const words = changeWords(a, b);
   const lead = words.length ? upperFirst(joined(words)) : 'The settings of this multisig were changed and then set back';
+  const means = multisigMeans(a, b);
   const same = a.threshold === b.threshold && votersOf(a) === votersOf(b) && a.timeLock === b.timeLock;
   const now = `A change ${same ? 'still' : 'now'} needs ${b.threshold} of ${votersOf(b)} voting signers${c.older ? '' : b.timeLock ? ` and then waits ${wait(b.timeLock)}` : " and there's no timelock"}.`;
   const show = (k: string) => `<a href="${account(k)}">${c.named?.[k] ?? `${k.slice(0, 6)}...${k.slice(-4)}`}</a>`;
@@ -104,7 +107,7 @@ export function changePost(c: MultisigChange): Post {
     { label: 'Timelock', value: c.older ? 'N/A' : b.timeLock ? wait(b.timeLock) : 'None', note: c.older ? 'This type has none' : a.timeLock !== b.timeLock ? `It was ${a.timeLock ? wait(a.timeLock) : 'none'}` : 'No change', changed: a.timeLock !== b.timeLock },
   ];
   return {
-    html: [head(w), '', `<b>${lead}.</b>`, now, ...(lines.length ? ['', ...lines] : []), ...(c.also?.length ? ['', ...c.also] : []), '', timeOf(c.at)].join('\n'),
+    html: [head(w), '', `<b>${lead}.</b>`, now, ...(means ? ['', means] : []), ...(lines.length ? ['', ...lines] : []), ...(c.also?.length ? ['', ...c.also] : []), '', timeOf(c.at)].join('\n'),
     card: { title: w.name, sub: w.own ? `Multisig ${w.part}` : w.part ? `${w.part} multisig` : 'Multisig settings', logo: w.logo, tiles, foot: timeOf(c.at) },
     buttons: [...pageButton(w), { text: 'Multisig on Solscan', url: account(c.address) }],
   };
@@ -145,7 +148,7 @@ export function programPost(p: { label: string; programId: string; holder: strin
   const { who, wait: lock } = holderWords(p.holder, familyOf(p.label));
   return notePost({
     label: p.label, sub: 'Code update', say: 'The code of this program was updated', at: p.at, link: { text: 'Program on Solscan', url: account(p.programId) },
-    lines: ['', `Program ${program(p.programId)} ${escapeHtml(p.does)}`, ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : `a ${lock}`}` : ''}`])],
+    lines: ['', CODE_MEANS, '', `Program ${program(p.programId)} ${escapeHtml(p.does)}`, ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : `a ${lock}`}` : ''}`])],
   });
 }
 
@@ -165,7 +168,7 @@ export function keyPost(k: KeyMoved): Post {
   const immutable = k.to === 'IMMUTABLE';
   return notePost({
     label: k.protocol, sub: 'Who controls the code', say, at: k.at, link: immutable ? { text: 'Program on Solscan', url: account(k.programs[0].id) } : { text: 'New holder on Solscan', url: account(k.to) },
-    lines: ['',
+    lines: ['', ...(immutable ? [] : [CODE_KEY_MEANS]),
       ...(rule ? [`A change to the code now needs ${rule[1]} signers${rule[2] ? " and there's no timelock" : ` and then waits ${rule[3]}`}.`] : []),
       ...(k.already && !immutable ? [`The same ${rule ? 'multisig' : 'holder'} already controlled ${k.already} other ${escapeHtml(w.name)} program${k.already === 1 ? '' : 's'}.`] : []),
       ...(before ? [`Before this it was held by ${escapeHtml(shown(k.protocol, before))}.`] : []),
@@ -226,7 +229,7 @@ export function upgradesOf(events: LogEvent[]): { label: string; n: number }[] {
 const link = (w: Who) => (w.slug ? `<a href="${SITE}/p/${w.slug}">${escapeHtml(w.name)}</a>` : escapeHtml(w.name));
 
 // Shown under "Other changes", each as its own sentence.
-const OTHER = /^(AdminKeyChanged|AdminHandoverProposed|MintAuthorityChange|DVNConfigChange|OFTRouteChange|SpendingLimitAdded|SpendingLimitRemoved|SignerGroupsChange|GuardianChange|PauseChange)$/;
+const OTHER = /^(AdminKeyChanged|AdminHandoverProposed|MintAuthorityChange|DVNConfigChange|OFTRouteChange|SpendingLimitAdded|SpendingLimitRemoved|SignerGroupsChange|GuardianChange|PauseChange|LimitChange|DaoVote|LinkedChanges)$/;
 const SENT = /^(Vault transaction executed|Multisig transaction|A transaction was sent from the multisig)$/i;
 
 export interface Span { weekly: boolean; from: Date; to: Date; title?: string; when?: string; max?: number }

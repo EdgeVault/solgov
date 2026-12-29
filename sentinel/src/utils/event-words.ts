@@ -15,7 +15,10 @@ export interface KeyMove { protocol: string; parts: string[]; from: string | nul
 export const EVENT_LABELS: Record<string, string> = {
   ConfigChange: 'Multisig settings changed',
   GuardianChange: 'Guardians changed',
-  PauseChange: 'Pause changed',
+  PauseChange: 'Something was paused or switched back on',
+  LimitChange: 'A limit on money leaving was changed',
+  DaoVote: 'A DAO vote would move a large amount',
+  LinkedChanges: 'Several changes came close together',
   SignerGroupsChange: 'Approvals needed changed',
   VaultTx: 'A transaction was sent from the multisig',
   SpendingLimit: 'Spending limit used',
@@ -345,7 +348,7 @@ export function sayEvent(e: EventRow, nameOf?: KeyName): string {
   const more = daoSay(d) ?? integritySay(d);
   if (more) return more;
   // These already say what happened in words of their own.
-  if (/^(SpendingLimitAdded|SpendingLimitRemoved|GuardianChange|PauseChange)$/.test(e.type) && d) return d.replace(/^Spending limit added: (.+)$/, 'A new spending limit means $1').replace(/^Spending limit removed: before this, (.+)$/, 'A spending limit was removed. Before this $1');
+  if (/^(SpendingLimitAdded|SpendingLimitRemoved|GuardianChange|PauseChange|LimitChange|DaoVote|LinkedChanges)$/.test(e.type) && d) return d.replace(/^Spending limit added: (.+)$/, 'A new spending limit means $1').replace(/^Spending limit removed: before this, (.+)$/, 'A spending limit was removed. Before this $1');
   if (e.type === 'SignerGroupsChange') return d.replace(/^They went from /, 'The approvals needed went from ');
   const label = eventName(e) ?? upperFirst(e.type.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase());
   const filler = /^(Account data changed|Authority activity at .*|Multisig transaction|Vault transaction executed|unknown|Program finalised|Proposal (approved|rejected|created|cancelled).*)$/i;

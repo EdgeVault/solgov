@@ -1,5 +1,5 @@
 // Who relies on who: one graph for the protocol pages and the map, from the checked list in data/connections.ts.
-import { ABOUT, TEAM_SAID } from '../data/about'
+import { ABOUT, CLOSING, TEAM_SAID } from '../data/about'
 import { CONNECTIONS, PAST_CONNECTIONS, type ConnectionBasis, type ConnectionKind } from '../data/connections'
 import { PROTOCOLS } from '../data/protocols'
 
@@ -69,6 +69,7 @@ export function reach(start: string): Reached[] {
 }
 
 export const describe = (name: string): string | null => ABOUT[name] ?? null
+export const closing = (name: string): string | null => CLOSING[name] ?? null
 export const disclosed = (name: string): string | null => TEAM_SAID[name] ?? null
 
 export interface InRange { total: number; counted: number; names: number; parts: { step: number; names: number; tvl: number }[] }

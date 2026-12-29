@@ -23,7 +23,7 @@ import { joined } from './fmt';
 import { benchmark, insuranceLabel, plainEnglish, rolesLabel, timelockText, type BenchmarkLabel } from '../../../solgov-mcp/src/explain';
 import { CORRECTIONS, GUIDES, guidesCheck, INDEPENDENCE, NOT_VISIBLE_ON_CHAIN, type Topic } from '../../../solgov-mcp/src/guides';
 import { EXPLOITS_PLAIN } from '../data/exploitsPlain';
-import { adminKeysPlain, exploitsFor, isChangeEvent, pendingCounts, pendingDate, pendingFor, pendingKind, pendingRead, spendingLimitsFor } from '../../../solgov-mcp/src/facts';
+import { adminKeysPlain, exploitsFor, happenedAt, isChangeEvent, pendingCounts, pendingDate, pendingFor, pendingKind, pendingRead, spendingLimitsFor } from '../../../solgov-mcp/src/facts';
 import { rebuildStates, type HistoryState, type RawChange } from './history';
 import { councilOf, multisigsOf, signerView, type MultisigView } from './multisigs';
 import { detailsOf, type DetailsView } from './details';
@@ -152,7 +152,7 @@ export const slugOf = (key: string): string | null => SLUG_OF.get(key) ?? null;
 
 // ---- Events ---------------------------------------------------------------------------------------
 
-const SETTINGS = /^(ConfigChange|Guardian|Pause|SignerGroups|Timelock|Threshold|Signer|Voters|ExternalAdmin|AdminKey|AdminHandover|AuthorityChange|MintAuthority|DVNConfig|OFTRoute|GovernanceConfig)/;
+const SETTINGS = /^(ConfigChange|Guardian|Pause|LimitChange|SignerGroups|Timelock|Threshold|Signer|Voters|ExternalAdmin|AdminKey|AdminHandover|AuthorityChange|MintAuthority|DVNConfig|OFTRoute|GovernanceConfig)/;
 
 // Who holds an upgrade key, from the curated entries, for the changes the log only gives an address for.
 const HOLDER = new Map(PROTOCOLS.flatMap((p): [string, string][] => {
@@ -177,7 +177,7 @@ export function describeEvent(e: { type: string; detail?: string; protocol?: str
 const groupOf = (type: string): EventGroup => (type === 'ProgramUpgrade' ? 'code' : SETTINGS.test(type) ? 'settings' : 'activity');
 
 // Earlier names the activity log still carries.
-const FORMER: Record<string, string> = { Marginfi: 'Project 0', Velocity: 'Drift', Solend: 'Save (Solend)' };
+const FORMER: Record<string, string> = { Marginfi: 'Project 0', Velocity: 'Drift', Solend: 'Save (Solend)', Save: 'Save (Solend)' };
 function keyForLabel(label: string): string | null {
   if (SLUG_OF.has(label)) return label;
   const f = family(label);
@@ -189,7 +189,8 @@ function toEvent(e: ActivityEvent | RawChange & { protocol: string }, i: number)
   const { label, detail } = describeEvent(e);
   const at = e.timestamp || e.date;
   // "Kamino (kLend)" names one part of a protocol: the part is kept apart so a page can show it on its own.
-  const inner = key && e.protocol !== key ? /\((.*)\)\s*$/.exec(e.protocol)?.[1].trim() ?? null : null;
+  // The name itself can end in brackets, as in "Save (Solend) (Lending)".
+  const inner = key && e.protocol !== key ? /\((.*)\)\s*$/.exec(e.protocol.startsWith(`${key} (`) ? e.protocol.slice(key.length) : e.protocol)?.[1].trim() ?? null : null;
   const base = key ? displayName(key).replace(/\s*\(formerly [^)]*\)\s*$/, '') : e.protocol;
   // "Mobile Fanout (mfan)" drops its short code, and a part that only repeats the start of the program
   // address already shown in the row is left out.
@@ -316,7 +317,7 @@ function protocolView(p: Protocol, live: LiveDataResult, llama: DefiLlamaData): 
   const activeKeys = target?.fields.filter(f => f.kind === 'active') ?? [];
   const adminText = target ? adminKeysPlain(target) : null;
   const exploits = exploitsFor(p.name, SOLANA_HACKS);
-  const direct = (h: Hack) => h.protocol === p.name || h.protocol.startsWith(`${p.name} `);
+  const direct = (h: Hack) => happenedAt(p.name, h.protocol);
   const g = guidesCheck(p, name, tvl, { breaker: cb, adminKeys: adminText });
   const tally = (t: { meets: number; of: number }) => (t.of ? `${t.meets} of ${t.of}` : 'n/a');
   const deploys = live.liveProgramDeploys?.programs ?? {};

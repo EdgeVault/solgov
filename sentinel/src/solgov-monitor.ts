@@ -395,6 +395,7 @@ async function sendTelegram(message: string, severity: Severity = 'MONITOR') {
 
 import { appendActivity as logActivity } from './activity-log';
 import { scanRealmsDAOs, writeDaoRiskSnapshot } from './realms';
+import { voteWasTold } from './utils/told-votes';
 import { writeOracleSnapshot } from './oracle-scan';
 import { writeComposabilitySnapshot } from './composability-scan';
 import { runTriageAndPost } from './llm-triage';
@@ -1103,6 +1104,7 @@ async function main() {
       const realms = await scanRealmsDAOs(conn);
       realms.watching.forEach((w) => allWatching.push(w));
       for (const a of realms.alerts) {
+        if (a.type === 'TreasuryProposal' && voteWasTold(a.dao, a.message)) continue; // the vote watch got there first
         allChanges.push(`<b>${escapeHtml(a.dao)}</b>\n${a.message}`);
         changeSeverities.push(a.severity as Severity);
         publicEligible.push(true);

@@ -363,6 +363,7 @@ p .sg-term { text-decoration-color: var(--muted); text-decoration-style: dotted;
 .sg-logo i { border-radius: 50%; display: grid; place-items: center; width: 100%; height: 100%; background: var(--lift); font: 600 11px/1 var(--sans); color: var(--ink2); }
 .sg-pmeta { margin-top: 8px; font-size: var(--t-small); color: var(--muted); }
 .sg-phead .sg-sentence { margin: 16px 0 0; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; max-width: 30em; }
+.sg-closing { margin-top: 16px; padding-left: 12px; border-left: 3px solid var(--ink); font-weight: 600; line-height: 1.45; max-width: 44em; }
 .sg-phead + .sg-fig { margin-top: 24px; }
 .sg-facts { margin-top: 16px; columns: 2 420px; column-gap: 56px; }
 .sg-facts > div { break-inside: avoid; display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--rule); }

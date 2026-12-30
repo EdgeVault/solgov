@@ -376,17 +376,17 @@ export function registerTools(server: McpServer): void {
 
   server.registerTool('solgov_exploit_history', {
     title: 'Exploit history',
-    description: 'Exploits recorded in solgov\'s dataset: date, protocol, amount in USD, category (contract, signer/key, oracle/pricing, token vote, or undisclosed when the cause is not public yet), recovery and a source link. Defaults to Solana; other chains are available. Solana incidents are included at any size; other chains mostly from about $5M. Optional filters: protocol, chain and a start date.',
+    description: 'Exploits recorded in solgov\'s dataset: date, protocol, amount in USD, category (contract, signer/key, oracle/pricing, token vote, or undisclosed when the cause is not public yet), recovery and a source link. Defaults to Solana; other chains are available. Solana incidents are included at any size; other chains mostly from about $5M. Thefts at exchanges and token issuers named on solgov, such as Binance or Bybit, are a separate list (chain: companies) that is never part of the DeFi totals. A named protocol or company is looked up on Solana and in that list unless a chain is given. Optional filters: protocol, chain and a start date.',
     inputSchema: {
       protocol: z.string().min(1).max(100).optional().describe('Only incidents involving this protocol (as the exploited or an affected protocol)'),
-      chain: z.enum(['solana', 'evm', 'other', 'all']).optional().describe('Dataset to read, default solana'),
+      chain: z.enum(['solana', 'evm', 'other', 'all', 'companies']).optional().describe('Dataset to read, default solana. all covers DeFi on every chain and companies covers exchanges and token issuers'),
       since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Only incidents on or after this date, YYYY-MM-DD'),
     },
     annotations: { title: 'Exploit history', ...READ_ONLY },
-  }, safe(async ({ protocol, chain, since }: { protocol?: string; chain?: 'solana' | 'evm' | 'other' | 'all'; since?: string }) => {
+  }, safe(async ({ protocol, chain, since }: { protocol?: string; chain?: 'solana' | 'evm' | 'other' | 'all' | 'companies'; since?: string }) => {
     const m = await getModel();
     const c = chain ?? 'solana';
-    const sets = c === 'all' ? (['solana', 'evm', 'other'] as const) : [c];
+    const sets = c === 'all' ? (['solana', 'evm', 'other'] as const) : protocol && !chain ? (['solana', 'companies'] as const) : [c];
     let rows = sets.flatMap(s => m.stat.hacks[s].hacks.map(h => ({ ...h, dataset: s })));
     rows = rows.filter(h => h.category !== 'excluded');
     if (since) rows = rows.filter(h => h.date >= since);
@@ -409,7 +409,7 @@ export function registerTools(server: McpServer): void {
         totalNote: 'totalUsd adds up only the incidents where this protocol was the one exploited. Incidents where it is listed as affected show the loss at the exploited protocol, not at this one.',
       } : {}),
       datasetsUpdated: Object.fromEntries(sets.map(s => [s, m.stat.hacks[s].updatedAt ?? null])),
-      incidents: rows.map(h => ({ date: h.date, protocol: h.protocol, ...(protocol ? { role: direct.includes(h) ? 'exploited' : 'affected' } : {}), chain: h.chain ?? (h.dataset === 'solana' ? 'Solana' : h.dataset === 'evm' ? 'EVM' : null), amountUsd: h.amountUsd, category: h.category, recovered: h.pledged ? 'pledged by the team, not confirmed as paid' : h.recovered ?? null, recoveryNote: h.recoveryNote ?? null, summary: h.rootCause ?? null, affectedProtocols: h.affectedProtocols ?? [], link: h.link ?? null })),
+      incidents: rows.map(h => ({ date: h.date, protocol: h.protocol, ...(protocol ? { role: direct.includes(h) ? 'exploited' : 'affected' } : {}), chain: h.chain ?? (h.dataset === 'solana' ? 'Solana' : h.dataset === 'evm' ? 'EVM' : null), amountUsd: h.amountUsd, ...(h.estimated ? { amountIsOutsideEstimate: true } : {}), ...(h.solanaUsd ? { takenOnSolanaUsd: h.solanaUsd } : {}), category: h.category, recovered: h.pledged ? 'pledged by the team, not confirmed as paid' : h.recovered ?? null, recoveryNote: h.recoveryNote ?? null, summary: h.rootCause ?? null, affectedProtocols: h.affectedProtocols ?? [], link: h.link ?? null })),
       sources: sources(m),
     });
   }));

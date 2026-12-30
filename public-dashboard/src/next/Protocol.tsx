@@ -710,7 +710,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
                   <span className="x">
                     {' '}
                     {x.role === 'affected' ? `${p.shortName} is listed as affected. ` : ''}
-                    {x.categoryLabel}.{x.note ? ` ${plain(x.note).replace(/\.?$/, '.')}` : ''} {x.link ? <a href={x.link}>Source</a> : null}
+                    {x.category === 'undisclosed' ? 'How it was done is not disclosed' : x.categoryLabel}.{x.note ? ` ${plain(x.note).replace(/\.?$/, '.')}` : ''} {x.link ? <a href={x.link}>Source</a> : null}
                   </span>
                 </span>
               </li>

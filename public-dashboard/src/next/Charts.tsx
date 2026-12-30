@@ -14,7 +14,7 @@ import { Incidents } from './Incidents'
 import { fmtDate, plain } from './fmt'
 import { isEntity } from './graph'
 import { label, mapHref } from './linkText'
-import { keyOf, slugOf, usd } from './model'
+import { returned, keyOf, slugOf, usd } from './model'
 import type { ExploitView, Site } from './model'
 import type { ChartsView } from './NextEntry'
 import { Link, Rest, RowPlus, Scroll, SOME, SubNav, useNarrow } from './ui'
@@ -94,9 +94,6 @@ function Total({ list, name }: { list: ExploitView[]; name: string }) {
   )
 }
 
-const returned = (x: ExploitView) =>
-  x.pledged ? 'Pledged by the team' : x.recovered === 'full' ? 'In full' : x.recovered === 'partial' ? 'In part' : x.recovered === 'none' ? 'None recorded' : 'Not recorded'
-
 const CAME_BACK: Record<string, string> = {
   'Pledged by the team': 'The team has pledged to repay it.', 'In full': 'It was returned or repaid in full.', 'In part': 'Part of it was returned or repaid.',
   'None recorded': 'Nothing is recorded as returned or repaid.', 'Not recorded': "Whether anything was returned or repaid isn't recorded.",
@@ -119,10 +116,10 @@ function Names({ names }: { names: string[] }) {
   )
 }
 
-type Chain = 'Solana' | 'EVM' | 'all'
+type Chain = 'Solana' | 'EVM' | 'all' | 'companies'
 
-const CHAINS: [Chain, string][] = [['Solana', 'Solana'], ['EVM', 'EVM chains'], ['all', 'All chains']]
-const SINCE: Record<Chain, string> = { Solana: 'Taken from Solana DeFi since 2022', EVM: 'Taken from DeFi on EVM chains since 2016', all: 'Taken from DeFi on every chain on the list' }
+const CHAINS: [Chain, string][] = [['Solana', 'Solana'], ['EVM', 'EVM chains'], ['all', 'All chains'], ['companies', 'Exchanges and issuers']]
+const SINCE: Record<Chain, string> = { Solana: 'Taken from Solana DeFi since 2022', EVM: 'Taken from DeFi on EVM chains since 2016', all: 'Taken from DeFi on every chain on the list', companies: 'Taken from exchanges and issuers since 2015' }
 
 // Which other protocols each Solana incident reached, joined up like the other diagrams.
 function Spread({ list }: { list: ExploitView[] }) {
@@ -143,7 +140,7 @@ function Spread({ list }: { list: ExploitView[] }) {
 }
 
 function Exploits({ site }: { site: Site }) {
-  const [chain, setChain] = useState<Chain>('Solana')
+  const [chain, setChain] = useState<Chain>(() => (window.location.hash === '#companies' ? 'companies' : 'Solana'))
   const [added, setAdded] = useState(false)
   const [whole, setWhole] = useState(false)
   const phone = useNarrow(860)
@@ -153,7 +150,8 @@ function Exploits({ site }: { site: Site }) {
     () => ({ sol: all.filter((x) => x.id.startsWith('Solana-')), evm: all.filter((x) => x.id.startsWith('EVM-')) }),
     [all],
   )
-  const rows = chain === 'Solana' ? sol : chain === 'EVM' ? evm : all
+  const rows = chain === 'Solana' ? sol : chain === 'EVM' ? evm : chain === 'companies' ? site.companyHacks : all
+  const firms = chain === 'companies', updated = firms ? site.companyHacksUpdated : site.exploitsUpdated
   const keys = rows.filter((x) => x.category === 'signer')
   const largest = rows.reduce((a, b) => (b.amountUsd > a.amountUsd ? b : a), rows[0])
   const some = !whole && rows.length > SOME * 2
@@ -171,7 +169,11 @@ function Exploits({ site }: { site: Site }) {
       <section className="sg-hero">
         <h1 className="sg-h1 small">Recorded exploits</h1>
         <p className="sg-lede">
-          {pct(sum(keys) / sum(rows))} of the {usd(sum(rows))} taken {chain === 'Solana' ? 'on Solana' : chain === 'EVM' ? 'on EVM chains' : 'across all chains'} went through a signer or admin key. The list covers DeFi and leaves out exchanges.
+          {firms ? (
+            <>{pct(largest.amountUsd / sum(rows))} of the {usd(sum(rows))} taken from the exchanges and token issuers named on solgov went in the {largest.name} hack of {fmtDate(largest.date)}. These are kept out of the DeFi totals.</>
+          ) : (
+            <>{pct(sum(keys) / sum(rows))} of the {usd(sum(rows))} taken {chain === 'Solana' ? 'on Solana' : chain === 'EVM' ? 'on EVM chains' : 'across all chains'} went through a signer or admin key. The list covers DeFi and exchanges have a list of their own.</>
+          )}
         </p>
         <div className="sg-chips" role="group" aria-label="Chain">
           {CHAINS.map(([k, t]) => (
@@ -197,10 +199,10 @@ function Exploits({ site }: { site: Site }) {
           </div>
         </div>
         <div className="body">{added ? <Total list={rows} name={CHAINS.find(([k]) => k === chain)![1]} /> : <Incidents list={rows} onPick={pick} />}</div>
-        {site.exploitsUpdated ? (
+        {updated ? (
           <div className="foot">
-            <span>The categories come from public reports{chain === 'Solana' ? '' : ' and outside Solana the list holds the larger incidents'}</span>
-            <span>Updated {fmtDate(site.exploitsUpdated)}</span>
+            <span>{firms ? 'This covers thefts of $1M or more at companies named on solgov' : `The categories come from public reports${chain === 'Solana' ? '' : ' and outside Solana the list holds the larger incidents'}`}</span>
+            <span>Updated {fmtDate(updated)}</span>
           </div>
         ) : null}
       </figure>
@@ -209,7 +211,9 @@ function Exploits({ site }: { site: Site }) {
           ['Recorded in total', usd(sum(rows)), several(rows.length)],
           ['Largest', usd(largest.amountUsd), largest.name],
           ['Returned or repaid in full', usd(sum(full)), `${several(full.length)}${pledged.length ? ` with a further ${usd(sum(pledged))} pledged` : ''}`],
-          ['Returned in part', usd(sum(part)), `${several(part.length)} shown at the full amount taken`],
+          firms
+            ? ['Taken on Solana', usd(rows.reduce((n, x) => n + x.solanaUsd, 0)), `${several(rows.filter((x) => x.solanaUsd).length)} reached wallets on Solana`]
+            : ['Returned in part', usd(sum(part)), `${several(part.length)} shown at the full amount taken`],
         ]}
       />
       {chain === 'all' ? (
@@ -218,25 +222,25 @@ function Exploits({ site }: { site: Site }) {
         </p>
       ) : null}
 
-      <section className="sg-sec" aria-labelledby="ex-sp">
+      {firms ? null : <section className="sg-sec" aria-labelledby="ex-sp">
         <h2 className="sg-h2" id="ex-sp">
           How far each one reached on Solana
         </h2>
         <Spread list={spread} />
-      </section>
+      </section>}
 
       <section className="sg-sec" aria-labelledby="ex-li">
         <h2 className="sg-h2" id="ex-li">
           Every incident
         </h2>
-        <p>This covers {chain === 'all' ? 'all chains' : chain === 'EVM' ? 'EVM chains' : 'Solana'} with the newest first.</p>
+        <p>This covers {firms ? 'exchanges and token issuers' : chain === 'all' ? 'all chains' : chain === 'EVM' ? 'EVM chains' : 'Solana'} with the newest first.</p>
         <Scroll label="Recorded exploits table">
           <table className={phone ? 'sg-table exploits short' : 'sg-table exploits'}>
             <caption className="vh">Recorded exploits with the newest first</caption>
             <thead>
               <tr>
                 <th scope="col">Date</th>
-                <th scope="col">Protocol</th>
+                <th scope="col">{firms ? 'Company' : 'Protocol'}</th>
                 <th scope="col" className="num">
                   Amount
                 </th>
@@ -274,11 +278,11 @@ function Exploits({ site }: { site: Site }) {
                       {phone ? (
                         <td className="end">
                           <span>{usd(x.amountUsd)}</span>
-                          <small>{x.categoryLabel}</small>
+                          <small>{x.estimated ? 'Estimate' : x.categoryLabel}</small>
                         </td>
                       ) : (
                         <>
-                          <td className="num">{usd(x.amountUsd)}</td>
+                          <td className="num">{usd(x.amountUsd)}{x.estimated ? <span className="psub">Estimate</span> : null}</td>
                           <td>{x.categoryLabel}</td>
                           <td data-l="Returned or repaid">{returned(x)}</td>
                           <td>{x.link ? <a href={x.link}>Source</a> : 'No link recorded'}</td>

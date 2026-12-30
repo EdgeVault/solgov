@@ -17,6 +17,7 @@ import { SETTINGS_KEY_NOTES as BUNDLED_KEY_NOTES, type SettingsKeyNote } from '.
 import bundledSolanaHacks from '../../public-dashboard/src/data/solana-hacks.json';
 import bundledEvmHacks from '../../public-dashboard/src/data/evm-hacks.json';
 import bundledOtherHacks from '../../public-dashboard/src/data/other-chain-hacks.json';
+import bundledCompanyHacks from '../../public-dashboard/src/data/company-hacks.json';
 import tvlSlugs from '../../public-dashboard/src/data/tvl-slugs.json';
 import llamaSnapshot from '../../public-dashboard/src/data/llama-snapshot.json';
 import { solanaTvl } from '../../public-dashboard/src/hooks/useDefiLlama';
@@ -65,7 +66,7 @@ export const api = (path: string) => cachedJson(`${API_BASE}${path}`, API_TTL_MS
 
 interface Hack {
   date: string; protocol: string; amountUsd: number; category: string; rootCause?: string;
-  recovered?: string; pledged?: boolean; recoveryNote?: string; affectedProtocols?: string[]; link?: string; chain?: string;
+  recovered?: string; pledged?: boolean; recoveryNote?: string; affectedProtocols?: string[]; link?: string; chain?: string; estimated?: boolean; solanaUsd?: number;
 }
 interface HackList { updatedAt?: string; source?: string; hacks: Hack[] }
 interface StaticData {
@@ -79,7 +80,7 @@ interface StaticData {
   outside: OutsideFacts[];
   stakePools: PoolName[];
   settingsKeyNotes: Record<string, SettingsKeyNote>;
-  hacks: { solana: HackList; evm: HackList; other: HackList };
+  hacks: { solana: HackList; evm: HackList; other: HackList; companies: HackList };
 }
 
 const BUNDLED: StaticData = {
@@ -93,7 +94,7 @@ const BUNDLED: StaticData = {
   outside: BUNDLED_OUTSIDE,
   stakePools: BUNDLED_POOLS,
   settingsKeyNotes: BUNDLED_KEY_NOTES,
-  hacks: { solana: bundledSolanaHacks as HackList, evm: bundledEvmHacks as HackList, other: bundledOtherHacks as HackList },
+  hacks: { solana: bundledSolanaHacks as HackList, evm: bundledEvmHacks as HackList, other: bundledOtherHacks as HackList, companies: bundledCompanyHacks as HackList },
 };
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -116,7 +117,7 @@ async function getStatic(): Promise<StaticData> {
         outside: Array.isArray(d.outside) && d.outside.length ? d.outside as OutsideFacts[] : BUNDLED_OUTSIDE,
         stakePools: Array.isArray(d.stakePools) && d.stakePools.length ? d.stakePools as PoolName[] : BUNDLED_POOLS,
         settingsKeyNotes: d.settingsKeyNotes ?? BUNDLED_KEY_NOTES,
-        hacks: d.hacks as StaticData['hacks'],
+        hacks: { ...d.hacks, companies: isHackList(d.hacks.companies) ? d.hacks.companies : bundledCompanyHacks as HackList } as StaticData['hacks'],
       };
     }
   } catch { /* fall back to the bundled copy */ }

@@ -10,6 +10,7 @@ import { breakerFor, BREAKER_LABEL, type BreakerController, type BreakerKind } f
 import solanaHacks from '../data/solana-hacks.json';
 import evmHacks from '../data/evm-hacks.json';
 import otherHacks from '../data/other-chain-hacks.json';
+import companyHacks from '../data/company-hacks.json';
 import { useLiveData, type ActivityEvent, type AdminHolder, type LiveDataResult } from '../hooks/useLiveData';
 import { useDefiLlama, tvlSourceLabel, type DefiLlamaData } from '../hooks/useDefiLlama';
 import { humaniseEventType } from '../lib/activity';
@@ -54,7 +55,7 @@ export interface EventView {
 export interface SignerView { key: string; short: string; role: string; canVote: boolean; canPropose: boolean; canExecute: boolean }
 interface PendingView { id: number; kind: string; status: 'Approved' | 'Collecting approvals'; approvals: number; needed: number; date: string | null; multisig: string; note: string | null; account: string; detail: string; timelockSeconds: number }
 interface ProgramView { name: string; id: string; authority: string; lastDeploy: string | null; sizeKB: number | null; verified: boolean | null; source: string | null }
-export interface ExploitView { id: string; date: string; name: string; slug: string | null; chain: string; amountUsd: number; category: string; categoryLabel: string; pledged: boolean; recovered: 'full' | 'partial' | 'none' | null; note: string | null; summary: string | null; detail: string | null; affected: string[]; link: string | null }
+export interface ExploitView { id: string; date: string; name: string; slug: string | null; chain: string; amountUsd: number; category: string; categoryLabel: string; pledged: boolean; recovered: 'full' | 'partial' | 'none' | null; note: string | null; summary: string | null; detail: string | null; affected: string[]; link: string | null; estimated: boolean; solanaUsd: number }
 interface ProtocolExploit extends ExploitView { role: 'exploited' | 'affected' }
 interface AdminKeyView { label: string; holder: string; value: string; pending: boolean; handoverProposed: boolean; lastChange: string | null; since: string; account: string; accountName: string }
 
@@ -103,6 +104,8 @@ export interface Site {
   events: EventView[];
   exploits: ExploitView[];
   exploitsUpdated: string | null;
+  companyHacks: ExploitView[];       // at exchanges and issuers, never added to the DeFi totals
+  companyHacksUpdated: string;
   asOf: string | null;                // most recent on-chain read
   oldestRead: string | null;
   source: 'live' | 'fallback' | 'loading';
@@ -276,8 +279,8 @@ export function groupBursts(raw: (ActivityEvent | RawChange & { protocol: string
 
 // ---- Exploits -------------------------------------------------------------------------------------
 
-interface Hack { date: string; protocol: string; chain?: string; amountUsd: number; category: string; rootCause?: string; recovered?: string; recoveryNote?: string; pledged?: boolean; affectedProtocols?: string[]; link?: string }
-const CATEGORY: Record<string, string> = { contract: 'Contract code', signer: 'Signer or key', wallet: 'Wallet', oracle: 'Prices', vote: 'Token vote', undisclosed: 'Not disclosed' };
+interface Hack { date: string; protocol: string; chain?: string; amountUsd: number; category: string; rootCause?: string; recovered?: string; recoveryNote?: string; pledged?: boolean; affectedProtocols?: string[]; link?: string; estimated?: boolean; solanaUsd?: number }
+const CATEGORY: Record<string, string> = { contract: 'Contract code', signer: 'Signer or key', wallet: 'Wallet', oracle: 'Prices', vote: 'Token vote', undisclosed: 'Not disclosed', systems: 'Company systems', companywallet: 'Company wallet', supplier: 'A supplier', otherchain: 'Another chain' };
 const RECOVERED = new Set(['full', 'partial', 'none']);
 
 function exploitView(h: Hack, chain: string, i: number): ExploitView {
@@ -287,10 +290,14 @@ function exploitView(h: Hack, chain: string, i: number): ExploitView {
     category: h.category, categoryLabel: CATEGORY[h.category] ?? humaniseEventType(h.category),
     recovered: h.recovered && RECOVERED.has(h.recovered) ? h.recovered as ExploitView['recovered'] : null,
     pledged: h.pledged === true, note: h.recoveryNote ?? null, summary: EXPLOITS_PLAIN[`${h.date} ${h.protocol}`] ?? h.rootCause ?? null, detail: h.rootCause ?? null, affected: h.affectedProtocols ?? [], link: h.link ?? null,
+    estimated: h.estimated === true, solanaUsd: h.solanaUsd ?? 0,
   };
 }
 
 const SOLANA_HACKS = (solanaHacks.hacks as Hack[]).filter(h => h.category !== 'excluded');
+const COMPANY_HACKS: ExploitView[] = (companyHacks.hacks as Hack[]).map((h, i) => exploitView(h, 'Company', i)).sort((a, b) => b.date.localeCompare(a.date));
+export const returned = (x: ExploitView) =>
+  x.pledged ? 'Pledged by the team' : x.recovered === 'full' ? 'In full' : x.recovered === 'partial' ? 'In part' : x.recovered === 'none' ? 'None recorded' : 'Not recorded';
 const ALL_EXPLOITS: ExploitView[] = [
   ...SOLANA_HACKS.map((h, i) => exploitView(h, 'Solana', i)),
   ...(evmHacks.hacks as Hack[]).filter(h => h.category !== 'excluded').map((h, i) => exploitView(h, 'EVM', i)),
@@ -402,6 +409,7 @@ function buildSite(live: LiveDataResult, llama: DefiLlamaData): Site {
       .map(([id, d]): Deploy => ({ id, ...d })).concat(list.flatMap(foundDeploys)))),
     exploits: ALL_EXPLOITS,
     exploitsUpdated: (solanaHacks as { updatedAt?: string }).updatedAt ?? null,
+    companyHacks: COMPANY_HACKS, companyHacksUpdated: companyHacks.updatedAt,
     asOf: live.newestScan, oldestRead: live.lastScan,
     source: live.dataSource === 'static' ? 'loading' : live.isLive ? 'live' : 'fallback',
     stale: live.dataSource !== 'static' && (!live.isLive || live.staleEntries > 0),

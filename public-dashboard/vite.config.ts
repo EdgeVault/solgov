@@ -36,6 +36,7 @@ function solgovStaticData(): Plugin {
             solana: hacks('solana-hacks.json'),
             evm: hacks('evm-hacks.json'),
             other: hacks('other-chain-hacks.json'),
+            companies: hacks('company-hacks.json'),
           },
         }),
       })

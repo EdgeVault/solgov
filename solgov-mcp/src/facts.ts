@@ -59,7 +59,7 @@ export const isChangeEvent = (e: { type?: string; detail?: string }): boolean =>
   e.type !== 'Watching' && !internalOnly({ type: e.type ?? '', detail: e.detail }) && !/authority MISMATCH:|upgrade key is not the expected one/i.test(e.detail ?? '');
 
 // Names the exploit list uses for a protocol that is listed here under another one.
-const OTHER_NAMES: Record<string, string> = { Solend: 'Save (Solend)', 'Pump.fun': 'Pumpfun + PumpSwap' };
+const OTHER_NAMES: Record<string, string> = { Solend: 'Save (Solend)', Save: 'Save (Solend)', 'Pump.fun': 'Pumpfun + PumpSwap' };
 
 // Whether an exploit happened at this protocol itself, not somewhere that affected it.
 export const happenedAt = (name: string, at: string): boolean => (OTHER_NAMES[at] ?? at) === name || at.startsWith(`${name} `);

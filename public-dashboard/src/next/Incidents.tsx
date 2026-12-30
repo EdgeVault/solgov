@@ -14,14 +14,21 @@ const KINDS = [
   { key: 'oracle', label: 'Prices', fill: 'price' },
   { key: 'other', label: 'Other', fill: 'rest' },
 ] as const
+// The same four fillings for exchanges and issuers, where other things are used.
+const COMPANY_KINDS = [
+  { key: 'systems', label: 'Company systems', fill: 'code' },
+  { key: 'signer', label: 'Signer or key', fill: 'key' },
+  { key: 'companywallet', label: 'Company wallet', fill: 'price' },
+  { key: 'other', label: 'Other', fill: 'rest' },
+] as const
 type Fill = (typeof KINDS)[number]['fill']
-const fillOf = (x: ExploitView): Fill => KINDS.find((k) => k.key === x.category)?.fill ?? 'rest'
+const fillOf = (x: ExploitView): Fill => [...KINDS, ...COMPANY_KINDS].find((k) => k.key === x.category)?.fill ?? 'rest'
 
 const sum = (l: ExploitView[]) => l.reduce((n, x) => n + x.amountUsd, 0)
 const several = (n: number) => `${n} incident${n === 1 ? '' : 's'}`
 
 const THROUGH: Record<string, string> = {
-  contract: ' through its contract code', signer: ' through a signer or admin key', wallet: ' through user wallets', oracle: ' through its prices', vote: ' through a token vote',
+  contract: ' through its contract code', signer: ' through a signer or admin key', wallet: ' through user wallets', oracle: ' through its prices', vote: ' through a token vote', systems: ' through its own systems', companywallet: ' from its own wallets', supplier: ' through a supplier', otherchain: ' through another chain',
 }
 
 interface Disc { x: ExploitView; cx: number; cy: number; r: number }
@@ -118,7 +125,7 @@ export function Incidents({ list, onPick }: { list: ExploitView[]; onPick: (id: 
   const years = Array.from({ length: y1 - y0 }, (_, i) => y0 + i)
   const every = Math.max(1, Math.ceil(years.length / Math.max(1, Math.floor(w / 56))))
   const total = sum(list)
-  const parts = KINDS.map((k) => ({ ...k, l: list.filter((x) => fillOf(x) === k.fill) })).filter((k) => k.l.length)
+  const parts = (list[0]?.id.startsWith('Company-') ? COMPANY_KINDS : KINDS).map((k) => ({ ...k, l: list.filter((x) => fillOf(x) === k.fill) })).filter((k) => k.l.length)
   const told = list.find((x) => x.id === hot)
   const dim = (x: ExploitView) => (hot ? x.id !== hot : kind ? fillOf(x) !== kind : false)
   return (

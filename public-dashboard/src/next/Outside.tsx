@@ -9,11 +9,11 @@ import type { IssuedToken, Key, LiveIssuers } from '../lib/issuers'
 import { Stats } from './Chart'
 import { Flow } from './Flow'
 import type { FlowCol, FlowLink } from './Flow'
-import { fmtDateTime, joined, plural } from './fmt'
+import { fmtDate, fmtDateTime, joined, plural } from './fmt'
 import { useRows } from './Grow'
 import { Logo } from './Logo'
-import { slugOf, usd } from './model'
-import type { Site } from './model'
+import { returned, slugOf, usd } from './model'
+import type { ExploitView, Site } from './model'
 import { Blocks, PHONE, Small } from './Tiles'
 import type { Tile } from './Tiles'
 import { Brief, explorer, Link, LIST_NAV, Rest, RowPlus, Scroll, SOME, SubNav, useNarrow } from './ui'
@@ -251,6 +251,37 @@ function Exchanges({ s }: { s: LiveIssuers }) {
   )
 }
 
+function Hacks({ list, updated }: { list: ExploitView[]; updated: string }) {
+  const [all, setAll] = useState(false)
+  const here = list.filter((x) => x.solanaUsd), shown = all ? list : list.slice(0, 8)
+  return (
+    <section className="sg-sec" aria-labelledby="ou-ha">
+      <h2 className="sg-h2" id="ou-ha">When these companies were hacked</h2>
+      <p>{plural(list.length, 'theft')} of $1M or more took {usd(sum(list.map((x) => x.amountUsd)))} from exchanges and issuers named on solgov, and {joined([...new Set(here.map((x) => x.name))])} lost {usd(sum(here.map((x) => x.solanaUsd)))} of it on Solana. <Link href="/charts#companies">Read what happened in each one</Link></p>
+      <Scroll label="Hacks at exchanges and issuers">
+        <table className="sg-table money stack">
+          <thead><tr><th scope="col">Company</th><th scope="col">Date</th><th scope="col" className="num">Taken</th><th scope="col" className="num">On Solana</th><th scope="col">What was used</th><th scope="col">Returned or repaid</th><th scope="col">Report</th></tr></thead>
+          <tbody>
+            {shown.map((x) => (
+              <tr key={x.id}>
+                <th scope="row"><span className="pname"><Logo name={x.name} />{x.name}</span></th>
+                <td data-l="Date" className="nowrap">{fmtDate(x.date)}</td>
+                <td className="num" data-l="Taken">{usd(x.amountUsd)}{x.estimated ? <span className="psub">Estimate</span> : null}</td>
+                <td className={x.solanaUsd ? 'num' : 'num mut'} data-l="On Solana">{x.solanaUsd ? usd(x.solanaUsd) : /other|not given/i.test(x.chain) ? 'Not given' : 'None'}</td>
+                <td data-l="What was used">{x.categoryLabel}</td>
+                <td data-l="Returned or repaid">{returned(x)}</td>
+                <td data-l="Report">{x.link ? <a href={x.link}>Source</a> : 'No link'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Scroll>
+      {all ? null : <Rest onClick={() => setAll(true)} />}
+      <p className="sg-note gap"><Link href="/p/wormhole">Wormhole</Link>, which makes several of the tokens above, was exploited in February 2022 and that is on the <Link href="/charts">Solana list</Link>. Disputed claims and thefts from single customers aren't included. The list was last updated on {fmtDate(updated)}.</p>
+    </section>
+  )
+}
+
 function Others({ s }: { s: LiveIssuers }) {
   const by = (l: string) => SHARES.find((x) => x.symbol === l)
   return (
@@ -301,6 +332,7 @@ export default function Outside({ site }: { site: Site }) {
       <Routes rows={rows} s={s} />
       <Circle s={s} />
       <Exchanges s={s} />
+      <Hacks list={site.companyHacks} updated={site.companyHacksUpdated} />
       <Others s={s} />
       <p className="sg-note gap2" style={{ maxWidth: '60em' }}>Keys and exchange wallets were read on-chain on {fmtDateTime(s.scannedAt)} and are read again every 6 hours. Stablecoin amounts are from DefiLlama, which leaves out tokens an issuer has made but not released. Smaller issuers aren't listed yet.</p>
     </>

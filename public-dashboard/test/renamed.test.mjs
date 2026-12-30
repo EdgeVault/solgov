@@ -14,7 +14,7 @@ const { hacks } = JSON.parse(fs.readFileSync('src/data/solana-hacks.json', 'utf8
 const names = new Set(PROTOCOLS.map((p) => p.name));
 
 test('an exploit under an earlier name counts as the protocol\'s own', () => {
-  for (const [name, at] of [['Save (Solend)', 'Solend'], ['Pumpfun + PumpSwap', 'Pump.fun'], ['Drift', 'Drift v1']]) {
+  for (const [name, at] of [['Save (Solend)', 'Solend'], ['Save (Solend)', 'Save'], ['Pumpfun + PumpSwap', 'Pump.fun'], ['Drift', 'Drift v1']]) {
     assert.ok(names.has(name), name);
     assert.ok(exploitsFor(name, hacks).some((h) => h.protocol === at), `${at} is missing from ${name}`);
     assert.ok(happenedAt(name, at));

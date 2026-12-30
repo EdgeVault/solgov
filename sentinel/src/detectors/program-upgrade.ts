@@ -5,6 +5,8 @@
 import { PublicKey } from '@solana/web3.js';
 import type { Severity } from './multisig-config';
 
+// How urgent an alert about the program is. New programs take it from the protocol's category, so it is never told
+// to a reader as what the program holds.
 export type ProgramRole = 'holds-funds' | 'routes-funds' | 'peripheral';
 
 // Programs whose upgrade authority is a single wallet with no multisig found on-chain.
@@ -55,16 +57,16 @@ export function classifyProgramSeverity(args: { name: string; role: ProgramRole;
         : '🔴 <b>CRITICAL: Program code updated by a single wallet (no multisig found on-chain)</b>',
     };
   }
-  if (role === 'holds-funds' && isAuthorityChange) return { severity: 'CRITICAL', header: '🔴 <b>CRITICAL: Control of a program holding user funds changed</b>' };
-  if (role === 'routes-funds' && isAuthorityChange) return { severity: 'HIGH', header: '🟠 <b>HIGH: Control of a program routing user funds changed</b>' };
-  if (role === 'peripheral' && isAuthorityChange) return { severity: 'MONITOR', header: '🟦 <b>Control of a supporting program changed</b>' };
+  if (role === 'holds-funds' && isAuthorityChange) return { severity: 'CRITICAL', header: '🔴 <b>CRITICAL: Control of a program changed</b>' };
+  if (role === 'routes-funds' && isAuthorityChange) return { severity: 'HIGH', header: '🟠 <b>HIGH: Control of a program changed</b>' };
+  if (role === 'peripheral' && isAuthorityChange) return { severity: 'MONITOR', header: '🟦 <b>Control of a program changed</b>' };
   if (role === 'holds-funds') {
-    return { severity: 'HIGH', header: isOffHours ? '🟠 <b>HIGH: Code updated on a program holding user funds (outside 06:00-22:00 UTC)</b>' : '🟠 <b>HIGH: Code updated on a program holding user funds</b>' };
+    return { severity: 'HIGH', header: isOffHours ? '🟠 <b>HIGH: Program code updated (outside 06:00-22:00 UTC)</b>' : '🟠 <b>HIGH: Program code updated</b>' };
   }
   if (role === 'routes-funds') {
     return isOffHours
-      ? { severity: 'HIGH', header: '🟠 <b>HIGH: Code updated on a program routing user funds (outside 06:00-22:00 UTC)</b>' }
-      : { severity: 'MONITOR', header: '🟦 <b>Code updated on a program routing user funds</b>' };
+      ? { severity: 'HIGH', header: '🟠 <b>HIGH: Program code updated (outside 06:00-22:00 UTC)</b>' }
+      : { severity: 'MONITOR', header: '🟦 <b>Program code updated</b>' };
   }
-  return { severity: 'MONITOR', header: '🟦 <b>Supporting program code updated</b>' };
+  return { severity: 'MONITOR', header: '🟦 <b>Program code updated</b>' };
 }

@@ -21,7 +21,7 @@ import { Brief, explorer, Link, LIST_NAV, Rest, RowPlus, Scroll, SOME, SubNav, u
 type Row = { t: IssuedToken; f: OutsideFacts; usd: number }
 const pct = (n: number) => (n >= 0.995 ? 'Almost all' : n >= 0.0995 ? `${Math.round(n * 100)}%` : `${(n * 100).toFixed(1)}%`)
 const sum = (l: number[]) => l.reduce((a, b) => a + b, 0)
-const lower = (t: string) => t.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())
+const lower = (t: string) => (/^(Brazilian|Tether|Zcash) /.test(t) ? t : t.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase()))
 
 function KeyCell({ k, none }: { k: Key | null; none?: string }) {
   const { v, s } = keySay(k, none)

@@ -86,13 +86,13 @@ test('what the listener already sent is not sent again by the scan', () => {
 });
 
 test('a code update says who controls the code', () => {
-  const base = { label: 'Kamino (kLend)', programId: key, does: 'holds user funds', at };
-  assert.match(programPost({ ...base, holder: 'Kamino vault (5 of 10 signers, 12h timelock)' }).html, /code of this program was updated[^]*holds user funds\nIts code is controlled by Kamino's own 5 of 10 multisig with a 12h timelock/);
+  const base = { label: 'Kamino (kLend)', programId: key, held: 'holds $856M, which DefiLlama counted on 29 December 2026', worth: null, at };
+  assert.match(programPost({ ...base, holder: 'Kamino vault (5 of 10 signers, 12h timelock)' }).html, /code of this program was updated[^]*holds \$856M, which DefiLlama counted on 29 December 2026\nIts code is controlled by Kamino's own 5 of 10 multisig with a 12h timelock/);
   assert.match(programPost({ ...base, holder: '7f11oe7N... (one ordinary wallet, not a multisig vault)' }).html, /controlled by one ordinary wallet \(7f11oe\.\.\.\)/);
 });
 
 test('programs that move to the same key are told together', () => {
-  const move = (id: string, name: string, from: string | null) => ({ protocol: 'x', to: key, holder: 'x vault (2 of 3 signers, no timelock)', from, severity: 'HIGH' as const, programs: [{ id, name, does: 'holds user funds' }], already: 4 });
+  const move = (id: string, name: string, from: string | null) => ({ protocol: 'x', to: key, holder: 'x vault (2 of 3 signers, no timelock)', from, severity: 'HIGH' as const, programs: [{ id, name, held: null }], already: 4 });
   const both = addMove(addMove(undefined, move('A', 'Main', 'old'), at.toISOString()), move('B', 'Settings', 'old'), at.toISOString());
   assert.deepEqual([both.programs.map(p => p.name), both.from], [['Main', 'Settings'], 'old']);
   assert.equal(addMove(both, move('C', 'Third', 'another'), at.toISOString()).from, null);

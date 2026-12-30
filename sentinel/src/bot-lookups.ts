@@ -9,9 +9,9 @@ import { escapeHtml } from './utils/telegram-html';
 import { alertName } from './utils/display-names';
 import { resolveName } from './llm-tools';
 import { readActivityLog } from './activity-log';
-import { holderWords, settingsKeySay } from './utils/event-words';
+import { holderWords, settingsKeySay, withA } from './utils/event-words';
 import { keyNames } from './utils/key-names';
-import { roundUpPost, timeOf } from './utils/broadcast-text';
+import { roundUpPost, shown, timeOf } from './utils/broadcast-text';
 import { follows } from './utils/protocol-names';
 import { currentRows, oldestRead } from './utils/live-rows';
 import { executableFor } from './utils/pending-reads';
@@ -186,10 +186,10 @@ export function codeHolders(protocol: string, authorities: Record<string, string
   const nameOf = keyNames(dataDir), by = new Map<string, string[]>();
   for (const [prog, auth] of Object.entries(authorities)) {
     const { who, wait } = holderWords(auth === 'IMMUTABLE' ? 'nobody' : nameOf(auth) ?? auth, protocol.replace(/\s*\(.*\)\s*$/, ''));
-    const say = who === 'nobody' ? 'nobody, because it can no longer be changed' : `${who}${wait ? ` with ${/^no /.test(wait) ? wait : `a ${wait}`}` : ''}`;
+    const say = who === 'nobody' ? 'nobody, because it can no longer be changed' : `${who}${wait ? ` with ${/^no /.test(wait) ? wait : withA(wait)}` : ''}`;
     by.set(say, [...(by.get(say) ?? []), prog]);
   }
-  return [...by].map(([say, progs]) => `${escapeHtml(progs.join(', '))} · ${escapeHtml(say)}`);
+  return [...by].map(([say, progs]) => `${escapeHtml(progs.join(', '))} · ${escapeHtml(shown(protocol, say))}`);
 }
 
 // Freshness of each data file the bot and API serve, against the cadence its producer runs on.

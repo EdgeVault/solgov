@@ -43,7 +43,7 @@ npm run audit:static   # compares protocols.ts with the chain and only reads
 src/solgov-*.ts    the four processes above
 src/detectors/     decide whether an account change is worth reporting
 src/realms.ts      DAOs that use SPL Governance
-src/llm-*.ts       optional follow-up on critical alerts
+src/closer-look.ts extra checks on critical alerts, by fixed rules
 src/utils/         shared helpers
 data/              tracked programs and admin accounts, plus the files the scanners write
 ```

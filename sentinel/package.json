@@ -7,7 +7,6 @@
     "monitor": "ts-node src/solgov-monitor.ts",
     "api": "ts-node src/solgov-api.ts",
     "bot": "ts-node src/solgov-bot.ts",
-    "triage": "ts-node src/llm-triage.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "audit:static": "ts-node src/audit-static-data.ts",

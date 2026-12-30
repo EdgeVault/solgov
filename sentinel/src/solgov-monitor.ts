@@ -398,7 +398,7 @@ import { scanRealmsDAOs, writeDaoRiskSnapshot } from './realms';
 import { voteWasTold } from './utils/told-votes';
 import { writeOracleSnapshot } from './oracle-scan';
 import { writeComposabilitySnapshot } from './composability-scan';
-import { runTriageAndPost } from './llm-triage';
+import { lookAndPost } from './closer-look';
 import { threatLabel, classifyChange, upgradeKeyChanged, upgradeKeyUnexpected } from './utils/event-labels';
 import { count } from './utils/count';
 import { broadcast } from './utils/broadcast';
@@ -1112,12 +1112,7 @@ async function main() {
         publicPosts.push([post]);
         await sendToFollowers({ protocol: a.dao, severity: a.severity, type: a.type as any }, post);
         await sendWebhook({ protocol: a.dao, severity: a.severity, type: a.type, message: a.message, authority: a.authority });
-        // Significant governance flags auto-run the internal triage (posts to the risk-team thread).
-        if (a.severity === 'HIGH' || a.severity === 'CRITICAL') {
-          try {
-            await runTriageAndPost({ protocol: a.dao, severity: a.severity, type: a.type, message: a.message, authority: a.authority, timestamp: new Date().toISOString() });
-          } catch (e: any) { console.log('  Realms triage failed:', e.message); }
-        }
+        if (a.severity === 'HIGH' || a.severity === 'CRITICAL') await lookAndPost({ protocol: a.dao, type: a.type, authority: a.authority, at: new Date() });
       }
       await writeDaoRiskSnapshot(conn, realms.reads);
     } catch (e: any) { console.log('  Realms scan failed:', e.message); }

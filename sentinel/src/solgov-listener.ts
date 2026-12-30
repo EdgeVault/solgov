@@ -17,12 +17,14 @@ import { sendToFollowers } from './utils/follower-alerts';
 import { alertName } from './utils/display-names';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { isTrackedName, listTracked } from './user-tracked-multisigs';
-import { authorityText, ROLE_LABELS, ROLE_SAY } from './utils/event-labels';
+import { authorityText } from './utils/event-labels';
 import { classifyV4Change, overallSeverity, snapshotFromV4, type Severity, type MultisigSnapshot } from './detectors/multisig-config';
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { readProgramData, decideProgramEvent, classifyProgramSeverity, type ProgramRole } from './detectors/program-upgrade';
 import { AdminWatcher, type AdminAlert } from './admin-watch';
 import { describeHolder } from './detectors/holder';
+import { lookAndPost } from './closer-look';
+import { heldSay, programAmounts, totalValue, worthSay } from './utils/money-words';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -528,6 +530,8 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const timestamp = eventDate.toISOString().replace('T', ' ').slice(0, 19);
     const hour = eventDate.getUTCHours();
     const kind = isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade';
+    const family = protocolFamily(name), held = heldSay(programId, programAmounts());
+    const worth = held ? null : worthSay(family, await totalValue(family));
     const holder = await holderText(authAddr), before = isAuthorityChange && prevAuth ? await holderText(prevAuth) : null;
     logActivity(name, kind, isAuthorityChange
       ? `Who can upgrade it: ${before ?? 'unknown'} → ${holder}`
@@ -552,16 +556,15 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const authLine = isAuthorityChange
       ? `Who can upgrade it now: ${escapeHtml(holder)} <code>${authLabel}</code>\nBefore: ${escapeHtml(before ?? 'unknown')} <code>${prevAuthLabel}</code>`
       : `Who can upgrade it: ${escapeHtml(holder)} <code>${authLabel}</code>`;
-    const msg = `${header}\n\n<b>${escapeHtml(alertName(name))}</b>\nProgram: <code>${programId.slice(0, 12)}...</code>\n${authLine}\nWhat it does: ${escapeHtml(ROLE_LABELS[role] ?? role)}\n📅 ${timestamp} UTC`;
+    const msg = `${header}\n\n<b>${escapeHtml(alertName(name))}</b>\nProgram: <code>${programId.slice(0, 12)}...</code>\n${authLine}\n${escapeHtml(held ? `This program ${held}` : worth ?? 'solgov has not counted what this program holds')}\n📅 ${timestamp} UTC`;
     console.log(`[${severity}] ${name}: ${isAuthorityChange ? 'auth change' : 'upgrade'} role=${role} (${authLabel})`);
 
     await sendTelegram(msg, severity);
     // A key that moved goes to the channel and to followers together with any other program that moved with it.
     if (isAuthorityChange) {
-      const family = protocolFamily(name);
       queueKeyMove({
         protocol: family, to: authAddr, holder, from: before, severity,
-        programs: [{ id: programId, name: name === family ? null : name.slice(family.length).trim().replace(/^\((.*)\)$/, '$1'), does: ROLE_SAY[role] }],
+        programs: [{ id: programId, name: name === family ? null : name.slice(family.length).trim().replace(/^\((.*)\)$/, '$1'), held }], worth,
         already: PROGRAM_DATA_WATCH.filter(p => p.programId !== programId && protocolFamily(p.name) === family && lastUpgradeAuthority[p.programId] === authAddr).length,
       }, eventDate);
     }
@@ -572,22 +575,9 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
       message: msg,
       programId,
       authority: authAddr,
-    }, isAuthorityChange ? null : programPost({ label: name, programId, holder, does: ROLE_SAY[role], at: eventDate }));
+    }, isAuthorityChange ? null : programPost({ label: name, programId, holder, held, worth, at: eventDate }));
     if (severity === 'CRITICAL') {
-      try {
-        const { runTriageAndPost } = require('./llm-triage');
-        await runTriageAndPost({
-          protocol: name,
-          severity,
-          type: isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade',
-          programId,
-          authority: authAddr,
-          message: msg,
-          timestamp,
-        });
-      } catch (e: any) {
-        console.error('[TRIAGE] dispatch failed:', e.message);
-      }
+      await lookAndPost({ protocol: name, type: isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade', programId, authority: authAddr, at: eventDate });
     }
   } catch (e: any) {
     console.error(`[UPGRADE ERROR] ${name}:`, e.message?.slice(0, 40));

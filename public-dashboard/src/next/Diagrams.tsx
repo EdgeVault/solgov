@@ -51,6 +51,8 @@ export const hasBehind = (p: PView, site: Site) => !!behindOf(p, site, moneyRead
 const MONEY_NOTE: Record<string, string> = {
   Orca: " DefiLlama gives one figure for all of Orca's pools so the older ones can be counted twice.",
   Perena: ' DefiLlama gives one figure for the whole of Perena.',
+  'Jupiter Lend': " DefiLlama's total is lower because it counts what Ethena supplied under Ethena.",
+  Solayer: " DefiLlama's total is lower because it leaves out endoLNCK.",
   Kamino: ' Tokens staked in KFarms can stand for money already counted in another program here.',
 }
 

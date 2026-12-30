@@ -131,10 +131,17 @@ export function holderWords(text: string, name: string): { who: string; wait: st
   return { who: t || 'an unknown holder', wait: null };
 }
 
-// Earlier holders of keys that have since moved, identified on-chain by hand.
+/** "a" or "an" before a waiting time, since it is read aloud as "an 8 hour wait". */
+export const withA = (wait: string): string => `${/^(8\d*|11|18)(?!\d)/.test(wait) ? 'an' : 'a'} ${wait}`;
+
+// Holders identified on-chain by hand: keys that have since moved and keys that are not a multisig.
 const EARLIER: Record<string, string> = {
   BCTmawGz: "deBridge's own governance program",
   FMP7rvAs: 'FMP7rvAs... (one ordinary wallet)',
+  GoFoFfED: "Chainlink CCIP's own signer groups",
+  '2rCAC1VK': "Wormhole's guardians",
+  DHyAcRbF: "Wormhole's guardians",
+  '3cVZHphy': "Wormhole's guardians",
 };
 const ARROW = / → /;
 /** The move of an upgrade key, from any of the ways it has been logged. */
@@ -193,7 +200,7 @@ export const keyNote = (detail: string): string | null => /^[^:]*?\(([^()]*)\): 
 /** An admin watch record in a sentence: "Main admin: A → B" becomes "Main admin is now held by B". */
 export function settingsKeySay(detail: string, name: string): string {
   const who = (t: string) => holderWords(t, name);
-  const wait = (w: string | null) => (w ? ` with ${/^no /.test(w) ? w : `a ${w}`}` : '');
+  const wait = (w: string | null) => (w ? ` with ${/^no /.test(w) ? w : withA(w)}` : '');
   let m: RegExpExecArray | null;
   if ((m = /^(.+?): handover proposed to (.+?)\. It takes effect only once the new key claims it\.?$/.exec(detail))) return `${bare(m[1])} is being handed over to ${who(m[2]).who} and stays where it is until the new holder accepts it`;
   if ((m = /^(.+?): no handover pending \(was proposed to (.+)\)$/.exec(detail))) return `The handover of ${bare(m[1])} is no longer waiting`;
@@ -226,7 +233,7 @@ export function settingsFrom(events: EventRow[]): SettingWords[] {
     const total = span(/^(?:Total signers|Members):\s*(\d+)\s*→\s*(\d+)/), voters = span(/^Members (?:who can vote on proposals|with vote permission):\s*(\d+)\s*→\s*(\d+)/);
     const none = (x: string) => /^(none|0|0s)$/i.test(x);
     if (need && need[0] !== need[1]) words.push(`approvals needed went from ${need[0]} to ${need[1]}`);
-    if (lock && lock[0] !== lock[1]) words.push(none(lock[0]) ? `a ${lock[1]} timelock was added` : none(lock[1]) ? `the ${lock[0]} timelock was removed` : `the timelock went from ${lock[0]} to ${lock[1]}`);
+    if (lock && lock[0] !== lock[1]) words.push(none(lock[0]) ? `${withA(lock[1])} timelock was added` : none(lock[1]) ? `the ${lock[0]} timelock was removed` : `the timelock went from ${lock[0]} to ${lock[1]}`);
     const moved = (sign: string) => {
       const seen = new Set<string>();
       return rows.reduce((n, r) => {

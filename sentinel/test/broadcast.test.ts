@@ -78,10 +78,13 @@ test('a DAO proposal is never told as something that has happened', () => {
 
 const id = '7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM';
 test('a key that moved is told by who holds it', () => {
-  const base = { protocol: 'deBridge', to: id, from: 'BCTmawGz...', programs: [{ id, name: 'Main', does: 'holds user funds' }, { id, name: 'Settings', does: 'is a supporting program' }], already: 4, at };
+  const base = { protocol: 'deBridge', to: id, from: 'BCTmawGz...', programs: [{ id, name: 'Main', held: null }, { id, name: 'Settings', held: null }], already: 4, at };
   const own = keyPost({ ...base, holder: 'deBridge vault (2 of 3 signers, no timelock)' }).html;
   assert.match(own, /<b>The code of Main and Settings is now controlled by deBridge's own 2 of 3 multisig\.<\/b>/);
   assert.match(own, /needs 2 of 3 signers and there's no timelock\.\nThe same multisig already controlled 4 other deBridge programs\./);
+  assert.match(own, /You can open <a [^>]*>Main<\/a> and <a [^>]*>Settings<\/a> on Solscan/);
+  const some = keyPost({ ...base, programs: [{ ...base.programs[0], held: 'holds $5M, which solgov counted on 29 December 2026' }, base.programs[1]], worth: 'DefiLlama puts the total value of deBridge at $9M', holder: 'deBridge vault (2 of 3 signers, no timelock)' }).html;
+  assert.match(some, /Main<\/a> holds \$5M, which solgov counted on 29 December 2026\nThe same key also controls <a [^>]*>Settings<\/a>\nDefiLlama puts the total/);
   assert.match(keyPost({ ...base, holder: 'deBridge vault (4 of 7 signers, 24h timelock)' }).html, /needs 4 of 7 signers and then waits 24h\./);
   assert.match(keyPost({ ...base, to: 'IMMUTABLE', holder: 'nobody (it can no longer be changed)' }).html, /can no longer be changed by anyone/);
 });

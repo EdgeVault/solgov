@@ -1,4 +1,4 @@
-// Telegram bot with severity-filtered subscriptions, /check lookups, and LLM triage on critical alerts.
+// Telegram bot with severity-filtered subscriptions, and /check lookups.
 
 import 'dotenv/config';
 import * as fs from 'fs';
@@ -22,6 +22,7 @@ import { followableName } from './utils/followable';
 import { Connection } from '@solana/web3.js';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { codeHolders, recentOn, pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
+import { MOSTLY, moneyBehindKeys, programAmounts, totalValue, usd } from './utils/money-words';
 import { alertName } from './utils/display-names';
 
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
@@ -414,12 +415,14 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
     if (!fs.existsSync(STATE_FILE)) return { text: 'No data yet. Try again in a few minutes.', key: null };
     const state = currentRows(JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8')));
 
-    const match = resolveName(Object.keys(state).filter((k) => !k.startsWith('_')), name);
+    const stat = await loadStatic();
+    const listed: any[] = Array.isArray(stat?.protocols) ? stat.protocols : [];
+    const match = resolveName([...new Set([...Object.keys(state).filter((k) => !k.startsWith('_')), ...listed.map((x) => x.name)])], name);
+    if (match && !state[match]) return { text: `<b>${escapeHtml(alertName(match))}</b>\n${listed.find((x) => x.name === match)?.version === 'Appchain' ? 'Most of it runs outside Solana mainnet and solgov has not identified a program or multisig for it there yet.' : 'solgov has no on-chain read for it yet.'}`, key: null };
     if (!match) return { text: `Couldn't find "${escapeHtml(name)}". Try the name as it appears on solgov.xyz, for example Kamino or Jupiter Lend.`, key: null };
 
     const p = state[match];
-    const stat = await loadStatic();
-    const sp = (Array.isArray(stat?.protocols) ? stat.protocols : []).find((x: any) => x.name === match) ?? null;
+    const sp = listed.find((x) => x.name === match) ?? null;
     const version: string = sp?.version ?? '';
 
     // Same denominator as the website: members with a vote (Squads V4 permission), all members otherwise.
@@ -479,12 +482,21 @@ async function checkProtocol(name: string): Promise<{ text: string; key: string 
     let msg = `<b>${escapeHtml(alertName(match))}</b>\n${escapeHtml(lead)}\n\n`;
     msg += `Signers · ${escapeHtml(signers)}\n`;
     if (wait) msg += `Waiting time · ${escapeHtml(wait)}\n`;
+    const value = await totalValue(match);
+    if (value) msg += `Total value · ${usd(value)} (DefiLlama)${MOSTLY[match] ? `, mostly SOL staked for ${MOSTLY[match]}` : ''}\n`;
     if (last) msg += `Last code change · ${escapeHtml(last)}\n`;
     if (open === null) msg += 'Open proposals · not read\n';
     else msg += `Open proposals · ${open === 0 ? 'none' : `${open}, see /pending ${escapeHtml(match.toLowerCase())}`}\n`;
     msg += `Read on-chain · ${escapeHtml(p.lastChecked ? `${p.lastChecked.replace('T', ' ').slice(0, 16)} UTC` : 'unknown')}`;
 
-    if (p.programAuthorities && Object.keys(p.programAuthorities).length) {
+    const money = moneyBehindKeys(sp, programAmounts(), (id) => {
+      const row: any = Object.values(state).find((r: any) => r?.address === id && r.threshold > 0);
+      const can = row?.memberPerms ? (Object.values(row.memberPerms) as string[]).filter(x => x === 'Full' || x.includes('Vote')).length : row?.members?.length;
+      return can ? { need: row.threshold, of: can, wait: row.timeLock > 0 ? timelockShort(row.timeLock) : null } : null;
+    });
+    if (money) msg += `\n\n${money}`;
+    // The list of keys is left out when the money already names every one of them.
+    if (p.programAuthorities && Object.keys(p.programAuthorities).length > (money ? sp.programs.length : 0)) {
       msg += `\n\n<b>Who controls the code</b>\n${codeHolders(match, p.programAuthorities).join('\n')}`;
     }
     return { text: msg, key: match };
@@ -703,31 +715,8 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
   const replyThread = ctx.isPrivate ? undefined : ctx.threadId;
 
   if (data.startsWith('triage:')) {
-    if (!isAdmin(ctx.userId)) {
-      await sendMessage('Auto-triage is admin-only. Public alerts include the on-chain facts; the deep-scan playbook is run by the operator and posted as a follow-up when relevant.', replyTo, replyThread);
-      return;
-    }
-    const [, id, stepStr] = data.split(':');
-    const stepIndex = parseInt(stepStr, 10);
-    if (!id || isNaN(stepIndex)) return;
-    const placeholder = await sendMessage('🔎 Scanning deeper...', replyTo, replyThread);
-    const { runStoredTriageStep } = await import('./llm-triage');
-    const out = await runStoredTriageStep(id, stepIndex);
-    const finalText = out
-      ? out.text
-      : '⚠️ Triage temporarily unavailable. The LLM returned no output. Try the button again in a minute.';
-    const finalMarkup = out?.replyMarkup;
-    // The placeholder takes the first part; any overflow follows as new messages, with the
-    // "Scan deeper" button on the last part.
-    const parts = splitTelegramHtml(finalText);
-    if (placeholder) {
-      await editMessage(placeholder.chatId, placeholder.messageId, parts[0], parts.length === 1 ? finalMarkup : undefined);
-      for (let i = 1; i < parts.length; i++) {
-        await sendMessage(parts[i], replyTo, replyThread, i === parts.length - 1 ? finalMarkup : undefined);
-      }
-    } else {
-      await sendLongMessage(finalText, replyTo, replyThread, finalMarkup);
-    }
+    // Buttons on reports posted before the closer look was written in code.
+    await sendMessage('This button is from an older report. solgov now puts everything it checked in one message.', replyTo, replyThread);
     return;
   }
 
@@ -833,8 +822,8 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
     case 'cmd:filters_help':
       await sendMessage(
         `⚙️ <b>Which alerts?</b>\n` +
-        `Critical · fewer approvals needed, a waiting time removed, a new outside admin key, or a change to who controls a program holding user funds\n` +
-        `High · adds code updates to programs holding user funds, and signer swaps\n` +
+        `Critical · fewer approvals needed, a waiting time removed, a new outside admin key, or a change to who controls one of a protocol's main programs\n` +
+        `High · adds code updates to the main programs, and signer swaps\n` +
         `Everything · adds the routine changes too\n\n` +
         `To choose by kind as well, type /filters.`,
         replyTo, replyThread, filtersKeyboard()
@@ -1301,64 +1290,6 @@ async function runInternalTestSweep(group: string, threadIdForCtx?: number, live
     if (live) await sleep(1100);
   }
   setDryRunSink(null);
-
-  if (live && (group === 'all' || group === 'triage')) {
-    // Illustrative only: the showcase shows the shape of a triage step, not findings about any
-    // tracked protocol. Real steps are produced by the LLM from live tool results.
-    const cannedSteps = [
-      {
-        label: 'Step 2: Authority check (2 tools)',
-        body: 'Example output. This step reads which key can change the program\'s code today, compares it with the multisig recorded for the protocol, and states how many approvals that multisig needs and its waiting time, as read on chain.',
-        verdict: 'routine',
-        nextLabel: 'Priors (step 3)',
-      },
-      {
-        label: 'Step 3: Priors (2 tools)',
-        body: 'Example output. This step counts recent program upgrades and authority changes in the activity feed and lists any durable nonce instructions found on the current signers.',
-        verdict: 'routine',
-        nextLabel: undefined,
-      },
-    ];
-    for (let i = 0; i < cannedSteps.length; i++) {
-      const step = cannedSteps[i];
-      const placeholder = await sendMessage('🔎 Scanning deeper...', adminCtx.chatId, adminCtx.threadId);
-      await sleep(400);
-      const verdictText = `🧠 <b>Auto-triage: example protocol</b> <i>(illustrative)</i>\n${step.label}\n\n${step.body}\n\n<b>Verdict:</b> ${step.verdict}`;
-      const markup = step.nextLabel
-        ? { inline_keyboard: [[{ text: `🔎 ${step.nextLabel}`, callback_data: 'noop' }]] }
-        : undefined;
-      if (placeholder) {
-        await editMessage(placeholder.chatId, placeholder.messageId, verdictText, markup);
-      } else {
-        await sendMessage(verdictText, adminCtx.chatId, adminCtx.threadId, markup);
-      }
-      results.push({ name: `triage step ${i + 2}`, ok: true, count: 1 });
-      if (i < cannedSteps.length - 1) await sleep(900);
-    }
-  } else if (group === 'all' || group === 'triage') {
-    const { stashTriage } = await import('./llm-triage');
-    const id = stashTriage({
-      protocol: 'Drift',
-      severity: 'CRITICAL',
-      type: 'ProgramUpgrade',
-      programId: 'dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH',
-      message: '[test] synthetic Drift program upgrade',
-      timestamp: new Date().toISOString(),
-    });
-    for (const step of [1, 2]) {
-      let count = 0;
-      if (!live) setDryRunSink(() => { count++; });
-      try {
-        await handleCallback(`triage:${id}:${step}`, adminCtx);
-        const ok = live ? true : count > 0;
-        results.push({ name: `triage step ${step + 1}`, ok, count, err: !ok ? 'no output (LLM?)' : undefined });
-      } catch (e: any) {
-        results.push({ name: `triage step ${step + 1}`, ok: false, count, err: e.message?.slice(0, 80) });
-      }
-      if (live) await sleep(1100);
-    }
-    setDryRunSink(null);
-  }
 
   if (live) return '';
   const passed = results.filter(r => r.ok).length;

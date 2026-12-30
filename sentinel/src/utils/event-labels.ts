@@ -12,19 +12,6 @@ const THREAT_LABELS: Record<string, string> = {
   GAS_FUNDING: 'Signer wallet topped up with SOL',
 };
 
-// What a program does.
-export const ROLE_LABELS: Record<string, string> = {
-  'holds-funds': 'holds user funds',
-  'routes-funds': 'routes user funds',
-  'peripheral': 'supporting program',
-};
-// The same, as the end of a sentence about the program.
-export const ROLE_SAY: Record<string, string> = {
-  'holds-funds': 'holds user funds',
-  'routes-funds': 'routes user funds',
-  'peripheral': 'is a supporting program',
-};
-
 // Anything without a label is split into words ("SomeNewEvent" -> "Some new event"), never shown raw.
 function humanise(code: string): string {
   const words = String(code).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim().toLowerCase();

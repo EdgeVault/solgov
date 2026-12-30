@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { MultisigSnapshot } from '../detectors/multisig-config';
 import { count } from './count';
-import { accountOnly, daoSay, holderWords, internalOnly, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, settingsKeySay, times, type KeyName } from './event-words';
+import { accountOnly, daoSay, holderWords, internalOnly, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, settingsKeySay, times, withA, type KeyName } from './event-words';
 import { escapeHtml } from './telegram-html';
 import { protocolOf } from './protocol-names';
 import { CODE_KEY_MEANS, CODE_MEANS, multisigMeans } from './what-it-means';
@@ -44,7 +44,7 @@ export function whoIs(label: string): Who {
   const inner = /\(((?:[^()]|\([^()]*\))*)\)\s*$/.exec(label)?.[1].trim();
   return { ...(hit ?? { name: label.replace(/\s*\(.*\)\s*$/, '') || label, slug: null, logo: null }), part: inner ? upperFirst(partName(inner)) : null };
 }
-const full = (w: Who) => (w.part ? `${w.name} (${w.part})` : w.name);
+const full = (w: Who) => (w.part && w.part !== w.name ? `${w.name} (${w.part})` : w.name);
 const pageButton = (w: Who): Button[] => (w.own ? [] : w.slug ? [{ text: `${w.name} on solgov`, url: `${SITE}/p/${w.slug}` }] : [{ text: 'Open solgov', url: SITE }]);
 const account = (key: string) => `https://solscan.io/account/${key}`;
 
@@ -74,7 +74,7 @@ const outside = (s: MultisigSnapshot) => s.configAuthority !== 'autonomous';
 export function changeWords(a: MultisigSnapshot, b: MultisigSnapshot): string[] {
   const out: string[] = [];
   if (a.threshold !== b.threshold) out.push(`approvals needed went from ${a.threshold} to ${b.threshold}`);
-  if (a.timeLock !== b.timeLock) out.push(!a.timeLock ? `a ${wait(b.timeLock).replace(/s$/, '')} timelock was added` : !b.timeLock ? `the ${wait(a.timeLock).replace(/s$/, '')} timelock was removed` : `the timelock went from ${wait(a.timeLock)} to ${wait(b.timeLock)}`);
+  if (a.timeLock !== b.timeLock) out.push(!a.timeLock ? `${withA(wait(b.timeLock).replace(/s$/, ''))} timelock was added` : !b.timeLock ? `the ${wait(a.timeLock).replace(/s$/, '')} timelock was removed` : `the timelock went from ${wait(a.timeLock)} to ${wait(b.timeLock)}`);
   const came = b.memberKeys.filter(k => !a.memberKeys.includes(k)).length, left = a.memberKeys.filter(k => !b.memberKeys.includes(k)).length;
   const were = (n: number, what: string) => `${n} ${n === 1 ? 'signer was' : 'signers were'} ${what}`;
   if (came && came === left) out.push(were(came, 'replaced'));
@@ -125,7 +125,8 @@ export function notePost(n: { label: string; sub: string; say: string; lines?: s
 
 const familyOf = (label: string) => label.replace(/\s*\(.*\)\s*$/, '').trim() || label;
 // The holder's own name is compared as the scanner writes it and shown as the site does.
-const shown = (label: string, s: string) => s.replace(`${familyOf(label)}'s own`, `${whoIs(label).name}'s own`);
+/** The name people know in place of the scanner's own, as in "Velocity's own multisig". */
+export const shown = (label: string, s: string) => s.replace(`${familyOf(label)}'s own`, `${whoIs(label).name}'s own`);
 
 /** An admin watch record as a sentence, with who holds the key now. */
 export const adminSay = (detail: string, label: string): string => shown(label, settingsKeySay(detail, familyOf(label)));
@@ -143,12 +144,15 @@ export function plainLine(line: string, name?: string): string {
 
 const program = (id: string, text = `${id.slice(0, 6)}...${id.slice(-4)}`) => `<a href="${account(id)}">${escapeHtml(text)}</a>`;
 
-/** A program's code was updated. `holder` is who controls it, in the words of detectors/holder.ts. */
-export function programPost(p: { label: string; programId: string; holder: string; does: string; at: Date }): Post {
+/**
+ * A program's code was updated. `holder` is who controls it, in the words of detectors/holder.ts. `held` is what was
+ * counted in the program and `worth` is the protocol's total, for a program that wasn't counted.
+ */
+export function programPost(p: { label: string; programId: string; holder: string; held: string | null; worth: string | null; at: Date }): Post {
   const { who, wait: lock } = holderWords(p.holder, familyOf(p.label));
   return notePost({
     label: p.label, sub: 'Code update', say: 'The code of this program was updated', at: p.at, link: { text: 'Program on Solscan', url: account(p.programId) },
-    lines: ['', CODE_MEANS, '', `Program ${program(p.programId)} ${escapeHtml(p.does)}`, ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : `a ${lock}`}` : ''}`])],
+    lines: ['', CODE_MEANS, '', `Program ${program(p.programId)} ${escapeHtml(p.held ?? `is one of ${whoIs(p.label).name}'s programs`)}`, ...(p.worth ? [escapeHtml(p.worth)] : []), ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : withA(lock)}` : ''}`])],
   });
 }
 
@@ -156,7 +160,8 @@ export interface KeyMoved {
   protocol: string;                                       // without a program's name
   to: string; holder: string;                             // the key and who holds it, in the words of detectors/holder.ts
   from: string | null;                                    // who held it before, in the same words
-  programs: { id: string; name: string | null; does: string }[];
+  programs: { id: string; name: string | null; held: string | null }[]; // what was counted in each
+  worth?: string | null;                                  // the protocol's total, when its programs weren't counted
   already: number;                                        // other programs of the protocol the same key controlled before this
   at: Date;
 }
@@ -166,13 +171,17 @@ export function keyPost(k: KeyMoved): Post {
   const say = shown(k.protocol, moveSay(move)), before = movedFrom(move), w = whoIs(k.protocol);
   const rule = /\((\d+ of \d+) signers, (?:(no timelock)|(\S+) timelock)/.exec(k.holder);
   const immutable = k.to === 'IMMUTABLE';
+  const linked = (p: KeyMoved['programs'][number]) => program(p.id, p.name ? partName(p.name) : undefined);
+  const counted = k.programs.filter(p => p.held).slice(0, 6), rest = k.programs.filter(p => !counted.includes(p));
   return notePost({
     label: k.protocol, sub: 'Who controls the code', say, at: k.at, link: immutable ? { text: 'Program on Solscan', url: account(k.programs[0].id) } : { text: 'New holder on Solscan', url: account(k.to) },
     lines: ['', ...(immutable ? [] : [CODE_KEY_MEANS]),
       ...(rule ? [`A change to the code now needs ${rule[1]} signers${rule[2] ? " and there's no timelock" : ` and then waits ${rule[3]}`}.`] : []),
       ...(k.already && !immutable ? [`The same ${rule ? 'multisig' : 'holder'} already controlled ${k.already} other ${escapeHtml(w.name)} program${k.already === 1 ? '' : 's'}.`] : []),
       ...(before ? [`Before this it was held by ${escapeHtml(shown(k.protocol, before))}.`] : []),
-      '', ...k.programs.slice(0, 6).map(p => `${program(p.id, p.name ? partName(p.name) : undefined)} ${escapeHtml(p.does)}`), ...(k.programs.length > 6 ? [`and ${k.programs.length - 6} more`] : []),
+      '', ...counted.map(p => `${linked(p)} ${escapeHtml(p.held!)}`),
+      ...(rest.length ? [`${counted.length ? 'The same key also controls' : 'You can open'} ${joined(rest.slice(0, 6).map(linked))}${rest.length > 6 ? ` and ${rest.length - 6} more` : ''}${counted.length ? '' : ' on Solscan'}`] : []),
+      ...(k.worth ? [escapeHtml(k.worth)] : []),
     ],
   });
 }

@@ -20,8 +20,8 @@ test('the line is in the post and the post still fits under a picture', () => {
   const at = new Date('2026-12-29T12:00:00Z');
   const posts = [
     changePost({ label: 'Example', address: 'x', before: ms(), after: ms({ timeLock: 0, threshold: 2 }), at }),
-    programPost({ label: 'Example (Lending)', programId: '11111111111111111111111111111111', holder: 'Example\'s own multisig (5 of 10 signers, 12h timelock)', does: 'runs the lending markets', at }),
-    keyPost({ protocol: 'Example', to: 'x', holder: 'a single wallet', from: null, programs: [{ id: '11111111111111111111111111111111', name: 'Lending', does: 'runs the lending markets' }], already: 0, at }),
+    programPost({ label: 'Example (Lending)', programId: '11111111111111111111111111111111', holder: 'Example\'s own multisig (5 of 10 signers, 12h timelock)', held: null, worth: null, at }),
+    keyPost({ protocol: 'Example', to: 'x', holder: 'a single wallet', from: null, programs: [{ id: '11111111111111111111111111111111', name: 'Lending', held: null }], already: 0, at }),
   ];
   for (const p of posts) { if (process.env.SHOW) console.log(`${p.html.replace(/<[^>]+>/g, '')}\n----`); assert.ok(p.html.replace(/<[^>]+>/g, '').length < 1000); }
   assert.match(posts[1].html, /not what was changed in it/);

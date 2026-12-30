@@ -18,6 +18,7 @@ import { WATCH_LIST } from './watch-list';
 import { SQUADS_V3_PROGRAM, SQUADS_V4_PROGRAM } from './utils/constants';
 import { protocolsSourcePath } from './utils/protocols-source';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
+import { isKnownQuantum, isQuantumKey } from './utils/quantum-keys';
 import { readTransaction } from './utils/rpc-read';
 import { councilMintOf, decodeCouncil, decodeGovernanceVotes, mintSupply } from './utils/council';
 
@@ -216,8 +217,8 @@ export class AdminWatcher {
     return council ? { by: 'council', council } : undefined;
   }
 
-  /** Who holds a key, read from the chain. */
-  async holder(key: string): Promise<HolderFacts> {
+  /** Who holds a key, read from the chain. `look` also reads what an unknown address signed lately, for a key that just moved. */
+  async holder(key: string, look = false): Promise<HolderFacts> {
     const dao = this.daoHints.get(key);
     if (dao) {
       try {
@@ -231,7 +232,10 @@ export class AdminWatcher {
       return { kind: 'untracked', address: key, scope: 'unchecked' };
     }
     const r = this.registry.get(key);
-    if (!r) return { kind: 'untracked', address: key, scope: this.untrackedScope, ...(isWallet(key) ? { wallet: true } : {}) };
+    if (!r) {
+      const wallet = isWallet(key), quantum = !wallet && (look ? await isQuantumKey(this.conn, key).catch(() => false) : isKnownQuantum(key));
+      return { kind: 'untracked', address: key, scope: this.untrackedScope, ...(wallet ? { wallet } : {}), ...(quantum ? { quantum } : {}) };
+    }
     try {
       const info = await this.account(r.multisig);
       // Known tracked vault but its multisig could not be read: make no tracked/untracked claim.
@@ -295,7 +299,7 @@ export class AdminWatcher {
         target: t, field: f.name, before, after,
         currentActive: f.pendingFor ? fields[f.pendingFor] : undefined,
         beforeHolder: before === NONE ? null : await this.holder(before),
-        afterHolder: after === NONE ? { kind: 'untracked', address: NONE, scope: this.untrackedScope } : await this.holder(after),
+        afterHolder: after === NONE ? { kind: 'untracked', address: NONE, scope: this.untrackedScope } : await this.holder(after, true),
       });
       const txLink = f.kind === 'active' && before !== NONE ? await this.executingTx(before, t.account) : null;
       alerts.push({ target: t, field: f.name, ...ch, txLink });

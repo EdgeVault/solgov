@@ -10,6 +10,7 @@ import {
   removeProtocolFromSubscription,
   getSubscription,
   deleteSubscription,
+  loadSubscriptions,
   Severity,
   EventType,
 } from './subscriptions';
@@ -24,6 +25,8 @@ import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 import { codeHolders, recentOn, pendingText, verifiedText, adminText, recentText, healthText, executableProposalCount, timelockShort } from './bot-lookups';
 import { MOSTLY, moneyBehindKeys, programAmounts, totalValue, usd } from './utils/money-words';
 import { alertName } from './utils/display-names';
+import { NEWEST_VERSION } from './utils/rpc-read';
+import { moneyAlertsOpen, moneyCover, openMoneyAlerts } from './utils/money-alerts';
 
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
 const TG_CHAT_ID = process.env.TELEGRAM_CHAT_ID!;
@@ -190,6 +193,7 @@ function adminMenuKeyboard() {
       { text: '📊 Status', callback_data: 'cmd:status' },
       { text: '📋 Report', callback_data: 'cmd:report_prompt' },
     ],
+    [{ text: '💸 Money alerts for followers', callback_data: 'cmd:money_admin' }],
     [MENU_BUTTON],
   ];
   return { inline_keyboard: rows };
@@ -240,21 +244,34 @@ const KINDS: Record<string, string> = {
 };
 const kindName = (t: string) => KINDS[t] ?? t;
 
-function subscriptionText(sub: { protocols: string[]; severities: string[]; types: string[]; createdAt: string }): string {
+function subscriptionText(sub: { protocols: string[]; severities: string[]; types: string[]; createdAt: string; money?: boolean }): string {
   const kinds = sub.types.includes('*') ? 'all kinds' : sub.types.map(kindName).join(', ');
   return `📂 <b>Your alerts</b>\n` +
     `Following · ${sub.protocols.map((p: string) => escapeHtml(alertName(p))).join(', ') || 'nothing yet'}\n` +
     `Which alerts · ${alertsLabel(sub.severities)}\n` +
     `Kinds · ${escapeHtml(kinds)}\n` +
+    (moneyAlertsOpen() ? `Money alerts · ${sub.money ? 'on' : 'off'}\n` : '') +
     `Since · ${sub.createdAt.slice(0, 10)}`;
 }
 
 function subscriptionKeyboard() {
   return { inline_keyboard: [
     [{ text: '⚙️ Choose which alerts', callback_data: 'cmd:filters_help' }, { text: '🚫 Stop one', callback_data: 'cmd:unsubscribe_prompt' }],
+    ...(moneyAlertsOpen() ? [[{ text: '💸 Money alerts', callback_data: 'cmd:money' }]] : []),
     [MENU_BUTTON],
   ] };
 }
+
+const names = (list: string[]) => list.map(p => escapeHtml(alertName(p))).join(', ');
+function moneyText(sub: { protocols: string[]; money?: boolean }): string {
+  const { yes, no } = moneyCover(sub.protocols);
+  return `💸 <b>Money alerts</b>\n` +
+    `Get a message when money leaves a protocol you follow much faster than it normally does.\n\n` +
+    `solgov checks the largest vaults it knows of every few minutes. It sees that money left and can't see why, so it can also be a large customer or the team moving funds.\n\n` +
+    (yes.length ? `Vaults watched · ${names(yes)}\n` : '') + (no.length ? `No vaults watched · ${names(no)}\n` : '') +
+    `Money alerts · ${sub.money ? 'on' : 'off'}`;
+}
+const moneyKeyboard = (on?: boolean) => ({ inline_keyboard: [[on ? { text: 'Turn off', callback_data: 'money:off' } : { text: 'Turn on', callback_data: 'money:on' }], [{ text: '📂 My alerts', callback_data: 'cmd:mysubs' }, MENU_BUTTON]] });
 
 function filtersKeyboard() {
   return { inline_keyboard: [
@@ -541,7 +558,7 @@ async function checkNonce(address: string): Promise<string> {
         body: JSON.stringify({
           jsonrpc: '2.0', id: 1,
           method: 'getTransaction',
-          params: [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }],
+          params: [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: NEWEST_VERSION }],
         }),
       });
       const txData = await txResp.json() as any;
@@ -760,6 +777,38 @@ export async function handleCallback(data: string, ctx: { userId: number; chatId
       upsertSubscription(ctx.userId, { chatId: ctx.chatId, severities, types: sub.types });
       const done = data === 'flt:all' ? 'every alert' : `${alertsLabel(severities)} alerts`;
       await sendMessage(`✅ Done. You'll get ${done}.`, replyTo, replyThread, subscriptionKeyboard());
+      return;
+    }
+    case 'cmd:money':
+    case 'money:on':
+    case 'money:off': {
+      if (!ctx.isPrivate) { await sendMessage(dmOnlyMessage('mysubs', 'Choose money alerts'), replyTo, replyThread); return; }
+      let sub = getSubscription(ctx.userId);
+      // Turning them off always works, also from an old button after an admin closed them.
+      if (!moneyAlertsOpen() && data !== 'money:off') { await sendMessage("Money alerts aren't available right now.", replyTo, replyThread, backKeyboard()); return; }
+      if (!sub) {
+        await sendMessage('Pick a protocol to follow first.', replyTo, replyThread, backKeyboard([{ text: '🔔 Get alerts', callback_data: 'cmd:subscribe_prompt' }]));
+        return;
+      }
+      if (data !== 'cmd:money') {
+        sub = upsertSubscription(ctx.userId, { chatId: ctx.chatId, money: data === 'money:on' });
+        await sendMessage(data === 'money:off' ? '✅ Done. Money alerts are off.'
+          : moneyCover(sub.protocols).yes.length ? `✅ Done. You'll get money alerts for ${names(moneyCover(sub.protocols).yes)}.`
+          : "✅ Money alerts are on, but solgov doesn't watch the vaults of anything you follow yet.", replyTo, replyThread, subscriptionKeyboard());
+        return;
+      }
+      await sendMessage(moneyText(sub), replyTo, replyThread, moneyKeyboard(sub.money));
+      return;
+    }
+    case 'cmd:money_admin':
+    case 'moneyall:on':
+    case 'moneyall:off': {
+      if (!isAdmin(ctx.userId)) return;
+      if (data !== 'cmd:money_admin') openMoneyAlerts(data === 'moneyall:on');
+      const open = moneyAlertsOpen(), asked = Object.values(loadSubscriptions()).filter(s => s.money).length;
+      await sendMessage(`💸 <b>Money alerts for followers</b>\n` +
+        (open ? `On. Anyone can choose them under My alerts and ${asked} ${asked === 1 ? 'person has' : 'people have'}.` : 'Off. Only you get them, and followers see no sign of them in the bot.'),
+        replyTo, replyThread, { inline_keyboard: [[open ? { text: 'Switch off for followers', callback_data: 'moneyall:off' } : { text: 'Switch on for followers', callback_data: 'moneyall:on' }], [MENU_BUTTON]] });
       return;
     }
     case 'cmd:main_menu':

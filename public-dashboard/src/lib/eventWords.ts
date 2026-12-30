@@ -126,6 +126,7 @@ export function holderWords(text: string, name: string): { who: string; wait: st
   if ((m = /^(.+) council \(/.exec(t))) return { who: `the ${m[1]} council`, wait: null };
   if ((m = /^(.+) governance treasury \(/.exec(t))) return { who: `the ${m[1].replace(/ DAO$/, '')} DAO`, wait: null };
   const key = /^([1-9A-HJ-NP-Za-km-z]{6,44})(?=\.\.\.|$)/.exec(t)?.[1];
+  if (/quantum-resistant key/.test(t)) return { who: `one wallet with a quantum-resistant key${key ? ` (${key.slice(0, 6)}...)` : ''}`, wait: null };
   if (/one ordinary wallet/.test(t)) return { who: `one ordinary wallet${key ? ` (${key.slice(0, 6)}...)` : ''}`, wait: null };
   if (key) return { who: `an account solgov hasn't identified (${key.slice(0, 6)}...)`, wait: null };
   return { who: t || 'an unknown holder', wait: null };

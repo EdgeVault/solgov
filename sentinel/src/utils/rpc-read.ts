@@ -90,11 +90,15 @@ export async function rpcCall(conn: Connection, method: string, params: unknown[
   }
 }
 
+// The newest transaction version solgov reads. Version 2 is the one that can carry a quantum-resistant signature
+// (SIMD-0759), and asking for less makes the provider refuse to return it.
+export const NEWEST_VERSION = 2;
+
 // web3.js 1.x asks for version 1 transactions and then refuses the answer, so its getTransaction and
 // getParsedTransaction fail on them. This reads the same data directly and gives back the same shape.
 // null means the transaction was not found.
 export async function readTransaction(conn: Connection, signature: string): Promise<ParsedTransactionWithMeta | null> {
-  const tx = await rpcCall(conn, 'getTransaction', [signature, { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: 1 }]);
+  const tx = await rpcCall(conn, 'getTransaction', [signature, { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: NEWEST_VERSION }]);
   return tx ? withKeys(tx) : null;
 }
 

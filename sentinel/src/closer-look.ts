@@ -12,6 +12,7 @@ import { EVENT_LABELS, sayEvent, times, type KeyName } from './utils/event-words
 import { readJsonLoose } from './utils/json-file';
 import { keyNames } from './utils/key-names';
 import { sameProtocol } from './utils/protocol-names';
+import { isKnownQuantum } from './utils/quantum-keys';
 import { openConnection, readTransaction, rpcCall } from './utils/rpc-read';
 import { escapeHtml, splitTelegramHtml } from './utils/telegram-html';
 
@@ -110,7 +111,7 @@ async function readWallet(conn: Connection, address: string): Promise<Seen['wall
 export async function look(a: Alert, conn: Connection = openConnection()): Promise<{ odd: string[]; rest: string[] }> {
   const deploys = readJsonLoose<any>(DEPLOYS, null);
   const known = fromLog(a, readActivityLog(), (a.programId && deploys?.programs?.[a.programId]?.deployedAt) || null);
-  const wallet = a.authority && isWallet(a.authority) ? await readWallet(conn, a.authority) : null;
+  const wallet = a.authority && (isWallet(a.authority) || isKnownQuantum(a.authority)) ? await readWallet(conn, a.authority) : null;
   return findings(a, { ...known, wallet }, keyNames());
 }
 

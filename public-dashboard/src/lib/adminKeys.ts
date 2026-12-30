@@ -19,7 +19,7 @@ function describe(h: AdminHolder | null): string {
   if (h.kind === 'immutable') return 'Nobody (fixed)';
   if (h.kind === 'dao-treasury') return h.vote?.by === 'council' && h.vote.council ? `DAO council ${h.vote.council.threshold}/${h.vote.council.seats}` : 'DAO';
   if (h.kind === 'multisig-vault') return `Multisig ${h.threshold}/${h.memberCount} · ${timelock(h.timeLock)}`;
-  return h.wallet ? 'One wallet' : 'Unlinked key';
+  return h.quantum ? 'One wallet, quantum-resistant' : h.wallet ? 'One wallet' : 'Unlinked key';
 }
 
 // Every key solgov reads for a protocol, which can sit in the settings of several of its programs.

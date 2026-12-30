@@ -320,7 +320,7 @@ export type AdminHolder =
   | { kind: 'multisig-vault'; address: string; multisigName: string; threshold: number; memberCount: number; timeLock: number; configAuthority: string; version?: 'v3' | 'v4' }
   // vote is left out by reads made before the voting rules were recorded.
   | { kind: 'dao-treasury'; address: string; realmName: string; realm: string; governance: string; vote?: { by: 'holders' | 'council' | 'either'; council?: { threshold: number; seats: number } } }
-  | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked'; wallet?: boolean };
+  | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked'; wallet?: boolean; quantum?: boolean };
 interface AdminWatchField {
   name: string; label: string; kind: 'active' | 'pending'; value: string;
   holder: AdminHolder | null; holderText: string; handoverProposed?: boolean;

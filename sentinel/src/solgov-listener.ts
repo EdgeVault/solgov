@@ -470,9 +470,9 @@ async function recheckPrograms(conn: Connection, watched: { name: string; addres
 }
 
 // Who holds an upgrade key now, such as "deBridge vault (2 of 3 signers, no timelock)".
-async function holderText(key: string): Promise<string> {
+async function holderText(key: string, moved = false): Promise<string> {
   if (key === 'IMMUTABLE') return describeHolder({ kind: 'immutable' });
-  try { if (adminWatcher) return describeHolder(await adminWatcher.holder(key)); } catch { /* named by its address below */ }
+  try { if (adminWatcher) return describeHolder(await adminWatcher.holder(key, moved)); } catch { /* named by its address below */ }
   return describeHolder({ kind: 'untracked', address: key, scope: 'unchecked' });
 }
 
@@ -532,7 +532,7 @@ async function handleProgramUpgrade(name: string, conn: Connection, programId: s
     const kind = isAuthorityChange ? 'AuthorityChange' : 'ProgramUpgrade';
     const family = protocolFamily(name), held = heldSay(programId, programAmounts());
     const worth = held ? null : worthSay(family, await totalValue(family));
-    const holder = await holderText(authAddr), before = isAuthorityChange && prevAuth ? await holderText(prevAuth) : null;
+    const holder = await holderText(authAddr, isAuthorityChange), before = isAuthorityChange && prevAuth ? await holderText(prevAuth) : null;
     logActivity(name, kind, isAuthorityChange
       ? `Who can upgrade it: ${before ?? 'unknown'} → ${holder}`
       : `Program code updated at ${hour}:00 UTC (program ${programId.slice(0, 12)}...)`, undefined, eventDate.toISOString());

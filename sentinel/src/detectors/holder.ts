@@ -18,7 +18,8 @@ export type HolderFacts =
   // scope: 'live' = checked against every multisig solgov tracks; 'replay' = only the replayed multisigs;
   // 'unchecked' = the multisig list could not be loaded, so no claim is made about the key
   // wallet: the address is an ordinary key pair, which a multisig vault or a DAO treasury never is
-  | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked'; wallet?: boolean };
+  // quantum: it signs with ML-DSA-44 (see utils/quantum-keys.ts). It is still one key held by one signer.
+  | { kind: 'untracked'; address: string; scope?: 'live' | 'replay' | 'unchecked'; wallet?: boolean; quantum?: boolean };
 
 export function describeHolder(h: HolderFacts): string {
   if (h.kind === 'immutable') return 'nobody (it can no longer be changed)';
@@ -30,6 +31,7 @@ export function describeHolder(h: HolderFacts): string {
     return `${h.realmName} governance treasury (acts only through a proposal voted on in this DAO)`;
   }
   if (h.kind === 'untracked') {
+    if (h.quantum) return `${h.address.slice(0, 8)}... (one wallet with a quantum-resistant key, not a multisig vault)`;
     if (h.wallet) return `${h.address.slice(0, 8)}... (one ordinary wallet, not a multisig vault)`;
     if (h.scope === 'unchecked') return `${h.address.slice(0, 8)}...`;
     return `${h.address.slice(0, 8)}... (${h.scope === 'replay' ? 'not a vault of any multisig in this replay' : 'not a vault of any multisig solgov tracks'})`;

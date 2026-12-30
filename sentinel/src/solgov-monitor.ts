@@ -11,7 +11,7 @@ import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
 import { snapshotFromOlder } from './detectors/older-multisig';
 import { alreadyReported, mergeScanned, settingsDiffer, webhookEvents } from './utils/scan-merge';
 import { fanoutEvent } from './webhook-registry';
-import { openConnection, readAccounts, readTransaction, rpcCall, type ReadAccount } from './utils/rpc-read';
+import { NEWEST_VERSION, openConnection, readAccounts, readTransaction, rpcCall, type ReadAccount } from './utils/rpc-read';
 import { readProgramData } from './detectors/program-upgrade';
 import { snapshotDue } from './utils/snapshot-due';
 import { updateSpendingLimits } from './spending-limits';
@@ -680,7 +680,7 @@ async function countPendingProposals(conn: Connection, msAddress: string): Promi
       const hoursAgo = (Date.now() / 1000 - sig.blockTime) / 3600;
       if (hoursAgo > 72) break;
       try {
-        const tx = await rpcCall(conn, 'getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]);
+        const tx = await rpcCall(conn, 'getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: NEWEST_VERSION }]);
         const logs = tx?.meta?.logMessages || [];
         const logsStr = logs.join(' ');
         if (logsStr.includes('ProposalCreate') || logsStr.includes('ProposalApprove') ||
@@ -1214,7 +1214,7 @@ async function main() {
                 const sigHoursAgo = (Date.now() / 1000 - sig.blockTime) / 3600;
                 if (sigHoursAgo > 168) break;
                 try {
-                  const tx = await rpcCall(conn, 'getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]);
+                  const tx = await rpcCall(conn, 'getTransaction', [sig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: NEWEST_VERSION }]);
                   const logs = tx?.meta?.logMessages || [];
                   const logsStr = logs.join(' ');
 

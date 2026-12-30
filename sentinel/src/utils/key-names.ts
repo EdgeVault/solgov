@@ -6,6 +6,7 @@ import { buildHolderRegistry, isWallet } from '../admin-watch';
 import { describeHolder } from '../detectors/holder';
 import type { KeyName } from './event-words';
 import { readJsonLoose } from './json-file';
+import { isKnownQuantum } from './quantum-keys';
 
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const votes = (p: unknown) => p === 'Full' || String(p).includes('Vote');
@@ -42,6 +43,7 @@ export function keyNames(dataDir = DATA_DIR, rows?: Record<string, any>): KeyNam
     const held = starts(watched.keys());
     if (held) return watched.get(held)!;
     const full = starts(Object.values(state!).flatMap((r: any) => (r?.programAuthorities ? (Object.values(r.programAuthorities) as string[]) : [])));
+    if (full && isKnownQuantum(full)) return describeHolder({ kind: 'untracked', address: full, quantum: true });
     return full && isWallet(full) ? describeHolder({ kind: 'untracked', address: full, wallet: true }) : null;
   };
   return start => { if (!seen.has(start)) seen.set(start, find(start)); return seen.get(start)!; };

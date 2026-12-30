@@ -23,7 +23,7 @@ import * as path from 'path';
 import * as crypto from 'crypto';
 import bs58 from 'bs58';
 import { Connection, PublicKey } from '@solana/web3.js';
-import { openConnection } from './utils/rpc-read';
+import { NEWEST_VERSION, openConnection } from './utils/rpc-read';
 import * as multisig from '@sqds/multisig';
 import 'dotenv/config';
 import { readJsonStrict, writeJsonAtomic } from './utils/json-file';
@@ -383,7 +383,7 @@ async function fetchPage(rpc: string, address: string, fromSlot: number): Promis
   const body = (token?: string) => JSON.stringify({
     jsonrpc: '2.0', id: 'gov-activity', method: 'getTransactionsForAddress',
     params: [address, {
-      transactionDetails: 'full', sortOrder: 'asc', limit: 100, encoding: 'json', maxSupportedTransactionVersion: 1,
+      transactionDetails: 'full', sortOrder: 'asc', limit: 100, encoding: 'json', maxSupportedTransactionVersion: NEWEST_VERSION,
       filters: { status: 'succeeded', ...(fromSlot > 0 ? { slot: { gte: fromSlot } } : {}) },
       ...(token ? { paginationToken: token } : {}),
     }],
@@ -408,10 +408,12 @@ async function rawTransaction(rpc: string, signature: string): Promise<any | nul
     try {
       const r = await fetch(rpc, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 'gov-activity', method: 'getTransaction', params: [signature, { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }] }),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'gov-activity', method: 'getTransaction', params: [signature, { encoding: 'json', maxSupportedTransactionVersion: NEWEST_VERSION, commitment: 'confirmed' }] }),
       });
       const j: any = await r.json();
       if (j.error) throw new Error(j.error.message);
+      // From version 2 a transaction is known by an id of its own, which can differ from its first signature.
+      if (j.result?.version === 2) j.result.transaction.signatures[0] = signature;
       return j.result ?? null;
     } catch (e) {
       if (attempt >= 4) throw e;

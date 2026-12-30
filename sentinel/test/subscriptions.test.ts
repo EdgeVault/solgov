@@ -114,3 +114,21 @@ test('the bot tracks, lists and stops tracking, and always answers in the chat t
   assert.equal(sent.at(-1).threadId, 3);
   setDryRunSink(null);
 });
+
+test('money alerts are only for people who chose them, whatever levels they picked', async () => {
+  const { matchMoneyFollowers, upsertSubscription, addProtocolsToSubscription, getSubscription } = await import('../src/subscriptions');
+  const ids = (p: string) => matchMoneyFollowers(p).map(m => m.userId);
+  fs.writeFileSync(FILE, JSON.stringify({
+    '2': { chatId: 2, protocols: ['Tracked: Drift (7qip...cJtM)'], severities: [], types: ['*'], createdAt: 'x' },
+    '3': { chatId: 3, protocols: ['kamino'], severities: ['CRITICAL'], types: ['*'], createdAt: 'x' },
+  }));
+  assert.deepEqual([ids('Kamino'), ids('Drift')], [[], []]);
+  upsertSubscription(3, { chatId: 3, money: true });
+  upsertSubscription(2, { chatId: 2, money: true });
+  assert.deepEqual([ids('Kamino'), ids('Drift')], [['3'], []]);
+  addProtocolsToSubscription(3, 3, ['Drift']);
+  assert.deepEqual(ids('Drift'), ['3']);
+  assert.deepEqual(getSubscription(3)?.severities, ['CRITICAL']);
+  upsertSubscription(3, { chatId: 3, money: false });
+  assert.deepEqual(ids('Kamino'), []);
+});

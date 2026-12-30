@@ -97,7 +97,7 @@ export function holdersOf(p: PView, site: Site): Holder[] {
   for (const t of site.live.liveAdminWatch?.targets.filter((x) => x.protocol === p.key) ?? []) {
     for (const f of t.fields) {
       if (f.kind !== 'active' || !f.holder || f.holder.kind === 'immutable') continue
-      const h = f.holder as { kind: string; address?: string; multisigName?: string; wallet?: boolean; vote?: { by: string; council?: { threshold: number; seats: number } } }
+      const h = f.holder as { kind: string; address?: string; multisigName?: string; wallet?: boolean; quantum?: boolean; vote?: { by: string; council?: { threshold: number; seats: number } } }
       const council = h.kind === 'dao-treasury' && h.vote?.by === 'council' ? h.vote.council : undefined
       const what = cap(bare(f.label).replace(new RegExp(`^${bare(p.key)}\\s+`, 'i'), ''))
       const power: Power = /fee collection/i.test(f.label) ? 'treasury' : 'settings'
@@ -109,7 +109,7 @@ export function holdersOf(p: PView, site: Site): Holder[] {
       out.push({
         id, path, powers: [power], say,
         name: h.kind === 'multisig-vault' && h.multisigName ? `${bare(h.multisigName)} multisig` : h.kind === 'dao-treasury' ? `${p.shortName} DAO${council ? ' council' : ''}` : what,
-        sub: path ? shortText(path) : council ? `${council.threshold}/${council.seats} council seats` : h.kind === 'dao-treasury' ? 'Token holder vote' : h.wallet ? 'One wallet' : 'Not linked to a multisig',
+        sub: path ? shortText(path) : council ? `${council.threshold}/${council.seats} council seats` : h.kind === 'dao-treasury' ? 'Token holder vote' : h.quantum ? 'One quantum-resistant wallet' : h.wallet ? 'One wallet' : 'Not linked to a multisig',
       })
     }
   }

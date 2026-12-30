@@ -85,6 +85,7 @@ export function adminKeysPlain(t: AdminWatch['targets'][number]): string {
       return `held by the ${dao}${h.vote?.by === 'either' && c ? ` (a vote of token holders or ${c.threshold} of ${c.seats} council seats)` : ''}`;
     }
     if (h.kind === 'multisig-vault') return `held by a Squads multisig (${h.threshold} of ${h.memberCount} signers, ${tl(h.timeLock)})`;
+    if (h.quantum) return 'held by one wallet with a quantum-resistant key';
     if (h.wallet) return 'held by one ordinary wallet';
     return 'held by a key solgov has not linked to a known multisig or DAO';
   };

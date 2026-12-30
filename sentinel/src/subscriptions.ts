@@ -16,6 +16,7 @@ export interface Subscription {
   types: EventType[];      // if empty or contains '*', matches all
   createdAt: string;
   lastNotifiedAt?: string;
+  money?: boolean;         // also told when money leaves a followed protocol unusually fast
 }
 
 const SUBSCRIPTIONS_PATH = path.join(__dirname, '..', 'data', 'bot-subscriptions.json');
@@ -60,6 +61,7 @@ export function upsertSubscription(
     types: update.types ?? existing?.types ?? ['*'],
     createdAt: existing?.createdAt ?? new Date().toISOString(),
     lastNotifiedAt: existing?.lastNotifiedAt,
+    ...((update.money ?? existing?.money) ? { money: true } : {}),
   };
   subs[key] = next;
   saveSubscriptions(subs);
@@ -133,6 +135,13 @@ export function matchSubscribersForAlert(event: {
     matches.push({ userId, subscription: sub });
   }
   return matches;
+}
+
+/** People who asked for money alerts and follow this protocol. Their choice of levels and kinds is about other alerts. */
+export function matchMoneyFollowers(protocol: string): Array<{ userId: string; subscription: Subscription }> {
+  return Object.entries(loadSubscriptions())
+    .filter(([, s]) => s.money === true && s.protocols.some(p => !canonicalLower(p).startsWith('tracked: ') && follows(protocol, p)))
+    .map(([userId, subscription]) => ({ userId, subscription }));
 }
 
 export function touchNotified(userId: number | string): void {

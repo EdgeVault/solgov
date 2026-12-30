@@ -118,7 +118,7 @@ function holderShort(h: AdminHolder | null | undefined): string {
   if (h.kind === 'immutable') return 'Nobody';
   if (h.kind === 'dao-treasury') return h.vote?.by === 'council' && h.vote.council ? `${h.vote.council.threshold}/${h.vote.council.seats} council seats` : 'A DAO';
   if (h.kind === 'multisig-vault') return `${h.threshold}/${h.memberCount} with ${h.timeLock > 0 ? `${formatTimelock(h.timeLock)} wait` : 'no wait'}`;
-  return h.wallet ? 'One wallet' : 'Not linked to a multisig';
+  return h.quantum ? 'One quantum-resistant wallet' : h.wallet ? 'One wallet' : 'Not linked to a multisig';
 }
 
 const MULTISIG = new Set(['Squads V4', 'Squads V3', 'Squads Mesh', 'Serum Multisig']);

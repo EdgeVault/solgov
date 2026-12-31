@@ -53,16 +53,20 @@ export function withoutRepeatedUpgrades<T extends UpgradeEventLike>(events: T[])
   });
 }
 
-// Distinct upgrade hours per protocol family, ignoring events the monitor could not attribute.
+// Distinct upgrades per protocol family, as "hour|start of the program address", ignoring events the monitor
+// could not attribute. Programs updated in the same hour count separately. A digest row names no address, so it
+// only counts when nothing else was recorded in its hour.
 export function dedupeUpgradesByFamily(events: UpgradeEventLike[]): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
-  for (const e of events) {
+  const program = (e: UpgradeEventLike) => (e && !digestUpgrade(e) && /program ([1-9A-HJ-NP-Za-km-z]{4})[1-9A-HJ-NP-Za-km-z]*\.\.\./i.exec(e.detail || '')?.[1]) || '';
+  for (const e of [...events].sort((a, b) => Number(!!program(b)) - Number(!!program(a)))) {
     if (!e || e.type !== 'ProgramUpgrade' || !e.protocol || e.protocol === 'Unknown') continue;
     const k = upgradeHourKey(e);
     if (!k) continue;
     const fam = protocolOf(e.protocol);
     if (!out.has(fam)) out.set(fam, new Set());
-    out.get(fam)!.add(k);
+    const keys = out.get(fam)!, p = program(e);
+    if (p || ![...keys].some(x => x.startsWith(k))) keys.add(p ? `${k}|${p}` : k);
   }
   return out;
 }
@@ -70,7 +74,7 @@ export function dedupeUpgradesByFamily(events: UpgradeEventLike[]): Map<string, 
 export interface CadenceRow { observed: number; firstAt: string; lastAt: string; last30d: number; meanIntervalDays: number | null }
 
 export function cadenceFromKeys(keys: Set<string>, nowMs: number = Date.now()): CadenceRow {
-  const times = Array.from(keys).map(k => Date.parse(`${k}:00:00Z`)).sort((a, b) => a - b);
+  const times = Array.from(keys).map(k => Date.parse(`${k.slice(0, 13)}:00:00Z`)).sort((a, b) => a - b);
   const gaps = times.slice(1).map((t, i) => t - times[i]);
   const cutoff30 = nowMs - 30 * 86400000;
   return {

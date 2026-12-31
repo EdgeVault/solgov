@@ -234,13 +234,18 @@ export function Mark({ status }: { status: string }) {
 
 // A program upgrade carries the program address as its detail: show it once, in mono, after the label.
 // `part` names the piece of the protocol it happened on, for pages that already show the protocol itself.
-export function EventText({ e, part }: { e: Pick<EventView, 'type' | 'label' | 'detail'>; part?: string | null }) {
+export function EventText({ e, part }: { e: Pick<EventView, 'type' | 'label' | 'detail' | 'does'>; part?: string | null }) {
   const on = part ? <span className="x"> on {part}</span> : null
   if (e.type === 'ProgramUpgrade' && e.detail && e.detail.startsWith('Program ')) {
     return (
       <>
         <span className="t">{e.label}</span>
-        {on} <span className="mono x">{e.detail.slice(8)}</span>
+        {on}
+        {e.does ? (
+          <span className="x">. This program {e.does} (<span className="mono">{e.detail.slice(8)}</span>)</span>
+        ) : (
+          <> <span className="mono x">{e.detail.slice(8)}</span></>
+        )}
       </>
     )
   }

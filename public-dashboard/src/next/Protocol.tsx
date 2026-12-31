@@ -189,7 +189,7 @@ export default function Protocol({ p, site }: { p: PView; site: Site }) {
             still={!!at?.byKey}
             style={{ viewTransitionName: 'sg-path' }}
             end={ms.main || ms.path.kind === 'dao' ? undefined : 'Then the change runs'}
-            note={!ms.main ? `The change applies to what this ${p.kind === 'groups' ? 'route' : 'multisig'} controls, which is listed above.` : p.lastUpgrade ? older ? `The code under this key was last updated on ${fmtDate(older)} and code under the team's other keys was updated on ${fmtDate(p.lastUpgrade)}.` : `The code was last updated on ${fmtDate(p.lastUpgrade)} and there ${p.upgradesLast30d === 1 ? 'was 1 update' : `were ${p.upgradesLast30d || 'no'} updates`} in the last 30 days.` : "There's no code update on record."}
+            note={!ms.main ? `The change applies to what this ${p.kind === 'groups' ? 'route' : 'multisig'} controls, which is listed above.` : p.lastUpgrade ? older ? `The code under this key was last updated on ${fmtDate(older)} and code under the team's other keys was updated on ${fmtDate(p.lastUpgrade)}.` : `The code was last updated on ${fmtDate(p.lastUpgrade)} and solgov recorded ${p.upgradesLast30d === 1 ? '1 update' : `${p.upgradesLast30d || 'no'} updates`} in the last 30 days.` : "There's no code update on record."}
           />
           {n > 1 ? <Scrubber states={h.states} index={index} onChange={(i, byKey) => setAt({ slug: drawn, i, byKey: !!byKey })} now={now} /> : null}
         </div>

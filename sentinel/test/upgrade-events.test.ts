@@ -38,6 +38,15 @@ test('dedupeUpgradesByFamily keeps only attributed ProgramUpgrade events and mer
   assert.deepEqual(Array.from(out.get('Raydium')!).sort(), ['2026-09-01T10', '2026-09-03T10']);
 });
 
+test('programs updated in the same hour count separately and the digest does not count them again', () => {
+  const up = (part: string, id: string, timestamp: string) => ({ type: 'ProgramUpgrade', protocol: `Ore (${part})`, detail: `Program code updated at 1:00 UTC (program ${id}...)`, timestamp });
+  const digest = { type: 'ProgramUpgrade', protocol: 'Ore', detail: 'Ore V3 upgraded: 2026-12-30 01:36 GMT' };
+  const keys = dedupeUpgradesByFamily([digest, up('Ore V3', 'oreV3EG1i9BE', '2026-12-30T01:36:59Z'), up('Liq3', 'Liq3oDHexZah', '2026-12-30T01:34:04Z'), up('Liq3', 'Liq3oDHexZah', '2026-12-30T18:33:33Z')]).get('Ore')!;
+  assert.equal(keys.size, 3);
+  const row = cadenceFromKeys(keys, Date.parse('2026-12-31T00:00:00Z'));
+  assert.deepEqual([row.observed, row.last30d, row.lastAt], [3, 3, '2026-12-30T18:00:00.000Z']);
+});
+
 test('cadenceFromKeys reports observed count, span, 30-day count and mean interval', () => {
   const keys = new Set(['2026-08-01T10', '2026-08-11T10', '2026-09-10T10']);
   const now = Date.parse('2026-09-16T00:00:00Z');

@@ -87,7 +87,7 @@ test('what the listener already sent is not sent again by the scan', () => {
 
 test('a code update says who controls the code', () => {
   const base = { label: 'Kamino (kLend)', programId: key, held: 'holds $856M, which DefiLlama counted on 29 December 2026', worth: null, at };
-  assert.match(programPost({ ...base, holder: 'Kamino vault (5 of 10 signers, 12h timelock)' }).html, /code of this program was updated[^]*holds \$856M, which DefiLlama counted on 29 December 2026\nIts code is controlled by Kamino's own 5 of 10 multisig with a 12h timelock/);
+  assert.match(programPost({ ...base, holder: 'Kamino vault (5 of 10 signers, 12h timelock)' }).html, /The code of Kamino's lending program was updated[^]*holds \$856M, which DefiLlama counted on 29 December 2026\nIts code is controlled by Kamino's own 5 of 10 multisig with a 12h timelock/);
   assert.match(programPost({ ...base, holder: '7f11oe7N... (one ordinary wallet, not a multisig vault)' }).html, /controlled by one ordinary wallet \(7f11oe\.\.\.\)/);
 });
 

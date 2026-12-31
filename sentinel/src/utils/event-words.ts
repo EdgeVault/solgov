@@ -68,6 +68,71 @@ const family = (protocol: string) => protocol.replace(/\s*\(.*\)\s*$/, '').trim(
 const partOf = (protocol: string) => { const p = /\(((?:[^()]|\([^()]*\))*)\)\s*$/.exec(protocol)?.[1]; return p ? partName(p) : null; };
 /** A part's name as it reads in a list: "Mobile Fanout (mfan)" without its short code and "Scope, prices" as "Scope (prices)". */
 export const partName = (p: string): string => p.trim().replace(/\s+\([^()\s]*\)$/, '').replace(/^([^,()]+), ([^()]+)$/, '$1 ($2)');
+
+// What a program is, for people who don't know its name. The first word or two replaces a name that says nothing,
+// such as the start of an address, and the rest follows "which". Each comes from the program's own published
+// interface, from what it writes on-chain or from the team's docs. A program that isn't here is called by its name.
+const PROGRAMS: Record<string, [name: string | null, does?: string]> = {
+  'Ore|Liq3': ['buyback', 'uses SOL to buy ORE'],
+  'Ore|3jSk': ['randomness', 'supplies the random numbers for its mining rounds'],
+  'Ore|Staking': [null, 'holds staked ORE'],
+  'Ore|stORE': [null, 'issues the liquid version of staked ORE'],
+  'Jito|Steward': [null, "shares JitoSOL's stake between validators"],
+  'Jito|Tip Payment': [null, 'collects the tips traders pay'],
+  'Jito|Tip Distribution': [null, 'pays tips out to validators and their stakers'],
+  'Jito|Validator History': [null, 'keeps a record of how validators have performed'],
+  'Jito|Vault': [null, 'holds the tokens people restake'],
+  'Kamino|kLend': ['lending'],
+  'Kamino|Scope (prices)': ['Scope', 'supplies the prices Kamino uses'],
+  'Kamino|KFarms': ['farms', 'pays out rewards'],
+  'Kamino|Limit Orders (Limo)': ['limit order'],
+  'Jupiter Perps|Doves (prices)': ['Doves', 'supplies the prices it trades at'],
+  'Jupiter Agg|Aggregator V6': ['swap'],
+  'Loopscale|Beam': [null, 'supplies prices for its loans'],
+  'Orca|Whirlpools': [null, 'runs its main trading pools'],
+  'Orca|Wave (waveQX)': ['Wavebreak', 'runs token launches'],
+  'Raydium|AMM V4': [null, 'runs trading pools'],
+  'Raydium|CLMM': [null, 'runs trading pools'],
+  'Raydium|CP-Swap': [null, 'runs trading pools'],
+  'Raydium|LaunchLab': [null, 'runs token launches'],
+  'Pumpfun + PumpSwap|Bonding Curve': [null, 'runs new token launches'],
+  'Pumpfun + PumpSwap|PumpSwap': [null, 'runs trading pools'],
+  'Meteora|DLMM': [null, 'runs trading pools'],
+  'Meteora|DLMM Pro': [null, 'runs trading pools'],
+  'Meteora|DAMM V2': [null, 'runs trading pools'],
+  'Meteora|Dynamic AMM': [null, 'runs trading pools'],
+  'Meteora|DBC': [null, 'runs token launches'],
+  'Meteora|PreS': ['presale', 'runs token presales'],
+  'Meteora|DFSDO': ['fee sharing'],
+  'Meteora|Distribution (pDis)': ['distribution', 'hands tokens out to a list of wallets'],
+  'Magic Eden|CMZY': ['NFT minting'],
+  'Magic Eden|M3MX': ['M3 marketplace'],
+  'MetaDAO|Autocrat': [null, 'runs its proposals'],
+  'GMSOL|TimeBQ': ['timelock', 'makes approved changes wait'],
+  'Phoenix Eternal|Ember': [null, 'wraps tokens for trading'],
+  'Phoenix Eternal|Flight': [null, 'lets other apps charge a fee on orders'],
+  'Phoenix Eternal|Flicker': [null, 'runs orders that are split over time'],
+  'Perena|Numeraire': [null, 'runs its stablecoin pools'],
+  'Pyth|PytER': ['Express Relay'],
+  'Pyth|rec2HHDD': ['second price receiver'],
+  'Pyth|pyt2F414': ['second price feed'],
+  'Helium|TukTuk': [null, 'runs scheduled tasks'],
+  'Helium|Top (topqq)': ['auto top-up', 'keeps Data Credits topped up'],
+  'Helium|Stake Controller (stcfi)': ['vote outcome', 'acts on the result of votes'],
+  'Helium|HcrLP': ['scheduled claims'], 'Helium|hcrLP': ['scheduled claims'],
+  'Helium|We1cG': ['welcome pack'], 'Helium|we1cG': ['welcome pack'],
+};
+const MAIN = new Set(['Drift|Velocity', 'Ore|Ore V3']);
+// Names that are only the start of an address, with what the program does still unknown.
+const ONLY_ADDRESS = /^(LUCK57|Luck|WDPK|PCKj|TitanLoz|sponsorK|ALTMANw3|sSo1i|endoLNCK|12cJK|HDw2E7P8|Aux 1|Parcl Perps Aux)\b/i;
+/** A program in plain words: "its main program", "the Steward program" with what it does, or null when it isn't named. */
+export function programWords(label: string, part = partOf(label)): { called: string; does: string | null; main: boolean } | null {
+  if (!part) return null;
+  const f = family(label), hit = PROGRAMS[`${f}|${part}`];
+  if (MAIN.has(`${f}|${part}`) || part.toLowerCase() === f.toLowerCase()) return { called: 'main program', does: null, main: true };
+  if (!hit && ONLY_ADDRESS.test(part)) return { called: 'one of its programs', does: null, main: false };
+  return { called: `${hit?.[0] ?? part} program`, does: hit?.[1] ?? null, main: false };
+}
 const timeOfRow = (e: EventRow) => Date.parse(e.timestamp || e.date || '') || 0;
 
 // An older multisig's account changes with every step taken on it, whatever the step was.
@@ -350,7 +415,8 @@ export function sayEvent(e: EventRow, nameOf?: KeyName): string {
   if (set) return upperFirst(joinAnd(set.words));
   if (e.type === 'ProgramUpgrade') {
     const what = /^(.+?) upgraded:/.exec(d)?.[1] ?? partOf(e.protocol);
-    return what ? `The code of ${what} was updated` : 'The code of one of its programs was updated';
+    const w = what ? programWords(`${name} (${what})`, partName(what)) : null;
+    return !w || w.called === 'one of its programs' ? 'The code of one of its programs was updated' : `The code of ${w.main ? 'its' : 'the'} ${w.called} was updated`;
   }
   if (e.type === 'GovernanceActivity' && stepSay(d)) return stepSay(d)!;
   const more = daoSay(d) ?? integritySay(d);

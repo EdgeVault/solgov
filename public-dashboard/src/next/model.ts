@@ -14,7 +14,7 @@ import companyHacks from '../data/company-hacks.json';
 import { useLiveData, type ActivityEvent, type AdminHolder, type LiveDataResult } from '../hooks/useLiveData';
 import { useDefiLlama, tvlSourceLabel, type DefiLlamaData } from '../hooks/useDefiLlama';
 import { humaniseEventType } from '../lib/activity';
-import { eventName, isSetting, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, timesOver, type KeyMove, type KeyName } from '../lib/eventWords';
+import { eventName, isSetting, keyMove, keyMoves, movedFrom, moveSay, partName, programWords, sayEvent, settingsFrom, timesOver, type KeyMove, type KeyName } from '../lib/eventWords';
 import { adminKeysOf } from '../lib/adminKeys';
 import { SETTINGS_KEY_NOTES, type SettingsKeyNote } from '../data/settings-keys';
 import { effectiveVoters } from '../lib/benchmark';
@@ -46,6 +46,7 @@ export interface EventView {
   part: string | null;       // "Liquidity" in that example
   on: string | null;         // the same, kept even where the row leaves it out because it repeats something else in it
   type: string;              // raw event type
+  does?: string | null;      // what an updated program is for, when that's known
   label: string;             // plain English
   detail: string | null;     // anything the label leaves out, e.g. the program id
   group: EventGroup;
@@ -204,7 +205,7 @@ function toEvent(e: ActivityEvent | RawChange & { protocol: string }, i: number)
   return {
     id: `${at}|${e.protocol}|${e.type}|${i}`, at, slug: key ? slugOf(key) : null,
     name: key ? (part ? `${base} (${part})` : displayName(key)) : e.protocol, part, on,
-    type: e.type, label, detail, group: groupOf(e.type),
+    type: e.type, label, detail, group: groupOf(e.type), does: e.type === 'ProgramUpgrade' ? programWords(e.protocol)?.does ?? null : null,
   };
 }
 

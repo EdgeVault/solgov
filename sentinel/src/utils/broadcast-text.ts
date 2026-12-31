@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { MultisigSnapshot } from '../detectors/multisig-config';
 import { count } from './count';
-import { accountOnly, daoSay, holderWords, internalOnly, keyMove, keyMoves, movedFrom, moveSay, partName, sayEvent, settingsFrom, settingsKeySay, times, withA, type KeyName } from './event-words';
+import { accountOnly, daoSay, holderWords, internalOnly, keyMove, keyMoves, movedFrom, moveSay, partName, programWords, sayEvent, settingsFrom, settingsKeySay, times, withA, type KeyName } from './event-words';
 import { escapeHtml } from './telegram-html';
 import { protocolOf } from './protocol-names';
 import { CODE_KEY_MEANS, CODE_MEANS, multisigMeans } from './what-it-means';
@@ -58,7 +58,7 @@ const DAY = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } 
 export const dayOf = (t: Date): string => t.toLocaleDateString('en-GB', DAY);
 export const timeOf = (t: Date): string => `${dayOf(t)} at ${t.toISOString().slice(11, 16)} UTC`;
 
-const head = (w: Who) => `<b>${escapeHtml(w.name)}</b>${w.part ? `  ·  ${escapeHtml(w.part)}` : ''}`;
+const head = (w: Who) => `<b>${escapeHtml(w.name)}</b>${w.part && w.part !== w.name ? `  ·  ${escapeHtml(w.part)}` : ''}`;
 
 export interface MultisigChange {
   label: string; address: string; before: MultisigSnapshot; after: MultisigSnapshot; at: Date;
@@ -118,7 +118,7 @@ export function notePost(n: { label: string; sub: string; say: string; lines?: s
   const w = whoIs(n.label), say = n.say.trim().replace(/\.?$/, '');
   return {
     html: [head(w), '', `<b>${escapeHtml(say)}.</b>`, ...(n.lines ?? []), '', timeOf(n.at)].join('\n'),
-    card: { title: w.name, sub: w.part ? `${w.part}, ${n.sub.charAt(0).toLowerCase()}${n.sub.slice(1)}` : n.sub, logo: w.logo, say, foot: timeOf(n.at) },
+    card: { title: w.name, sub: w.part && w.part !== w.name ? `${w.part}, ${n.sub.charAt(0).toLowerCase()}${n.sub.slice(1)}` : n.sub, logo: w.logo, say, foot: timeOf(n.at) },
     buttons: [...pageButton(w), ...(n.link ? [n.link] : [])],
   };
 }
@@ -150,9 +150,12 @@ const program = (id: string, text = `${id.slice(0, 6)}...${id.slice(-4)}`) => `<
  */
 export function programPost(p: { label: string; programId: string; holder: string; held: string | null; worth: string | null; at: Date }): Post {
   const { who, wait: lock } = holderWords(p.holder, familyOf(p.label));
+  const w = programWords(p.label), of = `${whoIs(p.label).name}'s`;
+  const say = !w || w.called === 'one of its programs' ? `The code of one of ${of} programs was updated` : `The code of ${of} ${w.called} was updated`;
   return notePost({
-    label: p.label, sub: 'Code update', say: 'The code of this program was updated', at: p.at, link: { text: 'Program on Solscan', url: account(p.programId) },
-    lines: ['', CODE_MEANS, '', `Program ${program(p.programId)} ${escapeHtml(p.held ?? `is one of ${whoIs(p.label).name}'s programs`)}`, ...(p.worth ? [escapeHtml(p.worth)] : []), ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : withA(lock)}` : ''}`])],
+    // The sentence names the program, so a name that is only the start of an address isn't put in the heading.
+    label: w?.does || w?.main || w?.called === 'one of its programs' ? p.label.replace(/\s*\((?:[^()]|\([^()]*\))*\)$/, '') : p.label, sub: 'Code update', say, at: p.at, link: { text: 'Program on Solscan', url: account(p.programId) },
+    lines: [...(w?.does ? [`This program ${escapeHtml(w.does)}.`] : []), '', CODE_MEANS, '', `Program ${program(p.programId)} ${escapeHtml(p.held ?? `is one of ${whoIs(p.label).name}'s programs`)}`, ...(p.worth ? [escapeHtml(p.worth)] : []), ...(who === 'nobody' ? [] : [`Its code is controlled by ${escapeHtml(shown(p.label, who))}${lock ? ` with ${/^no /.test(lock) ? lock : withA(lock)}` : ''}`])],
   });
 }
 
@@ -270,11 +273,13 @@ export function roundUpPost(events: LogEvent[], daos: ReadonlySet<string>, span:
   add('Other changes', others.map(o => `${link(whoIs(o.protocol))}: ${escapeHtml(lowerFirst(o.say))}`));
   const code = new Map<string, { w: Who; parts: string[]; n: number }>();
   for (const u of upgrades) {
-    const w = whoIs(u.label), v = code.get(w.name) ?? { w, parts: [], n: 0 };
-    v.n += u.n; if (w.part) v.parts.push(u.n > 1 ? `${w.part} ${times(u.n)}` : w.part);
+    const w = whoIs(u.label), v = code.get(w.name) ?? { w, parts: [], n: 0 }, p = programWords(u.label);
+    // On a short list each program says what it does. A long one only names them.
+    const what = p && (p.called === 'one of its programs' ? p.called : `${p.main ? 'its' : 'the'} ${p.called}`), does = p?.does && upgrades.length <= 6 ? `, which ${p.does}` : '';
+    v.n += u.n; if (what) v.parts.push(u.n > 1 ? `${count(u.n, 'update')} to ${what}${does}` : `${what}${does}`);
     code.set(w.name, v);
   }
-  add('Code updates', [...code.values()].sort((a, b) => b.n - a.n).map(v => `${link(v.w)}: ${v.parts.length ? escapeHtml(joined(v.parts)) : count(v.n, 'update')}`));
+  add('Code updates', [...code.values()].sort((a, b) => b.n - a.n).flatMap(v => !v.parts.length ? [`${link(v.w)}: ${count(v.n, 'update')}`] : upgrades.length <= 6 ? v.parts.map(p => `${link(v.w)}: ${escapeHtml(p)}`) : [`${link(v.w)}: ${escapeHtml(joined(v.parts))}`]));
   const total = (v: { ok: number; no: number; tx: number; made: number }) => v.ok + v.no + v.tx + v.made;
   add('Votes and transactions', [...acts].sort((a, b) => total(b[1]) - total(a[1])).map(([k, v]) => `${escapeHtml(k)}: ${joined([v.made ? count(v.made, 'new proposal') : '', v.ok ? count(v.ok, 'approval') : '', v.no ? count(v.no, 'vote against', 'votes against') : '', v.tx ? `${count(v.tx, 'transaction')} sent` : ''].filter(Boolean))}`));
   add('DAOs', [...daoRows].map(([k, es]) => {

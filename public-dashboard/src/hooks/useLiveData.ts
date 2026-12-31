@@ -460,7 +460,8 @@ export function mergeLiveState(
 
   // One upgrade is reported twice: in real time by the listener ("Program 6EF8... upgraded at 10:00
   // UTC") and again in the monitor digest ("Bonding Curve upgraded: 2026-09-15 11:34 BST"), and the
-  // digest can repeat across runs. Both are collapsed onto the hour the upgrade actually happened.
+  // digest can repeat across runs. Both are collapsed onto the hour the upgrade actually happened, and
+  // each program updated in that hour counts on its own.
   // The digest carries that time in its text; for a listener event the event timestamp is the time.
   const upgradeHourKey = (e: ActivityEvent): string | null => {
     const m = /upgraded:\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})\s*(BST|GMT)/i.exec(e.detail || '');
@@ -476,7 +477,15 @@ export function mergeLiveState(
   const latestUpgradeByProtocol: Record<string, string> = {};
   const upgradeKeysByProtocol: Record<string, Set<string>> = {};
 
-  for (const e of liveActivityRaw) {
+  const programIn = (e: ActivityEvent) => /program ([1-9A-HJ-NP-Za-km-z]{4})[1-9A-HJ-NP-Za-km-z]*\.\.\./i.exec(e.detail || '')?.[1] ?? '';
+  const countUpgrade = (name: string, hour: string, program: string) => {
+    const keys = (upgradeKeysByProtocol[name] = upgradeKeysByProtocol[name] || new Set());
+    // A digest row names no address, so it only counts when nothing else was recorded in its hour.
+    if (program || ![...keys].some(k => k.startsWith(hour))) keys.add(`${hour}|${program}`);
+  };
+  const named = (e: ActivityEvent) => Number(!/ upgraded:\s*\d{4}-/.test(e.detail || '') && !!programIn(e));
+
+  for (const e of [...liveActivityRaw].sort((a, b) => named(b) - named(a))) {
     if (e.type !== 'ProgramUpgrade' || !e.protocol) continue;
     const name = resolveProtocolName(e.protocol);
     if (!name) continue;
@@ -488,7 +497,7 @@ export function mergeLiveState(
     if (!prev || date > prev) latestUpgradeByProtocol[name] = date;
 
     if (Date.parse(`${hourKey}:00:00Z`) >= upgradeCutoffMs) {
-      (upgradeKeysByProtocol[name] = upgradeKeysByProtocol[name] || new Set()).add(hourKey);
+      countUpgrade(name, hourKey, named(e) ? programIn(e) : '');
     }
   }
 
@@ -499,10 +508,10 @@ export function mergeLiveState(
     !isObj(ls._programDeploys) ? bundledDeploys :
     isObj(ls._programDeploys.protocols) && isObj(ls._programDeploys.programs) ? withBundled(ls._programDeploys as ProgramDeploys, bundledDeploys) : null;
   // Each program's own deploy record catches an upgrade the activity log missed.
-  for (const d of Object.values(programDeploys?.programs ?? {})) {
+  for (const [id, d] of Object.entries(programDeploys?.programs ?? {})) {
     const t = d.deployedAt ? Date.parse(d.deployedAt) : NaN;
     const name = resolveProtocolName(d.protocol);
-    if (name && t >= upgradeCutoffMs && t <= now) (upgradeKeysByProtocol[name] = upgradeKeysByProtocol[name] || new Set()).add(d.deployedAt!.slice(0, 13));
+    if (name && t >= upgradeCutoffMs && t <= now) countUpgrade(name, d.deployedAt!.slice(0, 13), id.slice(0, 4));
   }
   const vbRaw = ls._verifiedBuilds;
   const vbAt = parseTime(vbRaw?.scannedAt);

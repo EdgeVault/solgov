@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { MultisigSnapshot } from '../src/detectors/multisig-config';
-import { adminSay, changePost, changeWords, daoLine, keyPost, roundUpPost, upgradesOf, wait } from '../src/utils/broadcast-text';
+import { adminSay, changePost, changeWords, daoLine, keyPost, programPost, roundUpPost, upgradesOf, wait } from '../src/utils/broadcast-text';
 import { addChange } from '../src/utils/broadcast';
 import { cardSvg } from '../src/utils/broadcast-card';
 
@@ -63,6 +63,18 @@ test('a long round-up stays within a picture caption and says what was left out'
   const html = roundUpPost(events, new Set(), span)!.html;
   assert.ok(html.replace(/<[^>]+>/g, '').length <= 1024);
   assert.match(html, /There are \d+ more lines on solgov\./);
+});
+
+test('a code update says which program it was in plain words', () => {
+  const up = (protocol: string, h: number) => ({ protocol, type: 'ProgramUpgrade', detail: '', timestamp: `2026-12-22T${String(h).padStart(2, '0')}:00:00Z` });
+  const plain = (e: any[]) => roundUpPost(e, new Set(), span)!.html.replace(/<[^>]+>/g, '');
+  const short = plain([up('Ore (Liq3)', 10), up('Ore (Liq3)', 15), up('Drift (Velocity)', 11), up('Jito (Steward)', 12), up('Magic Eden (WDPK)', 13)]);
+  assert.match(short, /Ore: 2 updates to the buyback program, which uses SOL to buy ORE/);
+  assert.match(short, /Velocity: its main program/); assert.doesNotMatch(short, /Velocity: Velocity|Liq3|WDPK/);
+  assert.match(short, /Jito: the Steward program, which shares JitoSOL's stake between validators/);
+  assert.match(short, /Magic Eden: one of its programs/);
+  const post = programPost({ label: 'Drift (Velocity)', programId: 'vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P', holder: 'Drift vault (3 of 6 signers, 1h timelock)', held: null, worth: null, at: new Date('2026-12-31T02:47:00Z') } as any).html;
+  assert.match(post, /The code of Velocity's main program was updated/); assert.doesNotMatch(post, /Velocity<\/b>  ·/);
 });
 
 test('a settings key alert says who holds the key now', () => {
